@@ -30,11 +30,15 @@ const transpile = (code) =>
 export function vue2SfcToModule(source, filename, { parse, compileTemplate }) {
   const { template, script, errors } = parse({ source, filename });
   if (errors?.length) throw new Error(errors.join('; '));
-  if (!template) throw new Error('missing <template>');
-  const tpl = compileTemplate({ source: template.content, filename, isProduction: true });
-  if (tpl.errors.length) throw new Error(tpl.errors.join('; '));
+  if (!template && !script) throw new Error('missing <template> and <script>');
   const scriptJs = transpile(script?.content ?? 'export default {}').replace(/export default\s*/, 'const __sfc__ = ');
-  return `${scriptJs}\n${tpl.code}\n__sfc__.render = render;\n__sfc__.staticRenderFns = staticRenderFns;\nexport default __sfc__;\n`.replace(
+  let renderJs = '';
+  if (template) {
+    const tpl = compileTemplate({ source: template.content, filename, isProduction: true });
+    if (tpl.errors.length) throw new Error(tpl.errors.join('; '));
+    renderJs = `${tpl.code}\n__sfc__.render = render;\n__sfc__.staticRenderFns = staticRenderFns;\n`;
+  }
+  return `${scriptJs}\n${renderJs}export default __sfc__;\n`.replace(
     /(from\s+["']\.\/[A-Za-z0-9]+)\.vue(["'])/g,
     '$1.js$2'
   );

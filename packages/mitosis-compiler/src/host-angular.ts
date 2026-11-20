@@ -1,3 +1,5 @@
+import { controllerSpecName } from './controller-spec.js';
+
 /** Angular controller host: owns controller state and renders `<kd-x-view>` with resolved inputs. */
 interface AngularViewShape {
   inputs: string[];
@@ -45,7 +47,7 @@ export function buildAngularHost(componentName: string, viewCode: string): strin
   return `import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, NgModule, Output } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ${componentName}ViewModule } from "./${componentName}View";
-import { bindControllerProps } from "./utils";
+import { bindControllerProps, ${controllerSpecName(componentName)} } from "./utils";
 
 const INPUTS = ${JSON.stringify(shape.inputs)};
 const OUTPUTS = ${JSON.stringify(shape.outputs)};
@@ -72,7 +74,7 @@ ${outputDecls}
     this.r = bindControllerProps(raw, this.ctrlState, (updater) => {
       this.ctrlState = updater(this.ctrlState);
       this.cdr.markForCheck();
-    }, "${componentName}");
+    }, ${controllerSpecName(componentName)});
   }
 }
 

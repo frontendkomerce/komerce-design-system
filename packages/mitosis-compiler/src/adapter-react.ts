@@ -10,6 +10,7 @@
  */
 
 import { appendNamedImport, wireReactClickOutside } from './click-outside.js';
+import { controllerSpecName } from './controller-spec.js';
 
 interface LeafForwardRefSpec {
   htmlAttrType: string;
@@ -199,11 +200,14 @@ export function adaptReactOutput(code: string): string {
     const compNameMatch =
       out.match(/function\s+([A-Z][A-Za-z0-9_]*)\s*\(\s*props\s*:/) ||
       out.match(/export\s+default\s+([A-Z][A-Za-z0-9_]*)\s*;/);
-    const compArg = compNameMatch ? `, '${compNameMatch[1]}'` : '';
-    out = out.replace(
-      /(props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/,
-      `$1  const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n  props = bindControllerProps(props, __ctrlState, __setCtrlState${compArg});\n`
-    );
+    if (compNameMatch) {
+      const spec = controllerSpecName(compNameMatch[1]!);
+      out = appendNamedImport(out, './utils', [spec]);
+      out = out.replace(
+        /(\n(\s*)props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/,
+        `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2props = bindControllerProps(props, __ctrlState, __setCtrlState, ${spec});$1`
+      );
+    }
   }
 
   out = restoreTypeOnlyUtilsImports(out);

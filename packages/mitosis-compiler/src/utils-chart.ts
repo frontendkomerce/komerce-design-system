@@ -14,6 +14,10 @@ import * as views from './core-views.js';
 import * as viewsNav from './core-views-nav.js';
 import * as viewsData from './core-views-data.js';
 import * as controller from './core-controller.js';
+import * as controllerChoice from './core-controller-choice.js';
+import * as controllerFile from './core-controller-file.js';
+import * as controllerDate from './core-controller-date.js';
+import * as controllerTime from './core-controller-time.js';
 
 export * from './core-chart.js';
 export * from './core-chart-series.js';
@@ -35,6 +39,10 @@ const merged = {
   ...viewsNav,
   ...viewsData,
   ...controller,
+  ...controllerChoice,
+  ...controllerFile,
+  ...controllerDate,
+  ...controllerTime,
 };
 
 export const utilsModule = {

@@ -22,6 +22,10 @@ const CORE_MODULE_FILES = [
   'core-views-nav.ts',
   'core-views-data.ts',
   'core-controller.ts',
+  'core-controller-choice.ts',
+  'core-controller-file.ts',
+  'core-controller-date.ts',
+  'core-controller-time.ts',
 ];
 
 let cachedUtilsSource: string | null = null;

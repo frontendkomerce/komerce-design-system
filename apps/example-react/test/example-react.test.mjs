@@ -80,6 +80,7 @@ test('example-react headless controllers handle dirty state, rapid abort, placem
     groupByKey,
     toggleListItem,
     bindControllerProps,
+    inputTextController,
     handleTextInput,
   } = await import('@komerce-design/react/utils.js');
 
@@ -153,6 +154,7 @@ test('example-react headless controllers handle dirty state, rapid abort, placem
     { value: 'komerce', onValueChange: (v) => receivedValues.push(v) },
     ctrlState,
     setCtrlState,
+    inputTextController,
   );
   const circularEvent = { target: { value: 'komerce_edited' }, nativeEvent: {} };
   circularEvent.nativeEvent.self = circularEvent;

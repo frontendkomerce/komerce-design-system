@@ -163,3 +163,20 @@ describe('controller host (angular)', () => {
     assert.match(host, /this\.cdr\.markForCheck\(\)/);
   });
 });
+
+describe('controller spec convention', () => {
+  it('exports a <camelName>Controller spec for every controller-backed component', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const lib = await import('../dist/index.js');
+    const dir = resolve(__dirname, '../../../src/components');
+    const backed = readdirSync(dir)
+      .filter((f) => f.endsWith('.lite.tsx'))
+      .filter((f) => lib.needsControllerHost(readFileSync(join(dir, f), 'utf8')))
+      .map((f) => f.replace('.lite.tsx', ''));
+    assert.ok(backed.length >= 20, `expected the controller components, got ${backed.length}`);
+    for (const name of backed) {
+      const spec = lib[lib.controllerSpecName(name)];
+      assert.ok(spec && Array.isArray(spec.keys) && typeof spec.handlers === 'function', `${name} needs export ${lib.controllerSpecName(name)}`);
+    }
+  });
+});

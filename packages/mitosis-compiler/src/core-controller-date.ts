@@ -1,0 +1,129 @@
+import { formatHumanDate, MONTH_ABBR, MONTH_NAMES, parseDateInput, shiftYearMonth, toDateKey, type DatePickerViewMode } from './core-date.js';
+import { composeControllers, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
+
+type DateSel = { year: number; month: number; day: number };
+
+const DATE_VIEW_KEYS = ['viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear'] as const;
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const shortDate = (y: number, m: number, d: number) => `${MONTH_ABBR[m - 1]} ${pad2(d)}, ${y}`;
+const isoDate = (y: number, m: number, d: number) => `${y}-${pad2(m)}-${pad2(d)}`;
+const pickerMode = (ctx: ControllerContext): string => ctx.resolved.mode || 'single';
+const viewModeOf = (ctx: ControllerContext): string => {
+  const mode = pickerMode(ctx);
+  return ctx.resolved.viewMode || (mode === 'year' ? 'years' : mode === 'month' ? 'months' : 'days');
+};
+
+function resetOnModeChange({ raw, resolved, state }: ControllerContext): void {
+  const mode = raw.mode || 'single';
+  if (state.__mode !== undefined && state.__mode !== mode) {
+    for (const key of DATE_VIEW_KEYS) {
+      delete state[key];
+      if (raw[key] === undefined) delete resolved[key];
+    }
+  }
+  state.__mode = mode;
+}
+
+function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
+  const { raw, resolved, state, update } = ctx;
+  if (!state.__rangeSelectingEnd) {
+    update({ year: sel.year, month: sel.month, startYear: sel.year, startMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(sel.year, sel.month, sel.day)} – ...`, __rangeSelectingEnd: true });
+    return;
+  }
+  const sY = resolved.startYear || resolved.selectedYear || resolved.year || sel.year;
+  const sM = resolved.startMonth || resolved.selectedMonth || resolved.month || sel.month;
+  const sD = resolved.value || sel.day;
+  const swap = toDateKey(sel.year, sel.month, sel.day) < toDateKey(sY, sM, sD);
+  const [fY, fM, fD, tY, tM, tD] = swap ? [sel.year, sel.month, sel.day, sY, sM, sD] : [sY, sM, sD, sel.year, sel.month, sel.day];
+  update({ year: fY, month: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false });
+  raw.onValueChange?.(`${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`);
+  raw.onBlur?.();
+}
+
+function selectDay(ctx: ControllerContext, sel: DateSel): void {
+  if (pickerMode(ctx) === 'range') { selectRangeDay(ctx, sel); return; }
+  const human = formatHumanDate(sel.year, sel.month, sel.day);
+  ctx.update({ year: sel.year, month: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, displayValue: human, inputText: human, open: false });
+  ctx.raw.onValueChange?.(isoDate(sel.year, sel.month, sel.day));
+  ctx.raw.onBlur?.();
+}
+
+function commitMonth(ctx: ControllerContext, month: number): void {
+  const safeM = Math.min(12, Math.max(1, month));
+  const y = ctx.resolved.year || 2025;
+  if (pickerMode(ctx) === 'month') {
+    ctx.update({ month: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_NAMES[safeM - 1]} ${y}`, open: false });
+    ctx.raw.onValueChange?.(`${y}-${pad2(safeM)}`);
+    ctx.raw.onBlur?.();
+  } else {
+    ctx.update({ month: safeM, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || y, selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || 6) });
+  }
+  ctx.raw.onMonthChange?.(safeM);
+}
+
+function commitYear(ctx: ControllerContext, year: number): void {
+  if (pickerMode(ctx) === 'year') {
+    ctx.update({ year, selectedYear: year, displayValue: String(year), open: false });
+    ctx.raw.onValueChange?.(String(year));
+    ctx.raw.onBlur?.();
+  } else {
+    ctx.update({ year, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || (ctx.resolved.year || 2025), selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || 6) });
+  }
+  ctx.raw.onYearChange?.(year);
+}
+
+function stepMonth(ctx: ControllerContext, delta: number): void {
+  const { resolved, update } = ctx;
+  const mode = pickerMode(ctx);
+  const curY = resolved.year || (mode === 'year' ? 2026 : 2025);
+  const curM = resolved.month || 6;
+  const selY = resolved.selectedYear || curY;
+  const selM = resolved.selectedMonth || curM;
+  const minY = resolved.minYear > 0 ? resolved.minYear : 1904;
+  const maxY = resolved.maxYear > 0 ? resolved.maxYear : 0;
+  const clampY = (y: number) => Math.max(minY, maxY > 0 ? Math.min(maxY, y) : y);
+  const vMode = viewModeOf(ctx);
+  if (vMode !== 'days') {
+    update({ year: clampY(curY + (vMode === 'years' ? delta * 9 : delta)), selectedYear: selY, selectedMonth: selM });
+    return;
+  }
+  const next = shiftYearMonth(curY, curM, delta);
+  if (mode !== 'range') { update({ year: next.year, month: next.month, selectedYear: selY, selectedMonth: selM }); return; }
+  const nextPanel = shiftYearMonth(curY, curM, 1);
+  update({ year: next.year, month: next.month, startYear: resolved.startYear || selY, startMonth: resolved.startMonth || selM, selectedYear: selY, selectedMonth: selM, endYear: resolved.endYear || nextPanel.year, endMonth: resolved.endMonth || nextPanel.month });
+}
+
+function typeDate(ctx: ControllerContext, text: string): void {
+  if (text === '') { ctx.update({ inputText: '', value: -1, displayValue: '' }); ctx.raw.onValueChange?.(''); return; }
+  const parsed = parseDateInput(text, ctx.resolved.year || 2025, ctx.resolved.month || 6);
+  if (!parsed) { ctx.update({ inputText: text }); return; }
+  ctx.update({ inputText: text, year: parsed.year, month: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day) });
+  ctx.raw.onValueChange?.(isoDate(parsed.year, parsed.month, parsed.day));
+}
+
+export const dateField: ControllerSpec = {
+  keys: ['value', 'month', 'year', 'endValue', 'endMonth', 'endYear', ...DATE_VIEW_KEYS],
+  resolve: resetOnModeChange,
+  handlers: (ctx) => ({
+    onSelect: (val: number | DateSel) => {
+      if (typeof val === 'number') selectDay(ctx, { year: ctx.resolved.year || 2025, month: ctx.resolved.month || 6, day: val });
+      else if (val && typeof val === 'object' && typeof val.day === 'number') selectDay(ctx, val);
+      ctx.raw.onSelect?.(val);
+    },
+    onRangeSelect: (sel: DateSel) => { selectDay(ctx, sel); ctx.raw.onRangeSelect?.(sel); ctx.raw.onSelect?.(sel.day); },
+    onHoverDate: (sel: DateSel) => {
+      const inRange = pickerMode(ctx) === 'range' && (ctx.state.__rangeSelectingEnd || ctx.resolved.endValue === 0);
+      if (inRange || (sel.day === 0 && ctx.resolved.hoverValue)) ctx.update({ hoverYear: sel.year, hoverMonth: sel.month, hoverValue: sel.day });
+      ctx.raw.onHoverDate?.(sel);
+    },
+    onMonthStep: (delta: number) => { stepMonth(ctx, delta); ctx.raw.onMonthStep?.(delta); },
+    onMonthChange: (m: number) => commitMonth(ctx, m),
+    onYearChange: (y: number) => commitYear(ctx, y),
+    onGridSelect: (val: number) => (viewModeOf(ctx) === 'years' ? commitYear(ctx, val) : commitMonth(ctx, val)),
+    onViewModeChange: (mode: DatePickerViewMode) => { ctx.update({ viewMode: mode }); ctx.raw.onViewModeChange?.(mode); },
+    onInputChange: (text: string) => { typeDate(ctx, text); ctx.raw.onInputChange?.(text); },
+    onValueChange: (val: any) => { ctx.update({ value: val }); ctx.raw.onValueChange?.(val); },
+  }),
+};
+
+export const datePickerController = composeControllers(openField, dateField);

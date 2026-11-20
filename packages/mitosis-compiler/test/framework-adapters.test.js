@@ -1,6 +1,16 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { compileMitosis, bindControllerProps } from '../dist/index.js';
+import {
+  compileMitosis,
+  bindControllerProps,
+  checkboxController,
+  inputTextController,
+  inputDropdownController,
+  datePickerController,
+  timePickerController,
+  tooltipController,
+  alertDialogController,
+} from '../dist/index.js';
 import { adaptVue2Output } from '../dist/adapter-vue2.js';
 
 describe('Tier 2 — Native Framework Adapters (React, Vue 3, Svelte)', () => {
@@ -58,49 +68,83 @@ export default function DemoList(props: DemoListProps) {
     assert.ok(res.artifacts[0].code.includes('items: () => []'));
   });
 
-  it('bindControllerProps supports both uncontrolled internal state and controlled prop updates', () => {
+  it('bindControllerProps keeps uncontrolled state and lets controlled props win', () => {
     let state = {};
     const setState = (fn) => { state = fn(state); };
-    const p1 = bindControllerProps({ checked: false }, state, setState);
-    assert.strictEqual(p1.checked, false);
-    p1.onCheckedChange(true);
-    const p2 = bindControllerProps({ checked: false }, state, setState);
-    assert.strictEqual(p2.checked, true);
+    const u1 = bindControllerProps({}, state, setState, checkboxController);
+    assert.strictEqual(u1.checked, undefined);
+    u1.onCheckedChange(true);
+    assert.strictEqual(bindControllerProps({}, state, setState, checkboxController).checked, true);
 
-    // Unchecking must stick and forward the single boolean (TableCheckboxBodyCell contract)
+    let controlledState = {};
+    const setControlled = (fn) => { controlledState = fn(controlledState); };
     let forwarded = null;
-    const p3 = bindControllerProps({ checked: false, onCheckedChange: (c) => { forwarded = c; } }, state, setState);
-    p3.onCheckedChange(false);
-    assert.strictEqual(forwarded, false);
-    const p4 = bindControllerProps({ checked: false, onCheckedChange: (c) => { forwarded = c; } }, state, setState);
-    assert.strictEqual(p4.checked, false);
+    const props = { checked: false, onCheckedChange: (c) => { forwarded = c; } };
+    bindControllerProps(props, controlledState, setControlled, checkboxController).onCheckedChange(true);
+    assert.strictEqual(forwarded, true);
+    assert.strictEqual(bindControllerProps(props, controlledState, setControlled, checkboxController).checked, false);
+
+    const seeded = bindControllerProps({ defaultChecked: true }, {}, () => {}, checkboxController);
+    assert.strictEqual(seeded.checked, true);
   });
 
-  it('bindControllerProps scopes handlers by componentName and guards onSelect against SyntheticEvent', () => {
-    let state = { value: '' };
-    const setState = (fn) => { state = fn(state); };
-    const inputBound = bindControllerProps({ value: '' }, state, setState, 'InputText');
+  it('per-component specs expose only their own handlers and ignore DOM events', () => {
+    const state = {};
+    const inputBound = bindControllerProps({ value: '' }, state, () => {}, inputTextController);
     assert.strictEqual(typeof inputBound.onValueChange, 'function');
     assert.strictEqual(typeof inputBound.onChange, 'function');
-    for (const foreign of [
-      'onSelect', 'onHourSelect', 'onMinuteSelect', 'onSecondSelect', 'onPeriodSelect',
-      'onMonthStep', 'onMonthChange', 'onYearChange', 'onRangeSelect', 'onHoverDate',
-      'onGridSelect', 'onViewModeChange', 'onInputChange', 'onSort', 'onPageChange',
-    ]) {
+    for (const foreign of ['onSelect', 'onHourSelect', 'onMonthStep', 'onGridSelect', 'onInputChange', 'onSort', 'onPageChange', 'onOpenChange']) {
       assert.strictEqual(inputBound[foreign], undefined, `InputText must not receive ${foreign}`);
     }
-
-    // onSelect on DatePicker/unscoped must ignore React SyntheticEvent objects
+    let dropdownState = { value: 'initial' };
     let forwardedEvent = null;
-    const unscoped = bindControllerProps(
-      { value: 'initial', onSelect: (ev) => { forwardedEvent = ev; } },
-      state,
-      setState
-    );
+    const dropdown = bindControllerProps({ onSelect: (ev) => { forwardedEvent = ev; } }, dropdownState, (fn) => { dropdownState = fn(dropdownState); }, inputDropdownController);
     const syntheticEvent = { target: { value: 'abc' }, nativeEvent: {}, currentTarget: {} };
-    unscoped.onSelect(syntheticEvent);
+    dropdown.onSelect(syntheticEvent);
     assert.strictEqual(forwardedEvent, syntheticEvent);
-    assert.strictEqual(state.value, 'initial');
+    assert.strictEqual(dropdownState.value, 'initial');
+    dropdown.onSelect('b');
+    assert.deepStrictEqual([dropdownState.value, dropdownState.open], ['b', false]);
+  });
+
+  it('date and time specs commit values like the previous controller', () => {
+    let dateState = {};
+    const emitted = [];
+    const date = bindControllerProps({ year: 2026, month: 3, onValueChange: (v) => emitted.push(v) }, dateState, (fn) => { dateState = fn(dateState); }, datePickerController);
+    date.onOpenChange(true);
+    assert.strictEqual(dateState.open, true);
+    bindControllerProps({ year: 2026, month: 3, onValueChange: (v) => emitted.push(v) }, dateState, (fn) => { dateState = fn(dateState); }, datePickerController).onSelect(9);
+    assert.deepStrictEqual(emitted, ['2026-03-09']);
+    assert.strictEqual(dateState.open, false);
+
+    let timeState = {};
+    const times = [];
+    bindControllerProps({ onValueChange: (v) => times.push(v) }, timeState, (fn) => { timeState = fn(timeState); }, timePickerController).onInputChange('14:30');
+    assert.deepStrictEqual(times, ['14:30']);
+    assert.strictEqual(timeState.selectedHour, 14);
+  });
+
+  it('dismiss actions also report onOpenChange(false) so controlled dialogs close', () => {
+    const events = [];
+    const props = { open: true, onOpenChange: (o) => events.push(['open', o]), onCancel: () => events.push(['cancel']) };
+    bindControllerProps(props, {}, () => {}, alertDialogController).onCancel();
+    assert.deepStrictEqual(events, [['cancel'], ['open', false]]);
+  });
+
+  it('warns once in development when a key switches between controlled and uncontrolled', () => {
+    const warnings = [];
+    const original = console.warn;
+    console.warn = (msg) => warnings.push(msg);
+    try {
+      const state = {};
+      bindControllerProps({ open: true }, state, () => {}, tooltipController);
+      bindControllerProps({}, state, () => {}, tooltipController);
+      bindControllerProps({}, state, () => {}, tooltipController);
+    } finally {
+      console.warn = original;
+    }
+    assert.strictEqual(warnings.length, 1);
+    assert.match(warnings[0], /"open" is changing from controlled to uncontrolled/);
   });
 
   it('adaptSvelteOutput and adaptVue3Output preserve whole-object props and useDefaultProps for get*State(props)', async () => {

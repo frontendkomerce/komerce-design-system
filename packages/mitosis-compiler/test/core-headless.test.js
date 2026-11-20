@@ -12,6 +12,8 @@ import {
   getYearGridEntries,
   getDatePickerState,
   bindControllerProps,
+  datePickerController,
+  toastController,
   getPaginationEntries,
   getBreadcrumbItems,
   computeOtpDigits,
@@ -138,9 +140,9 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     // Viewport navigation (< / >) does NOT shift selected date or range
     let navCtrl = {};
     const setNavCtrl = (fn) => { navCtrl = fn(navCtrl); };
-    let navBound = bindControllerProps({ mode: 'single', open: true, year: 2025, month: 6, value: 15 }, navCtrl, setNavCtrl);
+    let navBound = bindControllerProps({ mode: 'single', open: true, value: 15 }, navCtrl, setNavCtrl, datePickerController);
     navBound.onMonthStep(1);
-    navBound = bindControllerProps({ mode: 'single', open: true, year: 2025, month: 6, value: 15 }, navCtrl, setNavCtrl);
+    navBound = bindControllerProps({ mode: 'single', open: true, value: 15 }, navCtrl, setNavCtrl, datePickerController);
     const navState = getDatePickerState(navBound);
     assert.strictEqual(navState.monthLabel, 'July 2025');
     assert.ok(!navState.panels[0].cells.some((c) => !c.isOutside && c.isSelected));
@@ -156,11 +158,11 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
 
     let ctrlState = {};
     const setCtrlState = (fn) => { ctrlState = fn(ctrlState); };
-    let bound = bindControllerProps({ mode: 'range', open: true, year: 2025, month: 6 }, ctrlState, setCtrlState);
+    let bound = bindControllerProps({ mode: 'range', open: true }, ctrlState, setCtrlState, datePickerController);
     bound.onSelect({ year: 2025, month: 7, day: 10 });
-    bound = bindControllerProps({ mode: 'range', open: true, year: 2025, month: 6 }, ctrlState, setCtrlState);
+    bound = bindControllerProps({ mode: 'range', open: true }, ctrlState, setCtrlState, datePickerController);
     bound.onSelect({ year: 2025, month: 6, day: 20 });
-    bound = bindControllerProps({ mode: 'range', open: true, year: 2025, month: 6 }, ctrlState, setCtrlState);
+    bound = bindControllerProps({ mode: 'range', open: true }, ctrlState, setCtrlState, datePickerController);
     assert.strictEqual(bound.month, 6);
     assert.strictEqual(bound.value, 20);
     assert.strictEqual(bound.endMonth, 7);
@@ -256,9 +258,9 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     // Clearing inputText via controller stays empty instead of snapping back
     let inputCtrlState = {};
     const setInputCtrl = (fn) => { inputCtrlState = fn(inputCtrlState); };
-    let inputBound = bindControllerProps({ mode: 'single', editable: true, year: 2025, month: 6 }, inputCtrlState, setInputCtrl);
+    let inputBound = bindControllerProps({ mode: 'single', editable: true }, inputCtrlState, setInputCtrl, datePickerController);
     inputBound.onInputChange('');
-    inputBound = bindControllerProps({ mode: 'single', editable: true, year: 2025, month: 6 }, inputCtrlState, setInputCtrl);
+    inputBound = bindControllerProps({ mode: 'single', editable: true }, inputCtrlState, setInputCtrl, datePickerController);
     assert.strictEqual(getDatePickerState(inputBound).inputText, '');
 
     // Customizable label + Headless Form (createFormController) integration
@@ -288,7 +290,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     // Selecting a date via bindControllerProps updates form value & clears error (Reward Early)
     let dpCtrl = {};
     const setDpCtrl = (fn) => { dpCtrl = fn(dpCtrl); };
-    const dpBound = bindControllerProps({ mode: 'single', year: 2025, month: 6, ...form.bindField('deliveryDate') }, dpCtrl, setDpCtrl);
+    const dpBound = bindControllerProps({ mode: 'single', year: 2025, month: 6, ...form.bindField('deliveryDate') }, dpCtrl, setDpCtrl, datePickerController);
     dpBound.onSelect({ year: 2025, month: 6, day: 18 });
     const filledField = form.bindField('deliveryDate');
     assert.strictEqual(filledField.value, '2025-06-18');
@@ -823,10 +825,10 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     // 7. Self-subscribing bindControllerProps integration with bindToast()
     let ctrlState = {};
     const setCtrlState = (updater) => { ctrlState = updater(ctrlState); };
-    let boundToast = bindControllerProps(overlay.bindToast(), ctrlState, setCtrlState);
+    let boundToast = bindControllerProps(overlay.bindToast(), ctrlState, setCtrlState, toastController);
     assert.strictEqual(boundToast.title, 'Synced 42 orders');
     overlay.error('Payment Declined', { description: 'Insufficient balance' });
-    boundToast = bindControllerProps(overlay.bindToast(), ctrlState, setCtrlState);
+    boundToast = bindControllerProps(overlay.bindToast(), ctrlState, setCtrlState, toastController);
     assert.strictEqual(boundToast.type, 'error');
     assert.strictEqual(boundToast.title, 'Payment Declined');
 

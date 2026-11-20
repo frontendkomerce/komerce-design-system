@@ -14,3 +14,7 @@ export * from './core-views.js';
 export * from './core-views-nav.js';
 export * from './core-views-data.js';
 export * from './core-controller.js';
+export * from './core-controller-choice.js';
+export * from './core-controller-file.js';
+export * from './core-controller-date.js';
+export * from './core-controller-time.js';

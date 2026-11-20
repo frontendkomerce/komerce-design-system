@@ -27,6 +27,16 @@ describe('secondary framework preview builds (@komerce-design/docs)', () => {
     assert.throws(() => vue2SfcToModule('<template><template v-for="x in xs" :key="x"><i /></template></template>', 'Bad.vue', compiler), /cannot be keyed/);
   });
 
+  it('keeps script-only Vue 2 SFCs (controller hosts with a render function)', async () => {
+    const compiler = await import('vue2/compiler-sfc');
+    const host = `<script>\nimport View from './DatePickerView.vue';\nexport default {\n  name: "kd-date-picker",\n  render(h) { return h(View); },\n};\n</script>\n`;
+    const code = vue2SfcToModule(host, 'DatePicker.vue', compiler);
+    assert.match(code, /from '\.\/DatePickerView\.js'/);
+    assert.match(code, /render\(h\) \{ return h\(View\); \}/);
+    assert.doesNotMatch(code, /__sfc__\.render = render;/);
+    assert.match(code, /export default __sfc__;/);
+  });
+
   it('registers only the framework modules that were built, plus their diagnostics', () => {
     const registry = renderRegistry({
       componentNames: ['Avatar', 'Badge'],

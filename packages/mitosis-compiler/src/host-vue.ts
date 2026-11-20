@@ -1,3 +1,5 @@
+import { controllerSpecName } from './controller-spec.js';
+
 /** Vue 2 / Vue 3 controller hosts: own controller state and render `<Name>View` with resolved props. */
 export function toKebab(name: string): string {
   return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -12,7 +14,7 @@ export function buildVue2Host(componentName: string, propNames: string[]): strin
   const tag = `kd-${toKebab(componentName)}`;
   return `<script>
 import View from './${componentName}View.vue';
-import { bindControllerProps } from './utils';
+import { bindControllerProps, ${controllerSpecName(componentName)} } from './utils';
 
 export default {
   name: "${tag}",
@@ -34,7 +36,7 @@ export default {
       return bindControllerProps(raw, this.kdCtrlState, (updater) => {
         this.kdCtrlState = updater(this.kdCtrlState);
         this.kdCtrlTick += 1;
-      }, '${componentName}');
+      }, ${controllerSpecName(componentName)});
     },
   },
   render(h) {
@@ -49,7 +51,7 @@ export function buildVue3Host(componentName: string, propNames: string[]): strin
   return `<script lang="ts">
 import { defineComponent, h, shallowRef } from 'vue';
 import View from './${componentName}View.vue';
-import { bindControllerProps } from './utils';
+import { bindControllerProps, ${controllerSpecName(componentName)} } from './utils';
 
 export default defineComponent({
   name: '${componentName}',
@@ -68,7 +70,7 @@ export default defineComponent({
       for (const key of Object.keys(props)) {
         if ((props as Record<string, any>)[key] !== undefined) raw[key] = (props as Record<string, any>)[key];
       }
-      return h(View as any, { ...attrs, ...bindControllerProps(raw, ctrlState, setCtrlState, '${componentName}') }, slots);
+      return h(View as any, { ...attrs, ...bindControllerProps(raw, ctrlState, setCtrlState, ${controllerSpecName(componentName)}) }, slots);
     };
   },
 });

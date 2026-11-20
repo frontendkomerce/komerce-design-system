@@ -53,7 +53,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   SwitchButton: { children: 'Enable email notifications', size: 'medium', labelPosition: 'right', checked: true },
   Toggle: { children: 'Auto-sync', pressed: true, showText: true, showIcon: true, size: 'medium' },
   Slider: { value: 65, min: 0, max: 100, step: 1, label: 'Volume', showLabel: false, showValue: false, disabled: false },
-  DatePicker: { mode: 'single', editable: false, label: '', placeholder: 'Select a date', hint: '', month: 6, year: 2025, value: 0, endMonth: 7, endYear: 2025, endValue: 9, open: true, showLabel: true, showHint: true },
+  DatePicker: { mode: 'single', editable: false, label: '', placeholder: 'Select a date', hint: '', open: true, showLabel: true, showHint: true },
   TimePicker: { value: '14:30', format: 'HH:mm', use12Hours: false, stepMinute: 15, label: 'Delivery Time', placeholder: 'Select time', hint: '', showLabel: true, showHint: true, open: true },
   Progressbar: { value: 72, label: 'Syncing assets', showLabel: true },
   Spinner: { size: '24', variant: 'primary', track: false, strokeWidth: 2, ariaLabel: 'Loading...' },

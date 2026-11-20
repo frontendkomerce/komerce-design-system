@@ -1,5 +1,6 @@
 import type { CompiledArtifact, TargetFramework } from './types.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
+export { controllerSpecName } from './controller-spec.js';
 import { buildVue2Host, buildVue3Host, renameVue2View } from './host-vue.js';
 import { buildSvelteHost, collectNamedSlots } from './host-svelte.js';
 import { buildAngularHost, renameAngularView } from './host-angular.js';

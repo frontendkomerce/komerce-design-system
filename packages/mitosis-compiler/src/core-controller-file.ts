@@ -1,0 +1,36 @@
+import { composeControllers, valueField, type ControllerSpec } from './core-controller.js';
+
+/** Single-file inputs: `fileName` mirrors the value; clearing it also clears the preview. */
+export const singleFileField: ControllerSpec = {
+  keys: ['fileName', 'files', 'imageSrc'],
+  resolve: ({ raw, resolved }) => {
+    if (!resolved.fileName && typeof resolved.value === 'string' && resolved.value !== '' && raw.fileName === undefined) resolved.fileName = resolved.value;
+  },
+  handlers: ({ raw, update }) => ({
+    onFileNameChange: (name: string) => {
+      update({ fileName: name, value: name, ...(name === '' ? { imageSrc: '' } : {}) });
+      raw.onFileNameChange?.(name);
+      raw.onValueChange?.(name);
+    },
+    onFilesChange: (files: any[]) => {
+      update({ files, ...(files.length === 0 ? { fileName: '', value: '' } : {}) });
+      raw.onFilesChange?.(files);
+    },
+    onRemove: (id?: string) => { update({ fileName: '', value: '', imageSrc: '' }); raw.onRemove?.(id); },
+    onPreviewChange: (url: string) => { update({ imageSrc: url }); raw.onPreviewChange?.(url); },
+  }),
+};
+
+/** Multi-file inputs: the file list is the value. */
+export const multiFileField: ControllerSpec = {
+  keys: ['files'],
+  handlers: ({ raw, update }) => ({
+    onFilesChange: (files: any[]) => { update({ files }); raw.onFilesChange?.(files); raw.onValueChange?.(files); },
+    onRemove: (id?: string) => { raw.onRemove?.(id); },
+  }),
+};
+
+export const inputFileInputController = composeControllers(valueField, singleFileField);
+export const inputFileDropZoneController = composeControllers(valueField, singleFileField);
+export const inputImageUploaderController = composeControllers(valueField, singleFileField);
+export const inputMultipleFileUploadController = composeControllers(valueField, multiFileField);

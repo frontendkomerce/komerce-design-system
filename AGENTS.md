@@ -45,7 +45,9 @@ Ketika developer meminta perbaikan visual, props, atau interaksi komponen secara
 
 - **Batas Ukuran Tier 3**: Maksimal **80 baris non-kosong** per file `.lite.tsx`. Gunakan `cva(key, map, fallback)` dan `cn(...)` dari `./utils`, bukan duplikasi subtree JSX.
 - **Control Flow & Hooks**:
-  - Hanya gunakan `useDefaultProps`, `useStore`, `<Show when={...}>`, dan `<For each={...}>` dari `@builder.io/mitosis`.
+  - Komponen (`src/components`) hanya memakai `useDefaultProps`, `<Show when={...}>`, dan `<For each={...}>` dari `@builder.io/mitosis`. **`useStore` DILARANG** di komponen; hanya `src/examples/<Name>Example.lite.tsx` yang boleh memakainya. State interaksi (open, view mode, drag, timer) ada di controller headless Tier 1 yang diinjeksi adapter.
+  - **CSS-first**: hover, focus, focus-visible, focus-within, active, disabled, state `group-*`/`peer-*`, dan transisi wajib memakai varian Tailwind, bukan state JS atau `onMouseEnter`/`onMouseLeave` yang hanya mengubah tampilan.
+  - **Variant `State` Figma bukan prop otomatis**: Hover/Focus/Pressed → CSS; Disabled/Error → prop boolean; Filled/Empty → turunan value; Open/Closed, On/Off, Active, Expanded → state controller dengan prop controlled opsional; nilai gabungan (`Active-Hover`) dipecah.
   - **DILARANG** menggunakan hook React (`useState`, `useEffect`, `useMemo`), manipulasi DOM langsung (`document.*`, `window.*`), atau deklarasi `const` lokal non-hook di body komponen (`no-local-binding`).
   - **DILARANG** melakukan *prop shadowing* (`const value = props.value`) atau menamai getter `useStore` sama dengan nama prop di `<Name>Props`.
   - **DILARANG** mengirim elemen JSX sebagai nilai prop (`icon={<Icon />}`); gunakan `children` atau data primitif.

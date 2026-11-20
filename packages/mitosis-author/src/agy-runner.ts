@@ -43,7 +43,7 @@ const AGY_COMPACT_SYSTEM_PROMPT = `HEADLESS MITOSIS COMPILER MODE (OVERRIDES ALL
 ARCHITECTURAL INVARIANTS (3-Tier Pure Headless Mitosis .lite.tsx):
 1. Single Default Export: export default function ComponentName(props: ComponentNameProps) { ... }
 2. Strict No-Any: children?: any is the ONLY allowed any. Never use class, style, or key as prop names (use className).
-3. Pure Stateless UI: Use props, useDefaultProps, Show/For from '@builder.io/mitosis', and cn/cva/headless helpers from './utils' (zero useStore when possible).
+3. Pure Stateless UI: Use props, useDefaultProps, Show/For from '@builder.io/mitosis', and cn/cva/headless helpers from './utils'. useStore is forbidden in components (only <Name>Example may use it); hover/focus/active/disabled are CSS variants.
 4. Cross-Framework Safety: NEVER use React hooks (useState/useEffect), DOM globals, nested JSX in prop values, prop variable shadowing, or onChange on text inputs (use onInput).
 5. Canonical Semantic Tokens Only: Use ONLY semantic classes from Available Design System Tokens (zero arbitrary #hex/rgb/[...] or *-components-* / rounded-rounded-* classes).
 6. Figma Visual, State & Multi-Variant Fidelity: Audit Existing Source against blueprint.hierarchy, blueprint.stateStyles, and blueprint.variantDiffs. Align per-state surface/text colors, radii, explicit dimensions (w-*, h-*), typography, and directional child order / indicator nodes to the blueprint.

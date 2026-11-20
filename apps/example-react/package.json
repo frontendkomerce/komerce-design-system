@@ -24,6 +24,7 @@
     "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
+    "@komerce-design/mitosis-compiler": "workspace:*",
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

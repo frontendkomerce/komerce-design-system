@@ -50,7 +50,7 @@
     "Tooltip": {
       "rules": [
         "Tooltip wraps {props.children} as the interactive trigger element and renders {props.text} inside the floating role=\"tooltip\" bubble. The trigger wrapper span must NEVER apply visual button styles (no border, background, or padding) so {props.children} renders unmodified.",
-        "Support trigger?: 'hover' | 'click' (default 'hover'), open?: boolean, and onOpenChange?: (open: boolean) => void via useStore so the tooltip opens on hover/focus in hover mode (unless open === false), toggles on click in click mode, and can be controlled via open.",
+        "Support trigger?: 'hover' | 'click' (default 'hover'), open?: boolean, and onOpenChange?: (open: boolean) => void. Hover/focus opening in hover mode is pure CSS (group-hover / group-focus-within) unless open === false; click mode and controlled open come from the adapter-injected tooltip controller (no useStore in Tooltip.lite.tsx), toggles on click in click mode, and can be controlled via open.",
         "Strictly follow the Figma extraction blueprint for Tooltip Container: inline-flex items-center justify-center gap-0.5 with flex-col (top), flex-col-reverse (bottom), flex-row (left), flex-row-reverse (right), rendering the rounded-lg bg-primary-default px-3 py-2 text-primary-foreground bubble and the circular dot indicator (Vector 1: h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default)."
       ],
       "updatedAt": "2026-11-09T14:30:00.000Z"

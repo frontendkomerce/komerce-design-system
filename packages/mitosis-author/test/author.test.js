@@ -473,6 +473,15 @@ describe('Mitosis Author - SYSTEM_PROMPT Engineering Standards', () => {
     assert.match(SYSTEM_PROMPT, /testCompile/);
   });
 
+  it('forbids useStore in components and maps Figma states CSS-first', () => {
+    assert.match(SYSTEM_PROMPT, /useStore is FORBIDDEN there and allowed only in "<Name>Example"/);
+    assert.match(SYSTEM_PROMPT, /useStore is FORBIDDEN in src\/components\/\*\.lite\.tsx/);
+    assert.doesNotMatch(SYSTEM_PROMPT, /zero useStore in \.lite\.tsx when possible/);
+    assert.match(SYSTEM_PROMPT, /CSS-First Interaction:/);
+    assert.match(SYSTEM_PROMPT, /Hover\/Focus\/Pressed → CSS variants/);
+    assert.match(SYSTEM_PROMPT, /Filled\/Empty → derived from value\/children, never a prop/);
+  });
+
   it('mandates cn utility invariant and disallows manual string concatenation', () => {
     assert.match(SYSTEM_PROMPT, /import \{ cn \} from '\.\/utils';/);
     assert.match(

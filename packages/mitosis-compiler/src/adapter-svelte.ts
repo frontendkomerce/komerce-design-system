@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { wireSvelteClickOutside } from './click-outside.js';
+import { wireSvelteAlertDialogTrap } from './focus-trap-wiring.js';
 
 function extractTypeOnlyImportNames(source?: string): Set<string> {
   const names = new Set<string>();
@@ -133,7 +134,7 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
     }
   }
 
-  if (localVars.size === 0) return wireSvelteClickOutside(code);
+  if (localVars.size === 0) return wireSvelteAlertDialogTrap(wireSvelteClickOutside(code));
 
   const rewritten = code.replace(
     /^(\s*\$:\s*[a-zA-Z_$][a-zA-Z0-9_$]*\s*=\s*)(\(\)\s*=>\s*\{[\s\S]*?\n\s*\});/gm,
@@ -148,5 +149,5 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
       return `${lhs}(${used.join(', ')}, ${fnBody});`;
     }
   );
-  return wireSvelteClickOutside(rewritten);
+  return wireSvelteAlertDialogTrap(wireSvelteClickOutside(rewritten));
 }

@@ -22,6 +22,14 @@ export interface ControllerSpec {
 
 const DEFAULT_PREFIXED_KEYS: Record<string, string> = { value: 'defaultValue', open: 'defaultOpen', checked: 'defaultChecked', pressed: 'defaultPressed' };
 
+let instanceCounter = 0;
+
+/** Unique per-instance id for targets without a framework id hook (Vue 2, Svelte, Angular hosts). */
+export function createInstanceId(prefix = 'kd'): string {
+  instanceCounter += 1;
+  return `${prefix}-${instanceCounter}`;
+}
+
 export function composeControllers(...specs: ControllerSpec[]): ControllerSpec {
   return {
     keys: [...new Set(specs.flatMap((s) => s.keys))],

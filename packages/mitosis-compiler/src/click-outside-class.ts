@@ -5,6 +5,11 @@ import {
   type ClickOutsideSpec,
 } from './click-outside.js';
 
+const VUE2_KEYDOWN_METHOD = `    __onDropdownKeyDown(event: KeyboardEvent) {
+      handleDropdownKeyDown(event as any, (this as any).$refs?.__rootRef, Boolean((this as any).open), (this as any).onOpenChange);
+    },
+`;
+
 function buildVue2ClickOutsideBlock(spec: ClickOutsideSpec): string {
   const activeExpr = spec.hasStateDisabled
     ? 'Boolean((this as any).open && !(this as any).disabled && (this as any).state !== "disabled")'
@@ -34,7 +39,7 @@ function buildVue2ClickOutsideBlock(spec: ClickOutsideSpec): string {
         (this as any).__cleanupClickOutside = null;
       }
     },
-    __syncClickOutside() {
+${spec.hasDropdownKeyDown ? VUE2_KEYDOWN_METHOD : ''}    __syncClickOutside() {
       (this as any).__teardownClickOutside();
       const el = (this as any).$refs?.__rootRef;
       if (${activeExpr} && el) {
@@ -50,8 +55,9 @@ function buildVue2ClickOutsideBlock(spec: ClickOutsideSpec): string {
 export function wireVue2ClickOutside(code: string): string {
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
-  let out = appendNamedImport(code, './utils', ['registerClickOutside']);
-  out = out.replace(/(<template>\s*<div\b)/, '$1 ref="__rootRef"');
+  let out = appendNamedImport(code, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'handleDropdownKeyDown'] : ['registerClickOutside']);
+  const keyDownAttr = spec.hasDropdownKeyDown ? ' @keydown="__onDropdownKeyDown"' : '';
+  out = out.replace(/(<template>\s*<div\b)/, `$1 ref="__rootRef"${keyDownAttr}`);
   const exportRange = findObjectLiteralRange(out, /export\s+default\s*\{/);
   if (!exportRange) return out;
   const body = out.slice(exportRange.bodyStart, exportRange.bodyEnd).trimEnd();
@@ -62,6 +68,12 @@ export function wireVue2ClickOutside(code: string): string {
     out.slice(exportRange.bodyEnd)
   );
 }
+
+const ANGULAR_KEYDOWN_METHOD = `  __onDropdownKeyDown(event: KeyboardEvent): void {
+    handleDropdownKeyDown(event as any, this.__elRef?.nativeElement, Boolean(this.open), (open: boolean) => this.onOpenChange.emit(open));
+  }
+
+`;
 
 function buildAngularClickOutsideMembers(spec: ClickOutsideSpec): string {
   const activeExpr = spec.hasStateDisabled
@@ -95,7 +107,7 @@ function buildAngularClickOutsideMembers(spec: ClickOutsideSpec): string {
     }
   }
 
-  private __syncClickOutside(): void {
+${spec.hasDropdownKeyDown ? ANGULAR_KEYDOWN_METHOD : ''}  private __syncClickOutside(): void {
     this.__teardownClickOutside();
     if (${activeExpr} && this.__elRef?.nativeElement) {
       this.__cleanupClickOutside = registerClickOutside(this.__elRef.nativeElement, () => {
@@ -109,7 +121,8 @@ function buildAngularClickOutsideMembers(spec: ClickOutsideSpec): string {
 export function wireAngularClickOutside(code: string): string {
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
-  let out = appendNamedImport(code, './utils', ['registerClickOutside']);
+  let out = appendNamedImport(code, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'handleDropdownKeyDown'] : ['registerClickOutside']);
+  if (spec.hasDropdownKeyDown) out = out.replace(/(template:\s*`\s*<div\b)/, '$1 (keydown)="__onDropdownKeyDown($event)"');
   out = appendNamedImport(out, '@angular/core', [
     'ElementRef',
     'Optional',

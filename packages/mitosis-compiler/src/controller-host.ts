@@ -36,7 +36,7 @@ export function withControllerHost(
     case 'svelte':
       return [
         { ...art, fileName: `${componentName}View.svelte` },
-        host(`${componentName}.svelte`, buildSvelteHost(componentName, collectNamedSlots(art.code))),
+        host(`${componentName}.svelte`, buildSvelteHost(componentName, collectNamedSlots(art.code), propNames.includes('id'))),
       ];
     case 'angular':
       return [

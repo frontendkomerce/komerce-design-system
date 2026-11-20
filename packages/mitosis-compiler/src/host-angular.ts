@@ -47,7 +47,7 @@ export function buildAngularHost(componentName: string, viewCode: string): strin
   return `import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, NgModule, Output } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ${componentName}ViewModule } from "./${componentName}View";
-import { bindControllerProps, ${controllerSpecName(componentName)} } from "./utils";
+import { bindControllerProps, createInstanceId, ${controllerSpecName(componentName)} } from "./utils";
 
 const INPUTS = ${JSON.stringify(shape.inputs)};
 const OUTPUTS = ${JSON.stringify(shape.outputs)};
@@ -63,6 +63,7 @@ ${inputDecls}
 ${outputDecls}
   r: Record<string, any> = {};
   private ctrlState: Record<string, any> = {};
+  private autoId = createInstanceId("${tag}");
 
   constructor(private cdr: ChangeDetectorRef) {}
 
@@ -70,6 +71,7 @@ ${outputDecls}
     const self = this as unknown as Record<string, any>;
     const raw: Record<string, any> = {};
     for (const key of INPUTS) if (self[key] !== undefined) raw[key] = self[key];
+    if (INPUTS.includes("id") && !raw.id) raw.id = this.autoId;
     for (const key of OUTPUTS) raw[key] = (value: unknown) => (self[key] as EventEmitter<any>).emit(value);
     this.r = bindControllerProps(raw, this.ctrlState, (updater) => {
       this.ctrlState = updater(this.ctrlState);

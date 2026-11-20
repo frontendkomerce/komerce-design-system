@@ -129,7 +129,7 @@ export function wireSvelteClickOutside(code: string): string {
   const match = code.match(instScriptRe);
   if (!match) return code;
   let scriptBody = appendNamedImport(match[2]!, 'svelte', ['onDestroy'], /^(\s*)/);
-  scriptBody = appendNamedImport(scriptBody, './utils', ['registerClickOutside']);
+  scriptBody = appendNamedImport(scriptBody, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'handleDropdownKeyDown'] : ['registerClickOutside']);
   const activeExpr = spec.hasStateDisabled
     ? 'Boolean(open && !disabled && state !== "disabled")'
     : 'Boolean(open && !disabled)';
@@ -155,6 +155,9 @@ export function wireSvelteClickOutside(code: string): string {
 `;
   const updatedScript = `${match[1]}${scriptBody.trimEnd()}\n${hookBlock}${match[3]}`;
   const afterIdx = match.index! + match[0].length;
-  const templatePart = code.slice(afterIdx).replace(/<div\b/, '<div bind:this={__rootRef}');
+  const keyDownAttr = spec.hasDropdownKeyDown
+    ? ' on:keydown={(event) => handleDropdownKeyDown(event, __rootRef, Boolean(open), onOpenChange)}'
+    : '';
+  const templatePart = code.slice(afterIdx).replace(/<div\b/, `<div bind:this={__rootRef}${keyDownAttr}`);
   return code.slice(0, match.index) + updatedScript + templatePart;
 }

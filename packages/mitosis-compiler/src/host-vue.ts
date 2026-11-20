@@ -14,7 +14,7 @@ export function buildVue2Host(componentName: string, propNames: string[]): strin
   const tag = `kd-${toKebab(componentName)}`;
   return `<script>
 import View from './${componentName}View.vue';
-import { bindControllerProps, ${controllerSpecName(componentName)} } from './utils';
+import { bindControllerProps, createInstanceId, ${controllerSpecName(componentName)} } from './utils';
 
 export default {
   name: "${tag}",
@@ -25,6 +25,7 @@ export default {
   },
   created() {
     this.kdCtrlState = {};
+    this.kdAutoId = createInstanceId('${tag}');
   },
   computed: {
     kdResolved() {
@@ -33,7 +34,7 @@ export default {
       for (const key of Object.keys(this.$props)) {
         if (this.$props[key] !== undefined) raw[key] = this.$props[key];
       }
-      return bindControllerProps(raw, this.kdCtrlState, (updater) => {
+${propNames.includes('id') ? '      if (!raw.id) raw.id = this.kdAutoId;\n' : ''}      return bindControllerProps(raw, this.kdCtrlState, (updater) => {
         this.kdCtrlState = updater(this.kdCtrlState);
         this.kdCtrlTick += 1;
       }, ${controllerSpecName(componentName)});

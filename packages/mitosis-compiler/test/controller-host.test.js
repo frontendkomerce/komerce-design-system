@@ -180,3 +180,45 @@ describe('controller spec convention', () => {
     }
   });
 });
+
+describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', () => {
+  const read = async (name) => (await import('node:fs')).readFileSync(resolve(__dirname, `../../../src/components/${name}.lite.tsx`), 'utf8');
+  const views = async (name) => {
+    const res = await compileMitosis({ componentName: name, source: await read(name), targets: ['vue2', 'svelte', 'angular'], checks: { lint: false, types: false } });
+    assert.equal(res.success, true, JSON.stringify(res.errors).slice(0, 400));
+    return Object.fromEntries(res.artifacts.filter((a) => /View\./.test(a.fileName)).map((a) => [a.target, a.code]));
+  };
+
+  it('wires dropdown keyboard navigation on the InputDropdown root', async () => {
+    const v = await views('InputDropdown');
+    assert.match(v.vue2, /ref="__rootRef" @keydown="__onDropdownKeyDown"/);
+    assert.match(v.vue2, /handleDropdownKeyDown\(event as any, \(this as any\)\.\$refs\?\.__rootRef/);
+    assert.match(v.svelte, /on:keydown=\{\(event\) => handleDropdownKeyDown\(event, __rootRef, Boolean\(open\), onOpenChange\)\}/);
+    assert.match(v.angular, /\(keydown\)="__onDropdownKeyDown\(\$event\)"/);
+    assert.match(v.angular, /this\.onOpenChange\.emit\(open\)/);
+  });
+
+  it('traps focus inside the open AlertDialog', async () => {
+    const v = await views('AlertDialog');
+    assert.match(v.vue2, /ref="__dialogRef"\s+role="alertdialog"/);
+    assert.match(v.vue2, /createFocusTrap\(el\)/);
+    assert.match(v.svelte, /bind:this=\{__dialogRef\}\s+role="alertdialog"/);
+    assert.match(v.svelte, /afterUpdate\(/);
+    assert.match(v.angular, /implements [^{]*AfterViewChecked, OnDestroy/);
+    assert.match(v.angular, /querySelector<HTMLElement>\('\[role="alertdialog"\]'\)/);
+  });
+
+  it('gives each Vue 2 host instance its own id when none is passed', async () => {
+    const host = (await compileVue2()).find((a) => a.fileName === 'Tooltip.vue');
+    assert.doesNotMatch(host.code, /raw\.id/, 'fixture without an id prop gets no auto id');
+    const res = await compileMitosis({ componentName: 'Tooltip', source: SOURCE.replace('  open?: boolean;', '  id?: string;\n  open?: boolean;'), targets: ['vue2'], checks: { lint: false, types: false } });
+    const Host = await loadHost(res.artifacts.find((a) => a.fileName === 'Tooltip.vue').code, 'TooltipView.vue');
+    const a = new (Vue.extend(Host))({ propsData: {} });
+    const b = new (Vue.extend(Host))({ propsData: {} });
+    const c = new (Vue.extend(Host))({ propsData: { id: 'mine' } });
+    assert.match(a.kdResolved.id, /^kd-tooltip-\d+$/);
+    assert.notEqual(a.kdResolved.id, b.kdResolved.id);
+    assert.equal(c.kdResolved.id, 'mine');
+    [a, b, c].forEach((vm) => vm.$destroy());
+  });
+});

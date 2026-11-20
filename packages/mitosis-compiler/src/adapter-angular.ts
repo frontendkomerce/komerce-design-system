@@ -4,6 +4,7 @@ import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
 import { findObjectLiteralRange } from './click-outside.js';
 import { wireAngularClickOutside } from './click-outside-class.js';
+import { wireAngularAlertDialogTrap } from './focus-trap-wiring.js';
 
 /** Property names of an object literal body; Mitosis may print every key on one line. */
 function objectLiteralKeys(body: string): Set<string> {
@@ -209,5 +210,5 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
     }
   }
 
-  return wireAngularClickOutside(code);
+  return wireAngularAlertDialogTrap(wireAngularClickOutside(code));
 }

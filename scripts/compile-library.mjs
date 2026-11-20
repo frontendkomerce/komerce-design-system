@@ -2,6 +2,12 @@
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import {
+  emitTokensPackage,
+  emitReactPackage,
+  emitSfcWrapperPackage,
+  emitAngularPackage,
+} from './emit-library-dist.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,6 +53,16 @@ async function copyFileSafe(src, dest) {
   }
 }
 
+function addJsExtensionToRelativeImports(code) {
+  return code.replace(
+    /(\b(?:from|import)\s*["'])(\.\.?\/[^"']+?)(["'])/g,
+    (full, prefix, spec, quote) => {
+      if (/\.(?:js|mjs|cjs|json|css)$/.test(spec)) return full;
+      return `${prefix}${spec}.js${quote}`;
+    }
+  );
+}
+
 export async function compileLibrary({ rootDir = defaultRootDir, quiet = false } = {}) {
   const componentsDir = path.resolve(rootDir, 'src/components');
   const iconsDir = path.resolve(rootDir, 'src/icons');
@@ -66,10 +82,18 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
   } = await loadCompiler(rootDir);
   const entries = await collectLiteFiles(componentsDir, iconsDir);
 
+  const reactStageDir = path.join(libraryDir, 'react', '.tmp-src');
+  await fs.rm(reactStageDir, { recursive: true, force: true });
+  await fs.mkdir(reactStageDir, { recursive: true });
+
   for (const target of TARGETS) {
-    await fs.mkdir(path.join(libraryDir, target, 'dist'), { recursive: true });
+    const distDir = path.join(libraryDir, target, 'dist');
+    await fs.rm(distDir, { recursive: true, force: true });
+    await fs.mkdir(distDir, { recursive: true });
   }
-  await fs.mkdir(path.join(libraryDir, 'tokens', 'dist'), { recursive: true });
+  const tokensDistDir = path.join(libraryDir, 'tokens', 'dist');
+  await fs.rm(tokensDistDir, { recursive: true, force: true });
+  await fs.mkdir(tokensDistDir, { recursive: true });
 
   for (const { name, filePath } of entries) {
     const source = await fs.readFile(filePath, 'utf-8');
@@ -86,14 +110,26 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
     }
 
     for (const art of result.artifacts) {
-      const targetDistDir = path.join(libraryDir, art.target, 'dist');
-      await fs.writeFile(path.join(targetDistDir, art.fileName), art.code, 'utf-8');
+      if (art.target === 'react') {
+        await fs.writeFile(
+          path.join(reactStageDir, art.fileName),
+          addJsExtensionToRelativeImports(art.code),
+          'utf-8'
+        );
+      } else {
+        const targetDistDir = path.join(libraryDir, art.target, 'dist');
+        await fs.writeFile(path.join(targetDistDir, art.fileName), art.code, 'utf-8');
+      }
     }
   }
 
   const utilsContent = getUtilsSource ? getUtilsSource() : await fs.readFile(utilsSrcFile, 'utf-8');
   for (const target of TARGETS) {
-    await fs.writeFile(path.join(libraryDir, target, 'dist', 'utils.ts'), utilsContent, 'utf-8');
+    if (target === 'react') {
+      await fs.writeFile(path.join(reactStageDir, 'utils.ts'), utilsContent, 'utf-8');
+    } else {
+      await fs.writeFile(path.join(libraryDir, target, 'dist', 'utils.ts'), utilsContent, 'utf-8');
+    }
   }
 
   for (const tokenFile of ['tokens.json', 'theme.css', 'tokens.css', 'tokens.ts']) {
@@ -102,24 +138,47 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
       path.join(libraryDir, 'tokens', 'dist', tokenFile)
     );
   }
+  const motionCssPath = path.resolve(rootDir, 'scripts/tokens-motion.css');
+  try {
+    const motionCss = await fs.readFile(motionCssPath, 'utf-8');
+    await fs.appendFile(path.join(libraryDir, 'tokens', 'dist', 'tokens.css'), `\n${motionCss}`, 'utf-8');
+  } catch {
+    // Ignore missing optional motion CSS
+  }
 
-  await fs.writeFile(path.join(libraryDir, 'react/dist/runtime.ts'), getReactRuntimeSource(), 'utf-8');
-  await fs.writeFile(path.join(libraryDir, 'vue3/dist/runtime.ts'), getVue3RuntimeSource(), 'utf-8');
+  await fs.writeFile(
+    path.join(reactStageDir, 'runtime.ts'),
+    getReactRuntimeSource().replace(/from '\.\/utils\.ts'/g, "from './utils.js'"),
+    'utf-8'
+  );
+  await fs.writeFile(
+    path.join(libraryDir, 'vue3/dist/runtime.ts'),
+    getVue3RuntimeSource().replace(/from '\.\/utils\.ts'/g, "from './utils'"),
+    'utf-8'
+  );
 
-  const reactExports = entries.map(({ name }) => `export { default as ${name} } from './${name}.tsx';`).join('\n');
-  await fs.writeFile(path.join(libraryDir, 'react/dist/index.ts'), `${reactExports}\nexport * from './utils.ts';\nexport * from './runtime.ts';\n`, 'utf-8');
+  const reactExports = entries.map(({ name }) => `export { default as ${name} } from './${name}.js';`).join('\n');
+  await fs.writeFile(path.join(reactStageDir, 'index.ts'), `${reactExports}\nexport * from './utils.js';\nexport * from './runtime.js';\n`, 'utf-8');
 
   const vue3Exports = entries.map(({ name }) => `export { default as ${name} } from './${name}.vue';`).join('\n');
-  await fs.writeFile(path.join(libraryDir, 'vue3/dist/index.ts'), `${vue3Exports}\nexport * from './utils.ts';\nexport * from './runtime.ts';\n`, 'utf-8');
+  await fs.writeFile(path.join(libraryDir, 'vue3/dist/index.ts'), `${vue3Exports}\nexport * from './utils';\nexport * from './runtime';\n`, 'utf-8');
 
   const svelteExports = entries.map(({ name }) => `export { default as ${name} } from './${name}.svelte';`).join('\n');
-  await fs.writeFile(path.join(libraryDir, 'svelte/dist/index.ts'), `${svelteExports}\nexport * from './utils.ts';\n`, 'utf-8');
+  await fs.writeFile(path.join(libraryDir, 'svelte/dist/index.ts'), `${svelteExports}\nexport * from './utils';\n`, 'utf-8');
 
   const vue2Exports = entries.map(({ name }) => `export { default as ${name} } from './${name}.vue';`).join('\n');
-  await fs.writeFile(path.join(libraryDir, 'vue2/dist/index.ts'), `${vue2Exports}\nexport * from './utils.ts';\n`, 'utf-8');
+  await fs.writeFile(path.join(libraryDir, 'vue2/dist/index.ts'), `${vue2Exports}\nexport * from './utils';\n`, 'utf-8');
 
-  const angularExports = entries.map(({ name }) => `export { default as ${name}, ${name}Module } from './${name}.ts';`).join('\n');
-  await fs.writeFile(path.join(libraryDir, 'angular/dist/index.ts'), `${angularExports}\nexport * from './utils.ts';\n`, 'utf-8');
+  const angularExports = entries.map(({ name }) => `export { default as ${name}, ${name}Module } from './${name}';`).join('\n');
+  await fs.writeFile(path.join(libraryDir, 'angular/dist/index.ts'), `${angularExports}\nexport * from './utils';\n`, 'utf-8');
+
+  await emitTokensPackage(rootDir, tokensDistDir);
+  await emitReactPackage(rootDir, reactStageDir, path.join(libraryDir, 'react/dist'));
+  await fs.rm(reactStageDir, { recursive: true, force: true });
+  await emitSfcWrapperPackage(rootDir, path.join(libraryDir, 'vue3/dist'), '.vue');
+  await emitSfcWrapperPackage(rootDir, path.join(libraryDir, 'svelte/dist'), '.svelte');
+  await emitSfcWrapperPackage(rootDir, path.join(libraryDir, 'vue2/dist'), '.vue');
+  await emitAngularPackage(rootDir, path.join(libraryDir, 'angular/dist'));
 
   const srcIndex = `export * from './components/utils.js';\nexport * from './tokens/tokens.js';\n`;
   await fs.writeFile(path.resolve(rootDir, 'src/index.ts'), srcIndex, 'utf-8');

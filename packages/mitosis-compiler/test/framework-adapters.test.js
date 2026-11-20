@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { compileMitosis, bindControllerProps } from '../dist/index.js';
+import { adaptVue2Output } from '../dist/adapter-vue2.js';
 
 describe('Tier 2 — Native Framework Adapters (React, Vue 3, Svelte)', () => {
   it('adaptReactOutput normalizes onInput -> onChange, colspan -> colSpan, and injects React.useState controller', async () => {
@@ -73,6 +74,33 @@ export default function DemoList(props: DemoListProps) {
     assert.strictEqual(forwarded, false);
     const p4 = bindControllerProps({ checked: false, onCheckedChange: (c) => { forwarded = c; } }, state, setState);
     assert.strictEqual(p4.checked, false);
+  });
+
+  it('bindControllerProps scopes handlers by componentName and guards onSelect against SyntheticEvent', () => {
+    let state = { value: '' };
+    const setState = (fn) => { state = fn(state); };
+    const inputBound = bindControllerProps({ value: '' }, state, setState, 'InputText');
+    assert.strictEqual(typeof inputBound.onValueChange, 'function');
+    assert.strictEqual(typeof inputBound.onChange, 'function');
+    for (const foreign of [
+      'onSelect', 'onHourSelect', 'onMinuteSelect', 'onSecondSelect', 'onPeriodSelect',
+      'onMonthStep', 'onMonthChange', 'onYearChange', 'onRangeSelect', 'onHoverDate',
+      'onGridSelect', 'onViewModeChange', 'onInputChange', 'onSort', 'onPageChange',
+    ]) {
+      assert.strictEqual(inputBound[foreign], undefined, `InputText must not receive ${foreign}`);
+    }
+
+    // onSelect on DatePicker/unscoped must ignore React SyntheticEvent objects
+    let forwardedEvent = null;
+    const unscoped = bindControllerProps(
+      { value: 'initial', onSelect: (ev) => { forwardedEvent = ev; } },
+      state,
+      setState
+    );
+    const syntheticEvent = { target: { value: 'abc' }, nativeEvent: {}, currentTarget: {} };
+    unscoped.onSelect(syntheticEvent);
+    assert.strictEqual(forwardedEvent, syntheticEvent);
+    assert.strictEqual(state.value, 'initial');
   });
 
   it('adaptSvelteOutput and adaptVue3Output preserve whole-object props and useDefaultProps for get*State(props)', async () => {
@@ -475,5 +503,92 @@ export default function FAB(props: FABProps) {
     assert.ok(fabRes.artifacts.find((a) => a.target === 'svelte').code.includes('<svelte:component this={icon} class="h-4 w-4 shrink-0" />'));
     assert.ok(fabRes.artifacts.find((a) => a.target === 'vue2').code.includes('<component :is="icon" v-if="icon" class="h-4 w-4 shrink-0" /><slot v-else name="icon" />'));
     assert.ok(fabRes.artifacts.find((a) => a.target === 'angular').code.includes('*ngComponentOutlet="icon"'));
+  });
+
+  it('adaptVue2Output rewrites unmounted() lifecycle hook to beforeDestroy() without touching methods', async () => {
+    const res = await compileMitosis({
+      componentName: 'TimerBox',
+      source: `import { onMount, onUnMount } from '@builder.io/mitosis';
+
+export default function TimerBox() {
+  onMount(() => {
+    console.log('mounted');
+  });
+  onUnMount(() => {
+    console.log('cleanup');
+  });
+  return <div>Timer</div>;
+}`,
+      targets: ['vue2'],
+      checks: { lint: false },
+    });
+    assert.strictEqual(res.success, true, JSON.stringify(res.errors));
+    const vue2Code = res.artifacts.find((a) => a.target === 'vue2').code;
+    assert.match(vue2Code, /\bbeforeDestroy\(\)\s*\{/);
+    assert.doesNotMatch(vue2Code, /\bunmounted\(\)\s*\{/);
+
+    const direct = adaptVue2Output(
+      `<template><div></div></template>\n<script>\nexport default {\n  name: "sample",\n  unmounted() {\n    this.unmounted();\n  },\n  methods: {\n    unmounted() {},\n  },\n};\n</script>`
+    );
+    assert.match(direct, /\n  beforeDestroy\(\) \{/);
+    assert.match(direct, /this\.unmounted\(\);/);
+    assert.match(direct, /methods:\s*\{\s*unmounted\(\) \{\}/);
+  });
+
+  it('adaptVue2Output strips async from multiline and inline @input/@<event> handlers so Vue 2 compiles cleanly', async () => {
+    const out = adaptVue2Output(
+      `<template>\n  <div>\n    <input\n      @input="\n        async (event) =>\n          handleTextInput(event, disabled, onValueChange, onChange)\n      "\n      @change="async (event) => onChange(event)"\n      v-on:blur="async event => onBlur(event)"\n    />\n  </div>\n</template>`
+    );
+    assert.doesNotMatch(out, /@input="[\s\S]*?async\s+/);
+    assert.doesNotMatch(out, /@change="async\s+/);
+    assert.doesNotMatch(out, /v-on:blur="async\s+/);
+    assert.match(out, /@input="\s*\(event\) =>/);
+
+    const { compileTemplate } = await import('vue2/compiler-sfc');
+    const template = out.slice('<template>'.length, out.lastIndexOf('</template>'));
+    const compiled = compileTemplate({ source: template, filename: 'InputText.vue', isProduction: true });
+    assert.deepStrictEqual(compiled.errors, []);
+    assert.doesNotMatch(compiled.code, /functionasync/);
+    assert.match(compiled.code, /on:\{"input":\(event\) =>/);
+  });
+
+  it('adaptVue2Output prefixes component name with kd- without touching props.name defaults or triggering Vue 2 reserved-tag warnings', async () => {
+    const cases = [
+      ['Button', '<button type="button">{props.children}</button>', 'kd-button'],
+      ['Table', '<table><tbody><tr><td>Cell</td></tr></tbody></table>', 'kd-table'],
+      ['Slider', '<input type="range" />', 'kd-slider'],
+      ['Checkbox', '<input type="checkbox" name={props.name} />', 'kd-checkbox'],
+    ];
+    const Vue2 = (await import('vue2')).default;
+    const warnings = [];
+    const prevWarn = Vue2.config.warnHandler;
+    Vue2.config.warnHandler = (msg) => warnings.push(msg);
+
+    try {
+      for (const [componentName, jsx, expectedName] of cases) {
+        const source = `import { useDefaultProps } from '@builder.io/mitosis';
+export interface ${componentName}Props { name?: string; children?: any; }
+export default function ${componentName}(props: ${componentName}Props) {
+  useDefaultProps({ name: '${componentName.toLowerCase()}' });
+  return ${jsx};
+}`;
+        const res = await compileMitosis({
+          componentName,
+          source,
+          targets: ['vue2'],
+          checks: { lint: false },
+        });
+        assert.strictEqual(res.success, true, JSON.stringify(res.errors));
+        const code = res.artifacts.find((a) => a.target === 'vue2').code;
+        assert.match(code, new RegExp(`export default \\{\\s*name: "${expectedName}",`));
+        if (componentName === 'Checkbox') {
+          assert.ok(code.includes('name: { default: "checkbox" }'), 'props.name default must stay unprefixed');
+        }
+        Vue2.extend({ name: expectedName, template: '<div></div>' });
+      }
+      assert.deepStrictEqual(warnings, [], `Unexpected Vue 2 warnings: ${warnings.join('; ')}`);
+    } finally {
+      Vue2.config.warnHandler = prevWarn;
+    }
   });
 });

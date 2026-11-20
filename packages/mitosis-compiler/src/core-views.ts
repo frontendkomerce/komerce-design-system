@@ -155,6 +155,8 @@ export interface DatePickerStateInput {
   hoverYear?: number;
   hoverMonth?: number;
   hoverValue?: number;
+  minYear?: number;
+  maxYear?: number;
   yearGridTitle?: string;
   inputText?: string;
   displayValue?: string | ((date: DatePickerFormatArg) => string);
@@ -381,11 +383,42 @@ export function getDatePickerState(props: DatePickerStateInput) {
     viewMode === 'years'
       ? (props.yearGridTitle && props.yearGridTitle.trim() !== '' ? props.yearGridTitle : 'Select Year')
       : `${MONTH_NAMES[cal.month - 1]} ${cal.year}`;
+  const effMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
+  const effMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
   const yearGridBase = mode === 'year' && (!props.year || props.year === 2025) ? 2026 : cal.year;
+  const rawYearEntries = getYearGridEntries(selectedYearForGrid, yearGridBase);
   const gridEntries =
     viewMode === 'years'
-      ? getYearGridEntries(selectedYearForGrid, yearGridBase).map((y) => ({ key: y.key, value: y.year, label: y.label, isSelected: y.isSelected }))
-      : getMonthGridEntries(selM).map((m) => ({ key: m.key, value: m.month, label: m.label, isSelected: m.isSelected }));
+      ? rawYearEntries.map((y) => ({
+          key: y.key,
+          value: y.year,
+          label: y.label,
+          isSelected: y.isSelected,
+          disabled: y.year < effMinYear || (effMaxYear > 0 && y.year > effMaxYear),
+        }))
+      : getMonthGridEntries(selM).map((m) => ({
+          key: m.key,
+          value: m.month,
+          label: m.label,
+          isSelected: m.isSelected,
+          disabled: false,
+        }));
+  const firstGridYear = rawYearEntries[0]?.year ?? 1904;
+  const lastGridYear = rawYearEntries[rawYearEntries.length - 1]?.year ?? 2029;
+  const canStepPrev =
+    viewMode === 'years'
+      ? firstGridYear > effMinYear
+      : viewMode === 'months'
+        ? cal.year > effMinYear
+        : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+  const canStepNext =
+    effMaxYear <= 0
+      ? true
+      : viewMode === 'years'
+        ? lastGridYear < effMaxYear
+        : viewMode === 'months'
+          ? cal.year < effMaxYear
+          : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12);
 
   return {
     mode,
@@ -397,6 +430,8 @@ export function getDatePickerState(props: DatePickerStateInput) {
     isGridMode,
     gridTitle,
     gridEntries,
+    canStepPrev,
+    canStepNext,
     isRangeMode,
     isInputMode,
     isBottomTriggerMode,
@@ -407,7 +442,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
     cells: legacyCells,
     panels,
     monthEntries: getMonthGridEntries(selM),
-    yearEntries: getYearGridEntries(selectedYearForGrid, yearGridBase),
+    yearEntries: rawYearEntries,
     hasValue,
     displayText,
     inputText,
@@ -543,8 +578,8 @@ export function getTimePickerState(props: TimePickerStateInput) {
   }
 
   const periodOptions = [
-    { value: 'AM', label: 'AM', isSelected: hasValue && period === 'AM' },
-    { value: 'PM', label: 'PM', isSelected: hasValue && period === 'PM' },
+    { value: 'AM' as const, label: 'AM', isSelected: hasValue && period === 'AM' },
+    { value: 'PM' as const, label: 'PM', isSelected: hasValue && period === 'PM' },
   ];
 
   return {

@@ -56,7 +56,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   DatePicker: { mode: 'single', editable: false, label: '', placeholder: 'Select a date', hint: '', month: 6, year: 2025, value: 0, endMonth: 7, endYear: 2025, endValue: 9, open: true, showLabel: true, showHint: true },
   TimePicker: { value: '14:30', format: 'HH:mm', use12Hours: false, stepMinute: 15, label: 'Delivery Time', placeholder: 'Select time', hint: '', showLabel: true, showHint: true, open: true },
   Progressbar: { value: 72, label: 'Syncing assets', showLabel: true },
-  Spinner: { size: '24', ariaLabel: 'Loading...' },
+  Spinner: { size: '24', variant: 'primary', track: false, strokeWidth: 2, ariaLabel: 'Loading...' },
   Card: { children: 'General purpose card container composable with CardHeader, Stat, Divider, and Chart.' },
   Stat: { label: 'Total Revenue', value: 'Rp 148.500.000', size: 'md', muted: false, reversed: false },
   Divider: { orientation: 'horizontal' },

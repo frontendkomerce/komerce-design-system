@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { fixVue3ComputedRefs } from './vue3-computed.js';
+import { appendNamedImport, wireVue3ClickOutside } from './click-outside.js';
 
 export function extractDefaultPropsFromSource(source?: string): Map<string, string> {
   const defaults = new Map<string, string>();
@@ -27,36 +28,6 @@ export function extractDefaultPropsFromSource(source?: string): Map<string, stri
   return defaults;
 }
 
-function appendVueImport(code: string, symbols: string[]): string {
-  const vueImportRe = /import\s*\{([^}]+)\}\s*from\s*["']vue["']\s*;/;
-  if (vueImportRe.test(code)) {
-    return code.replace(vueImportRe, (_full, existing: string) => {
-      const current = existing.split(',').map((s) => s.trim()).filter(Boolean);
-      for (const sym of symbols) {
-        if (!current.includes(sym)) current.push(sym);
-      }
-      return `import { ${current.join(', ')} } from "vue";`;
-    });
-  }
-  return code.replace(
-    /(<script\s+setup[^>]*>\s*\n)/,
-    `$1import { ${symbols.join(', ')} } from "vue";\n`
-  );
-}
-
-function appendVueUtilsImport(code: string, symbols: string[]): string {
-  return code.replace(
-    /import\s*\{([^}]+)\}\s*from\s*["']\.\/utils["']\s*;/,
-    (_full, existing: string) => {
-      const current = existing.split(',').map((s) => s.trim()).filter(Boolean);
-      for (const sym of symbols) {
-        if (!current.includes(sym)) current.push(sym);
-      }
-      return `import { ${current.join(', ')} } from "./utils";`;
-    }
-  );
-}
-
 function injectVue3UseId(code: string): string {
   const staticIdRe = /^(\s*id\s*:\s*)(["'][^"']+["'])(\s*,?\s*)$/m;
   const withDefaultsRe = /(withDefaults\(\s*defineProps<[\s\S]*?>\(\)\s*,\s*\{[\s\S]*?\}\s*\)\s*;?)/m;
@@ -68,7 +39,7 @@ function injectVue3UseId(code: string): string {
     wdMatch[1]!,
     `${updatedWd}\nconst __autoId = useId();\nconst __resolvedId = computed(() => (props.id && String(props.id).trim() !== '' ? props.id : __autoId));`
   );
-  out = appendVueImport(out, ['useId', 'computed']);
+  out = appendNamedImport(out, 'vue', ['useId', 'computed'], /(<script\s+setup[^>]*>\s*\n)/);
 
   const scriptIdx = out.indexOf('<script');
   if (scriptIdx === -1) return out;
@@ -83,8 +54,8 @@ function injectVue3UseId(code: string): string {
 
 function wireVue3AlertDialog(code: string): string {
   if (!/\bexport\s+interface\s+AlertDialogProps\b/.test(code)) return code;
-  let out = appendVueImport(code, ['ref', 'watch', 'onBeforeUnmount']);
-  out = appendVueUtilsImport(out, ['createFocusTrap']);
+  let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
+  out = appendNamedImport(out, './utils', ['createFocusTrap']);
 
   const hookBlock = `const __dialogRef = ref<HTMLElement | null>(null);
 let __cleanupFocusTrap: (() => void) | null = null;
@@ -121,46 +92,6 @@ onBeforeUnmount(() => {
   return out;
 }
 
-function wireVue3InputDropdown(code: string): string {
-  if (!/\bexport\s+interface\s+InputDropdownProps\b/.test(code)) return code;
-  let out = appendVueImport(code, ['ref', 'watch', 'onBeforeUnmount']);
-  out = appendVueUtilsImport(out, ['registerClickOutside', 'handleDropdownKeyDown']);
-
-  const hookBlock = `const __rootRef = ref<HTMLElement | null>(null);
-let __cleanupClickOutside: (() => void) | null = null;
-watch(
-  [() => props.open, __rootRef],
-  ([isOpen, el]) => {
-    if (__cleanupClickOutside) {
-      __cleanupClickOutside();
-      __cleanupClickOutside = null;
-    }
-    if (isOpen && el) {
-      __cleanupClickOutside = registerClickOutside(el, () => {
-        props.onOpenChange?.(false);
-      });
-    }
-  },
-  { flush: 'post' }
-);
-onBeforeUnmount(() => {
-  if (__cleanupClickOutside) {
-    __cleanupClickOutside();
-    __cleanupClickOutside = null;
-  }
-});
-const __onDropdownKeyDown = (event: KeyboardEvent) => {
-  handleDropdownKeyDown(event, __rootRef.value, Boolean(props.open), props.onOpenChange);
-};
-`;
-  out = out.replace(/(<\/script>)/, `${hookBlock}$1`);
-  out = out.replace(
-    /(<template>\s*\n\s*<div\b)/,
-    '$1 ref="__rootRef" @keydown="__onDropdownKeyDown"'
-  );
-  return out;
-}
-
 /**
  * Vue 3 Target Framework Adapter (`adapter-vue3.ts`)
  * 1. Fixes chained computed ref unwrapping and useSlots() via `fixVue3ComputedRefs`.
@@ -168,7 +99,7 @@ const __onDropdownKeyDown = (event: KeyboardEvent) => {
  * 3. Wraps array and object literal defaults inside `withDefaults(defineProps<...>(), { ... })`
  *    into factory functions `() => [...]` / `() => ({...})` as required by Vue 3 + TypeScript.
  * 4. Injects `useId()` fallback for omitted/empty `props.id`.
- * 5. Wires `AlertDialog` (Teleport + `createFocusTrap`) and `InputDropdown` (`registerClickOutside` + keyboard nav).
+ * 5. Wires `AlertDialog` (Teleport + `createFocusTrap`) and click-outside dismissal (`InputDropdown`, `DatePicker`, `TimePicker`).
  */
 export function adaptVue3Output(rawCode: string, source?: string): string {
   const fixedComputed = fixVue3ComputedRefs(rawCode);
@@ -231,7 +162,7 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
 
   code = injectVue3UseId(code);
   code = wireVue3AlertDialog(code);
-  code = wireVue3InputDropdown(code);
+  code = wireVue3ClickOutside(code);
 
   return code;
 }

@@ -51,6 +51,51 @@ export function computeNiceTicks(maxValue: number, count = 5): { max: number; ti
   return { max: niceMax, ticks };
 }
 
+export interface ChartYScalePoint {
+  value?: number;
+  values?: number[];
+}
+
+export function resolveChartYScale(
+  data?: ReadonlyArray<ChartYScalePoint>,
+  yTicks?: ReadonlyArray<number>,
+  maxValue?: number,
+  mutedSeries?: ReadonlyArray<number>,
+  zoomRange?: readonly [number, number],
+  tickCount = 5
+): { yTicks: number[]; maxScale: number } {
+  const explicitMax = typeof maxValue === 'number' && Number.isFinite(maxValue) && maxValue > 0 ? maxValue : 0;
+  if (Array.isArray(yTicks)) {
+    const firstTick = yTicks.length > 0 && typeof yTicks[0] === 'number' && Number.isFinite(yTicks[0]) && yTicks[0] > 0 ? yTicks[0] : 0;
+    return {
+      yTicks: [...yTicks],
+      maxScale: explicitMax || firstTick,
+    };
+  }
+  const rows = data || [];
+  const count = rows.length;
+  const mutedSet = new Set(mutedSeries || []);
+  const [winStart, winEnd] = count > 1 && zoomRange && zoomRange.length >= 2
+    ? clampZoomRange(zoomRange, count, 1)
+    : [0, count];
+  let max = 0;
+  for (let i = winStart; i < winEnd; i++) {
+    const r = rows[i];
+    if (!r) continue;
+    const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    for (let sIdx = 0; sIdx < vals.length; sIdx++) {
+      if (mutedSet.has(sIdx)) continue;
+      const v = vals[sIdx] ?? 0;
+      if (Number.isFinite(v) && v > max) max = v;
+    }
+  }
+  const nice = computeNiceTicks(max, tickCount);
+  return {
+    yTicks: nice.ticks,
+    maxScale: explicitMax || nice.max,
+  };
+}
+
 export type ChartZoomRange = [number, number];
 
 export function clampZoomRange(
@@ -176,4 +221,135 @@ export function getSvgTooltipAnchor(
     left: `${xPct}%`,
     top: offsetPx ? `calc(${yPct}% - ${offsetPx}px)` : `${yPct}%`,
   };
+}
+
+export function shouldShowDataLabel(value: number, hideZero?: boolean): boolean {
+  return !(hideZero && value === 0);
+}
+
+export function getSeriesName(
+  seriesNames: ReadonlyArray<string> | undefined,
+  index: number,
+  fallbackPrefix = 'Series'
+): string {
+  return seriesNames?.[index] || `${fallbackPrefix} ${index + 1}`;
+}
+
+export function isChartZoomed(
+  range: readonly [number, number] | undefined,
+  totalCount: number
+): boolean {
+  const total = Math.max(0, Math.floor(totalCount || 0));
+  if (!range || range.length < 2 || total <= 2) return false;
+  const [start, end] = clampZoomRange(range, total, 1);
+  return start > 0 || end < total;
+}
+
+interface ChartBrushElement {
+  _brushActive?: boolean;
+  _brushStartRatio?: number;
+  _brushCurRatio?: number;
+  setAttribute?: (name: string, value: string) => void;
+  removeAttribute?: (name: string) => void;
+  getBoundingClientRect?: () => { left: number; width: number };
+  querySelector?: (selector: string) => { style?: Record<string, string> } | null;
+}
+
+function getBrushEventRatio(event: unknown, el: ChartBrushElement): number | null {
+  const ev = event as { clientX?: number; touches?: ArrayLike<{ clientX?: number }> };
+  const clientX = typeof ev?.clientX === 'number' ? ev.clientX : ev?.touches?.[0]?.clientX;
+  const rect = el?.getBoundingClientRect?.();
+  if (typeof clientX !== 'number' || !rect || rect.width <= 0) return null;
+  return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+}
+
+export function handleChartBrushStart(event: unknown, enabled?: boolean): void {
+  if (!enabled) return;
+  const ev = event as { button?: number; currentTarget?: ChartBrushElement };
+  if (typeof ev?.button === 'number' && ev.button !== 0) return;
+  const el = ev?.currentTarget;
+  if (!el) return;
+  const ratio = getBrushEventRatio(event, el);
+  if (ratio === null) return;
+  el._brushActive = true;
+  el._brushStartRatio = ratio;
+  el._brushCurRatio = ratio;
+  const box = el.querySelector?.('[data-chart-brush]');
+  if (box?.style) {
+    box.style.left = `${(ratio * 100).toFixed(2)}%`;
+    box.style.width = '0%';
+    box.style.opacity = '0';
+  }
+}
+
+export function handleChartBrushMove(event: unknown, enabled?: boolean): void {
+  if (!enabled) return;
+  const ev = event as { buttons?: number; currentTarget?: ChartBrushElement };
+  const el = ev?.currentTarget;
+  if (!el?._brushActive) return;
+  if (typeof ev.buttons === 'number' && (ev.buttons & 1) === 0) {
+    handleChartBrushCancel(event);
+    return;
+  }
+  const ratio = getBrushEventRatio(event, el);
+  if (ratio === null) return;
+  el._brushCurRatio = ratio;
+  const start = el._brushStartRatio ?? ratio;
+  const leftPct = Math.min(start, ratio) * 100;
+  const widthPct = Math.abs(ratio - start) * 100;
+  if (widthPct >= 1.5) {
+    el.setAttribute?.('data-brushing', 'true');
+  }
+  const box = el.querySelector?.('[data-chart-brush]');
+  if (box?.style) {
+    box.style.left = `${leftPct.toFixed(2)}%`;
+    box.style.width = `${widthPct.toFixed(2)}%`;
+    box.style.opacity = widthPct >= 1.5 ? '0.28' : '0';
+  }
+}
+
+export function handleChartBrushCancel(event: unknown): void {
+  const ev = event as { currentTarget?: ChartBrushElement };
+  const el = ev?.currentTarget;
+  if (!el) return;
+  el._brushActive = false;
+  el.removeAttribute?.('data-brushing');
+  const box = el.querySelector?.('[data-chart-brush]');
+  if (box?.style) {
+    box.style.width = '0%';
+    box.style.opacity = '0';
+  }
+}
+
+export function handleChartBrushEnd(
+  event: unknown,
+  enabled?: boolean,
+  totalCount = 0,
+  currentRange?: readonly [number, number],
+  onZoomRangeChange?: ((range: ChartZoomRange | undefined) => void) | { emit?: (range: ChartZoomRange | undefined) => void }
+): ChartZoomRange | undefined {
+  if (!enabled) return undefined;
+  const ev = event as { currentTarget?: ChartBrushElement };
+  const el = ev?.currentTarget;
+  if (!el?._brushActive) return undefined;
+  const endRatio = getBrushEventRatio(event, el) ?? el._brushCurRatio ?? 0;
+  const startRatio = el._brushStartRatio ?? endRatio;
+  handleChartBrushCancel(event);
+  const minR = Math.min(startRatio, endRatio);
+  const maxR = Math.max(startRatio, endRatio);
+  if (maxR - minR < 0.03 || totalCount <= 2) return undefined;
+  const [winStart, winEnd] = clampZoomRange(currentRange, totalCount, 2);
+  const winCount = winEnd - winStart;
+  if (winCount <= 2) return undefined;
+  const idx0 = winStart + getNearestPointIndex(minR, winCount);
+  const idx1 = winStart + getNearestPointIndex(maxR, winCount);
+  const lo = Math.min(idx0, idx1);
+  const hi = Math.max(idx0, idx1);
+  const nextRange = clampZoomRange([lo, Math.max(lo + 2, hi + 1)], totalCount, 2);
+  if (typeof onZoomRangeChange === 'function') {
+    onZoomRangeChange(nextRange);
+  } else if (onZoomRangeChange && typeof onZoomRangeChange.emit === 'function') {
+    onZoomRangeChange.emit(nextRange);
+  }
+  return nextRange;
 }

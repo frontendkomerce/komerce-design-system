@@ -1,0 +1,33 @@
+/* Komerce Design — shared cross-framework chart motion & interaction rules */
+@keyframes kd-chart-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+figure [role="img"] {
+  animation: kd-chart-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+figure [role="img"][data-brushing="true"] .group\/col > div {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+figure [role="img"] svg path {
+  transition: d 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  figure [role="img"] {
+    animation: none !important;
+  }
+  figure [role="img"] svg path {
+    transition: none !important;
+  }
+}

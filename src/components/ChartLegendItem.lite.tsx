@@ -1,7 +1,8 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn, bindControllerProps, resolveSeriesColor } from './utils';
 
 export interface ChartLegendItemProps {
+  color?: string;
   colorClass?: string;
   interactive?: boolean;
   active?: boolean;
@@ -13,6 +14,7 @@ export interface ChartLegendItemProps {
 
 export default function ChartLegendItem(props: ChartLegendItemProps) {
   useDefaultProps({
+    color: '',
     colorClass: 'bg-chart-series-1',
     interactive: false,
     active: true,
@@ -37,8 +39,11 @@ export default function ChartLegendItem(props: ChartLegendItemProps) {
         props.className
       )}
     >
-      <span class={cn('h-2 w-2 shrink-0 rounded-full transition-opacity', props.colorClass, !props.active && 'opacity-40')} />
-      <span class={cn('text-xs font-normal text-foreground-muted', !props.active && 'line-through')}>{props.children}</span>
+      <span
+        class={cn('h-3 w-3 shrink-0 rounded-full transition-all duration-200', resolveSeriesColor(props.color || props.colorClass, 0).bgClass, !props.active && 'scale-90 opacity-40')}
+        style={resolveSeriesColor(props.color || props.colorClass, 0).bgStyle ? { backgroundColor: resolveSeriesColor(props.color || props.colorClass, 0).bgStyle } : undefined}
+      />
+      <span class={cn('text-xs font-semibold text-foreground-default transition-colors duration-200', !props.active && 'font-normal text-foreground-muted')}>{props.children}</span>
     </div>
   );
 }

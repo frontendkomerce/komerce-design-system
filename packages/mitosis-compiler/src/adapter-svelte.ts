@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
+import { wireSvelteClickOutside } from './click-outside.js';
 
 function extractTypeOnlyImportNames(source?: string): Set<string> {
   const names = new Set<string>();
@@ -132,9 +133,9 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
     }
   }
 
-  if (localVars.size === 0) return code;
+  if (localVars.size === 0) return wireSvelteClickOutside(code);
 
-  return code.replace(
+  const rewritten = code.replace(
     /^(\s*\$:\s*[a-zA-Z_$][a-zA-Z0-9_$]*\s*=\s*)(\(\)\s*=>\s*\{[\s\S]*?\n\s*\});/gm,
     (full, lhs: string, fnBody: string) => {
       const used: string[] = [];
@@ -147,4 +148,5 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
       return `${lhs}(${used.join(', ')}, ${fnBody});`;
     }
   );
+  return wireSvelteClickOutside(rewritten);
 }

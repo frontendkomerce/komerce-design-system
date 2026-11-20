@@ -2,11 +2,16 @@
   "name": "@komerce-design/vue3",
   "version": "0.1.0",
   "description": "Komerce Design System — Vue 3 components",
+  "license": "MIT",
   "type": "module",
-  "main": "./dist/index.ts",
-  "types": "./dist/index.ts",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
     "./*": "./dist/*"
   },
   "files": [
@@ -18,5 +23,10 @@
   },
   "peerDependencies": {
     "vue": "^3.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dwlhm/komerce-design.git",
+    "directory": "library/vue3"
   }
 }

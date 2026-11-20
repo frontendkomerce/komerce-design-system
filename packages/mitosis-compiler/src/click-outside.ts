@@ -1,0 +1,160 @@
+export interface ClickOutsideSpec {
+  componentName: 'InputDropdown' | 'DatePicker' | 'TimePicker';
+  hasStateDisabled: boolean;
+  hasDropdownKeyDown: boolean;
+}
+
+export const CLICK_OUTSIDE_SPECS: readonly ClickOutsideSpec[] = [
+  { componentName: 'InputDropdown', hasStateDisabled: true, hasDropdownKeyDown: true },
+  { componentName: 'DatePicker', hasStateDisabled: false, hasDropdownKeyDown: false },
+  { componentName: 'TimePicker', hasStateDisabled: false, hasDropdownKeyDown: false },
+];
+
+export function findObjectLiteralRange(
+  code: string,
+  prefixRegex: RegExp
+): { start: number; bodyStart: number; bodyEnd: number } | null {
+  const match = code.match(prefixRegex);
+  if (!match || match.index === undefined) return null;
+  const bodyStart = match.index + match[0].length;
+  let depth = 1;
+  let i = bodyStart;
+  while (i < code.length && depth > 0) {
+    if (code[i] === '{') depth++;
+    else if (code[i] === '}') depth--;
+    if (depth === 0) break;
+    i++;
+  }
+  return depth === 0 ? { start: match.index, bodyStart, bodyEnd: i } : null;
+}
+
+export function appendNamedImport(
+  code: string,
+  modulePath: string,
+  symbols: string[],
+  insertAfterRe?: RegExp
+): string {
+  const escaped = modulePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const importRe = new RegExp(`import\\s*\\{([^}]+)\\}\\s*from\\s*["']${escaped}["']\\s*;?`);
+  if (importRe.test(code)) {
+    return code.replace(importRe, (_full, existing: string) => {
+      const current = existing.split(',').map((s) => s.trim()).filter(Boolean);
+      for (const sym of symbols) {
+        if (!current.includes(sym)) current.push(sym);
+      }
+      return `import { ${current.join(', ')} } from "${modulePath}";`;
+    });
+  }
+  return insertAfterRe
+    ? code.replace(insertAfterRe, `$1import { ${symbols.join(', ')} } from "${modulePath}";\n`)
+    : code;
+}
+
+export function findClickOutsideSpec(code: string, mode: 'function' | 'interface'): ClickOutsideSpec | undefined {
+  const names = CLICK_OUTSIDE_SPECS.map((s) => s.componentName).join('|');
+  const re =
+    mode === 'function'
+      ? new RegExp(`\\bfunction\\s+(${names})\\b`)
+      : new RegExp(`\\bexport\\s+interface\\s+(${names})Props\\b`);
+  const match = code.match(re);
+  return match ? CLICK_OUTSIDE_SPECS.find((s) => s.componentName === match[1]) : undefined;
+}
+
+export function wireReactClickOutside(code: string): string {
+  const spec = findClickOutsideSpec(code, 'function');
+  if (!spec) return code;
+  const utilsSymbols = spec.hasDropdownKeyDown
+    ? ['registerClickOutside', 'handleDropdownKeyDown']
+    : ['registerClickOutside'];
+  let out = appendNamedImport(code, './utils', utilsSymbols);
+  const disabledGuard = spec.hasStateDisabled
+    ? 'props.disabled || props.state === "disabled"'
+    : 'props.disabled';
+  const deps = spec.hasStateDisabled ? 'props.open, props.disabled, props.state' : 'props.open, props.disabled';
+  out = out.replace(
+    /(\n\s*return\s*\()/,
+    `\n  const __rootRef = React.useRef<HTMLDivElement>(null);\n  const __onOpenChangeRef = React.useRef(props.onOpenChange);\n  __onOpenChangeRef.current = props.onOpenChange;\n  React.useEffect(() => {\n    if (!props.open || ${disabledGuard} || !__rootRef.current) return;\n    return registerClickOutside(__rootRef.current, () => {\n      __onOpenChangeRef.current?.(false);\n    });\n  }, [${deps}]);$1`
+  );
+  const keyDownAttr = spec.hasDropdownKeyDown
+    ? ' onKeyDown={(event) => handleDropdownKeyDown(event as any, __rootRef.current, Boolean(props.open), props.onOpenChange)}'
+    : '';
+  return out.replace(/(\n\s*return\s*\(\s*<div\b)/, `$1 ref={__rootRef}${keyDownAttr}`);
+}
+
+export function wireVue3ClickOutside(code: string): string {
+  const spec = findClickOutsideSpec(code, 'interface');
+  if (!spec) return code;
+  let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
+  const utilsSymbols = spec.hasDropdownKeyDown
+    ? ['registerClickOutside', 'handleDropdownKeyDown']
+    : ['registerClickOutside'];
+  out = appendNamedImport(out, './utils', utilsSymbols);
+  const activeExpr = spec.hasStateDisabled
+    ? 'Boolean(props.open && !props.disabled && props.state !== "disabled")'
+    : 'Boolean(props.open && !props.disabled)';
+  const keyDownBlock = spec.hasDropdownKeyDown
+    ? `\nconst __onDropdownKeyDown = (event: KeyboardEvent) => {\n  handleDropdownKeyDown(event, __rootRef.value, Boolean(props.open), props.onOpenChange);\n};`
+    : '';
+  const hookBlock = `const __rootRef = ref<HTMLElement | null>(null);
+let __cleanupClickOutside: (() => void) | null = null;
+const __teardownClickOutside = () => {
+  if (__cleanupClickOutside) {
+    __cleanupClickOutside();
+    __cleanupClickOutside = null;
+  }
+};
+watch(
+  [() => ${activeExpr}, __rootRef],
+  ([isOpen, el]) => {
+    __teardownClickOutside();
+    if (isOpen && el) {
+      __cleanupClickOutside = registerClickOutside(el, () => {
+        props.onOpenChange?.(false);
+      });
+    }
+  },
+  { flush: 'post' }
+);
+onBeforeUnmount(__teardownClickOutside);${keyDownBlock}
+`;
+  out = out.replace(/(<\/script>)/, `${hookBlock}$1`);
+  const keyDownAttr = spec.hasDropdownKeyDown ? ' @keydown="__onDropdownKeyDown"' : '';
+  return out.replace(/(<template>\s*<div\b)/, `$1 ref="__rootRef"${keyDownAttr}`);
+}
+
+export function wireSvelteClickOutside(code: string): string {
+  const spec = findClickOutsideSpec(code, 'interface');
+  if (!spec) return code;
+  const instScriptRe = /(<script(?![^>]*context=["']module["'])[^>]*>)([\s\S]*?)(<\/script>)/;
+  const match = code.match(instScriptRe);
+  if (!match) return code;
+  let scriptBody = appendNamedImport(match[2]!, 'svelte', ['onDestroy'], /^(\s*)/);
+  scriptBody = appendNamedImport(scriptBody, './utils', ['registerClickOutside']);
+  const activeExpr = spec.hasStateDisabled
+    ? 'Boolean(open && !disabled && state !== "disabled")'
+    : 'Boolean(open && !disabled)';
+  const hookBlock = `
+  let __rootRef: HTMLElement | null = null;
+  let __cleanupClickOutside: (() => void) | null = null;
+  function __teardownClickOutside() {
+    if (__cleanupClickOutside) {
+      __cleanupClickOutside();
+      __cleanupClickOutside = null;
+    }
+  }
+  function __syncClickOutside(isOpen: boolean, el: HTMLElement | null) {
+    __teardownClickOutside();
+    if (isOpen && el) {
+      __cleanupClickOutside = registerClickOutside(el, () => {
+        onOpenChange?.(false);
+      });
+    }
+  }
+  $: __syncClickOutside(${activeExpr}, __rootRef);
+  onDestroy(__teardownClickOutside);
+`;
+  const updatedScript = `${match[1]}${scriptBody.trimEnd()}\n${hookBlock}${match[3]}`;
+  const afterIdx = match.index! + match[0].length;
+  const templatePart = code.slice(afterIdx).replace(/<div\b/, '<div bind:this={__rootRef}');
+  return code.slice(0, match.index) + updatedScript + templatePart;
+}

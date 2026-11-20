@@ -148,6 +148,48 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
     assert.ok(vue3Code.includes('handleDropdownKeyDown(event, __rootRef.value'));
     assert.ok(vue3Code.includes('ref="__rootRef" @keydown="__onDropdownKeyDown"'));
   });
+
+  it('wires click-outside lifecycle across all 5 targets for InputDropdown, DatePicker, and TimePicker', async () => {
+    const sources = Object.fromEntries(
+      ['InputDropdown', 'DatePicker', 'TimePicker'].map((n) => [n, readComp(n)])
+    );
+    for (const name of ['InputDropdown', 'DatePicker', 'TimePicker']) {
+      const res = await compileMitosis({
+        componentName: name,
+        source: sources[name],
+        siblingSources: sources,
+        targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+        checks: { lint: true, types: true, targets: true },
+        normalize: true,
+      });
+      assert.strictEqual(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
+
+      const reactCode = res.artifacts.find((a) => a.target === 'react').code;
+      assert.ok(reactCode.includes('registerClickOutside(__rootRef.current'), `${name} React missing registerClickOutside`);
+      assert.ok(reactCode.includes('ref={__rootRef}'), `${name} React missing ref={__rootRef}`);
+      assert.ok(reactCode.includes('__onOpenChangeRef.current?.(false)'), `${name} React missing onOpenChange(false)`);
+
+      const vue3Code = res.artifacts.find((a) => a.target === 'vue3').code;
+      assert.ok(vue3Code.includes('registerClickOutside(el'), `${name} Vue 3 missing registerClickOutside`);
+      assert.ok(vue3Code.includes('onBeforeUnmount(__teardownClickOutside)'), `${name} Vue 3 missing onBeforeUnmount`);
+      assert.ok(vue3Code.includes('ref="__rootRef"'), `${name} Vue 3 missing ref="__rootRef"`);
+
+      const vue2Code = res.artifacts.find((a) => a.target === 'vue2').code;
+      assert.ok(vue2Code.includes('registerClickOutside(el'), `${name} Vue 2 missing registerClickOutside`);
+      assert.ok(vue2Code.includes('beforeDestroy()'), `${name} Vue 2 missing beforeDestroy`);
+      assert.ok(vue2Code.includes('ref="__rootRef"'), `${name} Vue 2 missing ref="__rootRef"`);
+
+      const svelteCode = res.artifacts.find((a) => a.target === 'svelte').code;
+      assert.ok(svelteCode.includes('registerClickOutside(el'), `${name} Svelte missing registerClickOutside`);
+      assert.ok(svelteCode.includes('onDestroy(__teardownClickOutside)'), `${name} Svelte missing onDestroy`);
+      assert.ok(svelteCode.includes('bind:this={__rootRef}'), `${name} Svelte missing bind:this={__rootRef}`);
+
+      const angularCode = res.artifacts.find((a) => a.target === 'angular').code;
+      assert.ok(angularCode.includes('implements AfterViewInit, OnChanges, OnDestroy'), `${name} Angular missing lifecycle interfaces`);
+      assert.ok(angularCode.includes('registerClickOutside(this.__elRef.nativeElement'), `${name} Angular missing registerClickOutside`);
+      assert.ok(angularCode.includes('this.onOpenChange.emit(false)'), `${name} Angular missing onOpenChange.emit(false)`);
+    }
+  });
 });
 
 describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDropdownKeyDown)', () => {
@@ -218,6 +260,228 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       cleanup();
       fireMouseDown(outsideNode);
       assert.strictEqual(count, 1);
+    } finally {
+      globalThis.document = prevDoc;
+    }
+  });
+
+  it('registerClickOutside is SSR-safe and prefers element.ownerDocument (iframe support)', () => {
+    const prevDoc = globalThis.document;
+    globalThis.document = undefined;
+    try {
+      const cleanupNoDoc = registerClickOutside(createMockElement(), () => {});
+      assert.doesNotThrow(() => cleanupNoDoc());
+      const cleanupNullEl = registerClickOutside(null, () => {});
+      assert.doesNotThrow(() => cleanupNullEl());
+
+      const iframeListeners = new Map();
+      const iframeDoc = {
+        addEventListener(type, fn) {
+          if (!iframeListeners.has(type)) iframeListeners.set(type, new Set());
+          iframeListeners.get(type).add(fn);
+        },
+        removeEventListener(type, fn) {
+          iframeListeners.get(type)?.delete(fn);
+        },
+      };
+      const root = createMockElement();
+      root.ownerDocument = iframeDoc;
+      const outside = createMockElement();
+      let closed = 0;
+      const cleanup = registerClickOutside(root, () => { closed++; });
+      assert.strictEqual(iframeListeners.get('mousedown').size, 1);
+      for (const fn of iframeListeners.get('mousedown')) fn({ target: outside });
+      assert.strictEqual(closed, 1);
+      cleanup();
+      assert.strictEqual(iframeListeners.get('mousedown').size, 0);
+    } finally {
+      globalThis.document = prevDoc;
+    }
+  });
+
+  it('Vue 2 DatePicker click-outside registers only while open and cleans up on close, disable, and beforeDestroy', async () => {
+    const ts = (await import('typescript')).default;
+    const res = await compileMitosis({
+      componentName: 'DatePicker',
+      source: readComp('DatePicker'),
+      targets: ['vue2'],
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true);
+    const sfc = res.artifacts[0].code;
+    const scriptBody = sfc.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]
+      .replace(/import\s+[\s\S]*?from\s+["']\.\/utils["'];/, '');
+    const js = ts.transpileModule(scriptBody, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+    const exportsObj = {};
+    new Function('exports', 'cn', 'cva', 'getDatePickerState', 'ICON_PATHS', 'bindControllerProps', 'registerClickOutside', js)(
+      exportsObj, () => '', () => '', () => ({}), {}, () => ({}), registerClickOutside
+    );
+    const options = exportsObj.default;
+
+    const prevDoc = globalThis.document;
+    const docListeners = new Map();
+    globalThis.document = {
+      addEventListener(type, fn) {
+        if (!docListeners.has(type)) docListeners.set(type, new Set());
+        docListeners.get(type).add(fn);
+      },
+      removeEventListener(type, fn) {
+        docListeners.get(type)?.delete(fn);
+      },
+    };
+    try {
+      const rootEl = createMockElement();
+      const insideEl = createMockElement();
+      const outsideEl = createMockElement();
+      rootEl.children.push(insideEl);
+      const events = [];
+      const ctx = {
+        open: false,
+        disabled: false,
+        onOpenChange: (v) => events.push(v),
+        $refs: { __rootRef: rootEl },
+        ...options.methods,
+      };
+
+      options.mounted.call(ctx);
+      assert.strictEqual(docListeners.get('mousedown')?.size ?? 0, 0, 'closed mount must not register');
+
+      ctx.open = true;
+      options.watch.open.call(ctx);
+      assert.strictEqual(docListeners.get('mousedown').size, 1, 'opening must register once');
+
+      for (const fn of docListeners.get('mousedown')) fn({ target: insideEl });
+      assert.deepStrictEqual(events, [], 'inside click must not dismiss');
+
+      for (const fn of docListeners.get('mousedown')) fn({ target: outsideEl });
+      assert.deepStrictEqual(events, [false], 'outside click must emit onOpenChange(false)');
+
+      ctx.open = false;
+      options.watch.open.call(ctx);
+      assert.strictEqual(docListeners.get('mousedown').size, 0, 'closing must unregister');
+
+      ctx.open = true;
+      options.watch.open.call(ctx);
+      assert.strictEqual(docListeners.get('mousedown').size, 1);
+      ctx.disabled = true;
+      options.watch.disabled.call(ctx);
+      assert.strictEqual(docListeners.get('mousedown').size, 0, 'disabling while open must unregister');
+
+      ctx.disabled = false;
+      options.watch.open.call(ctx);
+      assert.strictEqual(docListeners.get('mousedown').size, 1);
+      options.beforeDestroy.call(ctx);
+      assert.strictEqual(docListeners.get('mousedown').size, 0, 'beforeDestroy while open must unregister');
+    } finally {
+      globalThis.document = prevDoc;
+    }
+  });
+
+  it('Angular TimePicker click-outside registers after view init while open and cleans up on close and ngOnDestroy', async () => {
+    const ts = (await import('typescript')).default;
+    const res = await compileMitosis({
+      componentName: 'TimePicker',
+      source: readComp('TimePicker'),
+      targets: ['angular'],
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true);
+    const ngCode = res.artifacts[0].code
+      .replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];\s*/g, '')
+      .replace(/@NgModule\([\s\S]*$/, '');
+    const js = ts.transpileModule(ngCode, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true },
+    }).outputText;
+
+    class MockEmitter {
+      constructor() { this.emitted = []; }
+      emit(v) { this.emitted.push(v); }
+    }
+    const noopDec = () => () => {};
+    const exportsObj = {};
+    new Function(
+      'exports', 'Component', 'Input', 'Output', 'Optional', 'EventEmitter', 'cn', 'getTimePickerState', 'ICON_PATHS', 'bindControllerProps', 'registerClickOutside',
+      js
+    )(exportsObj, noopDec, noopDec, noopDec, noopDec, MockEmitter, () => '', () => ({}), {}, () => ({}), registerClickOutside);
+    const TimePickerCls = exportsObj.default;
+
+    const prevDoc = globalThis.document;
+    const docListeners = new Map();
+    globalThis.document = {
+      addEventListener(type, fn) {
+        if (!docListeners.has(type)) docListeners.set(type, new Set());
+        docListeners.get(type).add(fn);
+      },
+      removeEventListener(type, fn) {
+        docListeners.get(type)?.delete(fn);
+      },
+    };
+    try {
+      const rootEl = createMockElement();
+      const outsideEl = createMockElement();
+      const inst = new TimePickerCls({ nativeElement: rootEl });
+
+      inst.open = true;
+      inst.ngOnChanges();
+      assert.strictEqual(docListeners.get('mousedown')?.size ?? 0, 0, 'ngOnChanges before view init must not register');
+
+      inst.ngAfterViewInit();
+      assert.strictEqual(docListeners.get('mousedown').size, 1, 'ngAfterViewInit while open must register');
+
+      for (const fn of docListeners.get('mousedown')) fn({ target: outsideEl });
+      assert.deepStrictEqual(inst.onOpenChange.emitted, [false]);
+
+      inst.open = false;
+      inst.ngOnChanges();
+      assert.strictEqual(docListeners.get('mousedown').size, 0, 'closing via ngOnChanges must unregister');
+
+      inst.open = true;
+      inst.ngOnChanges();
+      assert.strictEqual(docListeners.get('mousedown').size, 1);
+      inst.ngOnDestroy();
+      assert.strictEqual(docListeners.get('mousedown').size, 0, 'ngOnDestroy while open must unregister');
+    } finally {
+      globalThis.document = prevDoc;
+    }
+  });
+
+  it('Svelte InputDropdown click-outside compiles cleanly for both SSR and DOM without leaking in SSR', async () => {
+    const svelte = await import('svelte/compiler');
+    const ts = (await import('typescript')).default;
+    const res = await compileMitosis({
+      componentName: 'InputDropdown',
+      source: readComp('InputDropdown'),
+      targets: ['svelte'],
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true);
+    const svelteCode = res.artifacts[0].code;
+    const pre = await svelte.preprocess(svelteCode, {
+      script: ({ content }) => ({
+        code: ts.transpileModule(content, {
+          compilerOptions: { target: ts.ScriptTarget.ESNext, verbatimModuleSyntax: false, preserveValueImports: true },
+        }).outputText,
+      }),
+    });
+    const ssrCompiled = svelte.compile(pre.code, { generate: 'ssr' });
+    assert.ok(ssrCompiled.js.code.length > 0);
+    const domCompiled = svelte.compile(pre.code, { generate: 'dom' });
+    assert.ok(domCompiled.js.code.includes('registerClickOutside'));
+    assert.ok(domCompiled.js.code.includes('onDestroy'));
+  });
+
+  it('React InputDropdown, DatePicker, and TimePicker render cleanly in SSR with document undefined', async () => {
+    const React = (await import('react')).default;
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const prevDoc = globalThis.document;
+    globalThis.document = undefined;
+    try {
+      for (const name of ['InputDropdown', 'DatePicker', 'TimePicker']) {
+        const mod = await import(path.join(ROOT, 'library/react/dist', `${name}.js`));
+        const Comp = mod.default;
+        const html = renderToStaticMarkup(React.createElement(Comp, { open: true }));
+        assert.ok(html.length > 0, `${name} SSR produced empty markup`);
+      }
     } finally {
       globalThis.document = prevDoc;
     }

@@ -21,8 +21,13 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     assert.ok(stat.isDirectory(), `expected library/${target}/dist directory to exist`);
   }
 
-  const reactBtn = await fs.readFile(path.join(libraryDir, 'react/dist/Button.tsx'), 'utf-8');
-  assert.ok(reactBtn.length > 0, 'expected non-empty library/react/dist/Button.tsx');
+  const reactBtnJs = await fs.readFile(path.join(libraryDir, 'react/dist/Button.js'), 'utf-8');
+  assert.ok(reactBtnJs.length > 0, 'expected non-empty library/react/dist/Button.js');
+  const reactDistFiles = await fs.readdir(path.join(libraryDir, 'react/dist'));
+  assert.ok(
+    reactDistFiles.every((f) => f.endsWith('.js') || f.endsWith('.d.ts')),
+    'expected library/react/dist to contain only .js and .d.ts files'
+  );
 
   const vueBtn = await fs.readFile(path.join(libraryDir, 'vue3/dist/Button.vue'), 'utf-8');
   assert.ok(vueBtn.length > 0, 'expected non-empty library/vue3/dist/Button.vue');
@@ -32,22 +37,44 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
 
   const vue2Btn = await fs.readFile(path.join(libraryDir, 'vue2/dist/Button.vue'), 'utf-8');
   assert.ok(vue2Btn.length > 0, 'expected non-empty library/vue2/dist/Button.vue');
+  assert.match(vue2Btn, /\bname:\s*"kd-button"/);
+  const vue2Files = (await fs.readdir(path.join(libraryDir, 'vue2/dist'))).filter((f) => f.endsWith('.vue'));
+  for (const file of vue2Files) {
+    const content = await fs.readFile(path.join(libraryDir, 'vue2/dist', file), 'utf-8');
+    const match = content.match(/export\s+default\s*\{\s*name:\s*"([^"]+)"/);
+    assert.ok(match && match[1].startsWith('kd-'), `${file} must declare a kd- prefixed Vue 2 component name`);
+  }
 
   const angularBtn = await fs.readFile(path.join(libraryDir, 'angular/dist/Button.ts'), 'utf-8');
   assert.ok(angularBtn.length > 0, 'expected non-empty library/angular/dist/Button.ts');
 
   for (const target of TARGETS) {
-    const indexContent = await fs.readFile(path.join(libraryDir, target, 'dist/index.ts'), 'utf-8');
-    assert.ok(indexContent.includes('Button'), `expected library/${target}/dist/index.ts to export Button`);
-    assert.ok(indexContent.includes("export * from './utils.ts'"), `expected library/${target}/dist/index.ts to re-export utils.ts`);
+    if (target === 'react') {
+      const indexJs = await fs.readFile(path.join(libraryDir, 'react/dist/index.js'), 'utf-8');
+      assert.ok(indexJs.includes('Button'), 'expected library/react/dist/index.js to export Button');
+      assert.ok(indexJs.includes("export * from './utils.js'"), 'expected library/react/dist/index.js to re-export ./utils.js');
+      assert.ok(indexJs.includes("export * from './runtime.js'"), 'expected library/react/dist/index.js to re-export ./runtime.js');
+    } else {
+      const indexContent = await fs.readFile(path.join(libraryDir, target, 'dist/index.ts'), 'utf-8');
+      assert.ok(indexContent.includes('Button'), `expected library/${target}/dist/index.ts to export Button`);
+      assert.ok(indexContent.includes("export * from './utils'"), `expected library/${target}/dist/index.ts to re-export utils`);
+      if (target === 'vue3') {
+        assert.ok(indexContent.includes("export * from './runtime'"), `expected library/${target}/dist/index.ts to re-export runtime`);
+        const runtimeContent = await fs.readFile(path.join(libraryDir, target, 'dist/runtime.ts'), 'utf-8');
+        assert.ok(runtimeContent.includes('useFormField'), `expected library/${target}/dist/runtime.ts to define useFormField`);
+      }
+    }
+    await fs.stat(path.join(libraryDir, target, 'dist/index.js'));
+    await fs.stat(path.join(libraryDir, target, 'dist/index.d.ts'));
+    await fs.stat(path.join(libraryDir, target, 'dist/utils.js'));
+    await fs.stat(path.join(libraryDir, target, 'dist/utils.d.ts'));
     if (target === 'react' || target === 'vue3') {
-      assert.ok(indexContent.includes("export * from './runtime.ts'"), `expected library/${target}/dist/index.ts to re-export runtime.ts`);
-      const runtimeContent = await fs.readFile(path.join(libraryDir, target, 'dist/runtime.ts'), 'utf-8');
-      assert.ok(runtimeContent.includes('useFormField'), `expected library/${target}/dist/runtime.ts to define useFormField`);
+      await fs.stat(path.join(libraryDir, target, 'dist/runtime.js'));
+      await fs.stat(path.join(libraryDir, target, 'dist/runtime.d.ts'));
     }
   }
 
-  for (const tokenFile of ['tokens.json', 'theme.css', 'tokens.css', 'tokens.ts']) {
+  for (const tokenFile of ['tokens.json', 'theme.css', 'tokens.css', 'tokens.ts', 'tokens.js', 'tokens.d.ts']) {
     const stat = await fs.stat(path.join(libraryDir, 'tokens/dist', tokenFile));
     assert.ok(stat.isFile(), `expected library/tokens/dist/${tokenFile} to exist`);
   }

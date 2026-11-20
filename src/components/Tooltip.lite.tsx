@@ -1,9 +1,10 @@
 import { useDefaultProps, useStore } from '@builder.io/mitosis';
-import { cn, cva, createTooltipState, bindControllerProps } from './utils';
+import { cn, createTooltipState, bindControllerProps, getTooltipPositionClasses, getTooltipDotClasses } from './utils';
 
 export interface TooltipProps {
   text?: string;
   position?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'start' | 'center' | 'end';
   trigger?: 'hover' | 'click';
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -15,7 +16,7 @@ export interface TooltipProps {
 }
 
 export default function Tooltip(props: TooltipProps) {
-  useDefaultProps({ text: 'Label', position: 'top', trigger: 'hover', id: 'tooltip', contentClassName: '', dotClassName: '', className: '' });
+  useDefaultProps({ text: 'Label', position: 'top', align: 'center', trigger: 'hover', id: 'tooltip', contentClassName: '', dotClassName: '', className: '' });
   const state = useStore({
     isHovered: false,
     isClickedOpen: false,
@@ -59,24 +60,23 @@ export default function Tooltip(props: TooltipProps) {
       <span
         role={createTooltipState({ id: props.id }).getContentProps().role}
         id={createTooltipState({ id: props.id }).getContentProps().id}
+        style={{ transform: 'none' }}
         class={cn(
-          'pointer-events-none absolute z-50 inline-flex items-center justify-center gap-0.5 whitespace-nowrap transition-all duration-150',
+          'pointer-events-none absolute z-50 inline-flex justify-center gap-0.5 transition-all duration-150 w-max max-w-[220px]',
           props.open === true || (props.open !== false && (props.trigger === 'click' ? state.isClickedOpen : state.isHovered))
             ? 'scale-100 opacity-100'
             : 'scale-95 opacity-0',
           props.trigger !== 'click' && props.open === undefined ? 'group-hover:scale-100 group-hover:opacity-100 group-focus-within:scale-100 group-focus-within:opacity-100' : '',
-          cva(props.position, {
-            top: 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col',
-            bottom: 'top-full left-1/2 mt-1.5 -translate-x-1/2 flex-col-reverse',
-            left: 'right-full top-1/2 mr-1.5 -translate-y-1/2 flex-row',
-            right: 'left-full top-1/2 ml-1.5 -translate-y-1/2 flex-row-reverse',
-          }, 'top')
+          getTooltipPositionClasses(props.position, props.align)
         )}
       >
-        <span class={cn('inline-flex items-center justify-center rounded-lg bg-primary-default px-3 py-2 font-body text-sm font-normal leading-5 text-primary-foreground', props.contentClassName)}>
+        <span class={cn('inline-flex items-center justify-center rounded-lg bg-primary-default px-3 py-2 font-body text-sm font-normal leading-5 text-primary-foreground w-max max-w-[220px] break-words text-center shadow-md', props.contentClassName)}>
           {props.text}
         </span>
-        <span aria-hidden="true" class={cn('h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default', props.dotClassName || props.contentClassName)} />
+        <span
+          aria-hidden="true"
+          class={cn('h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default', getTooltipDotClasses(props.position, props.align), props.dotClassName || props.contentClassName)}
+        />
       </span>
     </span>
   );

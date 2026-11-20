@@ -45,6 +45,8 @@ A date-selection component for choosing a single date, a date and time, a date r
 | `id` | `string` | `'date-picker'` | - |
 | `name` | `string` | `'date'` | - |
 | `mode` | `'single' \| 'range' \| 'month' \| 'year'` | `'single'` | single, range, month, year |
+| `align` | `'left' \| 'right'` | `'left'` | left, right |
+| `rightIcon` | `Component \| ReactNode \| Slot` | `-` | - |
 | `editable` | `boolean` | `false` | - |
 | `open` | `boolean` | `false` | - |
 | `showLabel` | `boolean` | `true` | - |
@@ -68,6 +70,8 @@ A date-selection component for choosing a single date, a date and time, a date r
 | `hoverValue` | `number` | `0` | - |
 | `hoverMonth` | `number` | `0` | - |
 | `hoverYear` | `number` | `0` | - |
+| `minYear` | `number` | `1904` | - |
+| `maxYear` | `number` | `0` | - |
 | `yearGridTitle` | `string` | `'Select Year'` | - |
 | `inputText` | `string` | `''` | - |
 | `label` | `string` | `''` | - |

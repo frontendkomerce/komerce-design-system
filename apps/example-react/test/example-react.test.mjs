@@ -31,7 +31,7 @@ async function readAllReactExampleSources() {
 }
 
 test('example-react imports and demonstrates every single component from @komerce-design/react (including ToastViewport)', async () => {
-  const indexPath = path.join(rootDir, 'library/react/dist/index.ts');
+  const indexPath = path.join(rootDir, 'library/react/dist/index.js');
   const indexContent = await fs.readFile(indexPath, 'utf-8');
   const exportedNames = [...indexContent.matchAll(/export \{ default as (\w+) \}/g)].map((m) => m[1]);
   assert.ok(exportedNames.length >= 79, `expected >= 79 exported components, got ${exportedNames.length}`);
@@ -81,7 +81,7 @@ test('example-react headless controllers handle dirty state, rapid abort, placem
     toggleListItem,
     bindControllerProps,
     handleTextInput,
-  } = await import('@komerce-design/react/utils.ts');
+  } = await import('@komerce-design/react/utils.js');
 
   const logs = [];
   const form = createShipmentForm((entry) => logs.push(entry));

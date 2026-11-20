@@ -40,8 +40,11 @@ export default function ChartExample() {
         <Show when={state.activeType === 'bar'}>
           <ChartBar yTicks={[200, 150, 100, 50, 0]} maxValue={200} data={[{ label: 'Mon', value: 120 }, { label: 'Tue', value: 80 }, { label: 'Wed', value: 165 }, { label: 'Thu', value: 25 }, { label: 'Fri', value: 145 }, { label: 'Sat', value: 60 }, { label: 'Sun', value: 135 }]} />
         </Show>
-        <Show when={state.activeType === 'line' || state.activeType === 'area'}>
-          <ChartLine yTicks={[200, 150, 100, 50, 0]} maxValue={200} area={state.activeType === 'area'} showDataLabels={true} data={[{ label: 'Mon', value: 120 }, { label: 'Tue', value: 80 }, { label: 'Wed', value: 160 }, { label: 'Thu', value: 100 }, { label: 'Fri', value: 140 }, { label: 'Sat', value: 60 }, { label: 'Sun', value: 130 }]} />
+        <Show when={state.activeType === 'line'}>
+          <ChartLine showDataLabels={true} data={[{ label: 'Mon', value: 120 }, { label: 'Tue', value: 80 }, { label: 'Wed', value: 160 }, { label: 'Thu', value: 100 }, { label: 'Fri', value: 140 }, { label: 'Sat', value: 60 }, { label: 'Sun', value: 130 }]} />
+        </Show>
+        <Show when={state.activeType === 'area'}>
+          <ChartLine area={true} smooth={true} seriesNames={['Revenue', 'Orders']} data={[{ label: 'Mon', values: [120, 85] }, { label: 'Tue', values: [95, 65] }, { label: 'Wed', values: [160, 115] }, { label: 'Thu', values: [110, 90] }, { label: 'Fri', values: [145, 105] }, { label: 'Sat', values: [80, 55] }, { label: 'Sun', values: [135, 95] }]} />
         </Show>
         <Show when={state.activeType === 'donut' || state.activeType === 'pie'}>
           <ChartPie innerRadius={state.activeType === 'donut' ? 30 : 0} centerLabel="45.2K" data={[{ label: 'Series 1', value: 30 }, { label: 'Series 2', value: 24 }, { label: 'Series 3', value: 18 }, { label: 'Series 4', value: 15 }, { label: 'Series 5', value: 13 }]} />

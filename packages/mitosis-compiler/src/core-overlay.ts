@@ -1,5 +1,5 @@
 import { focusElementSafely, getNextRovingIndex, resolveId } from './core-a11y.js';
-import { parseFloatingPlacement, type FloatingPlacement } from './core-floating.js';
+import { buildFloatingRegions, parseFloatingPlacement, type FloatingPlacement, type FloatingRegion } from './core-floating.js';
 
 export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
 
@@ -71,6 +71,50 @@ export function createTooltipState(options: { id?: string } = {}) {
   return { id, getTriggerProps: () => ({ 'aria-describedby': id }), getContentProps: () => ({ role: 'tooltip' as const, id }) };
 }
 
+export function getTooltipPositionClasses(position: string = 'top', align: string = 'center'): string {
+  const pos = position || 'top';
+  const al = align || 'center';
+
+  if (pos === 'top') {
+    if (al === 'start') return 'bottom-full left-0 mb-1.5 flex-col items-start';
+    if (al === 'end') return 'bottom-full right-0 mb-1.5 flex-col items-end';
+    return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+  }
+  if (pos === 'bottom') {
+    if (al === 'start') return 'top-full left-0 mt-1.5 flex-col-reverse items-start';
+    if (al === 'end') return 'top-full right-0 mt-1.5 flex-col-reverse items-end';
+    return 'top-full left-1/2 mt-1.5 -translate-x-1/2 flex-col-reverse items-center';
+  }
+  if (pos === 'left') {
+    if (al === 'start') return 'right-full top-0 mr-1.5 flex-row items-start';
+    if (al === 'end') return 'right-full bottom-0 mr-1.5 flex-row items-end';
+    return 'right-full top-1/2 mr-1.5 -translate-y-1/2 flex-row items-center';
+  }
+  if (pos === 'right') {
+    if (al === 'start') return 'left-full top-0 ml-1.5 flex-row-reverse items-start';
+    if (al === 'end') return 'left-full bottom-0 ml-1.5 flex-row-reverse items-end';
+    return 'left-full top-1/2 ml-1.5 -translate-y-1/2 flex-row-reverse items-center';
+  }
+  return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+}
+
+export function getTooltipDotClasses(position: string = 'top', align: string = 'center'): string {
+  const pos = position || 'top';
+  const al = align || 'center';
+
+  if (pos === 'top' || pos === 'bottom') {
+    if (al === 'start') return 'ml-2';
+    if (al === 'end') return 'mr-2';
+    return '';
+  }
+  if (pos === 'left' || pos === 'right') {
+    if (al === 'start') return 'mt-2';
+    if (al === 'end') return 'mb-2';
+    return '';
+  }
+  return '';
+}
+
 export type OverlayToastType = 'default' | 'info' | 'success' | 'warning' | 'error';
 
 export interface OverlayToastEntry<TMeta = Record<string, unknown>> {
@@ -97,7 +141,7 @@ export interface OverlaySubscribableStore<T> {
 }
 
 export interface OverlayControllerOptions {
-  maxToasts?: number; defaultDuration?: number; defaultPlacement?: FloatingPlacement;
+  maxToasts?: number; defaultDuration?: number; defaultPlacement?: FloatingPlacement; defaultShowClose?: boolean;
   initialToast?: Partial<OverlayToastEntry>; initialDialog?: Partial<OverlayDialogState>;
 }
 
@@ -124,7 +168,7 @@ function createSubscribableChannel<T extends object>(initial: T, onAnyChange?: (
 }
 
 function normalizeToastEntry<TMeta = Record<string, unknown>>(
-  patch: Partial<OverlayToastEntry<TMeta>>, fallbackId: string, defaultDuration: number, defaultPlacement: FloatingPlacement
+  patch: Partial<OverlayToastEntry<TMeta>>, fallbackId: string, defaultDuration: number, defaultPlacement: FloatingPlacement, defaultShowClose = false
 ): OverlayToastEntry<TMeta> {
   const description = patch.description ?? '', timestamp = patch.timestamp ?? 'Baru saja';
   return {
@@ -133,7 +177,7 @@ function normalizeToastEntry<TMeta = Record<string, unknown>>(
     duration: patch.duration !== undefined ? Math.max(0, patch.duration) : defaultDuration,
     placement: parseFloatingPlacement(patch.placement, defaultPlacement).placement,
     showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? true,
-    showClose: patch.showClose ?? false, showTimestamp: patch.showTimestamp ?? Boolean(timestamp), meta: patch.meta, onAction: patch.onAction,
+    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp), meta: patch.meta, onAction: patch.onAction,
   };
 }
 
@@ -157,7 +201,8 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
   interface ToastTimerRecord { timer: ReturnType<typeof setTimeout> | null; startedAt: number; remainingMs: number; paused: boolean }
   const timers = new Map<string, ToastTimerRecord>();
 
-  const initialToast = normalizeToastEntry({ open: false, ...options.initialToast }, 'toast-0', defaultDuration, defaultPlacement);
+  const defaultShowClose = Boolean(options.defaultShowClose);
+  const initialToast = normalizeToastEntry({ open: false, ...options.initialToast }, 'toast-0', defaultDuration, defaultPlacement, defaultShowClose);
   let queue: OverlayToastEntry[] = initialToast.open ? [initialToast] : [];
   const toastChan = createSubscribableChannel<OverlayToastEntry>(initialToast, notifyGlobal);
   const queueChan = createSubscribableChannel<readonly OverlayToastEntry[]>(queue);
@@ -208,7 +253,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
   if (initialToast.open && initialToast.duration > 0) scheduleEntryTimer(initialToast.id, initialToast.duration);
   const notify = (patch: Partial<OverlayToastEntry>) => {
     const existing = patch.id ? queue.find((t) => t.id === patch.id) : undefined;
-    const entry = normalizeToastEntry(existing ? { ...existing, ...patch, open: patch.open ?? true } : patch, `toast-${++seq}`, defaultDuration, defaultPlacement);
+    const entry = normalizeToastEntry(existing ? { ...existing, ...patch, open: patch.open ?? true } : patch, `toast-${++seq}`, defaultDuration, defaultPlacement, defaultShowClose);
     const nextQueue = [entry, ...queue.filter((t) => t.id !== entry.id)];
     if (nextQueue.length > maxToasts) {
       for (const evicted of nextQueue.slice(maxToasts)) clearEntryTimer(evicted.id);
@@ -308,5 +353,166 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       return { id: s.id, open: s.open, heading: s.heading, description: s.description, showDescription: s.showDescription, showCloseButton: s.showCloseButton, cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive, ...overrides, __store: dialogChan.store, __overrides: overrides, onCancel: () => closeDialog(), onConfirm: () => { void confirmDialog(); } };
     },
     dispose: () => { clearAllTimers(); globallyPaused = false; dialogCbs.resolve?.(false); dialogCbs = {}; queue = []; toastChan.clear(); queueChan.clear(); dialogChan.clear(); globalListeners.clear(); },
+  };
+}
+
+export interface ToastHostControllerOptions {
+  exitDurationMs?: number;
+  maxExpandedViewportPx?: number;
+  gapPx?: number;
+}
+
+export function createToastHostController(
+  controller: ReturnType<typeof createOverlayController>,
+  options: ToastHostControllerOptions = {}
+) {
+  const exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
+  let displayQueue: OverlayToastEntry[] = [];
+  const hoveredByPlacement: Record<string, boolean> = {};
+  const heights: Record<string, number> = {};
+  const dismissingMap: Record<string, boolean> = {};
+  const dismissingOffsets: Record<string, number> = {};
+  const enteringMap: Record<string, boolean> = {};
+  const dismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  const enterHandles = new Set<{ kind: 'raf' | 'timer'; id: number | ReturnType<typeof setTimeout> }>();
+  const listeners = new Set<(regions: FloatingRegion<OverlayToastEntry>[]) => void>();
+  let regions: FloatingRegion<OverlayToastEntry>[] = [];
+
+  const recompute = () => {
+    regions = buildFloatingRegions({
+      items: displayQueue,
+      dismissingMap,
+      enteringMap,
+      hoveredByPlacement,
+      heights,
+      dismissingOffsets,
+      maxExpandedViewportPx: options.maxExpandedViewportPx,
+      gapPx: options.gapPx,
+    });
+    listeners.forEach((fn) => fn(regions));
+  };
+
+  const pruneHeights = () => {
+    const activeIds = new Set(displayQueue.map((item) => item.id));
+    Object.keys(heights).forEach((id) => {
+      if (!activeIds.has(id)) delete heights[id];
+    });
+  };
+
+  const clearDismissTimer = (id: string) => {
+    const t = dismissTimers.get(id);
+    if (t) clearTimeout(t);
+    dismissTimers.delete(id);
+  };
+
+  const startExit = (id: string) => {
+    if (dismissingMap[id]) return;
+    const card = regions.flatMap((r) => r.cards).find((c) => c.entry.id === id);
+    dismissingOffsets[id] = card?.offsetY ?? 0;
+    dismissingMap[id] = true;
+    clearDismissTimer(id);
+    recompute();
+    const timer = setTimeout(() => {
+      displayQueue = displayQueue.filter((x) => x.id !== id);
+      delete dismissingMap[id];
+      delete dismissingOffsets[id];
+      dismissTimers.delete(id);
+      pruneHeights();
+      recompute();
+    }, exitDurationMs);
+    dismissTimers.set(id, timer);
+  };
+
+  const scheduleEnterClear = (newIds: string[]) => {
+    const clear = () => {
+      let changed = false;
+      newIds.forEach((id) => {
+        if (enteringMap[id]) { delete enteringMap[id]; changed = true; }
+      });
+      if (changed) recompute();
+    };
+    const raf = (globalThis as { requestAnimationFrame?: (cb: () => void) => number }).requestAnimationFrame;
+    if (typeof raf === 'function') {
+      const id = raf(() => { enterHandles.delete(handle); clear(); });
+      const handle = { kind: 'raf' as const, id };
+      enterHandles.add(handle);
+    } else {
+      const id = setTimeout(() => { enterHandles.delete(handle); clear(); }, 0);
+      const handle = { kind: 'timer' as const, id };
+      enterHandles.add(handle);
+    }
+  };
+
+  const handleQueueUpdate = (nextQueue: readonly OverlayToastEntry[]) => {
+    const incoming = Array.isArray(nextQueue) ? nextQueue : [];
+    const incomingIds = new Set(incoming.map((t) => t.id));
+    displayQueue.forEach((item) => {
+      if (!incomingIds.has(item.id) && !dismissingMap[item.id]) startExit(item.id);
+    });
+    const newIds: string[] = [];
+    const updated: OverlayToastEntry[] = [];
+    incoming.forEach((newItem) => {
+      const existing = displayQueue.find((x) => x.id === newItem.id);
+      if (existing) {
+        if (dismissingMap[newItem.id]) {
+          clearDismissTimer(newItem.id);
+          delete dismissingMap[newItem.id];
+          delete dismissingOffsets[newItem.id];
+        }
+        updated.push({ ...existing, ...newItem });
+      } else {
+        updated.push({ ...newItem });
+        newIds.push(newItem.id);
+        enteringMap[newItem.id] = true;
+      }
+    });
+    displayQueue.forEach((item) => {
+      if (dismissingMap[item.id] && !incomingIds.has(item.id)) updated.push(item);
+    });
+    displayQueue = updated;
+    pruneHeights();
+    recompute();
+    if (newIds.length > 0) scheduleEnterClear(newIds);
+  };
+
+  const unsubQueue = controller.subscribeToastQueue(handleQueueUpdate);
+
+  return {
+    subscribe: (listener: (next: FloatingRegion<OverlayToastEntry>[]) => void) => {
+      listeners.add(listener);
+      listener(regions);
+      return () => { listeners.delete(listener); };
+    },
+    getRegions: () => regions,
+    setHovered: (placement: string, hovered: boolean) => {
+      hoveredByPlacement[placement] = hovered;
+      if (hovered) controller.pauseToast();
+      else controller.resumeToast();
+      recompute();
+    },
+    setCardHeight: (id: string, height: number) => {
+      if (id && height > 0 && heights[id] !== height) {
+        heights[id] = height;
+        recompute();
+      }
+    },
+    dismiss: (id: string) => {
+      if (dismissingMap[id]) return;
+      startExit(id);
+      controller.dismissToast(id);
+    },
+    triggerAction: (id: string) => { controller.triggerToastAction(id); },
+    destroy: () => {
+      unsubQueue();
+      dismissTimers.forEach((t) => clearTimeout(t));
+      dismissTimers.clear();
+      const caf = (globalThis as { cancelAnimationFrame?: (id: number) => void }).cancelAnimationFrame;
+      enterHandles.forEach((h) => {
+        if (h.kind === 'raf' && typeof caf === 'function') caf(h.id as number);
+        else clearTimeout(h.id as ReturnType<typeof setTimeout>);
+      });
+      enterHandles.clear();
+      listeners.clear();
+    },
   };
 }

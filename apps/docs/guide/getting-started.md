@@ -6,28 +6,28 @@ Panduan ini menjelaskan cara memasang dan menggunakan paket `@komerce-design/*` 
 
 ## 1. Instalasi Paket
 
-Pilih paket sesuai framework proyek Anda, lalu pasang bersama paket token desain `@komerce-design/tokens`:
+Paket `@komerce-design/*` didistribusikan sebagai tarball `.tgz` di **GitHub Release** (tanpa perlu registry npm). Ganti `<version>` dengan tag rilis terbaru (misal `0.1.0`):
 
 ::: code-group
 
 ```bash [React]
-pnpm add @komerce-design/react @komerce-design/tokens
+pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-react-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
 ```
 
 ```bash [Vue 3]
-pnpm add @komerce-design/vue3 @komerce-design/tokens
+pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-vue3-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
 ```
 
 ```bash [Svelte]
-pnpm add @komerce-design/svelte @komerce-design/tokens
+pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-svelte-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
 ```
 
 ```bash [Vue 2]
-pnpm add @komerce-design/vue2 @komerce-design/tokens
+pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-vue2-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
 ```
 
 ```bash [Angular]
-pnpm add @komerce-design/angular @komerce-design/tokens
+pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-angular-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
 ```
 
 :::

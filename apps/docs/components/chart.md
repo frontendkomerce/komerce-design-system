@@ -246,7 +246,13 @@ const waterfallState = getChartWaterfallState([
 | `data` | `ChartDataPoint[]` | `[]` | - |
 | `yTicks` | `number[]` | `[]` | - |
 | `maxValue` | `number` | `0` | - |
+| `zoomRange` | `ChartZoomRange` | `undefined` | - |
 | `stacked` | `boolean` | `false` | - |
+| `seriesNames` | `string[]` | `undefined` | - |
+| `seriesColors` | `string[]` | `undefined` | - |
+| `sharedTooltip` | `boolean` | `false` | - |
+| `hideZeroDataLabels` | `boolean` | `false` | - |
+| `dataLabelBadge` | `boolean` | `false` | - |
 | `showGridLines` | `boolean` | `true` | - |
 | `showDataLabels` | `boolean` | `false` | - |
 | `showTooltip` | `boolean` | `true` | - |
@@ -254,6 +260,7 @@ const waterfallState = getChartWaterfallState([
 | `tooltipClassName` | `string` | `''` | - |
 | `formatTooltip` | `(ctx: ChartTooltipContext) => string` | `-` | - |
 | `formatValue` | `(value: number) => string` | `-` | - |
+| `formatYTick` | `(value: number) => string` | `-` | - |
 | `barColorClass` | `string` | `'bg-chart-series-1'` | - |
 | `ariaLabel` | `string` | `'Bar chart'` | - |
 | `className` | `string` | `''` | - |
@@ -298,6 +305,13 @@ const waterfallState = getChartWaterfallState([
 | `data` | `ChartDataPoint[]` | `[]` | - |
 | `maxValue` | `number` | `100` | - |
 | `valueSuffix` | `string` | `'%'` | - |
+| `stacked` | `boolean` | `false` | - |
+| `seriesNames` | `string[]` | `undefined` | - |
+| `seriesColors` | `string[]` | `undefined` | - |
+| `sharedTooltip` | `boolean` | `false` | - |
+| `hideZeroDataLabels` | `boolean` | `false` | - |
+| `dataLabelBadge` | `boolean` | `false` | - |
+| `showLabels` | `boolean` | `true` | - |
 | `showDataLabels` | `boolean` | `true` | - |
 | `showTooltip` | `boolean` | `true` | - |
 | `tooltipPosition` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | top, bottom, left, right |
@@ -305,6 +319,7 @@ const waterfallState = getChartWaterfallState([
 | `formatTooltip` | `(ctx: ChartTooltipContext) => string` | `-` | - |
 | `formatValue` | `(value: number) => string` | `-` | - |
 | `barColorClass` | `string` | `'bg-chart-series-1'` | - |
+| `barClassName` | `string` | `'h-5 rounded-sm'` | - |
 | `ariaLabel` | `string` | `'Horizontal bar chart'` | - |
 | `className` | `string` | `''` | - |
 
@@ -319,6 +334,7 @@ const waterfallState = getChartWaterfallState([
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
+| `color` | `string` | `''` | - |
 | `colorClass` | `string` | `'bg-chart-series-1'` | - |
 | `interactive` | `boolean` | `false` | - |
 | `active` | `boolean` | `true` | - |
@@ -334,17 +350,32 @@ const waterfallState = getChartWaterfallState([
 | `data` | `ChartPoint[]` | `[]` | - |
 | `yTicks` | `number[]` | `[]` | - |
 | `maxValue` | `number` | `0` | - |
+| `zoomRange` | `ChartZoomRange` | `undefined` | - |
+| `zoomable` | `boolean` | `false` | - |
+| `resetZoomLabel` | `string` | `'Reset Zoom'` | - |
 | `area` | `boolean` | `false` | - |
+| `areaGradient` | `boolean` | `false` | - |
+| `smooth` | `boolean` | `false` | - |
+| `seriesNames` | `string[]` | `undefined` | - |
+| `seriesColors` | `string[]` | `undefined` | - |
+| `mutedSeries` | `number[]` | `undefined` | - |
+| `sharedTooltip` | `boolean` | `false` | - |
+| `hideZeroDataLabels` | `boolean` | `false` | - |
+| `dataLabelBadge` | `boolean` | `false` | - |
 | `showGridLines` | `boolean` | `true` | - |
 | `showDataLabels` | `boolean` | `false` | - |
 | `showAxisLabels` | `boolean` | `true` | - |
+| `showDots` | `boolean` | `true` | - |
 | `showTooltip` | `boolean` | `true` | - |
 | `tooltipPosition` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | top, bottom, left, right |
 | `tooltipClassName` | `string` | `''` | - |
 | `formatTooltip` | `(ctx: ChartTooltipContext) => string` | `-` | - |
 | `formatValue` | `(value: number) => string` | `-` | - |
+| `formatYTick` | `(value: number) => string` | `-` | - |
+| `onZoomRangeChange` | `(range: ChartZoomRange \| undefined) => void` | `-` | - |
 | `strokeClass` | `string` | `'stroke-chart-series-1'` | - |
 | `fillClass` | `string` | `'fill-chart-series-1'` | - |
+| `chartClassName` | `string` | `'h-40'` | - |
 | `ariaLabel` | `string` | `'Line chart'` | - |
 | `className` | `string` | `''` | - |
 
@@ -361,6 +392,8 @@ const waterfallState = getChartWaterfallState([
 | `tooltipClassName` | `string` | `''` | - |
 | `formatTooltip` | `(ctx: ChartTooltipContext) => string` | `-` | - |
 | `formatValue` | `(value: number) => string` | `-` | - |
+| `chartClassName` | `string` | `'h-40 w-40'` | - |
+| `centerLabelClassName` | `string` | `'w-20 text-base'` | - |
 | `ariaLabel` | `string` | `'Pie chart'` | - |
 | `className` | `string` | `''` | - |
 
@@ -371,6 +404,12 @@ const waterfallState = getChartWaterfallState([
 | `data` | `ChartDataPoint[]` | `[]` | - |
 | `rings` | `number` | `3` | - |
 | `maxValue` | `number` | `100` | - |
+| `seriesNames` | `string[]` | `undefined` | - |
+| `seriesColors` | `string[]` | `undefined` | - |
+| `sharedTooltip` | `boolean` | `false` | - |
+| `showDataLabels` | `boolean` | `false` | - |
+| `hideZeroDataLabels` | `boolean` | `false` | - |
+| `dataLabelBadge` | `boolean` | `false` | - |
 | `showTooltip` | `boolean` | `true` | - |
 | `tooltipPosition` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | top, bottom, left, right |
 | `tooltipClassName` | `string` | `''` | - |
@@ -388,6 +427,10 @@ const waterfallState = getChartWaterfallState([
 | `xTicks` | `number[]` | `[]` | - |
 | `maxX` | `number` | `100` | - |
 | `maxY` | `number` | `100` | - |
+| `seriesNames` | `string[]` | `undefined` | - |
+| `seriesColors` | `string[]` | `undefined` | - |
+| `hideZeroDataLabels` | `boolean` | `false` | - |
+| `dataLabelBadge` | `boolean` | `false` | - |
 | `showGridLines` | `boolean` | `true` | - |
 | `showDataLabels` | `boolean` | `false` | - |
 | `showTooltip` | `boolean` | `true` | - |
@@ -405,6 +448,7 @@ const waterfallState = getChartWaterfallState([
 | `data` | `ChartWaterfallPoint[]` | `[]` | - |
 | `yTicks` | `number[]` | `[]` | - |
 | `maxValue` | `number` | `0` | - |
+| `zoomRange` | `ChartZoomRange` | `undefined` | - |
 | `showGridLines` | `boolean` | `true` | - |
 | `showDataLabels` | `boolean` | `false` | - |
 | `showTooltip` | `boolean` | `true` | - |
@@ -426,9 +470,13 @@ const waterfallState = getChartWaterfallState([
 | `bg-border-default` | `--color-border-default` | Background / Surface fill |
 | `bg-border-subtle` | `--color-border-subtle` | Background / Surface fill |
 | `bg-chart-series-1` | `--color-chart-series-1` | Background / Surface fill |
+| `bg-primary-subtle` | `--color-primary-subtle` | Background / Surface fill |
+| `border-background-default` | `--color-background-default` | Border / Divider stroke |
 | `border-border-default` | `--color-border-default` | Border / Divider stroke |
 | `border-border-subtle` | `--color-border-subtle` | Border / Divider stroke |
+| `border-primary-default` | `--color-primary-default` | Border / Divider stroke |
 | `fill-chart-series-1` | `--color-chart-series-1` | SVG / Vector fill color |
+| `fill-foreground-default` | `--color-foreground-default` | SVG / Vector fill color |
 | `fill-foreground-muted` | `--color-foreground-muted` | SVG / Vector fill color |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `stroke-background-muted` | `--color-background-muted` | SVG / Vector stroke color |
@@ -440,6 +488,7 @@ const waterfallState = getChartWaterfallState([
 | `stroke-chart-series-5` | `--color-chart-series-5` | SVG / Vector stroke color |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
+| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className

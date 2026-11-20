@@ -2,25 +2,8 @@ import ts from 'typescript';
 import { angularSelector } from './angular-selectors.js';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
-
-function findObjectLiteralRange(
-  code: string,
-  prefixRegex: RegExp
-): { start: number; bodyStart: number; bodyEnd: number } | null {
-  const match = code.match(prefixRegex);
-  if (!match || match.index === undefined) return null;
-  const bodyStart = match.index + match[0].length;
-  let depth = 1;
-  let i = bodyStart;
-  while (i < code.length && depth > 0) {
-    if (code[i] === '{') depth++;
-    else if (code[i] === '}') depth--;
-    if (depth === 0) break;
-    i++;
-  }
-  if (depth !== 0) return null;
-  return { start: match.index, bodyStart, bodyEnd: i };
-}
+import { findObjectLiteralRange } from './click-outside.js';
+import { wireAngularClickOutside } from './click-outside-class.js';
 
 /** Property names of an object literal body; Mitosis may print every key on one line. */
 function objectLiteralKeys(body: string): Set<string> {
@@ -226,5 +209,5 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
     }
   }
 
-  return code;
+  return wireAngularClickOutside(code);
 }

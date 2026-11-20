@@ -160,7 +160,7 @@ export function shiftYearMonth(
 }
 
 export function getCalendarDays(year = 2025, month = 1) {
-  const safeYear = year > 1900 ? year : 2025;
+  const safeYear = year && year > 0 ? Math.max(1904, year) : 2025;
   const safeMonth = Math.min(12, Math.max(1, month || 1));
   const daysInMonth = new Date(Date.UTC(safeYear, safeMonth, 0)).getUTCDate();
   const prevMonthDays = new Date(Date.UTC(safeYear, safeMonth - 1, 0)).getUTCDate();
@@ -260,8 +260,8 @@ export function getMonthGridEntries(selectedMonth = 1): MonthGridEntry[] {
 }
 
 export function getYearGridEntries(selectedYear = 2026, baseYear?: number): YearGridEntry[] {
-  const target = (baseYear && baseYear > 1900) ? baseYear : (selectedYear > 1900 ? selectedYear : 2026);
-  const startYear = Math.floor((target - 2021) / 9) * 9 + 2021;
+  const target = baseYear && baseYear > 0 ? Math.max(1904, baseYear) : (selectedYear > 0 ? Math.max(1904, selectedYear) : 2026);
+  const startYear = Math.max(1904, Math.floor((target - 2021) / 9) * 9 + 2021);
   return Array.from({ length: 9 }, (_, i) => {
     const year = startYear + i;
     return {

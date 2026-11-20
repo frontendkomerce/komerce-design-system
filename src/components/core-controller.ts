@@ -14,7 +14,7 @@ import {
 const TRACKED_KEYS = [
   'value', 'checked', 'pressed', 'activeTab', 'currentPage', 'pageSize', 'sortDirection',
   'open', 'state', 'mode', 'editable', 'type', 'viewMode', 'searchQuery', 'searchValue', 'fileName', 'imageSrc',
-  'files', 'month', 'year', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'endValue', 'endMonth', 'endYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'label', 'inputText', 'displayValue', 'error', 'errorMessage', 'validating', 'disabled', 'required',
+  'files', 'month', 'year', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'endValue', 'endMonth', 'endYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'minYear', 'maxYear', 'zoomRange', 'label', 'inputText', 'displayValue', 'error', 'errorMessage', 'validating', 'disabled', 'required',
   'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod',
 ] as const;
 
@@ -26,10 +26,45 @@ function isSamePropValue(a: any, b: any): boolean {
   return false;
 }
 
+const COMPONENT_CONTROLLER_HANDLERS: Record<string, readonly string[]> = {
+  InputText: ['onValueChange', 'onChange'],
+  InputTextArea: ['onValueChange', 'onChange'],
+  InputOTP: ['onValueChange', 'onChange'],
+  InputDropdown: ['onValueChange', 'onOpenChange', 'onSearchChange', 'onSelect'],
+  InputFileInput: ['onValueChange', 'onFileNameChange', 'onFilesChange', 'onRemove'],
+  InputFileDropZone: ['onValueChange', 'onFileNameChange', 'onFilesChange', 'onRemove'],
+  InputImageUploader: ['onValueChange', 'onFileNameChange', 'onFilesChange', 'onRemove', 'onPreviewChange'],
+  InputMultipleFileUpload: ['onValueChange', 'onFilesChange', 'onRemove'],
+  Checkbox: ['onCheckedChange', 'onValueChange', 'onChange'],
+  RadioButton: ['onValueChange', 'onChange'],
+  SwitchButton: ['onCheckedChange', 'onValueChange'],
+  Toggle: ['onPressedChange', 'onValueChange', 'onChange'],
+  ToggleGroup: ['onPressedChange', 'onValueChange', 'onChange'],
+  Slider: ['onValueChange', 'onChange'],
+  Tabs: ['onTabChange'],
+  Pagination: ['onPageChange', 'onPageSizeChange'],
+  TableHeaderCell: ['onSort'],
+  TableCheckboxHeaderCell: ['onCheckedChange', 'onSelect'],
+  TableCheckboxBodyCell: ['onCheckedChange', 'onSelect'],
+  DatePicker: [
+    'onValueChange', 'onOpenChange', 'onSelect', 'onRangeSelect', 'onHoverDate',
+    'onMonthStep', 'onMonthChange', 'onYearChange', 'onGridSelect', 'onViewModeChange', 'onInputChange',
+  ],
+  TimePicker: [
+    'onValueChange', 'onOpenChange', 'onHourSelect', 'onMinuteSelect',
+    'onSecondSelect', 'onPeriodSelect', 'onInputChange',
+  ],
+  AlertDialog: ['onOpenChange', 'onCancel', 'onConfirm', 'onClose'],
+  Toast: ['onOpenChange', 'onClose'],
+  Tooltip: ['onOpenChange'],
+  ChartLine: ['onZoomRangeChange'],
+};
+
 export function bindControllerProps<P extends Record<string, any>>(
   rawProps: P,
   state: Record<string, any>,
-  setState: (updater: (prev: Record<string, any>) => Record<string, any>) => void
+  setState: (updater: (prev: Record<string, any>) => Record<string, any>) => void,
+  componentName?: string
 ): P {
   if (rawProps.__store && typeof rawProps.__store.getSnapshot === 'function') {
     if (state.__boundStore !== rawProps.__store && typeof rawProps.__store.subscribeChanges === 'function') {
@@ -160,8 +195,7 @@ export function bindControllerProps<P extends Record<string, any>>(
     rawProps.onBlur?.();
   };
 
-  return {
-    ...resolved,
+  const handlers: Record<string, any> = {
     onHourSelect: (hour: number) => {
       const curM = resolved.selectedMinute ?? (parseTimeInput(resolved.value)?.minute ?? 0);
       const curS = resolved.selectedSecond ?? (parseTimeInput(resolved.value)?.second ?? 0);
@@ -220,6 +254,7 @@ export function bindControllerProps<P extends Record<string, any>>(
     onTabChange: (id: string) => { update({ activeTab: id }); rawProps.onTabChange?.(id); },
     onPageChange: (p: number) => { update({ currentPage: p }); rawProps.onPageChange?.(p); },
     onPageSizeChange: (size: number) => { update({ pageSize: size, currentPage: 1 }); rawProps.onPageSizeChange?.(size); },
+    onZoomRangeChange: (range: any) => { update({ zoomRange: range }); rawProps.onZoomRangeChange?.(range); },
     onOpenChange: (o: boolean) => { update({ open: o, state: o ? 'open' : 'closed', ...(!o ? { searchQuery: '', searchValue: '' } : {}) }); rawProps.onOpenChange?.(o); if (!o) rawProps.onBlur?.(); },
     onCancel: () => { update({ open: false, state: 'closed' }); rawProps.onCancel?.(); rawProps.onClose?.(); },
     onConfirm: () => { update({ open: false, state: 'closed' }); rawProps.onConfirm?.(); },
@@ -248,6 +283,10 @@ export function bindControllerProps<P extends Record<string, any>>(
     },
     onPreviewChange: (url: string) => { update({ imageSrc: url }); rawProps.onPreviewChange?.(url); },
     onSelect: (val: any, second?: boolean) => {
+      if (val && typeof val === 'object' && ('target' in val || 'nativeEvent' in val || 'currentTarget' in val)) {
+        rawProps.onSelect?.(val, second);
+        return;
+      }
       if (typeof second === 'boolean') {
         update({ checked: second });
       } else if (typeof val === 'number') {
@@ -278,10 +317,13 @@ export function bindControllerProps<P extends Record<string, any>>(
       const curM = resolved.month || 6;
       const selY = resolved.selectedYear || curY;
       const selM = resolved.selectedMonth || curM;
+      const minY = resolved.minYear && resolved.minYear > 0 ? resolved.minYear : 1904;
+      const maxY = resolved.maxYear && resolved.maxYear > 0 ? resolved.maxYear : 0;
+      const clampY = (y: number) => Math.max(minY, maxY > 0 ? Math.min(maxY, y) : y);
       if (vMode === 'years') {
-        update({ year: curY + delta * 9, selectedYear: selY, selectedMonth: selM });
+        update({ year: clampY(curY + delta * 9), selectedYear: selY, selectedMonth: selM });
       } else if (vMode === 'months') {
-        update({ year: curY + delta, selectedYear: selY, selectedMonth: selM });
+        update({ year: clampY(curY + delta), selectedYear: selY, selectedMonth: selM });
       } else {
         const next = shiftYearMonth(curY, curM, delta);
         if (mode === 'range') {
@@ -404,5 +446,16 @@ export function bindControllerProps<P extends Record<string, any>>(
       }
       rawProps.onInputChange?.(text);
     },
-  } as unknown as P;
+  };
+
+  if (componentName === undefined) {
+    return { ...resolved, ...handlers } as unknown as P;
+  }
+
+  const allowed = COMPONENT_CONTROLLER_HANDLERS[componentName] ?? [];
+  const scoped: Record<string, any> = { ...resolved };
+  for (const key of allowed) {
+    if (key in handlers) scoped[key] = handlers[key];
+  }
+  return scoped as unknown as P;
 }

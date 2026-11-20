@@ -23,6 +23,7 @@ import {
   getToastIconPath,
   getChartBarState,
   getChartLineState,
+  resolveChartYScale,
   getChartPieState,
   getChartHorizontalBarState,
   getChartScatterState,
@@ -41,6 +42,8 @@ import {
   createFormController,
   createTableController,
   createOverlayController,
+  createToastHostController,
+  buildFloatingRegions,
   FLOATING_PLACEMENTS,
   parseFloatingPlacement,
   computeDeckOffset,
@@ -361,9 +364,99 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(lineState.lines.length, 2);
     assert.strictEqual(lineState.lines[0].strokeClass, 'stroke-chart-series-1');
     assert.strictEqual(lineState.lines[1].strokeClass, 'stroke-chart-series-2');
+    assert.ok(lineState.lines[0].linePath.startsWith('M '));
+    assert.ok(lineState.lines[0].areaPath.endsWith('Z'));
     assert.strictEqual(lineState.points[0].valuesList.length, 2);
     assert.strictEqual(lineState.points[0].valuesList[0].value, 30);
     assert.strictEqual(lineState.points[0].valuesList[1].value, 60);
+    assert.strictEqual(lineState.points[0].valuesList[0].y, 100 - (30 / 90) * 100);
+    assert.strictEqual(lineState.points[0].valuesList[1].y, 100 - (60 / 90) * 100);
+    assert.strictEqual(lineState.dots.length, 4);
+    assert.strictEqual(lineState.dots[1].colorClass, 'bg-chart-series-2');
+
+    const customLineState = getChartLineState(
+      multiData,
+      'stroke-chart-series-1',
+      'fill-chart-series-1',
+      100,
+      (ctx) => `${ctx.label}-${ctx.seriesIndex}-${ctx.seriesName}:${ctx.value}`,
+      (v) => `${v} Jt`,
+      ['Revenue', 'Cost'],
+      ['primary-default', '#10b981'],
+      true
+    );
+    assert.strictEqual(customLineState.lines[0].strokeClass, 'stroke-primary-default');
+    assert.strictEqual(customLineState.lines[0].textClass, 'text-primary-default');
+    assert.strictEqual(customLineState.lines[0].gradientId, 'chart-line-grad-0');
+    assert.strictEqual(customLineState.lines[1].strokeStyle, '#10b981');
+    assert.strictEqual(customLineState.dots[0].tooltipText, 'Mon-0-Revenue:30');
+    assert.strictEqual(customLineState.dots[1].tooltipText, 'Mon-1-Cost:60');
+    assert.strictEqual(customLineState.dots[1].bgStyle, '#10b981');
+    assert.strictEqual(customLineState.dots[0].displayValue, '30 Jt');
+    assert.strictEqual(customLineState.points[0].sharedTooltip.label, 'Mon');
+    assert.strictEqual(customLineState.points[0].sharedTooltip.items.length, 2);
+    assert.strictEqual(customLineState.points[0].sharedTooltip.items[0].name, 'Revenue');
+    assert.strictEqual(customLineState.points[0].sharedTooltip.items[0].displayValue, '30 Jt');
+    assert.strictEqual(customLineState.points[0].sharedTooltip.items[1].colorStyle, '#10b981');
+    assert.strictEqual(customLineState.points[0].minY, 40); // highest point at Mon is Cost=60 -> y = 100 - 60 = 40
+    assert.strictEqual(customLineState.points[1].minY, 10); // highest point at Tue is Revenue=90 -> y = 100 - 90 = 10
+
+    const mutedLineState = getChartLineState(
+      multiData,
+      'stroke-chart-series-1',
+      'fill-chart-series-1',
+      100,
+      undefined,
+      (v) => `${v} Jt`,
+      ['Revenue', 'Cost'],
+      ['bg-[#E31A1A]', 'bg-[#10b981]'],
+      true,
+      [1]
+    );
+    assert.strictEqual(mutedLineState.lines[0].muted, false);
+    assert.strictEqual(mutedLineState.lines[0].strokeStyle, '#E31A1A');
+    assert.strictEqual(mutedLineState.lines[1].muted, true);
+    assert.strictEqual(mutedLineState.points[0].minY, 70); // Cost (60) is muted, so highest point at Mon is Revenue=30 -> y = 70
+    assert.strictEqual(mutedLineState.points[0].sharedTooltip.items.length, 1);
+    assert.strictEqual(mutedLineState.points[0].sharedTooltip.items[0].name, 'Revenue');
+
+    const autoScale = resolveChartYScale(multiData);
+    assert.deepStrictEqual(autoScale.yTicks, [100, 75, 50, 25, 0]);
+    assert.strictEqual(autoScale.maxScale, 100);
+
+    const mutedScale = resolveChartYScale(multiData, undefined, undefined, [0]);
+    assert.deepStrictEqual(mutedScale.yTicks, [80, 60, 40, 20, 0]);
+    assert.strictEqual(mutedScale.maxScale, 80);
+
+    const zoomedScale = resolveChartYScale(multiData, undefined, undefined, undefined, [0, 1]);
+    assert.deepStrictEqual(zoomedScale.yTicks, [80, 60, 40, 20, 0]);
+    assert.strictEqual(zoomedScale.maxScale, 80);
+
+    const explicitScale = resolveChartYScale(multiData, [200, 100, 0]);
+    assert.deepStrictEqual(explicitScale.yTicks, [200, 100, 0]);
+    assert.strictEqual(explicitScale.maxScale, 200);
+
+    const hiddenScale = resolveChartYScale(multiData, []);
+    assert.deepStrictEqual(hiddenScale.yTicks, []);
+    assert.strictEqual(hiddenScale.maxScale, 0);
+
+    const zeroBarState = getChartBarState(
+      [{ label: 'Wed', values: [0, 50] }],
+      'bg-chart-series-1',
+      false,
+      100,
+      undefined,
+      (v) => `${v}k`,
+      ['Organic', 'Ads'],
+      ['chart-series-2', '#f59e0b'],
+      true
+    );
+    assert.strictEqual(zeroBarState.rows[0].showDataLabel, false);
+    assert.strictEqual(zeroBarState.rows[0].bars[0].showDataLabel, false);
+    assert.strictEqual(zeroBarState.rows[0].bars[1].showDataLabel, true);
+    assert.strictEqual(zeroBarState.rows[0].bars[1].colorStyle, '#f59e0b');
+    assert.strictEqual(zeroBarState.rows[0].sharedTooltip.items[0].name, 'Organic');
+    assert.strictEqual(zeroBarState.rows[0].sharedTooltip.items[1].displayValue, '50k');
   });
 
   it('core-chart computes stacked bar, horizontal bar, scatter, radar, gauge, funnel, and waterfall states', () => {
@@ -946,6 +1039,48 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.ok(queueSnapshots.length >= 5);
 
     unsubQueue();
+    ov.dispose();
+  });
+
+  it('buildFloatingRegions & createToastHostController orchestrate enter, hover-expand, height cache, and exit lifecycle', async () => {
+    const ov = createOverlayController({ defaultPlacement: 'top-right', defaultDuration: 0, defaultShowClose: true });
+    const host = createToastHostController(ov, { exitDurationMs: 40 });
+    const snapshots = [];
+    const unsub = host.subscribe((r) => snapshots.push(r));
+
+    const t1 = ov.success('Saved', { id: 't1', description: 'Record updated' });
+    assert.strictEqual(t1.showClose, true);
+    assert.strictEqual(t1.showDescription, true);
+
+    // Entering state clears on next tick/frame
+    assert.strictEqual(host.getRegions()[0].cards[0].style.opacity, '0');
+    await new Promise((r) => setTimeout(r, 20));
+    assert.strictEqual(host.getRegions()[0].cards[0].style.opacity, '1');
+
+    // Single toast: hover does NOT expand
+    host.setHovered('top-right', true);
+    assert.strictEqual(host.getRegions()[0].expanded, false);
+
+    // Second toast: hover DOES expand and updates trackH/viewportH when heights are measured
+    ov.info('Second', { id: 't2' });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.strictEqual(host.getRegions()[0].expanded, true);
+    host.setCardHeight('t1', 70);
+    host.setCardHeight('t2', 60);
+    assert.ok(host.getRegions()[0].trackH >= 140);
+
+    // Dismissing triggers exit animation first, then removes after exitDurationMs
+    host.dismiss('t1');
+    assert.strictEqual(host.getRegions()[0].cards.some((c) => c.entry.id === 't1' && c.isDismissing), true);
+    await new Promise((r) => setTimeout(r, 60));
+    assert.strictEqual(host.getRegions()[0].cards.some((c) => c.entry.id === 't1'), false);
+
+    // Pure buildFloatingRegions handles empty items
+    assert.deepStrictEqual(buildFloatingRegions({ items: [] }), []);
+    assert.ok(snapshots.length >= 4);
+
+    unsub();
+    host.destroy();
     ov.dispose();
   });
 });

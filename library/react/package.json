@@ -2,11 +2,16 @@
   "name": "@komerce-design/react",
   "version": "0.1.0",
   "description": "Komerce Design System — React components",
+  "license": "MIT",
   "type": "module",
-  "main": "./dist/index.ts",
-  "types": "./dist/index.ts",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
     "./*": "./dist/*"
   },
   "files": [
@@ -19,5 +24,10 @@
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dwlhm/komerce-design.git",
+    "directory": "library/react"
   }
 }

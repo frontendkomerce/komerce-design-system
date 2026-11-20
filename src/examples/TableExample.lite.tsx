@@ -35,7 +35,7 @@ export default function TableExample() {
           <TableHeaderRow>
             <TableCheckboxHeaderCell checked={state.row1 && state.row2} indeterminate={(state.row1 || state.row2) && !(state.row1 && state.row2)} onCheckedChange={(checked) => state.toggleAll(checked)} />
             <TableNoHeaderCell />
-            <TableHeaderCell sortable={true} sortDirection={state.sortDir} onSort={() => state.cycleSort()}>Customer</TableHeaderCell>
+            <TableHeaderCell sortable={true} sortDirection={state.sortDir === 'asc' ? 'asc' : state.sortDir === 'desc' ? 'desc' : 'none'} onSort={() => state.cycleSort()}>Customer</TableHeaderCell>
             <TableHeaderCell>Status</TableHeaderCell>
             <TableHeaderCell align="right">Amount</TableHeaderCell>
           </TableHeaderRow>

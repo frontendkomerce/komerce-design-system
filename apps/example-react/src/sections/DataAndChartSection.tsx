@@ -150,8 +150,8 @@ function ActiveChartCanvas(props: {
     case 'bar': return <ChartBar data={singleData} yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />;
     case 'grouped-bar': return <ChartBar data={multiData} yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />;
     case 'stacked-bar': return <ChartBar data={multiData} stacked yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />;
-    case 'line': return <ChartLine data={singleData} yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />;
-    case 'area': return <ChartLine data={singleData} area yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />;
+    case 'line': return <ChartLine data={singleData} showGridLines={props.showGridLines} {...shared} />;
+    case 'area': return <ChartLine data={singleData} area showGridLines={props.showGridLines} {...shared} />;
     case 'pie': return <ChartPie data={sliceData} {...shared} />;
     case 'donut': return <ChartPie data={sliceData} innerRadius={28} {...shared} />;
     case 'hbar': return <ChartHorizontalBar data={singleData.slice(0, 5)} maxValue={nice.max} {...shared} />;

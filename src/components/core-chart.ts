@@ -30,16 +30,49 @@ export function getSmoothBezierPath(points: Array<{ x: number; y: number }>): st
   if (!points || points.length === 0) return '';
   if (points.length === 1) return `M ${points[0]!.x} ${points[0]!.y}`;
   if (points.length === 2) return `M ${points[0]!.x} ${points[0]!.y} L ${points[1]!.x} ${points[1]!.y}`;
+  const n = points.length;
+  const dx: number[] = [];
+  const d: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const deltaX = points[i + 1]!.x - points[i]!.x;
+    dx.push(deltaX);
+    d.push(deltaX === 0 ? 0 : (points[i + 1]!.y - points[i]!.y) / deltaX);
+  }
+  const m: number[] = new Array(n).fill(0);
+  m[0] = 0;
+  m[n - 1] = 0;
+  for (let i = 1; i < n - 1; i++) {
+    const dPrev = d[i - 1]!;
+    const dNext = d[i]!;
+    m[i] = dPrev * dNext <= 0 ? 0 : (dPrev + dNext) / 2;
+  }
+  for (let i = 0; i < n - 1; i++) {
+    const slope = d[i]!;
+    if (slope === 0) {
+      m[i] = 0;
+      m[i + 1] = 0;
+    } else {
+      const a = m[i]! / slope;
+      const b = m[i + 1]! / slope;
+      const s = a * a + b * b;
+      if (s > 9) {
+        const t = 3 / Math.sqrt(s);
+        m[i] = t * a * slope;
+        m[i + 1] = t * b * slope;
+      }
+    }
+  }
   let path = `M ${points[0]!.x} ${points[0]!.y}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i === 0 ? 0 : i - 1]!;
+  for (let i = 0; i < n - 1; i++) {
     const p1 = points[i]!;
     const p2 = points[i + 1]!;
-    const p3 = points[i + 2] || p2;
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    const segDx = dx[i]!;
+    const minY = Math.min(p1.y, p2.y);
+    const maxY = Math.max(p1.y, p2.y);
+    const cp1x = p1.x + segDx * 0.4;
+    const cp1y = Math.min(maxY, Math.max(minY, p1.y + m[i]! * segDx * 0.4));
+    const cp2x = p2.x - segDx * 0.4;
+    const cp2y = Math.min(maxY, Math.max(minY, p2.y - m[i + 1]! * segDx * 0.4));
     path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
   }
   return path;
@@ -82,11 +115,25 @@ export interface ChartTooltipContext {
   label: string;
   value: number;
   seriesIndex?: number;
+  seriesName?: string;
   total?: number;
   percentage?: number;
   x?: number;
   y?: number;
   kind?: string;
+}
+
+export interface SharedTooltipItem {
+  key: string;
+  name: string;
+  colorClass: string;
+  colorStyle?: string;
+  displayValue: string;
+}
+
+export interface SharedChartTooltip {
+  label: string;
+  items: SharedTooltipItem[];
 }
 
 export interface ChartPt {
@@ -126,6 +173,92 @@ function resolveChartTooltip(
 const SERIES_BG = ['bg-chart-series-1', 'bg-chart-series-2', 'bg-chart-series-3', 'bg-chart-series-4', 'bg-chart-series-5'];
 const SERIES_STROKE = ['stroke-chart-series-1', 'stroke-chart-series-2', 'stroke-chart-series-3', 'stroke-chart-series-4', 'stroke-chart-series-5'];
 const SERIES_FILL = ['fill-chart-series-1', 'fill-chart-series-2', 'fill-chart-series-3', 'fill-chart-series-4', 'fill-chart-series-5'];
+const SERIES_TEXT = ['text-chart-series-1', 'text-chart-series-2', 'text-chart-series-3', 'text-chart-series-4', 'text-chart-series-5'];
+
+export function formatChartValue(value: number, formatValue?: (val: number) => string): string {
+  return typeof formatValue === 'function' ? formatValue(value) : String(value);
+}
+
+export function resolveSeriesColor(
+  overrideColor: string | undefined,
+  sIdx: number,
+  defaultStroke = 'stroke-chart-series-1',
+  defaultFill = 'fill-chart-series-1'
+) {
+  if (overrideColor) {
+    const trimmed = overrideColor.trim();
+    const bracketMatch = trimmed.match(/^(?:bg|stroke|fill|text)-\[([^\]]+)\]$/);
+    const rawColor = bracketMatch ? bracketMatch[1]!.trim() : trimmed;
+    if (rawColor.startsWith('#') || rawColor.startsWith('rgb') || rawColor.startsWith('hsl') || rawColor.startsWith('var(')) {
+      return {
+        strokeClass: '',
+        fillClass: '',
+        bgClass: '',
+        textClass: '',
+        strokeStyle: rawColor,
+        fillStyle: rawColor,
+        bgStyle: rawColor,
+      };
+    }
+    const token = trimmed.replace(/^(bg|stroke|fill|text)-/, '');
+    return {
+      strokeClass: `stroke-${token}`,
+      fillClass: `fill-${token}`,
+      bgClass: `bg-${token}`,
+      textClass: `text-${token}`,
+      strokeStyle: undefined,
+      fillStyle: undefined,
+      bgStyle: undefined,
+    };
+  }
+  const strokeClass = sIdx === 0 && defaultStroke ? defaultStroke : SERIES_STROKE[sIdx % SERIES_STROKE.length]!;
+  const fillClass = sIdx === 0 && defaultFill ? defaultFill : SERIES_FILL[sIdx % SERIES_FILL.length]!;
+  const bgClass = sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'bg-') : SERIES_BG[sIdx % SERIES_BG.length]!;
+  const textClass = sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'text-') : SERIES_TEXT[sIdx % SERIES_TEXT.length]!;
+  return {
+    strokeClass,
+    fillClass,
+    bgClass,
+    textClass,
+    strokeStyle: undefined,
+    fillStyle: undefined,
+    bgStyle: undefined,
+  };
+}
+
+export function buildSharedTooltipData(
+  label: string,
+  values: number[],
+  seriesNames?: string[],
+  seriesColors?: string[],
+  formatValue?: (val: number) => string,
+  defaultColorClass = 'bg-chart-series-1',
+  mutedSeries?: ReadonlyArray<number>
+): SharedChartTooltip {
+  const defaultFill = defaultColorClass.replace(/^bg-/, 'fill-');
+  const defaultStroke = defaultColorClass.replace(/^bg-/, 'stroke-');
+  const mutedSet = new Set(mutedSeries || []);
+  return {
+    label,
+    items: values
+      .map((v, sIdx) => {
+        const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+        return {
+          key: `${label}-tip-${sIdx}`,
+          name: seriesNames?.[sIdx] || `Series ${sIdx + 1}`,
+          colorClass: colors.bgClass,
+          colorStyle: colors.bgStyle,
+          displayValue: formatChartValue(v, formatValue),
+          seriesIndex: sIdx,
+        };
+      })
+      .filter((it) => !mutedSet.has(it.seriesIndex)),
+  };
+}
+
+export function formatSharedTooltipText(shared: SharedChartTooltip): string {
+  return `${shared.label}: ${shared.items.map((it) => `${it.name} ${it.displayValue}`).join(' • ')}`;
+}
 
 export function getChartBarState(
   data?: ChartPt[],
@@ -133,7 +266,10 @@ export function getChartBarState(
   stacked = false,
   maxScale?: number,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false
 ) {
   const rawRows = data || [];
   let max = 0;
@@ -152,38 +288,52 @@ export function getChartBarState(
 
   const scaleMax = maxScale && maxScale > 0 ? maxScale : max;
   const toPct = (val: number) => (scaleMax <= 0 || val < 0 ? '0%' : `${Math.min(100, (val / scaleMax) * 100)}%`);
-  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : String(v));
+  const fmtVal = (v: number) => formatChartValue(v, formatValue);
+  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'fill-') : 'fill-chart-series-1';
+  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'stroke-') : 'stroke-chart-series-1';
 
   const rows = rawRows.map((r, rIdx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const rowSum = vals.reduce((acc, v) => acc + (v > 0 ? v : 0), 0);
     const primaryVal = stacked ? rowSum : (vals[0] ?? 0);
-    const bars = vals.map((v, sIdx) => ({
-      key: `${r.label || rIdx}-bar-${sIdx}`,
-      value: v,
-      displayValue: fmtVal(v),
-      height: toPct(v),
-      seriesIndex: sIdx,
-      colorClass: sIdx === 0 && defaultColorClass ? defaultColorClass : SERIES_BG[sIdx % SERIES_BG.length]!,
-      tooltipText: resolveChartTooltip(
-        r.tooltip,
-        formatTooltip,
-        { label: r.label, value: v, seriesIndex: sIdx, total: rowSum },
-        vals.length > 1 ? `${r.label} • Series ${sIdx + 1}: ${fmtVal(v)} (Total: ${fmtVal(rowSum)})` : `${r.label}: ${fmtVal(v)}`
-      ),
-    }));
+    const bars = vals.map((v, sIdx) => {
+      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const sName = seriesNames?.[sIdx];
+      const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+      return {
+        key: `${r.label || rIdx}-bar-${sIdx}`,
+        value: v,
+        displayValue: fmtVal(v),
+        showDataLabel: !(hideZeroDataLabels && v === 0),
+        height: toPct(v),
+        seriesIndex: sIdx,
+        seriesName: sName,
+        colorClass: colors.bgClass,
+        colorStyle: colors.bgStyle,
+        tooltipText: resolveChartTooltip(
+          r.tooltip,
+          formatTooltip,
+          { label: r.label, value: v, seriesIndex: sIdx, seriesName: sName, total: rowSum, percentage: pct },
+          vals.length > 1 || sName
+            ? `${r.label} • ${sName || `Series ${sIdx + 1}`}: ${fmtVal(v)} (Total: ${fmtVal(rowSum)})`
+            : `${r.label}: ${fmtVal(v)}`
+        ),
+      };
+    });
     return {
       key: `bar-row-${rIdx}`,
       label: r.label,
       value: primaryVal,
       displayValue: fmtVal(primaryVal),
+      showDataLabel: !(hideZeroDataLabels && primaryVal === 0),
       height: toPct(primaryVal),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultColorClass),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: primaryVal, total: rowSum },
+        { label: r.label, value: primaryVal, seriesIndex: 0, seriesName: seriesNames?.[0], total: rowSum },
         vals.length > 1
-          ? `${r.label}: ${vals.map((v, i) => `S${i + 1} ${fmtVal(v)}`).join(' • ')} (Total: ${fmtVal(rowSum)})`
+          ? `${r.label}: ${vals.map((v, i) => `${seriesNames?.[i] || `S${i + 1}`} ${fmtVal(v)}`).join(' • ')} (Total: ${fmtVal(rowSum)})`
           : `${r.label}: ${fmtVal(vals[0] ?? 0)}`
       ),
       bars,
@@ -198,78 +348,171 @@ export function getChartBarState(
   };
 }
 
+export function getChartLineAxisPoints(
+  data?: ChartPt[],
+  zoomRange?: readonly [number, number]
+) {
+  const rawRows = data || [];
+  const count = rawRows.length;
+  const hasZoom = Boolean(zoomRange && zoomRange.length >= 2 && count > 1);
+  const rawStart = hasZoom && Number.isFinite(zoomRange![0]) ? Math.floor(zoomRange![0]) : 0;
+  const rawEnd = hasZoom && Number.isFinite(zoomRange![1]) ? Math.floor(zoomRange![1]) : count;
+  const winStart = hasZoom ? Math.max(0, Math.min(count - 1, Math.min(rawStart, rawEnd))) : 0;
+  const winEnd = hasZoom ? Math.min(count, Math.max(winStart + 1, Math.max(rawStart, rawEnd))) : count;
+  const winCount = Math.max(1, winEnd - winStart);
+  return rawRows.map((r, i) => ({
+    key: `pt-${i}`,
+    label: r.label,
+    inWindow: i >= winStart && i < winEnd,
+    x: winCount > 1 ? Number((((i - winStart) / (winCount - 1)) * 100).toFixed(2)) : 50,
+  }));
+}
+
 export function getChartLineState(
   data?: ChartPt[],
   defaultStroke = 'stroke-chart-series-1',
   defaultFill = 'fill-chart-series-1',
   maxScale?: number,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false,
+  mutedSeries?: ReadonlyArray<number>,
+  zoomRange?: readonly [number, number]
 ) {
   const rawRows = data || [];
+  const count = rawRows.length;
+  const mutedSet = new Set(mutedSeries || []);
+  const hasZoom = Boolean(zoomRange && zoomRange.length >= 2 && count > 1);
+  const rawStart = hasZoom && Number.isFinite(zoomRange![0]) ? Math.floor(zoomRange![0]) : 0;
+  const rawEnd = hasZoom && Number.isFinite(zoomRange![1]) ? Math.floor(zoomRange![1]) : count;
+  const winStart = hasZoom ? Math.max(0, Math.min(count - 1, Math.min(rawStart, rawEnd))) : 0;
+  const winEnd = hasZoom ? Math.min(count, Math.max(winStart + 1, Math.max(rawStart, rawEnd))) : count;
+  const winCount = Math.max(1, winEnd - winStart);
   let max = 0;
   let total = 0;
   let maxSeriesCount = 1;
 
-  for (const r of rawRows) {
+  for (let rIdx = 0; rIdx < count; rIdx++) {
+    const r = rawRows[rIdx]!;
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     if (vals.length > maxSeriesCount) maxSeriesCount = vals.length;
-    for (const v of vals) {
+    if (rIdx < winStart || rIdx >= winEnd) continue;
+    for (let sIdx = 0; sIdx < vals.length; sIdx++) {
+      if (mutedSet.has(sIdx)) continue;
+      const v = vals[sIdx]!;
       if (v > max) max = v;
       total += v;
     }
   }
   const scaleMax = maxScale && maxScale > 0 ? maxScale : (max > 0 ? max : 1);
   if (max <= 0) max = 1;
-  const count = rawRows.length;
-  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : String(v));
+  const colWidth = winCount > 0 ? Number((100 / winCount).toFixed(2)) : 100;
+  const fmtVal = (v: number) => formatChartValue(v, formatValue);
+  const toX = (idx: number) => (winCount > 1 ? Number((((idx - winStart) / (winCount - 1)) * 100).toFixed(2)) : 50);
 
   const lines = Array.from({ length: maxSeriesCount }, (_, sIdx) => {
+    const isMuted = mutedSet.has(sIdx);
     const pts = rawRows.map((r, i) => {
       const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
-      const val = vals[sIdx] ?? (sIdx === 0 ? vals[0] ?? 0 : 0);
-      const x = count > 1 ? (i / (count - 1)) * 100 : 50;
-      const y = 100 - Math.min(100, Math.max(0, (val / scaleMax) * 100));
+      const rawVal = vals[sIdx] ?? (sIdx === 0 ? vals[0] ?? 0 : 0);
+      const val = isMuted ? 0 : rawVal;
+      const x = toX(i);
+      const y = isMuted ? 100 : 100 - Math.min(100, Math.max(0, (val / scaleMax) * 100));
       return { x, y, val };
     });
+    const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
     const linePoints = pts.map((p) => `${p.x},${p.y}`).join(' ');
+    const linePath = getSmoothBezierPath(pts);
+    const areaPath = getAreaPath(pts, 100);
     const firstX = pts[0]?.x ?? 0;
     const lastX = pts[pts.length - 1]?.x ?? 100;
     const areaPoints = pts.length === 0 ? '' : `${firstX},100 ${linePoints} ${lastX},100`;
     return {
       key: `series-line-${sIdx}`,
+      gradientId: `chart-line-grad-${sIdx}`,
       seriesIndex: sIdx,
+      seriesName: seriesNames?.[sIdx],
+      muted: isMuted,
       linePoints,
       areaPoints,
-      strokeClass: sIdx === 0 && defaultStroke ? defaultStroke : SERIES_STROKE[sIdx % SERIES_STROKE.length]!,
-      fillClass: sIdx === 0 && defaultFill ? defaultFill : SERIES_FILL[sIdx % SERIES_FILL.length]!,
+      linePath,
+      areaPath,
+      strokeClass: colors.strokeClass,
+      fillClass: colors.fillClass,
+      textClass: colors.textClass,
+      strokeStyle: colors.strokeStyle,
+      fillStyle: colors.fillStyle,
     };
   });
 
   const points = rawRows.map((r, i) => {
+    const inWindow = i >= winStart && i < winEnd;
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
-    const x = count > 1 ? (i / (count - 1)) * 100 : 50;
+    const x = toX(i);
     const primaryVal = vals[0] ?? 0;
     const y = 100 - Math.min(100, Math.max(0, (primaryVal / scaleMax) * 100));
-    const valuesList = vals.map((v, sIdx) => ({
-      key: `${r.label || i}-val-${sIdx}`,
-      value: v,
-      seriesIndex: sIdx,
-      colorClass: sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'bg-') : SERIES_BG[sIdx % SERIES_BG.length]!,
-    }));
+    let minY = 100;
+    let topColorClass = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill).bgClass;
+    let topColorStyle = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill).bgStyle;
+    const valuesList = vals.map((v, sIdx) => {
+      const isMuted = mutedSet.has(sIdx);
+      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const valY = isMuted ? 100 : 100 - Math.min(100, Math.max(0, (v / scaleMax) * 100));
+      if (!isMuted && valY <= minY) {
+        minY = valY;
+        topColorClass = colors.bgClass;
+        topColorStyle = colors.bgStyle;
+      }
+      const sName = seriesNames?.[sIdx];
+      const seriesLabel = sName || `Series ${sIdx + 1}`;
+      const fallback = vals.length > 1 || sName
+        ? `${r.label} • ${seriesLabel}: ${fmtVal(v)}`
+        : `${r.label}: ${fmtVal(v)}`;
+      const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+      return {
+        key: `${r.label || i}-val-${sIdx}`,
+        value: v,
+        displayValue: fmtVal(v),
+        showDataLabel: inWindow && !isMuted && !(hideZeroDataLabels && v === 0),
+        muted: isMuted || !inWindow,
+        inWindow,
+        x,
+        y: valY,
+        seriesIndex: sIdx,
+        seriesName: sName,
+        colorClass: colors.bgClass,
+        bgStyle: colors.bgStyle,
+        tooltipText: resolveChartTooltip(
+          r.tooltip,
+          formatTooltip,
+          { label: r.label, value: v, seriesIndex: sIdx, seriesName: sName, total, percentage: pct },
+          fallback
+        ),
+      };
+    });
     return {
       key: `pt-${i}`,
       label: r.label,
       value: primaryVal,
       displayValue: fmtVal(primaryVal),
+      showDataLabel: inWindow && !(hideZeroDataLabels && primaryVal === 0),
+      inWindow,
       x,
       y,
+      minY,
+      tooltipBottom: Math.min(68, Math.max(4, 100 - minY)),
+      topColorClass,
+      topColorStyle,
+      colWidth,
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultFill.replace(/^fill-/, 'bg-'), mutedSeries),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: primaryVal, total },
+        { label: r.label, value: primaryVal, seriesIndex: 0, seriesName: seriesNames?.[0], total },
         vals.length > 1
-          ? `${r.label}: ${vals.map((v, idx) => `S${idx + 1} ${fmtVal(v)}`).join(' • ')}`
+          ? `${r.label}: ${vals.map((v, idx) => `${seriesNames?.[idx] || `S${idx + 1}`} ${fmtVal(v)}`).join(' • ')}`
           : `${r.label}: ${fmtVal(primaryVal)}`
       ),
       valuesList,
@@ -279,6 +522,7 @@ export function getChartLineState(
   return {
     lines,
     points,
+    dots: points.flatMap((p) => p.valuesList),
     linePoints: lines[0]?.linePoints ?? '',
     areaPoints: lines[0]?.areaPoints ?? '',
     max,
@@ -340,36 +584,75 @@ export function getChartHorizontalBarState(
   maxScale = 100,
   valueSuffix = '%',
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false
 ) {
   const rawRows = data || [];
   let max = 0;
   let total = 0;
   for (const r of rawRows) {
-    const v = r.value ?? (r.values && r.values[0]) ?? 0;
-    if (v > max) max = v;
-    total += v;
+    const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    for (const v of vals) {
+      if (v > max) max = v;
+      total += v;
+    }
   }
   const scaleMax = maxScale > 0 ? Math.max(max, maxScale) : (max > 0 ? max : 100);
+  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : `${v}${valueSuffix}`);
+  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'fill-') : 'fill-chart-series-1';
+  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'stroke-') : 'stroke-chart-series-1';
   const rows = rawRows.map((r, idx) => {
-    const val = r.value ?? (r.values && r.values[0]) ?? 0;
+    const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    const val = vals[0] ?? 0;
     const pct = scaleMax <= 0 || val <= 0 ? 0 : Math.min(100, Math.round((val / scaleMax) * 100));
     const sharePct = total <= 0 || val <= 0 ? 0 : Math.max(2, Math.round((val / total) * 100));
-    const displayValue = typeof formatValue === 'function' ? formatValue(val) : `${val}${valueSuffix}`;
+    const displayValue = fmtVal(val);
+    const primaryColors = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill);
+    const bars = vals.map((v, sIdx) => {
+      const bPct = scaleMax <= 0 || v <= 0 ? 0 : Math.min(100, Math.round((v / scaleMax) * 100));
+      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const sName = seriesNames?.[sIdx];
+      const bDisplay = fmtVal(v);
+      return {
+        key: `${r.label || idx}-hbar-${sIdx}`,
+        value: v,
+        displayValue: bDisplay,
+        showDataLabel: !(hideZeroDataLabels && v === 0),
+        width: `${bPct}%`,
+        seriesIndex: sIdx,
+        seriesName: sName,
+        colorClass: colors.bgClass,
+        colorStyle: colors.bgStyle,
+        tooltipText: resolveChartTooltip(
+          r.tooltip,
+          formatTooltip,
+          { label: r.label, value: v, total, percentage: bPct, seriesIndex: sIdx, seriesName: sName },
+          vals.length > 1 || sName ? `${r.label} • ${sName || `Series ${sIdx + 1}`}: ${bDisplay}` : `${r.label}: ${bDisplay}`
+        ),
+      };
+    });
     return {
       key: `hbar-${idx}`,
       label: r.label,
       value: val,
       displayValue,
+      showDataLabel: !(hideZeroDataLabels && val === 0),
       width: `${pct}%`,
       shareWidth: `${sharePct}%`,
-      colorClass: defaultColorClass || SERIES_BG[idx % SERIES_BG.length]!,
-      seriesColorClass: SERIES_BG[idx % SERIES_BG.length]!,
+      colorClass: primaryColors.bgClass || SERIES_BG[idx % SERIES_BG.length]!,
+      colorStyle: primaryColors.bgStyle,
+      seriesColorClass: resolveSeriesColor(seriesColors?.[idx], idx, defaultStroke, defaultFill).bgClass,
+      bars,
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, fmtVal, defaultColorClass),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: val, total, percentage: pct, seriesIndex: idx },
-        `${r.label}: ${displayValue}`
+        { label: r.label, value: val, total, percentage: pct, seriesIndex: idx, seriesName: seriesNames?.[idx] },
+        vals.length > 1
+          ? `${r.label}: ${vals.map((v, sIdx) => `${seriesNames?.[sIdx] || `S${sIdx + 1}`} ${fmtVal(v)}`).join(' • ')}`
+          : `${r.label}: ${displayValue}`
       ),
     };
   });
@@ -381,14 +664,19 @@ export function getChartScatterState(
   maxX = 100,
   maxY = 100,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false
 ) {
   const raw = data || [];
   const safeMaxX = maxX > 0 ? maxX : 100;
   const safeMaxY = maxY > 0 ? maxY : 100;
-  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : String(v));
+  const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const points = raw.map((p, idx) => {
-    const sIdx = (p.series ?? 0) % SERIES_BG.length;
+    const sIdx = p.series ?? 0;
+    const colors = resolveSeriesColor(seriesColors?.[sIdx] ?? seriesColors?.[idx], sIdx);
+    const sName = seriesNames?.[sIdx] ?? seriesNames?.[idx];
     const xPct = Math.min(100, Math.max(0, (p.x / safeMaxX) * 100));
     const yPct = 100 - Math.min(100, Math.max(0, (p.y / safeMaxY) * 100));
     const lbl = p.label || `(${fmtVal(p.x)}, ${fmtVal(p.y)})`;
@@ -397,15 +685,20 @@ export function getChartScatterState(
       label: lbl,
       x: p.x,
       y: p.y,
+      showDataLabel: !(hideZeroDataLabels && p.y === 0),
       left: `${xPct.toFixed(1)}%`,
       top: `${yPct.toFixed(1)}%`,
-      seriesIndex: sIdx,
-      colorClass: SERIES_BG[sIdx]!,
+      seriesIndex: sIdx % SERIES_BG.length,
+      seriesName: sName,
+      colorClass: colors.bgClass,
+      colorStyle: colors.bgStyle,
       tooltipText: resolveChartTooltip(
         p.tooltip,
         formatTooltip,
-        { label: lbl, value: p.y, x: p.x, y: p.y, seriesIndex: sIdx },
-        `${p.label ? `${p.label}: ` : `Series ${sIdx + 1}: `}(${fmtVal(p.x)}, ${fmtVal(p.y)})`
+        { label: lbl, value: p.y, x: p.x, y: p.y, seriesIndex: sIdx, seriesName: sName },
+        p.label
+          ? `${p.label}${sName ? ` • ${sName}` : ''}: (${fmtVal(p.x)}, ${fmtVal(p.y)})`
+          : `${sName || `Series ${(sIdx % SERIES_BG.length) + 1}`}: (${fmtVal(p.x)}, ${fmtVal(p.y)})`
       ),
     };
   });
@@ -417,7 +710,11 @@ export function getChartRadarState(
   rings = 3,
   maxScale = 100,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false,
+  sharedTooltip = false
 ) {
   const rows = data || [];
   const n = rows.length;
@@ -426,13 +723,16 @@ export function getChartRadarState(
       ringPolygons: [] as Array<{ key: string; points: string }>,
       spokes: [] as Array<{ key: string; x1: number; y1: number; x2: number; y2: number }>,
       axes: [] as Array<{ key: string; label: string; x: number; y: number }>,
-      hotspots: [] as Array<{ key: string; left: string; top: string; tooltipText: string }>,
+      hotspots: [] as Array<{ key: string; left: string; top: string; tooltipText: string; sharedTooltip: SharedChartTooltip }>,
       series: [] as Array<{
         key: string;
+        seriesName?: string;
         points: string;
         strokeClass: string;
         fillClass: string;
-        dots: Array<{ key: string; cx: number; cy: number; fillClass: string }>;
+        strokeStyle?: string;
+        fillStyle?: string;
+        dots: Array<{ key: string; cx: number; cy: number; fillClass: string; fillStyle?: string; value: number; displayValue: string; showDataLabel: boolean }>;
       }>,
     };
   }
@@ -482,7 +782,7 @@ export function getChartRadarState(
     };
   });
 
-  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : String(v));
+  const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const hotspots = rows.map((r, i) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const primaryVal = vals[0] ?? 0;
@@ -490,24 +790,30 @@ export function getChartRadarState(
     const a = angleAt(i);
     const hx = cx + rMax * ratio * Math.cos(a);
     const hy = cy + rMax * ratio * Math.sin(a);
+    const shared = buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue);
+    const defaultTip = sharedTooltip
+      ? formatSharedTooltipText(shared)
+      : vals.length > 1
+        ? `${r.label}: ${vals.map((v, idx) => `${seriesNames?.[idx] || `S${idx + 1}`} ${fmtVal(v)}`).join(' • ')}`
+        : seriesNames?.[0]
+          ? `${r.label} • ${seriesNames[0]}: ${fmtVal(primaryVal)}`
+          : `${r.label}: ${fmtVal(primaryVal)}`;
     return {
       key: `radar-hotspot-${i}`,
       left: `${(hx / 2).toFixed(1)}%`,
       top: `${(hy / 2).toFixed(1)}%`,
+      sharedTooltip: shared,
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: primaryVal, percentage: Math.round(ratio * 100) },
-        vals.length > 1
-          ? `${r.label}: ${vals.map((v, idx) => `S${idx + 1} ${fmtVal(v)}`).join(' • ')}`
-          : `${r.label}: ${fmtVal(primaryVal)}`
+        { label: r.label, value: primaryVal, seriesIndex: 0, seriesName: seriesNames?.[0], percentage: Math.round(ratio * 100) },
+        defaultTip
       ),
     };
   });
 
   const series = Array.from({ length: maxSeriesCount }, (_, sIdx) => {
-    const strokeClass = SERIES_STROKE[sIdx % SERIES_STROKE.length]!;
-    const fillClass = SERIES_FILL[sIdx % SERIES_FILL.length]!;
+    const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx);
     const dots = rows.map((r, i) => {
       const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
       const val = vals[sIdx] ?? 0;
@@ -517,11 +823,24 @@ export function getChartRadarState(
         key: `radar-dot-${sIdx}-${i}`,
         cx: Number((cx + rMax * ratio * Math.cos(a)).toFixed(1)),
         cy: Number((cy + rMax * ratio * Math.sin(a)).toFixed(1)),
-        fillClass,
+        fillClass: colors.fillClass,
+        fillStyle: colors.fillStyle,
+        value: val,
+        displayValue: fmtVal(val),
+        showDataLabel: !(hideZeroDataLabels && val === 0),
       };
     });
     const points = dots.map((d) => `${d.cx},${d.cy}`).join(' ');
-    return { key: `radar-series-${sIdx}`, points, strokeClass, fillClass, dots };
+    return {
+      key: `radar-series-${sIdx}`,
+      seriesName: seriesNames?.[sIdx],
+      points,
+      strokeClass: colors.strokeClass,
+      fillClass: colors.fillClass,
+      strokeStyle: colors.strokeStyle,
+      fillStyle: colors.fillStyle,
+      dots,
+    };
   });
 
   return { ringPolygons, spokes, axes, hotspots, series };

@@ -20,10 +20,10 @@ export default function TableHeaderRowExample() {
     <table class="w-full border-collapse">
       <thead>
         <TableHeaderRow>
-          <TableHeaderCell sortable={true} sortDirection={state.sortKey === 'id' ? state.sortDir : 'none'} onSort={() => state.toggleSort('id')}>Order ID</TableHeaderCell>
-          <TableHeaderCell sortable={true} sortDirection={state.sortKey === 'customer' ? state.sortDir : 'none'} onSort={() => state.toggleSort('customer')}>Customer</TableHeaderCell>
+          <TableHeaderCell sortable={true} sortDirection={state.sortKey === 'id' ? (state.sortDir === 'asc' ? 'asc' : state.sortDir === 'desc' ? 'desc' : 'none') : 'none'} onSort={() => state.toggleSort('id')}>Order ID</TableHeaderCell>
+          <TableHeaderCell sortable={true} sortDirection={state.sortKey === 'customer' ? (state.sortDir === 'asc' ? 'asc' : state.sortDir === 'desc' ? 'desc' : 'none') : 'none'} onSort={() => state.toggleSort('customer')}>Customer</TableHeaderCell>
           <TableHeaderCell>Status</TableHeaderCell>
-          <TableHeaderCell align="right" sortable={true} sortDirection={state.sortKey === 'total' ? state.sortDir : 'none'} onSort={() => state.toggleSort('total')}>Total</TableHeaderCell>
+          <TableHeaderCell align="right" sortable={true} sortDirection={state.sortKey === 'total' ? (state.sortDir === 'asc' ? 'asc' : state.sortDir === 'desc' ? 'desc' : 'none') : 'none'} onSort={() => state.toggleSort('total')}>Total</TableHeaderCell>
         </TableHeaderRow>
       </thead>
     </table>

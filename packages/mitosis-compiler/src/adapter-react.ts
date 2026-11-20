@@ -4,10 +4,12 @@
  * 2. Rewrites `children?: any` to idiomatic `children?: React.ReactNode`.
  * 3. Injects `React.useId()` fallback for omitted/empty `props.id` when a static default exists.
  * 4. Wraps leaf components (`Button`, `InputText`, `InputTextArea`) in `React.forwardRef` with `...rest` forwarding.
- * 5. Wires `AlertDialog` (Portal + `createFocusTrap`) and `InputDropdown` (`registerClickOutside` + keyboard nav).
+ * 5. Wires `AlertDialog` (Portal + `createFocusTrap`) and click-outside dismissal (`InputDropdown`, `DatePicker`, `TimePicker`).
  * 6. Attaches imported sibling sub-components onto the root component via `Object.assign` for compound ergonomics.
  * 7. Wires `bindControllerProps` with `React.useState` when `bindControllerProps` is imported.
  */
+
+import { appendNamedImport, wireReactClickOutside } from './click-outside.js';
 
 interface LeafForwardRefSpec {
   htmlAttrType: string;
@@ -33,18 +35,44 @@ const LEAF_FORWARD_REF_SPECS: Record<string, LeafForwardRefSpec> = {
   },
 };
 
-function appendUtilsImports(code: string, symbols: string[]): string {
+const TYPE_ONLY_UTILS_EXPORTS = new Set([
+  'A11yElement', 'A11yKeyboardEvent', 'FloatingPlacement', 'ParsedFloatingPlacement',
+  'SwipeDisplacement', 'DragTimerBag', 'DatePickerViewMode', 'DatePickerFormatArg',
+  'TimePickerFormatArg', 'FormFieldState', 'FormControllerOptions', 'TableControllerOptions',
+  'OverlayControllerOptions', 'OverlayDialogState', 'OverlayToastEntry',
+  'ChartTooltipContext', 'ChartZoomRange',
+]);
+
+function restoreTypeOnlyUtilsImports(code: string): string {
   return code.replace(
-    /import\s*\{([^}]+)\}\s*from\s*["']\.\/utils["']\s*;/,
-    (_full, existing: string) => {
-      const current = existing
+    /import\s*\{([^}]+)\}\s*from\s*["']\.\/utils["']\s*;/g,
+    (_full, inner: string) => {
+      const parts = inner
         .split(',')
         .map((s) => s.trim())
-        .filter(Boolean);
-      for (const sym of symbols) {
-        if (!current.includes(sym)) current.push(sym);
-      }
-      return `import { ${current.join(', ')} } from "./utils";`;
+        .filter(Boolean)
+        .map((s) => {
+          if (s.startsWith('type ')) return s;
+          return TYPE_ONLY_UTILS_EXPORTS.has(s) ? `type ${s}` : s;
+        });
+      return `import { ${parts.join(', ')} } from "./utils";`;
+    }
+  );
+}
+
+function annotateUntypedStoreFunctions(code: string): string {
+  return code.replace(
+    /^(  function\s+[a-z][a-zA-Z0-9_]*\s*\()([^)]+)(\)\s*\{)/gm,
+    (_full, prefix: string, params: string, suffix: string) => {
+      const typed = params
+        .split(',')
+        .map((p) => {
+          const trimmed = p.trim();
+          if (!trimmed || trimmed.includes(':') || trimmed.includes('=')) return p;
+          return `${trimmed}: any`;
+        })
+        .join(', ');
+      return `${prefix}${typed}${suffix}`;
     }
   );
 }
@@ -121,7 +149,7 @@ function applyReactForwardRefAndRest(code: string): string {
 
 function wireReactAlertDialog(code: string): string {
   if (!/\bfunction\s+AlertDialog\b/.test(code)) return code;
-  let out = appendUtilsImports(code, ['createFocusTrap']);
+  let out = appendNamedImport(code, './utils', ['createFocusTrap']);
   if (!/\bcreatePortal\b/.test(out)) {
     out = out.replace(
       /(import\s+\*\s+as\s+React\s+from\s+["']react["'];)/,
@@ -142,23 +170,6 @@ function wireReactAlertDialog(code: string): string {
   out = out.replace(
     /\{props\.open\s*\?\s*\(/,
     '{props.open ? __renderOverlay('
-  );
-
-  return out;
-}
-
-function wireReactInputDropdown(code: string): string {
-  if (!/\bfunction\s+InputDropdown\b/.test(code)) return code;
-  let out = appendUtilsImports(code, ['registerClickOutside', 'handleDropdownKeyDown']);
-
-  out = out.replace(
-    /(\n\s*return\s*\()/,
-    `\n  const __rootRef = React.useRef<HTMLDivElement>(null);\n  React.useEffect(() => {\n    if (!props.open || !__rootRef.current) return;\n    return registerClickOutside(__rootRef.current, () => {\n      props.onOpenChange?.(false);\n    });\n  }, [props.open]);$1`
-  );
-
-  out = out.replace(
-    /(<div\b\s*id=\{props\.id\})/,
-    '<div ref={__rootRef} onKeyDown={(event) => handleDropdownKeyDown(event as any, __rootRef.current, Boolean(props.open), props.onOpenChange)} id={props.id}'
   );
 
   return out;
@@ -185,15 +196,22 @@ export function adaptReactOutput(code: string): string {
 
   // If component imports bindControllerProps from ./utils, inject React.useState controller hook
   if (/\bbindControllerProps\b/.test(out) && !/\b__setCtrlState\b/.test(out)) {
+    const compNameMatch =
+      out.match(/function\s+([A-Z][A-Za-z0-9_]*)\s*\(\s*props\s*:/) ||
+      out.match(/export\s+default\s+([A-Z][A-Za-z0-9_]*)\s*;/);
+    const compArg = compNameMatch ? `, '${compNameMatch[1]}'` : '';
     out = out.replace(
       /(props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/,
-      '$1  const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n  props = bindControllerProps(props, __ctrlState, __setCtrlState);\n'
+      `$1  const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n  props = bindControllerProps(props, __ctrlState, __setCtrlState${compArg});\n`
     );
   }
 
+  out = restoreTypeOnlyUtilsImports(out);
+  out = annotateUntypedStoreFunctions(out);
+
   out = injectReactUseId(out);
   out = wireReactAlertDialog(out);
-  out = wireReactInputDropdown(out);
+  out = wireReactClickOutside(out);
   out = applyReactForwardRefAndRest(out);
 
   // Attach imported sibling sub-components for React compound component pattern (e.g. Table.HeaderRow, Tabs.Item)

@@ -1,3 +1,5 @@
+import { groupByKey } from './core-collection.js';
+
 export type FloatingPlacement = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
 export const FLOATING_PLACEMENTS: readonly FloatingPlacement[] = [
@@ -247,4 +249,165 @@ export function endBagDrag(
   bag.deltaX = 0;
   bag.deltaY = 0;
   return hit;
+}
+
+export const MAX_EXPANDED_VIEWPORT_PX = 380;
+
+export interface FloatingCardStyleOptions {
+  slot: number;
+  expanded: boolean;
+  heights: readonly number[];
+  vertical: 'top' | 'bottom';
+  horizontal: 'left' | 'center' | 'right';
+  isDismissing?: boolean;
+  offsetY?: number;
+  isEntering?: boolean;
+  gapPx?: number;
+}
+
+export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record<string, string> {
+  const anchorProp = opts.vertical === 'bottom' ? 'bottom' : 'top';
+  const base: Record<string, string> = { position: 'absolute', left: '0px', right: '0px', [anchorProp]: '0px' };
+  const gap = opts.gapPx ?? 10;
+
+  if (opts.isDismissing) {
+    const slideX = opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
+    const targetY = opts.horizontal === 'center'
+      ? (opts.vertical === 'bottom' ? '120%' : '-120%')
+      : `${opts.offsetY || 0}px`;
+    return {
+      ...base,
+      transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.92)`,
+      opacity: '0',
+      visibility: 'visible',
+      zIndex: '100',
+      pointerEvents: 'none',
+      transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out',
+    };
+  }
+
+  if (opts.isEntering) {
+    const enterX = opts.horizontal === 'left' ? '-40px' : opts.horizontal === 'center' ? '0px' : '40px';
+    const enterY = opts.horizontal === 'center' ? (opts.vertical === 'bottom' ? '20px' : '-20px') : '0px';
+    return {
+      ...base,
+      transform: `translate3d(${enterX}, ${enterY}, 0) scale(0.94)`,
+      opacity: '0',
+      visibility: 'visible',
+      zIndex: '50',
+      pointerEvents: 'none',
+      transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+    };
+  }
+
+  if (!opts.expanded) {
+    const deck = computeDeckOffset(opts.slot, opts.vertical, gap);
+    return {
+      ...base,
+      transform: `translate3d(0, ${deck.offsetY}px, 0) scale(${deck.scale})`,
+      opacity: String(deck.opacity),
+      visibility: deck.hidden ? 'hidden' : 'visible',
+      zIndex: String(deck.zIndex),
+      pointerEvents: opts.slot === 0 ? 'auto' : 'none',
+      transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+    };
+  }
+
+  const stack = computeStackOffset(opts.slot, opts.heights, opts.vertical, gap);
+  return {
+    ...base,
+    transform: `translate3d(0, ${stack.offsetY}px, 0) scale(1)`,
+    opacity: '1',
+    visibility: 'visible',
+    zIndex: String(stack.zIndex),
+    pointerEvents: 'auto',
+    transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+  };
+}
+
+export interface FloatingRegionItem {
+  id: string;
+  placement?: string;
+  showDescription?: boolean;
+}
+
+export interface FloatingRegionCard<T extends FloatingRegionItem> {
+  entry: T;
+  isDismissing: boolean;
+  offsetY: number;
+  style: Record<string, string>;
+}
+
+export interface FloatingRegion<T extends FloatingRegionItem> {
+  placement: FloatingPlacement;
+  expanded: boolean;
+  trackH: number;
+  viewportH: number;
+  cards: FloatingRegionCard<T>[];
+}
+
+export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
+  items: readonly T[];
+  dismissingMap?: Readonly<Record<string, boolean>>;
+  enteringMap?: Readonly<Record<string, boolean>>;
+  hoveredByPlacement?: Readonly<Record<string, boolean>>;
+  heights?: Readonly<Record<string, number>>;
+  dismissingOffsets?: Readonly<Record<string, number>>;
+  maxExpandedViewportPx?: number;
+  gapPx?: number;
+}): FloatingRegion<T>[] {
+  const list = opts.items || [];
+  if (list.length === 0) return [];
+  const dismissingMap = opts.dismissingMap || {};
+  const enteringMap = opts.enteringMap || {};
+  const hoveredByPlacement = opts.hoveredByPlacement || {};
+  const heights = opts.heights || {};
+  const dismissingOffsets = opts.dismissingOffsets || {};
+  const maxViewport = opts.maxExpandedViewportPx ?? MAX_EXPANDED_VIEWPORT_PX;
+  const gap = opts.gapPx ?? 10;
+  const grouped = groupByKey(list, (item) => item.placement || 'top-right');
+
+  return FLOATING_PLACEMENTS.reduce<FloatingRegion<T>[]>((acc, placement) => {
+    const entries = grouped[placement];
+    if (!entries || entries.length === 0) return acc;
+
+    const activeEntries = entries.filter((e) => !dismissingMap[e.id]);
+    const expanded = activeEntries.length > 1 && Boolean(hoveredByPlacement[placement]);
+    const parsed = parseFloatingPlacement(placement);
+    const measured = entries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
+    const activeMeasured = activeEntries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
+    const trackH = computeStackTrackHeight(activeMeasured.length > 0 ? activeMeasured : [56], expanded, gap, gap);
+    const viewportH = expanded ? Math.min(trackH + 28, maxViewport) : trackH;
+
+    let activeSlot = 0;
+    const cards = entries.map((entry) => {
+      const isDismissing = Boolean(dismissingMap[entry.id]);
+      const isEntering = Boolean(enteringMap[entry.id]);
+      const slot = isDismissing ? 0 : activeSlot++;
+      const offsetY = isDismissing
+        ? (dismissingOffsets[entry.id] || 0)
+        : expanded
+          ? computeStackOffset(slot, measured, parsed.vertical, gap).offsetY
+          : computeDeckOffset(slot, parsed.vertical, gap).offsetY;
+      return {
+        entry,
+        isDismissing,
+        offsetY,
+        style: resolveFloatingCardStyle({
+          slot,
+          expanded,
+          heights: measured,
+          vertical: parsed.vertical,
+          horizontal: parsed.horizontal,
+          isDismissing,
+          offsetY,
+          isEntering,
+          gapPx: gap,
+        }),
+      };
+    });
+
+    acc.push({ placement, expanded, trackH, viewportH, cards });
+    return acc;
+  }, []);
 }

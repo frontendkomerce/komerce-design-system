@@ -164,7 +164,7 @@ export function registerClickOutside(
   element: A11yElement | null | undefined,
   onOutsideClick: () => void
 ): () => void {
-  const doc = getDoc();
+  const doc = (element as { ownerDocument?: A11yDocument } | null | undefined)?.ownerDocument ?? getDoc();
   if (!element || !doc?.addEventListener) return () => {};
   const handleMouseDown = (event: { target?: unknown }) => {
     const target = event?.target ?? null;
@@ -472,6 +472,167 @@ export function endBagDrag(
   return hit;
 }
 
+export const MAX_EXPANDED_VIEWPORT_PX = 380;
+
+export interface FloatingCardStyleOptions {
+  slot: number;
+  expanded: boolean;
+  heights: readonly number[];
+  vertical: 'top' | 'bottom';
+  horizontal: 'left' | 'center' | 'right';
+  isDismissing?: boolean;
+  offsetY?: number;
+  isEntering?: boolean;
+  gapPx?: number;
+}
+
+export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record<string, string> {
+  const anchorProp = opts.vertical === 'bottom' ? 'bottom' : 'top';
+  const base: Record<string, string> = { position: 'absolute', left: '0px', right: '0px', [anchorProp]: '0px' };
+  const gap = opts.gapPx ?? 10;
+
+  if (opts.isDismissing) {
+    const slideX = opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
+    const targetY = opts.horizontal === 'center'
+      ? (opts.vertical === 'bottom' ? '120%' : '-120%')
+      : `${opts.offsetY || 0}px`;
+    return {
+      ...base,
+      transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.92)`,
+      opacity: '0',
+      visibility: 'visible',
+      zIndex: '100',
+      pointerEvents: 'none',
+      transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out',
+    };
+  }
+
+  if (opts.isEntering) {
+    const enterX = opts.horizontal === 'left' ? '-40px' : opts.horizontal === 'center' ? '0px' : '40px';
+    const enterY = opts.horizontal === 'center' ? (opts.vertical === 'bottom' ? '20px' : '-20px') : '0px';
+    return {
+      ...base,
+      transform: `translate3d(${enterX}, ${enterY}, 0) scale(0.94)`,
+      opacity: '0',
+      visibility: 'visible',
+      zIndex: '50',
+      pointerEvents: 'none',
+      transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+    };
+  }
+
+  if (!opts.expanded) {
+    const deck = computeDeckOffset(opts.slot, opts.vertical, gap);
+    return {
+      ...base,
+      transform: `translate3d(0, ${deck.offsetY}px, 0) scale(${deck.scale})`,
+      opacity: String(deck.opacity),
+      visibility: deck.hidden ? 'hidden' : 'visible',
+      zIndex: String(deck.zIndex),
+      pointerEvents: opts.slot === 0 ? 'auto' : 'none',
+      transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+    };
+  }
+
+  const stack = computeStackOffset(opts.slot, opts.heights, opts.vertical, gap);
+  return {
+    ...base,
+    transform: `translate3d(0, ${stack.offsetY}px, 0) scale(1)`,
+    opacity: '1',
+    visibility: 'visible',
+    zIndex: String(stack.zIndex),
+    pointerEvents: 'auto',
+    transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+  };
+}
+
+export interface FloatingRegionItem {
+  id: string;
+  placement?: string;
+  showDescription?: boolean;
+}
+
+export interface FloatingRegionCard<T extends FloatingRegionItem> {
+  entry: T;
+  isDismissing: boolean;
+  offsetY: number;
+  style: Record<string, string>;
+}
+
+export interface FloatingRegion<T extends FloatingRegionItem> {
+  placement: FloatingPlacement;
+  expanded: boolean;
+  trackH: number;
+  viewportH: number;
+  cards: FloatingRegionCard<T>[];
+}
+
+export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
+  items: readonly T[];
+  dismissingMap?: Readonly<Record<string, boolean>>;
+  enteringMap?: Readonly<Record<string, boolean>>;
+  hoveredByPlacement?: Readonly<Record<string, boolean>>;
+  heights?: Readonly<Record<string, number>>;
+  dismissingOffsets?: Readonly<Record<string, number>>;
+  maxExpandedViewportPx?: number;
+  gapPx?: number;
+}): FloatingRegion<T>[] {
+  const list = opts.items || [];
+  if (list.length === 0) return [];
+  const dismissingMap = opts.dismissingMap || {};
+  const enteringMap = opts.enteringMap || {};
+  const hoveredByPlacement = opts.hoveredByPlacement || {};
+  const heights = opts.heights || {};
+  const dismissingOffsets = opts.dismissingOffsets || {};
+  const maxViewport = opts.maxExpandedViewportPx ?? MAX_EXPANDED_VIEWPORT_PX;
+  const gap = opts.gapPx ?? 10;
+  const grouped = groupByKey(list, (item) => item.placement || 'top-right');
+
+  return FLOATING_PLACEMENTS.reduce<FloatingRegion<T>[]>((acc, placement) => {
+    const entries = grouped[placement];
+    if (!entries || entries.length === 0) return acc;
+
+    const activeEntries = entries.filter((e) => !dismissingMap[e.id]);
+    const expanded = activeEntries.length > 1 && Boolean(hoveredByPlacement[placement]);
+    const parsed = parseFloatingPlacement(placement);
+    const measured = entries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
+    const activeMeasured = activeEntries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
+    const trackH = computeStackTrackHeight(activeMeasured.length > 0 ? activeMeasured : [56], expanded, gap, gap);
+    const viewportH = expanded ? Math.min(trackH + 28, maxViewport) : trackH;
+
+    let activeSlot = 0;
+    const cards = entries.map((entry) => {
+      const isDismissing = Boolean(dismissingMap[entry.id]);
+      const isEntering = Boolean(enteringMap[entry.id]);
+      const slot = isDismissing ? 0 : activeSlot++;
+      const offsetY = isDismissing
+        ? (dismissingOffsets[entry.id] || 0)
+        : expanded
+          ? computeStackOffset(slot, measured, parsed.vertical, gap).offsetY
+          : computeDeckOffset(slot, parsed.vertical, gap).offsetY;
+      return {
+        entry,
+        isDismissing,
+        offsetY,
+        style: resolveFloatingCardStyle({
+          slot,
+          expanded,
+          heights: measured,
+          vertical: parsed.vertical,
+          horizontal: parsed.horizontal,
+          isDismissing,
+          offsetY,
+          isEntering,
+          gapPx: gap,
+        }),
+      };
+    });
+
+    acc.push({ placement, expanded, trackH, viewportH, cards });
+    return acc;
+  }, []);
+}
+
 export function groupByKey<T, K extends string>(
   items: ReadonlyArray<T>,
   getKey: (item: T) => K
@@ -590,6 +751,50 @@ export function createTooltipState(options: { id?: string } = {}) {
   return { id, getTriggerProps: () => ({ 'aria-describedby': id }), getContentProps: () => ({ role: 'tooltip' as const, id }) };
 }
 
+export function getTooltipPositionClasses(position: string = 'top', align: string = 'center'): string {
+  const pos = position || 'top';
+  const al = align || 'center';
+
+  if (pos === 'top') {
+    if (al === 'start') return 'bottom-full left-0 mb-1.5 flex-col items-start';
+    if (al === 'end') return 'bottom-full right-0 mb-1.5 flex-col items-end';
+    return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+  }
+  if (pos === 'bottom') {
+    if (al === 'start') return 'top-full left-0 mt-1.5 flex-col-reverse items-start';
+    if (al === 'end') return 'top-full right-0 mt-1.5 flex-col-reverse items-end';
+    return 'top-full left-1/2 mt-1.5 -translate-x-1/2 flex-col-reverse items-center';
+  }
+  if (pos === 'left') {
+    if (al === 'start') return 'right-full top-0 mr-1.5 flex-row items-start';
+    if (al === 'end') return 'right-full bottom-0 mr-1.5 flex-row items-end';
+    return 'right-full top-1/2 mr-1.5 -translate-y-1/2 flex-row items-center';
+  }
+  if (pos === 'right') {
+    if (al === 'start') return 'left-full top-0 ml-1.5 flex-row-reverse items-start';
+    if (al === 'end') return 'left-full bottom-0 ml-1.5 flex-row-reverse items-end';
+    return 'left-full top-1/2 ml-1.5 -translate-y-1/2 flex-row-reverse items-center';
+  }
+  return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+}
+
+export function getTooltipDotClasses(position: string = 'top', align: string = 'center'): string {
+  const pos = position || 'top';
+  const al = align || 'center';
+
+  if (pos === 'top' || pos === 'bottom') {
+    if (al === 'start') return 'ml-2';
+    if (al === 'end') return 'mr-2';
+    return '';
+  }
+  if (pos === 'left' || pos === 'right') {
+    if (al === 'start') return 'mt-2';
+    if (al === 'end') return 'mb-2';
+    return '';
+  }
+  return '';
+}
+
 export type OverlayToastType = 'default' | 'info' | 'success' | 'warning' | 'error';
 
 export interface OverlayToastEntry<TMeta = Record<string, unknown>> {
@@ -616,7 +821,7 @@ export interface OverlaySubscribableStore<T> {
 }
 
 export interface OverlayControllerOptions {
-  maxToasts?: number; defaultDuration?: number; defaultPlacement?: FloatingPlacement;
+  maxToasts?: number; defaultDuration?: number; defaultPlacement?: FloatingPlacement; defaultShowClose?: boolean;
   initialToast?: Partial<OverlayToastEntry>; initialDialog?: Partial<OverlayDialogState>;
 }
 
@@ -643,7 +848,7 @@ function createSubscribableChannel<T extends object>(initial: T, onAnyChange?: (
 }
 
 function normalizeToastEntry<TMeta = Record<string, unknown>>(
-  patch: Partial<OverlayToastEntry<TMeta>>, fallbackId: string, defaultDuration: number, defaultPlacement: FloatingPlacement
+  patch: Partial<OverlayToastEntry<TMeta>>, fallbackId: string, defaultDuration: number, defaultPlacement: FloatingPlacement, defaultShowClose = false
 ): OverlayToastEntry<TMeta> {
   const description = patch.description ?? '', timestamp = patch.timestamp ?? 'Baru saja';
   return {
@@ -652,7 +857,7 @@ function normalizeToastEntry<TMeta = Record<string, unknown>>(
     duration: patch.duration !== undefined ? Math.max(0, patch.duration) : defaultDuration,
     placement: parseFloatingPlacement(patch.placement, defaultPlacement).placement,
     showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? true,
-    showClose: patch.showClose ?? false, showTimestamp: patch.showTimestamp ?? Boolean(timestamp), meta: patch.meta, onAction: patch.onAction,
+    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp), meta: patch.meta, onAction: patch.onAction,
   };
 }
 
@@ -676,7 +881,8 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
   interface ToastTimerRecord { timer: ReturnType<typeof setTimeout> | null; startedAt: number; remainingMs: number; paused: boolean }
   const timers = new Map<string, ToastTimerRecord>();
 
-  const initialToast = normalizeToastEntry({ open: false, ...options.initialToast }, 'toast-0', defaultDuration, defaultPlacement);
+  const defaultShowClose = Boolean(options.defaultShowClose);
+  const initialToast = normalizeToastEntry({ open: false, ...options.initialToast }, 'toast-0', defaultDuration, defaultPlacement, defaultShowClose);
   let queue: OverlayToastEntry[] = initialToast.open ? [initialToast] : [];
   const toastChan = createSubscribableChannel<OverlayToastEntry>(initialToast, notifyGlobal);
   const queueChan = createSubscribableChannel<readonly OverlayToastEntry[]>(queue);
@@ -727,7 +933,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
   if (initialToast.open && initialToast.duration > 0) scheduleEntryTimer(initialToast.id, initialToast.duration);
   const notify = (patch: Partial<OverlayToastEntry>) => {
     const existing = patch.id ? queue.find((t) => t.id === patch.id) : undefined;
-    const entry = normalizeToastEntry(existing ? { ...existing, ...patch, open: patch.open ?? true } : patch, `toast-${++seq}`, defaultDuration, defaultPlacement);
+    const entry = normalizeToastEntry(existing ? { ...existing, ...patch, open: patch.open ?? true } : patch, `toast-${++seq}`, defaultDuration, defaultPlacement, defaultShowClose);
     const nextQueue = [entry, ...queue.filter((t) => t.id !== entry.id)];
     if (nextQueue.length > maxToasts) {
       for (const evicted of nextQueue.slice(maxToasts)) clearEntryTimer(evicted.id);
@@ -827,6 +1033,167 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       return { id: s.id, open: s.open, heading: s.heading, description: s.description, showDescription: s.showDescription, showCloseButton: s.showCloseButton, cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive, ...overrides, __store: dialogChan.store, __overrides: overrides, onCancel: () => closeDialog(), onConfirm: () => { void confirmDialog(); } };
     },
     dispose: () => { clearAllTimers(); globallyPaused = false; dialogCbs.resolve?.(false); dialogCbs = {}; queue = []; toastChan.clear(); queueChan.clear(); dialogChan.clear(); globalListeners.clear(); },
+  };
+}
+
+export interface ToastHostControllerOptions {
+  exitDurationMs?: number;
+  maxExpandedViewportPx?: number;
+  gapPx?: number;
+}
+
+export function createToastHostController(
+  controller: ReturnType<typeof createOverlayController>,
+  options: ToastHostControllerOptions = {}
+) {
+  const exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
+  let displayQueue: OverlayToastEntry[] = [];
+  const hoveredByPlacement: Record<string, boolean> = {};
+  const heights: Record<string, number> = {};
+  const dismissingMap: Record<string, boolean> = {};
+  const dismissingOffsets: Record<string, number> = {};
+  const enteringMap: Record<string, boolean> = {};
+  const dismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  const enterHandles = new Set<{ kind: 'raf' | 'timer'; id: number | ReturnType<typeof setTimeout> }>();
+  const listeners = new Set<(regions: FloatingRegion<OverlayToastEntry>[]) => void>();
+  let regions: FloatingRegion<OverlayToastEntry>[] = [];
+
+  const recompute = () => {
+    regions = buildFloatingRegions({
+      items: displayQueue,
+      dismissingMap,
+      enteringMap,
+      hoveredByPlacement,
+      heights,
+      dismissingOffsets,
+      maxExpandedViewportPx: options.maxExpandedViewportPx,
+      gapPx: options.gapPx,
+    });
+    listeners.forEach((fn) => fn(regions));
+  };
+
+  const pruneHeights = () => {
+    const activeIds = new Set(displayQueue.map((item) => item.id));
+    Object.keys(heights).forEach((id) => {
+      if (!activeIds.has(id)) delete heights[id];
+    });
+  };
+
+  const clearDismissTimer = (id: string) => {
+    const t = dismissTimers.get(id);
+    if (t) clearTimeout(t);
+    dismissTimers.delete(id);
+  };
+
+  const startExit = (id: string) => {
+    if (dismissingMap[id]) return;
+    const card = regions.flatMap((r) => r.cards).find((c) => c.entry.id === id);
+    dismissingOffsets[id] = card?.offsetY ?? 0;
+    dismissingMap[id] = true;
+    clearDismissTimer(id);
+    recompute();
+    const timer = setTimeout(() => {
+      displayQueue = displayQueue.filter((x) => x.id !== id);
+      delete dismissingMap[id];
+      delete dismissingOffsets[id];
+      dismissTimers.delete(id);
+      pruneHeights();
+      recompute();
+    }, exitDurationMs);
+    dismissTimers.set(id, timer);
+  };
+
+  const scheduleEnterClear = (newIds: string[]) => {
+    const clear = () => {
+      let changed = false;
+      newIds.forEach((id) => {
+        if (enteringMap[id]) { delete enteringMap[id]; changed = true; }
+      });
+      if (changed) recompute();
+    };
+    const raf = (globalThis as { requestAnimationFrame?: (cb: () => void) => number }).requestAnimationFrame;
+    if (typeof raf === 'function') {
+      const id = raf(() => { enterHandles.delete(handle); clear(); });
+      const handle = { kind: 'raf' as const, id };
+      enterHandles.add(handle);
+    } else {
+      const id = setTimeout(() => { enterHandles.delete(handle); clear(); }, 0);
+      const handle = { kind: 'timer' as const, id };
+      enterHandles.add(handle);
+    }
+  };
+
+  const handleQueueUpdate = (nextQueue: readonly OverlayToastEntry[]) => {
+    const incoming = Array.isArray(nextQueue) ? nextQueue : [];
+    const incomingIds = new Set(incoming.map((t) => t.id));
+    displayQueue.forEach((item) => {
+      if (!incomingIds.has(item.id) && !dismissingMap[item.id]) startExit(item.id);
+    });
+    const newIds: string[] = [];
+    const updated: OverlayToastEntry[] = [];
+    incoming.forEach((newItem) => {
+      const existing = displayQueue.find((x) => x.id === newItem.id);
+      if (existing) {
+        if (dismissingMap[newItem.id]) {
+          clearDismissTimer(newItem.id);
+          delete dismissingMap[newItem.id];
+          delete dismissingOffsets[newItem.id];
+        }
+        updated.push({ ...existing, ...newItem });
+      } else {
+        updated.push({ ...newItem });
+        newIds.push(newItem.id);
+        enteringMap[newItem.id] = true;
+      }
+    });
+    displayQueue.forEach((item) => {
+      if (dismissingMap[item.id] && !incomingIds.has(item.id)) updated.push(item);
+    });
+    displayQueue = updated;
+    pruneHeights();
+    recompute();
+    if (newIds.length > 0) scheduleEnterClear(newIds);
+  };
+
+  const unsubQueue = controller.subscribeToastQueue(handleQueueUpdate);
+
+  return {
+    subscribe: (listener: (next: FloatingRegion<OverlayToastEntry>[]) => void) => {
+      listeners.add(listener);
+      listener(regions);
+      return () => { listeners.delete(listener); };
+    },
+    getRegions: () => regions,
+    setHovered: (placement: string, hovered: boolean) => {
+      hoveredByPlacement[placement] = hovered;
+      if (hovered) controller.pauseToast();
+      else controller.resumeToast();
+      recompute();
+    },
+    setCardHeight: (id: string, height: number) => {
+      if (id && height > 0 && heights[id] !== height) {
+        heights[id] = height;
+        recompute();
+      }
+    },
+    dismiss: (id: string) => {
+      if (dismissingMap[id]) return;
+      startExit(id);
+      controller.dismissToast(id);
+    },
+    triggerAction: (id: string) => { controller.triggerToastAction(id); },
+    destroy: () => {
+      unsubQueue();
+      dismissTimers.forEach((t) => clearTimeout(t));
+      dismissTimers.clear();
+      const caf = (globalThis as { cancelAnimationFrame?: (id: number) => void }).cancelAnimationFrame;
+      enterHandles.forEach((h) => {
+        if (h.kind === 'raf' && typeof caf === 'function') caf(h.id as number);
+        else clearTimeout(h.id as ReturnType<typeof setTimeout>);
+      });
+      enterHandles.clear();
+      listeners.clear();
+    },
   };
 }
 
@@ -992,7 +1359,7 @@ export function shiftYearMonth(
 }
 
 export function getCalendarDays(year = 2025, month = 1) {
-  const safeYear = year > 1900 ? year : 2025;
+  const safeYear = year && year > 0 ? Math.max(1904, year) : 2025;
   const safeMonth = Math.min(12, Math.max(1, month || 1));
   const daysInMonth = new Date(Date.UTC(safeYear, safeMonth, 0)).getUTCDate();
   const prevMonthDays = new Date(Date.UTC(safeYear, safeMonth - 1, 0)).getUTCDate();
@@ -1092,8 +1459,8 @@ export function getMonthGridEntries(selectedMonth = 1): MonthGridEntry[] {
 }
 
 export function getYearGridEntries(selectedYear = 2026, baseYear?: number): YearGridEntry[] {
-  const target = (baseYear && baseYear > 1900) ? baseYear : (selectedYear > 1900 ? selectedYear : 2026);
-  const startYear = Math.floor((target - 2021) / 9) * 9 + 2021;
+  const target = baseYear && baseYear > 0 ? Math.max(1904, baseYear) : (selectedYear > 0 ? Math.max(1904, selectedYear) : 2026);
+  const startYear = Math.max(1904, Math.floor((target - 2021) / 9) * 9 + 2021);
   return Array.from({ length: 9 }, (_, i) => {
     const year = startYear + i;
     return {
@@ -1871,16 +2238,49 @@ export function getSmoothBezierPath(points: Array<{ x: number; y: number }>): st
   if (!points || points.length === 0) return '';
   if (points.length === 1) return `M ${points[0]!.x} ${points[0]!.y}`;
   if (points.length === 2) return `M ${points[0]!.x} ${points[0]!.y} L ${points[1]!.x} ${points[1]!.y}`;
+  const n = points.length;
+  const dx: number[] = [];
+  const d: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    const deltaX = points[i + 1]!.x - points[i]!.x;
+    dx.push(deltaX);
+    d.push(deltaX === 0 ? 0 : (points[i + 1]!.y - points[i]!.y) / deltaX);
+  }
+  const m: number[] = new Array(n).fill(0);
+  m[0] = 0;
+  m[n - 1] = 0;
+  for (let i = 1; i < n - 1; i++) {
+    const dPrev = d[i - 1]!;
+    const dNext = d[i]!;
+    m[i] = dPrev * dNext <= 0 ? 0 : (dPrev + dNext) / 2;
+  }
+  for (let i = 0; i < n - 1; i++) {
+    const slope = d[i]!;
+    if (slope === 0) {
+      m[i] = 0;
+      m[i + 1] = 0;
+    } else {
+      const a = m[i]! / slope;
+      const b = m[i + 1]! / slope;
+      const s = a * a + b * b;
+      if (s > 9) {
+        const t = 3 / Math.sqrt(s);
+        m[i] = t * a * slope;
+        m[i + 1] = t * b * slope;
+      }
+    }
+  }
   let path = `M ${points[0]!.x} ${points[0]!.y}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i === 0 ? 0 : i - 1]!;
+  for (let i = 0; i < n - 1; i++) {
     const p1 = points[i]!;
     const p2 = points[i + 1]!;
-    const p3 = points[i + 2] || p2;
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    const segDx = dx[i]!;
+    const minY = Math.min(p1.y, p2.y);
+    const maxY = Math.max(p1.y, p2.y);
+    const cp1x = p1.x + segDx * 0.4;
+    const cp1y = Math.min(maxY, Math.max(minY, p1.y + m[i]! * segDx * 0.4));
+    const cp2x = p2.x - segDx * 0.4;
+    const cp2y = Math.min(maxY, Math.max(minY, p2.y - m[i + 1]! * segDx * 0.4));
     path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
   }
   return path;
@@ -1923,11 +2323,25 @@ export interface ChartTooltipContext {
   label: string;
   value: number;
   seriesIndex?: number;
+  seriesName?: string;
   total?: number;
   percentage?: number;
   x?: number;
   y?: number;
   kind?: string;
+}
+
+export interface SharedTooltipItem {
+  key: string;
+  name: string;
+  colorClass: string;
+  colorStyle?: string;
+  displayValue: string;
+}
+
+export interface SharedChartTooltip {
+  label: string;
+  items: SharedTooltipItem[];
 }
 
 export interface ChartPt {
@@ -1967,6 +2381,92 @@ function resolveChartTooltip(
 const SERIES_BG = ['bg-chart-series-1', 'bg-chart-series-2', 'bg-chart-series-3', 'bg-chart-series-4', 'bg-chart-series-5'];
 const SERIES_STROKE = ['stroke-chart-series-1', 'stroke-chart-series-2', 'stroke-chart-series-3', 'stroke-chart-series-4', 'stroke-chart-series-5'];
 const SERIES_FILL = ['fill-chart-series-1', 'fill-chart-series-2', 'fill-chart-series-3', 'fill-chart-series-4', 'fill-chart-series-5'];
+const SERIES_TEXT = ['text-chart-series-1', 'text-chart-series-2', 'text-chart-series-3', 'text-chart-series-4', 'text-chart-series-5'];
+
+export function formatChartValue(value: number, formatValue?: (val: number) => string): string {
+  return typeof formatValue === 'function' ? formatValue(value) : String(value);
+}
+
+export function resolveSeriesColor(
+  overrideColor: string | undefined,
+  sIdx: number,
+  defaultStroke = 'stroke-chart-series-1',
+  defaultFill = 'fill-chart-series-1'
+) {
+  if (overrideColor) {
+    const trimmed = overrideColor.trim();
+    const bracketMatch = trimmed.match(/^(?:bg|stroke|fill|text)-\[([^\]]+)\]$/);
+    const rawColor = bracketMatch ? bracketMatch[1]!.trim() : trimmed;
+    if (rawColor.startsWith('#') || rawColor.startsWith('rgb') || rawColor.startsWith('hsl') || rawColor.startsWith('var(')) {
+      return {
+        strokeClass: '',
+        fillClass: '',
+        bgClass: '',
+        textClass: '',
+        strokeStyle: rawColor,
+        fillStyle: rawColor,
+        bgStyle: rawColor,
+      };
+    }
+    const token = trimmed.replace(/^(bg|stroke|fill|text)-/, '');
+    return {
+      strokeClass: `stroke-${token}`,
+      fillClass: `fill-${token}`,
+      bgClass: `bg-${token}`,
+      textClass: `text-${token}`,
+      strokeStyle: undefined,
+      fillStyle: undefined,
+      bgStyle: undefined,
+    };
+  }
+  const strokeClass = sIdx === 0 && defaultStroke ? defaultStroke : SERIES_STROKE[sIdx % SERIES_STROKE.length]!;
+  const fillClass = sIdx === 0 && defaultFill ? defaultFill : SERIES_FILL[sIdx % SERIES_FILL.length]!;
+  const bgClass = sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'bg-') : SERIES_BG[sIdx % SERIES_BG.length]!;
+  const textClass = sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'text-') : SERIES_TEXT[sIdx % SERIES_TEXT.length]!;
+  return {
+    strokeClass,
+    fillClass,
+    bgClass,
+    textClass,
+    strokeStyle: undefined,
+    fillStyle: undefined,
+    bgStyle: undefined,
+  };
+}
+
+export function buildSharedTooltipData(
+  label: string,
+  values: number[],
+  seriesNames?: string[],
+  seriesColors?: string[],
+  formatValue?: (val: number) => string,
+  defaultColorClass = 'bg-chart-series-1',
+  mutedSeries?: ReadonlyArray<number>
+): SharedChartTooltip {
+  const defaultFill = defaultColorClass.replace(/^bg-/, 'fill-');
+  const defaultStroke = defaultColorClass.replace(/^bg-/, 'stroke-');
+  const mutedSet = new Set(mutedSeries || []);
+  return {
+    label,
+    items: values
+      .map((v, sIdx) => {
+        const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+        return {
+          key: `${label}-tip-${sIdx}`,
+          name: seriesNames?.[sIdx] || `Series ${sIdx + 1}`,
+          colorClass: colors.bgClass,
+          colorStyle: colors.bgStyle,
+          displayValue: formatChartValue(v, formatValue),
+          seriesIndex: sIdx,
+        };
+      })
+      .filter((it) => !mutedSet.has(it.seriesIndex)),
+  };
+}
+
+export function formatSharedTooltipText(shared: SharedChartTooltip): string {
+  return `${shared.label}: ${shared.items.map((it) => `${it.name} ${it.displayValue}`).join(' • ')}`;
+}
 
 export function getChartBarState(
   data?: ChartPt[],
@@ -1974,7 +2474,10 @@ export function getChartBarState(
   stacked = false,
   maxScale?: number,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false
 ) {
   const rawRows = data || [];
   let max = 0;
@@ -1993,38 +2496,52 @@ export function getChartBarState(
 
   const scaleMax = maxScale && maxScale > 0 ? maxScale : max;
   const toPct = (val: number) => (scaleMax <= 0 || val < 0 ? '0%' : `${Math.min(100, (val / scaleMax) * 100)}%`);
-  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : String(v));
+  const fmtVal = (v: number) => formatChartValue(v, formatValue);
+  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'fill-') : 'fill-chart-series-1';
+  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'stroke-') : 'stroke-chart-series-1';
 
   const rows = rawRows.map((r, rIdx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const rowSum = vals.reduce((acc, v) => acc + (v > 0 ? v : 0), 0);
     const primaryVal = stacked ? rowSum : (vals[0] ?? 0);
-    const bars = vals.map((v, sIdx) => ({
-      key: `${r.label || rIdx}-bar-${sIdx}`,
-      value: v,
-      displayValue: fmtVal(v),
-      height: toPct(v),
-      seriesIndex: sIdx,
-      colorClass: sIdx === 0 && defaultColorClass ? defaultColorClass : SERIES_BG[sIdx % SERIES_BG.length]!,
-      tooltipText: resolveChartTooltip(
-        r.tooltip,
-        formatTooltip,
-        { label: r.label, value: v, seriesIndex: sIdx, total: rowSum },
-        vals.length > 1 ? `${r.label} • Series ${sIdx + 1}: ${fmtVal(v)} (Total: ${fmtVal(rowSum)})` : `${r.label}: ${fmtVal(v)}`
-      ),
-    }));
+    const bars = vals.map((v, sIdx) => {
+      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const sName = seriesNames?.[sIdx];
+      const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+      return {
+        key: `${r.label || rIdx}-bar-${sIdx}`,
+        value: v,
+        displayValue: fmtVal(v),
+        showDataLabel: !(hideZeroDataLabels && v === 0),
+        height: toPct(v),
+        seriesIndex: sIdx,
+        seriesName: sName,
+        colorClass: colors.bgClass,
+        colorStyle: colors.bgStyle,
+        tooltipText: resolveChartTooltip(
+          r.tooltip,
+          formatTooltip,
+          { label: r.label, value: v, seriesIndex: sIdx, seriesName: sName, total: rowSum, percentage: pct },
+          vals.length > 1 || sName
+            ? `${r.label} • ${sName || `Series ${sIdx + 1}`}: ${fmtVal(v)} (Total: ${fmtVal(rowSum)})`
+            : `${r.label}: ${fmtVal(v)}`
+        ),
+      };
+    });
     return {
       key: `bar-row-${rIdx}`,
       label: r.label,
       value: primaryVal,
       displayValue: fmtVal(primaryVal),
+      showDataLabel: !(hideZeroDataLabels && primaryVal === 0),
       height: toPct(primaryVal),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultColorClass),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: primaryVal, total: rowSum },
+        { label: r.label, value: primaryVal, seriesIndex: 0, seriesName: seriesNames?.[0], total: rowSum },
         vals.length > 1
-          ? `${r.label}: ${vals.map((v, i) => `S${i + 1} ${fmtVal(v)}`).join(' • ')} (Total: ${fmtVal(rowSum)})`
+          ? `${r.label}: ${vals.map((v, i) => `${seriesNames?.[i] || `S${i + 1}`} ${fmtVal(v)}`).join(' • ')} (Total: ${fmtVal(rowSum)})`
           : `${r.label}: ${fmtVal(vals[0] ?? 0)}`
       ),
       bars,
@@ -2039,78 +2556,171 @@ export function getChartBarState(
   };
 }
 
+export function getChartLineAxisPoints(
+  data?: ChartPt[],
+  zoomRange?: readonly [number, number]
+) {
+  const rawRows = data || [];
+  const count = rawRows.length;
+  const hasZoom = Boolean(zoomRange && zoomRange.length >= 2 && count > 1);
+  const rawStart = hasZoom && Number.isFinite(zoomRange![0]) ? Math.floor(zoomRange![0]) : 0;
+  const rawEnd = hasZoom && Number.isFinite(zoomRange![1]) ? Math.floor(zoomRange![1]) : count;
+  const winStart = hasZoom ? Math.max(0, Math.min(count - 1, Math.min(rawStart, rawEnd))) : 0;
+  const winEnd = hasZoom ? Math.min(count, Math.max(winStart + 1, Math.max(rawStart, rawEnd))) : count;
+  const winCount = Math.max(1, winEnd - winStart);
+  return rawRows.map((r, i) => ({
+    key: `pt-${i}`,
+    label: r.label,
+    inWindow: i >= winStart && i < winEnd,
+    x: winCount > 1 ? Number((((i - winStart) / (winCount - 1)) * 100).toFixed(2)) : 50,
+  }));
+}
+
 export function getChartLineState(
   data?: ChartPt[],
   defaultStroke = 'stroke-chart-series-1',
   defaultFill = 'fill-chart-series-1',
   maxScale?: number,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false,
+  mutedSeries?: ReadonlyArray<number>,
+  zoomRange?: readonly [number, number]
 ) {
   const rawRows = data || [];
+  const count = rawRows.length;
+  const mutedSet = new Set(mutedSeries || []);
+  const hasZoom = Boolean(zoomRange && zoomRange.length >= 2 && count > 1);
+  const rawStart = hasZoom && Number.isFinite(zoomRange![0]) ? Math.floor(zoomRange![0]) : 0;
+  const rawEnd = hasZoom && Number.isFinite(zoomRange![1]) ? Math.floor(zoomRange![1]) : count;
+  const winStart = hasZoom ? Math.max(0, Math.min(count - 1, Math.min(rawStart, rawEnd))) : 0;
+  const winEnd = hasZoom ? Math.min(count, Math.max(winStart + 1, Math.max(rawStart, rawEnd))) : count;
+  const winCount = Math.max(1, winEnd - winStart);
   let max = 0;
   let total = 0;
   let maxSeriesCount = 1;
 
-  for (const r of rawRows) {
+  for (let rIdx = 0; rIdx < count; rIdx++) {
+    const r = rawRows[rIdx]!;
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     if (vals.length > maxSeriesCount) maxSeriesCount = vals.length;
-    for (const v of vals) {
+    if (rIdx < winStart || rIdx >= winEnd) continue;
+    for (let sIdx = 0; sIdx < vals.length; sIdx++) {
+      if (mutedSet.has(sIdx)) continue;
+      const v = vals[sIdx]!;
       if (v > max) max = v;
       total += v;
     }
   }
   const scaleMax = maxScale && maxScale > 0 ? maxScale : (max > 0 ? max : 1);
   if (max <= 0) max = 1;
-  const count = rawRows.length;
-  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : String(v));
+  const colWidth = winCount > 0 ? Number((100 / winCount).toFixed(2)) : 100;
+  const fmtVal = (v: number) => formatChartValue(v, formatValue);
+  const toX = (idx: number) => (winCount > 1 ? Number((((idx - winStart) / (winCount - 1)) * 100).toFixed(2)) : 50);
 
   const lines = Array.from({ length: maxSeriesCount }, (_, sIdx) => {
+    const isMuted = mutedSet.has(sIdx);
     const pts = rawRows.map((r, i) => {
       const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
-      const val = vals[sIdx] ?? (sIdx === 0 ? vals[0] ?? 0 : 0);
-      const x = count > 1 ? (i / (count - 1)) * 100 : 50;
-      const y = 100 - Math.min(100, Math.max(0, (val / scaleMax) * 100));
+      const rawVal = vals[sIdx] ?? (sIdx === 0 ? vals[0] ?? 0 : 0);
+      const val = isMuted ? 0 : rawVal;
+      const x = toX(i);
+      const y = isMuted ? 100 : 100 - Math.min(100, Math.max(0, (val / scaleMax) * 100));
       return { x, y, val };
     });
+    const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
     const linePoints = pts.map((p) => `${p.x},${p.y}`).join(' ');
+    const linePath = getSmoothBezierPath(pts);
+    const areaPath = getAreaPath(pts, 100);
     const firstX = pts[0]?.x ?? 0;
     const lastX = pts[pts.length - 1]?.x ?? 100;
     const areaPoints = pts.length === 0 ? '' : `${firstX},100 ${linePoints} ${lastX},100`;
     return {
       key: `series-line-${sIdx}`,
+      gradientId: `chart-line-grad-${sIdx}`,
       seriesIndex: sIdx,
+      seriesName: seriesNames?.[sIdx],
+      muted: isMuted,
       linePoints,
       areaPoints,
-      strokeClass: sIdx === 0 && defaultStroke ? defaultStroke : SERIES_STROKE[sIdx % SERIES_STROKE.length]!,
-      fillClass: sIdx === 0 && defaultFill ? defaultFill : SERIES_FILL[sIdx % SERIES_FILL.length]!,
+      linePath,
+      areaPath,
+      strokeClass: colors.strokeClass,
+      fillClass: colors.fillClass,
+      textClass: colors.textClass,
+      strokeStyle: colors.strokeStyle,
+      fillStyle: colors.fillStyle,
     };
   });
 
   const points = rawRows.map((r, i) => {
+    const inWindow = i >= winStart && i < winEnd;
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
-    const x = count > 1 ? (i / (count - 1)) * 100 : 50;
+    const x = toX(i);
     const primaryVal = vals[0] ?? 0;
     const y = 100 - Math.min(100, Math.max(0, (primaryVal / scaleMax) * 100));
-    const valuesList = vals.map((v, sIdx) => ({
-      key: `${r.label || i}-val-${sIdx}`,
-      value: v,
-      seriesIndex: sIdx,
-      colorClass: sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'bg-') : SERIES_BG[sIdx % SERIES_BG.length]!,
-    }));
+    let minY = 100;
+    let topColorClass = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill).bgClass;
+    let topColorStyle = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill).bgStyle;
+    const valuesList = vals.map((v, sIdx) => {
+      const isMuted = mutedSet.has(sIdx);
+      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const valY = isMuted ? 100 : 100 - Math.min(100, Math.max(0, (v / scaleMax) * 100));
+      if (!isMuted && valY <= minY) {
+        minY = valY;
+        topColorClass = colors.bgClass;
+        topColorStyle = colors.bgStyle;
+      }
+      const sName = seriesNames?.[sIdx];
+      const seriesLabel = sName || `Series ${sIdx + 1}`;
+      const fallback = vals.length > 1 || sName
+        ? `${r.label} • ${seriesLabel}: ${fmtVal(v)}`
+        : `${r.label}: ${fmtVal(v)}`;
+      const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+      return {
+        key: `${r.label || i}-val-${sIdx}`,
+        value: v,
+        displayValue: fmtVal(v),
+        showDataLabel: inWindow && !isMuted && !(hideZeroDataLabels && v === 0),
+        muted: isMuted || !inWindow,
+        inWindow,
+        x,
+        y: valY,
+        seriesIndex: sIdx,
+        seriesName: sName,
+        colorClass: colors.bgClass,
+        bgStyle: colors.bgStyle,
+        tooltipText: resolveChartTooltip(
+          r.tooltip,
+          formatTooltip,
+          { label: r.label, value: v, seriesIndex: sIdx, seriesName: sName, total, percentage: pct },
+          fallback
+        ),
+      };
+    });
     return {
       key: `pt-${i}`,
       label: r.label,
       value: primaryVal,
       displayValue: fmtVal(primaryVal),
+      showDataLabel: inWindow && !(hideZeroDataLabels && primaryVal === 0),
+      inWindow,
       x,
       y,
+      minY,
+      tooltipBottom: Math.min(68, Math.max(4, 100 - minY)),
+      topColorClass,
+      topColorStyle,
+      colWidth,
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultFill.replace(/^fill-/, 'bg-'), mutedSeries),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: primaryVal, total },
+        { label: r.label, value: primaryVal, seriesIndex: 0, seriesName: seriesNames?.[0], total },
         vals.length > 1
-          ? `${r.label}: ${vals.map((v, idx) => `S${idx + 1} ${fmtVal(v)}`).join(' • ')}`
+          ? `${r.label}: ${vals.map((v, idx) => `${seriesNames?.[idx] || `S${idx + 1}`} ${fmtVal(v)}`).join(' • ')}`
           : `${r.label}: ${fmtVal(primaryVal)}`
       ),
       valuesList,
@@ -2120,6 +2730,7 @@ export function getChartLineState(
   return {
     lines,
     points,
+    dots: points.flatMap((p) => p.valuesList),
     linePoints: lines[0]?.linePoints ?? '',
     areaPoints: lines[0]?.areaPoints ?? '',
     max,
@@ -2181,36 +2792,75 @@ export function getChartHorizontalBarState(
   maxScale = 100,
   valueSuffix = '%',
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false
 ) {
   const rawRows = data || [];
   let max = 0;
   let total = 0;
   for (const r of rawRows) {
-    const v = r.value ?? (r.values && r.values[0]) ?? 0;
-    if (v > max) max = v;
-    total += v;
+    const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    for (const v of vals) {
+      if (v > max) max = v;
+      total += v;
+    }
   }
   const scaleMax = maxScale > 0 ? Math.max(max, maxScale) : (max > 0 ? max : 100);
+  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : `${v}${valueSuffix}`);
+  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'fill-') : 'fill-chart-series-1';
+  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'stroke-') : 'stroke-chart-series-1';
   const rows = rawRows.map((r, idx) => {
-    const val = r.value ?? (r.values && r.values[0]) ?? 0;
+    const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    const val = vals[0] ?? 0;
     const pct = scaleMax <= 0 || val <= 0 ? 0 : Math.min(100, Math.round((val / scaleMax) * 100));
     const sharePct = total <= 0 || val <= 0 ? 0 : Math.max(2, Math.round((val / total) * 100));
-    const displayValue = typeof formatValue === 'function' ? formatValue(val) : `${val}${valueSuffix}`;
+    const displayValue = fmtVal(val);
+    const primaryColors = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill);
+    const bars = vals.map((v, sIdx) => {
+      const bPct = scaleMax <= 0 || v <= 0 ? 0 : Math.min(100, Math.round((v / scaleMax) * 100));
+      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const sName = seriesNames?.[sIdx];
+      const bDisplay = fmtVal(v);
+      return {
+        key: `${r.label || idx}-hbar-${sIdx}`,
+        value: v,
+        displayValue: bDisplay,
+        showDataLabel: !(hideZeroDataLabels && v === 0),
+        width: `${bPct}%`,
+        seriesIndex: sIdx,
+        seriesName: sName,
+        colorClass: colors.bgClass,
+        colorStyle: colors.bgStyle,
+        tooltipText: resolveChartTooltip(
+          r.tooltip,
+          formatTooltip,
+          { label: r.label, value: v, total, percentage: bPct, seriesIndex: sIdx, seriesName: sName },
+          vals.length > 1 || sName ? `${r.label} • ${sName || `Series ${sIdx + 1}`}: ${bDisplay}` : `${r.label}: ${bDisplay}`
+        ),
+      };
+    });
     return {
       key: `hbar-${idx}`,
       label: r.label,
       value: val,
       displayValue,
+      showDataLabel: !(hideZeroDataLabels && val === 0),
       width: `${pct}%`,
       shareWidth: `${sharePct}%`,
-      colorClass: defaultColorClass || SERIES_BG[idx % SERIES_BG.length]!,
-      seriesColorClass: SERIES_BG[idx % SERIES_BG.length]!,
+      colorClass: primaryColors.bgClass || SERIES_BG[idx % SERIES_BG.length]!,
+      colorStyle: primaryColors.bgStyle,
+      seriesColorClass: resolveSeriesColor(seriesColors?.[idx], idx, defaultStroke, defaultFill).bgClass,
+      bars,
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, fmtVal, defaultColorClass),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: val, total, percentage: pct, seriesIndex: idx },
-        `${r.label}: ${displayValue}`
+        { label: r.label, value: val, total, percentage: pct, seriesIndex: idx, seriesName: seriesNames?.[idx] },
+        vals.length > 1
+          ? `${r.label}: ${vals.map((v, sIdx) => `${seriesNames?.[sIdx] || `S${sIdx + 1}`} ${fmtVal(v)}`).join(' • ')}`
+          : `${r.label}: ${displayValue}`
       ),
     };
   });
@@ -2222,14 +2872,19 @@ export function getChartScatterState(
   maxX = 100,
   maxY = 100,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false
 ) {
   const raw = data || [];
   const safeMaxX = maxX > 0 ? maxX : 100;
   const safeMaxY = maxY > 0 ? maxY : 100;
-  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : String(v));
+  const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const points = raw.map((p, idx) => {
-    const sIdx = (p.series ?? 0) % SERIES_BG.length;
+    const sIdx = p.series ?? 0;
+    const colors = resolveSeriesColor(seriesColors?.[sIdx] ?? seriesColors?.[idx], sIdx);
+    const sName = seriesNames?.[sIdx] ?? seriesNames?.[idx];
     const xPct = Math.min(100, Math.max(0, (p.x / safeMaxX) * 100));
     const yPct = 100 - Math.min(100, Math.max(0, (p.y / safeMaxY) * 100));
     const lbl = p.label || `(${fmtVal(p.x)}, ${fmtVal(p.y)})`;
@@ -2238,15 +2893,20 @@ export function getChartScatterState(
       label: lbl,
       x: p.x,
       y: p.y,
+      showDataLabel: !(hideZeroDataLabels && p.y === 0),
       left: `${xPct.toFixed(1)}%`,
       top: `${yPct.toFixed(1)}%`,
-      seriesIndex: sIdx,
-      colorClass: SERIES_BG[sIdx]!,
+      seriesIndex: sIdx % SERIES_BG.length,
+      seriesName: sName,
+      colorClass: colors.bgClass,
+      colorStyle: colors.bgStyle,
       tooltipText: resolveChartTooltip(
         p.tooltip,
         formatTooltip,
-        { label: lbl, value: p.y, x: p.x, y: p.y, seriesIndex: sIdx },
-        `${p.label ? `${p.label}: ` : `Series ${sIdx + 1}: `}(${fmtVal(p.x)}, ${fmtVal(p.y)})`
+        { label: lbl, value: p.y, x: p.x, y: p.y, seriesIndex: sIdx, seriesName: sName },
+        p.label
+          ? `${p.label}${sName ? ` • ${sName}` : ''}: (${fmtVal(p.x)}, ${fmtVal(p.y)})`
+          : `${sName || `Series ${(sIdx % SERIES_BG.length) + 1}`}: (${fmtVal(p.x)}, ${fmtVal(p.y)})`
       ),
     };
   });
@@ -2258,7 +2918,11 @@ export function getChartRadarState(
   rings = 3,
   maxScale = 100,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
-  formatValue?: (val: number) => string
+  formatValue?: (val: number) => string,
+  seriesNames?: string[],
+  seriesColors?: string[],
+  hideZeroDataLabels = false,
+  sharedTooltip = false
 ) {
   const rows = data || [];
   const n = rows.length;
@@ -2267,13 +2931,16 @@ export function getChartRadarState(
       ringPolygons: [] as Array<{ key: string; points: string }>,
       spokes: [] as Array<{ key: string; x1: number; y1: number; x2: number; y2: number }>,
       axes: [] as Array<{ key: string; label: string; x: number; y: number }>,
-      hotspots: [] as Array<{ key: string; left: string; top: string; tooltipText: string }>,
+      hotspots: [] as Array<{ key: string; left: string; top: string; tooltipText: string; sharedTooltip: SharedChartTooltip }>,
       series: [] as Array<{
         key: string;
+        seriesName?: string;
         points: string;
         strokeClass: string;
         fillClass: string;
-        dots: Array<{ key: string; cx: number; cy: number; fillClass: string }>;
+        strokeStyle?: string;
+        fillStyle?: string;
+        dots: Array<{ key: string; cx: number; cy: number; fillClass: string; fillStyle?: string; value: number; displayValue: string; showDataLabel: boolean }>;
       }>,
     };
   }
@@ -2323,7 +2990,7 @@ export function getChartRadarState(
     };
   });
 
-  const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : String(v));
+  const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const hotspots = rows.map((r, i) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const primaryVal = vals[0] ?? 0;
@@ -2331,24 +2998,30 @@ export function getChartRadarState(
     const a = angleAt(i);
     const hx = cx + rMax * ratio * Math.cos(a);
     const hy = cy + rMax * ratio * Math.sin(a);
+    const shared = buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue);
+    const defaultTip = sharedTooltip
+      ? formatSharedTooltipText(shared)
+      : vals.length > 1
+        ? `${r.label}: ${vals.map((v, idx) => `${seriesNames?.[idx] || `S${idx + 1}`} ${fmtVal(v)}`).join(' • ')}`
+        : seriesNames?.[0]
+          ? `${r.label} • ${seriesNames[0]}: ${fmtVal(primaryVal)}`
+          : `${r.label}: ${fmtVal(primaryVal)}`;
     return {
       key: `radar-hotspot-${i}`,
       left: `${(hx / 2).toFixed(1)}%`,
       top: `${(hy / 2).toFixed(1)}%`,
+      sharedTooltip: shared,
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: primaryVal, percentage: Math.round(ratio * 100) },
-        vals.length > 1
-          ? `${r.label}: ${vals.map((v, idx) => `S${idx + 1} ${fmtVal(v)}`).join(' • ')}`
-          : `${r.label}: ${fmtVal(primaryVal)}`
+        { label: r.label, value: primaryVal, seriesIndex: 0, seriesName: seriesNames?.[0], percentage: Math.round(ratio * 100) },
+        defaultTip
       ),
     };
   });
 
   const series = Array.from({ length: maxSeriesCount }, (_, sIdx) => {
-    const strokeClass = SERIES_STROKE[sIdx % SERIES_STROKE.length]!;
-    const fillClass = SERIES_FILL[sIdx % SERIES_FILL.length]!;
+    const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx);
     const dots = rows.map((r, i) => {
       const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
       const val = vals[sIdx] ?? 0;
@@ -2358,11 +3031,24 @@ export function getChartRadarState(
         key: `radar-dot-${sIdx}-${i}`,
         cx: Number((cx + rMax * ratio * Math.cos(a)).toFixed(1)),
         cy: Number((cy + rMax * ratio * Math.sin(a)).toFixed(1)),
-        fillClass,
+        fillClass: colors.fillClass,
+        fillStyle: colors.fillStyle,
+        value: val,
+        displayValue: fmtVal(val),
+        showDataLabel: !(hideZeroDataLabels && val === 0),
       };
     });
     const points = dots.map((d) => `${d.cx},${d.cy}`).join(' ');
-    return { key: `radar-series-${sIdx}`, points, strokeClass, fillClass, dots };
+    return {
+      key: `radar-series-${sIdx}`,
+      seriesName: seriesNames?.[sIdx],
+      points,
+      strokeClass: colors.strokeClass,
+      fillClass: colors.fillClass,
+      strokeStyle: colors.strokeStyle,
+      fillStyle: colors.fillStyle,
+      dots,
+    };
   });
 
   return { ringPolygons, spokes, axes, hotspots, series };
@@ -2607,6 +3293,51 @@ export function computeNiceTicks(maxValue: number, count = 5): { max: number; ti
   return { max: niceMax, ticks };
 }
 
+export interface ChartYScalePoint {
+  value?: number;
+  values?: number[];
+}
+
+export function resolveChartYScale(
+  data?: ReadonlyArray<ChartYScalePoint>,
+  yTicks?: ReadonlyArray<number>,
+  maxValue?: number,
+  mutedSeries?: ReadonlyArray<number>,
+  zoomRange?: readonly [number, number],
+  tickCount = 5
+): { yTicks: number[]; maxScale: number } {
+  const explicitMax = typeof maxValue === 'number' && Number.isFinite(maxValue) && maxValue > 0 ? maxValue : 0;
+  if (Array.isArray(yTicks)) {
+    const firstTick = yTicks.length > 0 && typeof yTicks[0] === 'number' && Number.isFinite(yTicks[0]) && yTicks[0] > 0 ? yTicks[0] : 0;
+    return {
+      yTicks: [...yTicks],
+      maxScale: explicitMax || firstTick,
+    };
+  }
+  const rows = data || [];
+  const count = rows.length;
+  const mutedSet = new Set(mutedSeries || []);
+  const [winStart, winEnd] = count > 1 && zoomRange && zoomRange.length >= 2
+    ? clampZoomRange(zoomRange, count, 1)
+    : [0, count];
+  let max = 0;
+  for (let i = winStart; i < winEnd; i++) {
+    const r = rows[i];
+    if (!r) continue;
+    const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    for (let sIdx = 0; sIdx < vals.length; sIdx++) {
+      if (mutedSet.has(sIdx)) continue;
+      const v = vals[sIdx] ?? 0;
+      if (Number.isFinite(v) && v > max) max = v;
+    }
+  }
+  const nice = computeNiceTicks(max, tickCount);
+  return {
+    yTicks: nice.ticks,
+    maxScale: explicitMax || nice.max,
+  };
+}
+
 export type ChartZoomRange = [number, number];
 
 export function clampZoomRange(
@@ -2732,6 +3463,137 @@ export function getSvgTooltipAnchor(
     left: `${xPct}%`,
     top: offsetPx ? `calc(${yPct}% - ${offsetPx}px)` : `${yPct}%`,
   };
+}
+
+export function shouldShowDataLabel(value: number, hideZero?: boolean): boolean {
+  return !(hideZero && value === 0);
+}
+
+export function getSeriesName(
+  seriesNames: ReadonlyArray<string> | undefined,
+  index: number,
+  fallbackPrefix = 'Series'
+): string {
+  return seriesNames?.[index] || `${fallbackPrefix} ${index + 1}`;
+}
+
+export function isChartZoomed(
+  range: readonly [number, number] | undefined,
+  totalCount: number
+): boolean {
+  const total = Math.max(0, Math.floor(totalCount || 0));
+  if (!range || range.length < 2 || total <= 2) return false;
+  const [start, end] = clampZoomRange(range, total, 1);
+  return start > 0 || end < total;
+}
+
+interface ChartBrushElement {
+  _brushActive?: boolean;
+  _brushStartRatio?: number;
+  _brushCurRatio?: number;
+  setAttribute?: (name: string, value: string) => void;
+  removeAttribute?: (name: string) => void;
+  getBoundingClientRect?: () => { left: number; width: number };
+  querySelector?: (selector: string) => { style?: Record<string, string> } | null;
+}
+
+function getBrushEventRatio(event: unknown, el: ChartBrushElement): number | null {
+  const ev = event as { clientX?: number; touches?: ArrayLike<{ clientX?: number }> };
+  const clientX = typeof ev?.clientX === 'number' ? ev.clientX : ev?.touches?.[0]?.clientX;
+  const rect = el?.getBoundingClientRect?.();
+  if (typeof clientX !== 'number' || !rect || rect.width <= 0) return null;
+  return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+}
+
+export function handleChartBrushStart(event: unknown, enabled?: boolean): void {
+  if (!enabled) return;
+  const ev = event as { button?: number; currentTarget?: ChartBrushElement };
+  if (typeof ev?.button === 'number' && ev.button !== 0) return;
+  const el = ev?.currentTarget;
+  if (!el) return;
+  const ratio = getBrushEventRatio(event, el);
+  if (ratio === null) return;
+  el._brushActive = true;
+  el._brushStartRatio = ratio;
+  el._brushCurRatio = ratio;
+  const box = el.querySelector?.('[data-chart-brush]');
+  if (box?.style) {
+    box.style.left = `${(ratio * 100).toFixed(2)}%`;
+    box.style.width = '0%';
+    box.style.opacity = '0';
+  }
+}
+
+export function handleChartBrushMove(event: unknown, enabled?: boolean): void {
+  if (!enabled) return;
+  const ev = event as { buttons?: number; currentTarget?: ChartBrushElement };
+  const el = ev?.currentTarget;
+  if (!el?._brushActive) return;
+  if (typeof ev.buttons === 'number' && (ev.buttons & 1) === 0) {
+    handleChartBrushCancel(event);
+    return;
+  }
+  const ratio = getBrushEventRatio(event, el);
+  if (ratio === null) return;
+  el._brushCurRatio = ratio;
+  const start = el._brushStartRatio ?? ratio;
+  const leftPct = Math.min(start, ratio) * 100;
+  const widthPct = Math.abs(ratio - start) * 100;
+  if (widthPct >= 1.5) {
+    el.setAttribute?.('data-brushing', 'true');
+  }
+  const box = el.querySelector?.('[data-chart-brush]');
+  if (box?.style) {
+    box.style.left = `${leftPct.toFixed(2)}%`;
+    box.style.width = `${widthPct.toFixed(2)}%`;
+    box.style.opacity = widthPct >= 1.5 ? '0.28' : '0';
+  }
+}
+
+export function handleChartBrushCancel(event: unknown): void {
+  const ev = event as { currentTarget?: ChartBrushElement };
+  const el = ev?.currentTarget;
+  if (!el) return;
+  el._brushActive = false;
+  el.removeAttribute?.('data-brushing');
+  const box = el.querySelector?.('[data-chart-brush]');
+  if (box?.style) {
+    box.style.width = '0%';
+    box.style.opacity = '0';
+  }
+}
+
+export function handleChartBrushEnd(
+  event: unknown,
+  enabled?: boolean,
+  totalCount = 0,
+  currentRange?: readonly [number, number],
+  onZoomRangeChange?: ((range: ChartZoomRange | undefined) => void) | { emit?: (range: ChartZoomRange | undefined) => void }
+): ChartZoomRange | undefined {
+  if (!enabled) return undefined;
+  const ev = event as { currentTarget?: ChartBrushElement };
+  const el = ev?.currentTarget;
+  if (!el?._brushActive) return undefined;
+  const endRatio = getBrushEventRatio(event, el) ?? el._brushCurRatio ?? 0;
+  const startRatio = el._brushStartRatio ?? endRatio;
+  handleChartBrushCancel(event);
+  const minR = Math.min(startRatio, endRatio);
+  const maxR = Math.max(startRatio, endRatio);
+  if (maxR - minR < 0.03 || totalCount <= 2) return undefined;
+  const [winStart, winEnd] = clampZoomRange(currentRange, totalCount, 2);
+  const winCount = winEnd - winStart;
+  if (winCount <= 2) return undefined;
+  const idx0 = winStart + getNearestPointIndex(minR, winCount);
+  const idx1 = winStart + getNearestPointIndex(maxR, winCount);
+  const lo = Math.min(idx0, idx1);
+  const hi = Math.max(idx0, idx1);
+  const nextRange = clampZoomRange([lo, Math.max(lo + 2, hi + 1)], totalCount, 2);
+  if (typeof onZoomRangeChange === 'function') {
+    onZoomRangeChange(nextRange);
+  } else if (onZoomRangeChange && typeof onZoomRangeChange.emit === 'function') {
+    onZoomRangeChange.emit(nextRange);
+  }
+  return nextRange;
 }
 
 export const ICON_PATHS: Record<string, string> = {
@@ -2927,6 +3789,8 @@ export interface DatePickerStateInput {
   hoverYear?: number;
   hoverMonth?: number;
   hoverValue?: number;
+  minYear?: number;
+  maxYear?: number;
   yearGridTitle?: string;
   inputText?: string;
   displayValue?: string | ((date: DatePickerFormatArg) => string);
@@ -3153,11 +4017,42 @@ export function getDatePickerState(props: DatePickerStateInput) {
     viewMode === 'years'
       ? (props.yearGridTitle && props.yearGridTitle.trim() !== '' ? props.yearGridTitle : 'Select Year')
       : `${MONTH_NAMES[cal.month - 1]} ${cal.year}`;
+  const effMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
+  const effMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
   const yearGridBase = mode === 'year' && (!props.year || props.year === 2025) ? 2026 : cal.year;
+  const rawYearEntries = getYearGridEntries(selectedYearForGrid, yearGridBase);
   const gridEntries =
     viewMode === 'years'
-      ? getYearGridEntries(selectedYearForGrid, yearGridBase).map((y) => ({ key: y.key, value: y.year, label: y.label, isSelected: y.isSelected }))
-      : getMonthGridEntries(selM).map((m) => ({ key: m.key, value: m.month, label: m.label, isSelected: m.isSelected }));
+      ? rawYearEntries.map((y) => ({
+          key: y.key,
+          value: y.year,
+          label: y.label,
+          isSelected: y.isSelected,
+          disabled: y.year < effMinYear || (effMaxYear > 0 && y.year > effMaxYear),
+        }))
+      : getMonthGridEntries(selM).map((m) => ({
+          key: m.key,
+          value: m.month,
+          label: m.label,
+          isSelected: m.isSelected,
+          disabled: false,
+        }));
+  const firstGridYear = rawYearEntries[0]?.year ?? 1904;
+  const lastGridYear = rawYearEntries[rawYearEntries.length - 1]?.year ?? 2029;
+  const canStepPrev =
+    viewMode === 'years'
+      ? firstGridYear > effMinYear
+      : viewMode === 'months'
+        ? cal.year > effMinYear
+        : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+  const canStepNext =
+    effMaxYear <= 0
+      ? true
+      : viewMode === 'years'
+        ? lastGridYear < effMaxYear
+        : viewMode === 'months'
+          ? cal.year < effMaxYear
+          : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12);
 
   return {
     mode,
@@ -3169,6 +4064,8 @@ export function getDatePickerState(props: DatePickerStateInput) {
     isGridMode,
     gridTitle,
     gridEntries,
+    canStepPrev,
+    canStepNext,
     isRangeMode,
     isInputMode,
     isBottomTriggerMode,
@@ -3179,7 +4076,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
     cells: legacyCells,
     panels,
     monthEntries: getMonthGridEntries(selM),
-    yearEntries: getYearGridEntries(selectedYearForGrid, yearGridBase),
+    yearEntries: rawYearEntries,
     hasValue,
     displayText,
     inputText,
@@ -3315,8 +4212,8 @@ export function getTimePickerState(props: TimePickerStateInput) {
   }
 
   const periodOptions = [
-    { value: 'AM', label: 'AM', isSelected: hasValue && period === 'AM' },
-    { value: 'PM', label: 'PM', isSelected: hasValue && period === 'PM' },
+    { value: 'AM' as const, label: 'AM', isSelected: hasValue && period === 'AM' },
+    { value: 'PM' as const, label: 'PM', isSelected: hasValue && period === 'PM' },
   ];
 
   return {
@@ -3508,7 +4405,7 @@ export function getTableState(props: {
 const TRACKED_KEYS = [
   'value', 'checked', 'pressed', 'activeTab', 'currentPage', 'pageSize', 'sortDirection',
   'open', 'state', 'mode', 'editable', 'type', 'viewMode', 'searchQuery', 'searchValue', 'fileName', 'imageSrc',
-  'files', 'month', 'year', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'endValue', 'endMonth', 'endYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'label', 'inputText', 'displayValue', 'error', 'errorMessage', 'validating', 'disabled', 'required',
+  'files', 'month', 'year', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'endValue', 'endMonth', 'endYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'minYear', 'maxYear', 'zoomRange', 'label', 'inputText', 'displayValue', 'error', 'errorMessage', 'validating', 'disabled', 'required',
   'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod',
 ] as const;
 
@@ -3520,10 +4417,45 @@ function isSamePropValue(a: any, b: any): boolean {
   return false;
 }
 
+const COMPONENT_CONTROLLER_HANDLERS: Record<string, readonly string[]> = {
+  InputText: ['onValueChange', 'onChange'],
+  InputTextArea: ['onValueChange', 'onChange'],
+  InputOTP: ['onValueChange', 'onChange'],
+  InputDropdown: ['onValueChange', 'onOpenChange', 'onSearchChange', 'onSelect'],
+  InputFileInput: ['onValueChange', 'onFileNameChange', 'onFilesChange', 'onRemove'],
+  InputFileDropZone: ['onValueChange', 'onFileNameChange', 'onFilesChange', 'onRemove'],
+  InputImageUploader: ['onValueChange', 'onFileNameChange', 'onFilesChange', 'onRemove', 'onPreviewChange'],
+  InputMultipleFileUpload: ['onValueChange', 'onFilesChange', 'onRemove'],
+  Checkbox: ['onCheckedChange', 'onValueChange', 'onChange'],
+  RadioButton: ['onValueChange', 'onChange'],
+  SwitchButton: ['onCheckedChange', 'onValueChange'],
+  Toggle: ['onPressedChange', 'onValueChange', 'onChange'],
+  ToggleGroup: ['onPressedChange', 'onValueChange', 'onChange'],
+  Slider: ['onValueChange', 'onChange'],
+  Tabs: ['onTabChange'],
+  Pagination: ['onPageChange', 'onPageSizeChange'],
+  TableHeaderCell: ['onSort'],
+  TableCheckboxHeaderCell: ['onCheckedChange', 'onSelect'],
+  TableCheckboxBodyCell: ['onCheckedChange', 'onSelect'],
+  DatePicker: [
+    'onValueChange', 'onOpenChange', 'onSelect', 'onRangeSelect', 'onHoverDate',
+    'onMonthStep', 'onMonthChange', 'onYearChange', 'onGridSelect', 'onViewModeChange', 'onInputChange',
+  ],
+  TimePicker: [
+    'onValueChange', 'onOpenChange', 'onHourSelect', 'onMinuteSelect',
+    'onSecondSelect', 'onPeriodSelect', 'onInputChange',
+  ],
+  AlertDialog: ['onOpenChange', 'onCancel', 'onConfirm', 'onClose'],
+  Toast: ['onOpenChange', 'onClose'],
+  Tooltip: ['onOpenChange'],
+  ChartLine: ['onZoomRangeChange'],
+};
+
 export function bindControllerProps<P extends Record<string, any>>(
   rawProps: P,
   state: Record<string, any>,
-  setState: (updater: (prev: Record<string, any>) => Record<string, any>) => void
+  setState: (updater: (prev: Record<string, any>) => Record<string, any>) => void,
+  componentName?: string
 ): P {
   if (rawProps.__store && typeof rawProps.__store.getSnapshot === 'function') {
     if (state.__boundStore !== rawProps.__store && typeof rawProps.__store.subscribeChanges === 'function') {
@@ -3654,8 +4586,7 @@ export function bindControllerProps<P extends Record<string, any>>(
     rawProps.onBlur?.();
   };
 
-  return {
-    ...resolved,
+  const handlers: Record<string, any> = {
     onHourSelect: (hour: number) => {
       const curM = resolved.selectedMinute ?? (parseTimeInput(resolved.value)?.minute ?? 0);
       const curS = resolved.selectedSecond ?? (parseTimeInput(resolved.value)?.second ?? 0);
@@ -3714,6 +4645,7 @@ export function bindControllerProps<P extends Record<string, any>>(
     onTabChange: (id: string) => { update({ activeTab: id }); rawProps.onTabChange?.(id); },
     onPageChange: (p: number) => { update({ currentPage: p }); rawProps.onPageChange?.(p); },
     onPageSizeChange: (size: number) => { update({ pageSize: size, currentPage: 1 }); rawProps.onPageSizeChange?.(size); },
+    onZoomRangeChange: (range: any) => { update({ zoomRange: range }); rawProps.onZoomRangeChange?.(range); },
     onOpenChange: (o: boolean) => { update({ open: o, state: o ? 'open' : 'closed', ...(!o ? { searchQuery: '', searchValue: '' } : {}) }); rawProps.onOpenChange?.(o); if (!o) rawProps.onBlur?.(); },
     onCancel: () => { update({ open: false, state: 'closed' }); rawProps.onCancel?.(); rawProps.onClose?.(); },
     onConfirm: () => { update({ open: false, state: 'closed' }); rawProps.onConfirm?.(); },
@@ -3742,6 +4674,10 @@ export function bindControllerProps<P extends Record<string, any>>(
     },
     onPreviewChange: (url: string) => { update({ imageSrc: url }); rawProps.onPreviewChange?.(url); },
     onSelect: (val: any, second?: boolean) => {
+      if (val && typeof val === 'object' && ('target' in val || 'nativeEvent' in val || 'currentTarget' in val)) {
+        rawProps.onSelect?.(val, second);
+        return;
+      }
       if (typeof second === 'boolean') {
         update({ checked: second });
       } else if (typeof val === 'number') {
@@ -3772,10 +4708,13 @@ export function bindControllerProps<P extends Record<string, any>>(
       const curM = resolved.month || 6;
       const selY = resolved.selectedYear || curY;
       const selM = resolved.selectedMonth || curM;
+      const minY = resolved.minYear && resolved.minYear > 0 ? resolved.minYear : 1904;
+      const maxY = resolved.maxYear && resolved.maxYear > 0 ? resolved.maxYear : 0;
+      const clampY = (y: number) => Math.max(minY, maxY > 0 ? Math.min(maxY, y) : y);
       if (vMode === 'years') {
-        update({ year: curY + delta * 9, selectedYear: selY, selectedMonth: selM });
+        update({ year: clampY(curY + delta * 9), selectedYear: selY, selectedMonth: selM });
       } else if (vMode === 'months') {
-        update({ year: curY + delta, selectedYear: selY, selectedMonth: selM });
+        update({ year: clampY(curY + delta), selectedYear: selY, selectedMonth: selM });
       } else {
         const next = shiftYearMonth(curY, curM, delta);
         if (mode === 'range') {
@@ -3898,5 +4837,16 @@ export function bindControllerProps<P extends Record<string, any>>(
       }
       rawProps.onInputChange?.(text);
     },
-  } as unknown as P;
+  };
+
+  if (componentName === undefined) {
+    return { ...resolved, ...handlers } as unknown as P;
+  }
+
+  const allowed = COMPONENT_CONTROLLER_HANDLERS[componentName] ?? [];
+  const scoped: Record<string, any> = { ...resolved };
+  for (const key of allowed) {
+    if (key in handlers) scoped[key] = handlers[key];
+  }
+  return scoped as unknown as P;
 }

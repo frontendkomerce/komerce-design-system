@@ -2,16 +2,28 @@
   "name": "@komerce-design/tokens",
   "version": "0.1.0",
   "description": "Komerce Design System semantic tokens (CSS variables, Tailwind v4 theme, TypeScript constants)",
+  "license": "MIT",
   "type": "module",
-  "main": "./dist/tokens.ts",
-  "types": "./dist/tokens.ts",
+  "sideEffects": [
+    "./dist/*.css"
+  ],
+  "main": "./dist/tokens.js",
+  "types": "./dist/tokens.d.ts",
   "exports": {
-    ".": "./dist/tokens.ts",
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.js"
+    },
     "./tokens.json": "./dist/tokens.json",
     "./tokens.css": "./dist/tokens.css",
     "./theme.css": "./dist/theme.css"
   },
   "files": [
     "dist"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dwlhm/komerce-design.git",
+    "directory": "library/tokens"
+  }
 }

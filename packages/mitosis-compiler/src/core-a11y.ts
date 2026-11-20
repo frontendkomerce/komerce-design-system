@@ -164,7 +164,7 @@ export function registerClickOutside(
   element: A11yElement | null | undefined,
   onOutsideClick: () => void
 ): () => void {
-  const doc = getDoc();
+  const doc = (element as { ownerDocument?: A11yDocument } | null | undefined)?.ownerDocument ?? getDoc();
   if (!element || !doc?.addEventListener) return () => {};
   const handleMouseDown = (event: { target?: unknown }) => {
     const target = event?.target ?? null;

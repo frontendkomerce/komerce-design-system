@@ -29,8 +29,14 @@ An indeterminate loading indicator that communicates an ongoing process when pro
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
 | `size` | `'12' \| '16' \| '24' \| '32'` | `'24'` | 12, 16, 24, 32 |
+| `variant` | `'primary' \| 'current' \| 'foreground' \| 'muted' \| 'secondary' \| 'destructive' \| 'success' \| 'warning' \| 'info'` | `'primary'` | primary, current, foreground, muted, secondary, destructive, success, warning, info |
+| `color` | `string` | `''` | - |
+| `track` | `boolean` | `false` | - |
+| `strokeWidth` | `number` | `2` | - |
 | `ariaLabel` | `string` | `'Loading'` | - |
 | `className` | `string` | `''` | - |
+| `spinnerClassName` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 
 ## Design Tokens & Color Customization
 
@@ -38,7 +44,14 @@ An indeterminate loading indicator that communicates an ongoing process when pro
 
 | Tailwind Token Class | CSS Variable | UI Role |
 | :--- | :--- | :--- |
+| `text-destructive-foreground` | `--color-destructive-foreground` | Text / Foreground color |
+| `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
+| `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
+| `text-info-foreground` | `--color-info-foreground` | Text / Foreground color |
 | `text-primary-default` | `--color-primary-default` | Text / Foreground color |
+| `text-secondary-foreground` | `--color-secondary-foreground` | Text / Foreground color |
+| `text-success-foreground` | `--color-success-foreground` | Text / Foreground color |
+| `text-warning-foreground` | `--color-warning-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className

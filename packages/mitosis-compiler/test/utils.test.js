@@ -582,6 +582,20 @@ describe('12. getSmoothBezierPath', () => {
     const bezierSegments = path.split(' C ');
     assert.strictEqual(bezierSegments.length, 4); // initial segment + 3 cubic beziers
   });
+
+  it('clamps monotone cubic control points so extreme [0, 100] values never overshoot', () => {
+    const extreme = [
+      { x: 0, y: 100 },
+      { x: 33, y: 0 },
+      { x: 66, y: 100 },
+      { x: 100, y: 0 },
+    ];
+    const path = getSmoothBezierPath(extreme);
+    const coords = [...path.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+    for (const num of coords) {
+      assert.ok(num >= 0 && num <= 100, `Coordinate ${num} out of [0, 100] bounds in path: ${path}`);
+    }
+  });
 });
 
 describe('13. getAreaPath', () => {

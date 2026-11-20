@@ -1,10 +1,13 @@
-import { useDefaultProps, For } from '@builder.io/mitosis';
+import { useDefaultProps, For, Show } from '@builder.io/mitosis';
 import { cn, getChartRadarState, bindControllerProps, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
-import type { ChartDataPoint } from './Chart.lite';
+
+export interface ChartDataPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
 
 export interface ChartRadarProps {
-  data?: ChartDataPoint[]; rings?: number; maxValue?: number; showTooltip?: boolean;
+  data?: ChartDataPoint[]; rings?: number; maxValue?: number;
+  seriesNames?: string[]; seriesColors?: string[]; sharedTooltip?: boolean;
+  showDataLabels?: boolean; hideZeroDataLabels?: boolean; dataLabelBadge?: boolean; showTooltip?: boolean;
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right'; tooltipClassName?: string;
   formatTooltip?: (ctx: ChartTooltipContext) => string; formatValue?: (value: number) => string;
   ariaLabel?: string; className?: string;
@@ -12,30 +15,39 @@ export interface ChartRadarProps {
 
 export default function ChartRadar(props: ChartRadarProps) {
   useDefaultProps({
-    data: [], rings: 3, maxValue: 100, showTooltip: true, tooltipPosition: 'top', tooltipClassName: '', ariaLabel: 'Radar chart', className: '',
+    data: [], rings: 3, maxValue: 100, seriesNames: undefined, seriesColors: undefined, sharedTooltip: false,
+    showDataLabels: false, hideZeroDataLabels: false, dataLabelBadge: false, showTooltip: true,
+    tooltipPosition: 'top', tooltipClassName: '', ariaLabel: 'Radar chart', className: '',
   });
 
   return (
     <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col items-center justify-start', props.className)}>
       <div class="relative flex h-44 w-44 items-center justify-center">
         <svg class="h-44 w-44 shrink-0 overflow-visible" viewBox="0 0 200 200" role="img" aria-label={props.ariaLabel}>
-          <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue).ringPolygons}>
+          <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.sharedTooltip).ringPolygons}>
             {(ring) => <polygon key={ring.key} points={ring.points} fill="none" class="stroke-border-default" stroke-width="1" />}
           </For>
-          <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue).spokes}>
+          <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.sharedTooltip).spokes}>
             {(spoke) => <line key={spoke.key} x1={spoke.x1} y1={spoke.y1} x2={spoke.x2} y2={spoke.y2} class="stroke-border-default" stroke-width="1" />}
           </For>
-          <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue).series}>
+          <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.sharedTooltip).series}>
             {(serie) => (
               <g key={serie.key}>
-                <polygon points={serie.points} class={cn(serie.fillClass, serie.strokeClass, 'fill-opacity-20')} stroke-width="1.5" />
+                <polygon points={serie.points} class={cn(serie.fillClass, serie.strokeClass, 'fill-opacity-20')} style={serie.strokeStyle || serie.fillStyle ? { stroke: serie.strokeStyle, fill: serie.fillStyle } : undefined} stroke-width="1.5" />
                 <For each={serie.dots}>
-                  {(dot) => <circle key={dot.key} cx={dot.cx} cy={dot.cy} r="2.5" class={dot.fillClass} />}
+                  {(dot) => (
+                    <g key={dot.key}>
+                      <circle cx={dot.cx} cy={dot.cy} r="2.5" class={dot.fillClass} style={dot.fillStyle ? { fill: dot.fillStyle } : undefined} />
+                      <Show when={props.showDataLabels && dot.showDataLabel}>
+                        <text x={dot.cx} y={dot.cy - 6} text-anchor="middle" class="fill-foreground-default text-xs font-medium">{dot.displayValue}</text>
+                      </Show>
+                    </g>
+                  )}
                 </For>
               </g>
             )}
           </For>
-          <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue).axes}>
+          <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.sharedTooltip).axes}>
             {(axis) => (
               <text key={axis.key} x={axis.x} y={axis.y} text-anchor="middle" dominant-baseline="middle" class="fill-foreground-muted text-xs font-normal">
                 {axis.label}
@@ -43,10 +55,16 @@ export default function ChartRadar(props: ChartRadarProps) {
             )}
           </For>
         </svg>
-        <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue).hotspots}>
+        <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.sharedTooltip).hotspots}>
           {(spot) => (
-            <div key={spot.key} class="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: spot.left, top: spot.top }}>
-              <Tooltip text={spot.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
+            <div key={spot.key} class="group/col absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: spot.left, top: spot.top }}>
+              <Show when={props.sharedTooltip && props.showTooltip}>
+                <div class={cn('pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-1.5 flex min-w-32 -translate-x-1/2 flex-col gap-1 rounded-lg border border-border-default bg-background-default p-2 text-xs shadow-md opacity-0 transition-opacity duration-150 group-hover/col:visible group-hover/col:opacity-100', props.tooltipClassName)}>
+                  <span class="font-semibold text-foreground-default">{spot.sharedTooltip.label}</span>
+                  <For each={spot.sharedTooltip.items}>{(item) => <div key={item.key} class="flex items-center justify-between gap-3"><span class="flex items-center gap-1.5 text-foreground-muted"><span class={cn('h-2 w-2 shrink-0 rounded-full', item.colorClass)} style={item.colorStyle ? { backgroundColor: item.colorStyle } : undefined} />{item.name}</span><span class="font-medium text-foreground-default">{item.displayValue}</span></div>}</For>
+                </div>
+              </Show>
+              <Tooltip text={spot.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
                 <span class="block h-5 w-5 rounded-full" />
               </Tooltip>
             </div>

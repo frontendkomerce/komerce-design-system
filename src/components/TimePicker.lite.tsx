@@ -64,7 +64,7 @@ export default function TimePicker(props: TimePickerProps) {
             <div class="flex max-h-52 w-14 flex-col gap-1 overflow-y-auto p-1">
               <span class="text-center text-xs font-semibold text-foreground-muted">AM/PM</span>
               <For each={getTimePickerState(props).periodOptions}>{(item) => (
-                <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onPeriodSelect && props.onPeriodSelect(item.value as 'AM' | 'PM')}>{item.label}</button>
+                <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onPeriodSelect && props.onPeriodSelect(item.value)}>{item.label}</button>
               )}</For>
             </div>
           </Show>

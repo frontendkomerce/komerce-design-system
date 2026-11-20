@@ -11,6 +11,18 @@ export default function InputDropdownExample() {
     value: 'Engineering',
     searchQuery: '',
     departments: ['Engineering', 'Product', 'Design', 'Operations'],
+    handleOpenChange(nextOpen: boolean) {
+      state.open = nextOpen;
+      if (!nextOpen) state.searchQuery = '';
+    },
+    handleSearchChange(q: string) {
+      state.searchQuery = q;
+    },
+    handleSelect(val: string) {
+      state.value = val;
+      state.open = false;
+      state.searchQuery = '';
+    },
   });
 
   return (
@@ -44,8 +56,8 @@ export default function InputDropdownExample() {
         open={state.isDisabled ? false : state.open}
         value={state.value}
         searchQuery={state.searchQuery}
-        onOpenChange={(nextOpen) => { state.open = nextOpen; if (!nextOpen) state.searchQuery = ''; }}
-        onSearchChange={(q) => { state.searchQuery = q; }}
+        onOpenChange={(nextOpen) => state.handleOpenChange(nextOpen)}
+        onSearchChange={(q) => state.handleSearchChange(q)}
       >
         <For each={getDropdownOptions(state.departments, state.searchQuery, state.value)}>
           {(opt) => (
@@ -53,7 +65,7 @@ export default function InputDropdownExample() {
               key={opt.value}
               value={opt.value}
               selected={opt.selected}
-              onSelect={(val) => { state.value = val; state.open = false; state.searchQuery = ''; }}
+              onSelect={(val) => state.handleSelect(val)}
             >
               {opt.label}
             </InputDropdownItem>

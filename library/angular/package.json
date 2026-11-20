@@ -2,11 +2,16 @@
   "name": "@komerce-design/angular",
   "version": "0.1.0",
   "description": "Komerce Design System — Angular components",
+  "license": "MIT",
   "type": "module",
-  "main": "./dist/index.ts",
-  "types": "./dist/index.ts",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
     "./*": "./dist/*"
   },
   "files": [
@@ -19,5 +24,10 @@
   "peerDependencies": {
     "@angular/common": ">=16.0.0",
     "@angular/core": ">=16.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dwlhm/komerce-design.git",
+    "directory": "library/angular"
   }
 }

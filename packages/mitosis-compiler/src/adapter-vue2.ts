@@ -1,5 +1,7 @@
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
+import { findObjectLiteralRange } from './click-outside.js';
+import { wireVue2ClickOutside } from './click-outside-class.js';
 
 function formatDefaultValue(valText: string): string {
   const trimmed = valText.trim();
@@ -28,23 +30,16 @@ function normalizeFactoryDefaults(propsBody: string): string {
   );
 }
 
-function findObjectLiteralRange(
-  code: string,
-  prefixRegex: RegExp
-): { start: number; bodyStart: number; bodyEnd: number } | null {
-  const match = code.match(prefixRegex);
-  if (!match || match.index === undefined) return null;
-  const bodyStart = match.index + match[0].length;
-  let depth = 1;
-  let i = bodyStart;
-  while (i < code.length && depth > 0) {
-    if (code[i] === '{') depth++;
-    else if (code[i] === '}') depth--;
-    if (depth === 0) break;
-    i++;
-  }
-  if (depth !== 0) return null;
-  return { start: match.index, bodyStart, bodyEnd: i };
+function normalizeVue2ComponentName(code: string): string {
+  const exportRange = findObjectLiteralRange(code, /export\s+default\s*\{/);
+  if (!exportRange) return code;
+  const body = code.slice(exportRange.bodyStart, exportRange.bodyEnd);
+  const rewritten = body.replace(
+    /^([\t ]*name\s*:\s*)(["'])([^"']+)\2/m,
+    (full, prefix: string, quote: string, rawName: string) =>
+      rawName.startsWith('kd-') ? full : `${prefix}${quote}kd-${rawName}${quote}`
+  );
+  return code.slice(0, exportRange.bodyStart) + rewritten + code.slice(exportRange.bodyEnd);
 }
 
 function buildBackfilledProps(
@@ -87,7 +82,7 @@ function ensureSingleRootElement(template: string): string {
  * and never invoked. Generated handlers never await, so the `async` is dropped.
  */
 function unwrapAsyncHandlers(template: string): string {
-  return template.replace(/((?:@|v-on:)[\w.:-]+=")async\s+(?=\(|[\w$]+\s*=>)/g, '$1');
+  return template.replace(/((?:@|v-on:)[\w.:-]+=["']\s*)async\s+(?=\(|[\w$]+\s*=>)/g, '$1');
 }
 
 function normalizeVue2Template(code: string): string {
@@ -96,6 +91,36 @@ function normalizeVue2Template(code: string): string {
   if (start !== 0 || end < 0) return code;
   const body = code.slice('<template>'.length, end);
   return `<template>\n${ensureSingleRootElement(moveTemplateKeysToChildren(unwrapAsyncHandlers(body)))}\n${code.slice(end)}`;
+}
+
+/** Rewrites Vue 3 `unmounted()` lifecycle hook in `export default { ... }` to Vue 2 `beforeDestroy()`. */
+function rewriteVue2LifecycleHooks(code: string): string {
+  const exportRange = findObjectLiteralRange(code, /export\s+default\s*\{/);
+  if (!exportRange) return code;
+
+  const body = code.slice(exportRange.bodyStart, exportRange.bodyEnd);
+  let depth = 0;
+  let out = '';
+  let i = 0;
+
+  while (i < body.length) {
+    const ch = body[i]!;
+    if (depth === 0 && body.startsWith('unmounted', i)) {
+      const prev = i === 0 ? '' : body[i - 1]!;
+      const rest = body.slice(i + 'unmounted'.length);
+      if ((prev === '' || /[\s,;]/.test(prev)) && /^\s*\(\s*\)\s*\{/.test(rest)) {
+        out += 'beforeDestroy';
+        i += 'unmounted'.length;
+        continue;
+      }
+    }
+    if (ch === '{') depth++;
+    else if (ch === '}') depth--;
+    out += ch;
+    i++;
+  }
+
+  return code.slice(0, exportRange.bodyStart) + out + code.slice(exportRange.bodyEnd);
 }
 
 /**
@@ -108,6 +133,7 @@ function normalizeVue2Template(code: string): string {
  *    when `props` is referenced in templates or methods.
  * 4. Fixes Vue 2-only template limits: no `:key` on `<template v-for>`, a single root element, and
  *    handler expressions Vue 2 can invoke (no `async` arrow prefix).
+ * 5. Rewrites Vue 3 `unmounted()` lifecycle hook to Vue 2 `beforeDestroy()`.
  */
 export function adaptVue2Output(rawCode: string, source?: string): string {
   if (!rawCode) return rawCode;
@@ -168,5 +194,5 @@ export function adaptVue2Output(rawCode: string, source?: string): string {
     }
   }
 
-  return code;
+  return wireVue2ClickOutside(rewriteVue2LifecycleHooks(normalizeVue2ComponentName(code)));
 }

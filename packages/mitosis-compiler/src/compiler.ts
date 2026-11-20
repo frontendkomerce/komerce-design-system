@@ -9,6 +9,7 @@ import { adaptVue3Output } from './adapter-vue3.js';
 import { adaptSvelteOutput } from './adapter-svelte.js';
 import { adaptVue2Output } from './adapter-vue2.js';
 import { adaptAngularOutput, mapAngularSiblingImport } from './adapter-angular.js';
+import { withControllerHost } from './controller-host.js';
 import { angularSiblingTagPlugin } from './angular-selectors.js';
 import { COMPONENT_NAME_PATTERN, isValidComponentName } from './names.js';
 import type {
@@ -264,12 +265,10 @@ export async function compileMitosis(req: CompileRequest): Promise<CompileRespon
         fileName,
         code,
       };
-      artifacts.push(art);
-
-      if (req.checks?.targets !== false) {
-        const valErrors = await validateArtifact(art);
-        if (valErrors.length > 0) {
-          errors.push(...valErrors);
+      for (const out of withControllerHost(art, componentName, effectiveSource)) {
+        artifacts.push(out);
+        if (req.checks?.targets !== false) {
+          errors.push(...(await validateArtifact(out)));
         }
       }
     } catch (err: unknown) {

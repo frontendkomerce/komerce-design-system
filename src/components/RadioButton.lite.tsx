@@ -31,7 +31,6 @@ export default function RadioButton(props: RadioButtonProps) {
 
   return (
     <label
-      data-ctrl={typeof bindControllerProps}
       class={cn(
         'inline-flex items-center gap-2',
         props.labelPosition === 'left' || (props.leftLabel && !props.rightLabel) ? 'flex-row-reverse justify-end' : 'flex-row justify-start',

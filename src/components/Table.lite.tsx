@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface TableProps {
   caption?: string;
@@ -15,7 +15,6 @@ export default function Table(props: TableProps) {
 
   return (
     <div
-      data-ctrl={typeof bindControllerProps}
       class={cn('w-full overflow-x-auto rounded-lg border border-border-default bg-background-default', props.className)}
     >
       <table class="w-full border-collapse">

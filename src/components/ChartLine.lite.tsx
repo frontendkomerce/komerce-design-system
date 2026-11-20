@@ -23,7 +23,7 @@ export default function ChartLine(props: ChartLineProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-row items-start justify-start gap-4', props.className)}>
+    <div class={cn('flex w-full flex-row items-start justify-start gap-4', props.className)}>
       <Show when={resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).yTicks.length > 0}>
         <div class={cn('flex w-auto min-w-12 shrink-0 flex-col items-end justify-between pr-2', props.chartClassName)}><For each={resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).yTicks}>{(tick: number) => <span key={tick} class="-translate-y-1/2 whitespace-nowrap text-right text-xs font-normal text-foreground-muted">{formatChartValue(tick, props.formatYTick || props.formatValue)}</span>}</For></div>
       </Show>

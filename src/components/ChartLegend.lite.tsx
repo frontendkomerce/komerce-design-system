@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface ChartLegendProps {
   className?: string;
@@ -13,7 +13,6 @@ export default function ChartLegend(props: ChartLegendProps) {
 
   return (
     <div
-      data-ctrl={typeof bindControllerProps}
       class={cn('flex flex-row flex-wrap items-center justify-start gap-4', props.className)}
     >
       {props.children}

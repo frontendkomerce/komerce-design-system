@@ -44,6 +44,16 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     const match = content.match(/export\s+default\s*\{\s*name:\s*"([^"]+)"/);
     assert.ok(match && match[1].startsWith('kd-'), `${file} must declare a kd- prefixed Vue 2 component name`);
   }
+  const vue2Hosts = vue2Files.filter((f) => vue2Files.includes(f.replace(/\.vue$/, 'View.vue')));
+  assert.ok(vue2Hosts.includes('DatePicker.vue'), 'controller-backed DatePicker must compile to a Vue 2 host');
+  assert.ok(!vue2Hosts.includes('Avatar.vue'), 'presentational Avatar must not get a controller host');
+  for (const target of ['react', 'vue3', 'svelte', 'vue2', 'angular']) {
+    for (const file of await fs.readdir(path.join(libraryDir, target, 'dist'))) {
+      if (!/\.(js|ts|tsx|vue|svelte)$/.test(file) || file.startsWith('utils')) continue;
+      const content = await fs.readFile(path.join(libraryDir, target, 'dist', file), 'utf-8');
+      assert.ok(!content.includes('data-ctrl'), `${target}/${file} must not render the data-ctrl marker attribute`);
+    }
+  }
 
   const angularBtn = await fs.readFile(path.join(libraryDir, 'angular/dist/Button.ts'), 'utf-8');
   assert.ok(angularBtn.length > 0, 'expected non-empty library/angular/dist/Button.ts');

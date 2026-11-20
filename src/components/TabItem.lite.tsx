@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, ICON_PATHS, bindControllerProps } from './utils';
+import { cn, ICON_PATHS } from './utils';
 
 export interface TabItemProps {
   active?: boolean;
@@ -27,7 +27,6 @@ export default function TabItem(props: TabItemProps) {
 
   return (
     <button
-      data-ctrl={typeof bindControllerProps}
       type="button"
       role="tab"
       disabled={props.disabled}

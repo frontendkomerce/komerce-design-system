@@ -1,5 +1,5 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { cn, formatChartValue, getChartScatterState, bindControllerProps, type ChartTooltipContext } from './utils';
+import { cn, formatChartValue, getChartScatterState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
 
 export interface ChartScatterPoint { label?: string; x: number; y: number; series?: number; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
@@ -21,7 +21,7 @@ export default function ChartScatter(props: ChartScatterProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
+    <div class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
       <div class="flex w-full flex-row items-end justify-start gap-2">
         <Show when={props.yTicks && props.yTicks.length > 0}>
           <div class="flex h-40 w-auto min-w-7 flex-col items-end justify-between">

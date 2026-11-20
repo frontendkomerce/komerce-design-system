@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, bindControllerProps, type ChartTooltipContext } from './utils';
+import { cn, type ChartTooltipContext } from './utils';
 
 export interface ChartLegendEntry { label: string; colorClass: string; }
 export interface ChartDataPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
@@ -20,7 +20,6 @@ export default function Chart(props: ChartProps) {
 
   return (
     <figure
-      data-ctrl={typeof bindControllerProps}
       class={cn(
         'flex w-full flex-col items-start justify-start gap-4 rounded-lg border border-border-default bg-background-default px-5 py-5 shadow-sm',
         props.className

@@ -35,7 +35,7 @@ export default function InputMultipleFileUpload(props: InputMultipleFileUploadPr
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
+    <div class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
       <Show when={props.showLabel && props.label !== ''}>
         <div class="flex w-full flex-row items-start justify-between gap-3">
           <label for={props.id} class="flex flex-row items-start justify-start gap-1 text-sm font-medium text-foreground-default">

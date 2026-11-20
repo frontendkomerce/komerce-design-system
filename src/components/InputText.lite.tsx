@@ -21,7 +21,7 @@ export default function InputText(props: InputTextProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col gap-3', props.className)}>
+    <div class={cn('flex w-full flex-col gap-3', props.className)}>
       <Show when={props.showLabel && props.label !== ''}>
         <label for={props.id} class="flex items-center gap-2 text-sm font-medium text-foreground-default">
           {props.label}

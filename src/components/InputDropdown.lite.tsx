@@ -24,7 +24,7 @@ export default function InputDropdown(props: InputDropdownProps) {
   });
 
   return (
-    <div id={props.id} data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
+    <div id={props.id} class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
       <Show when={props.showLabel && props.label !== ''}>
         <span class="flex flex-row items-center justify-start gap-2 text-sm font-medium text-foreground-default">
           {props.label}

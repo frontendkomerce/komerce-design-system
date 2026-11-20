@@ -23,7 +23,7 @@ export default function InputImageUploader(props: InputImageUploaderProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col gap-3', props.className)}>
+    <div class={cn('flex w-full flex-col gap-3', props.className)}>
       <Show when={props.showLabel && (props.labelText || props.label)}>
         <label for={props.id} class="flex items-center gap-1 text-sm font-medium text-foreground-default">
           <span>{props.labelText || props.label}</span>

@@ -43,7 +43,6 @@ export default function Tooltip(props: TooltipProps) {
 
   return (
     <span
-      data-ctrl={typeof bindControllerProps}
       onMouseEnter={() => state.handleMouseEnter()}
       onMouseLeave={() => state.handleMouseLeave()}
       onClick={() => state.handleClick()}

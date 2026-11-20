@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, ICON_PATHS, bindControllerProps } from './utils';
+import { cn, ICON_PATHS } from './utils';
 
 export interface MenuItemProps {
   label?: string;
@@ -25,7 +25,7 @@ export default function MenuItem(props: MenuItemProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col gap-1', props.className)}>
+    <div class={cn('flex w-full flex-col gap-1', props.className)}>
       <button
         type="button"
         disabled={props.disabled}

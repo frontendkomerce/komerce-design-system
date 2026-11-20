@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, cva, bindControllerProps } from './utils';
+import { cn, cva } from './utils';
 
 export interface TableBodyCellProps {
   align?: 'left' | 'center' | 'right';
@@ -15,7 +15,6 @@ export default function TableBodyCell(props: TableBodyCellProps) {
 
   return (
     <td
-      data-ctrl={typeof bindControllerProps}
       class={cn(
         'border-t border-border-default px-4 py-3 align-middle text-sm font-normal text-foreground-default',
         cva(props.align, { left: 'text-left', center: 'text-center', right: 'text-right' }, 'left'),

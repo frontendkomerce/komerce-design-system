@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, cva, bindControllerProps } from './utils';
+import { cn, cva } from './utils';
 export interface TableCellValueProps {
   layout?: 'row' | 'stacked';
   align?: 'left' | 'center' | 'right';
@@ -20,7 +20,6 @@ export default function TableCellValue(props: TableCellValueProps) {
 
   return (
     <span
-      data-ctrl={typeof bindControllerProps}
       class={cn(
         'flex min-w-0 text-sm text-foreground-default',
         cva(props.layout, { row: 'flex-row items-center gap-2 font-normal', stacked: 'flex-col items-start gap-0.5 font-medium' }, 'row'),

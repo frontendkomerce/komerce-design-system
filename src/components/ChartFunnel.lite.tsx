@@ -1,5 +1,5 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { cn, getChartFunnelState, bindControllerProps, type ChartTooltipContext } from './utils';
+import { cn, getChartFunnelState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
 import type { ChartDataPoint } from './Chart.lite';
 
@@ -28,7 +28,6 @@ export default function ChartFunnel(props: ChartFunnelProps) {
 
   return (
     <div
-      data-ctrl={typeof bindControllerProps}
       role="img"
       aria-label={props.ariaLabel}
       class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}

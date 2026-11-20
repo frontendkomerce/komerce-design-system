@@ -32,7 +32,6 @@ export default function Checkbox(props: CheckboxProps) {
 
   return (
     <label
-      data-ctrl={typeof bindControllerProps}
       class={cn(
         'inline-flex items-center',
         props.labelPosition === 'left' || (props.leftLabel && !props.rightLabel) ? 'flex-row-reverse' : 'flex-row',

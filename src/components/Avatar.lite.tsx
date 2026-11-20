@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, cva, getAvatarState, bindControllerProps } from './utils';
+import { cn, cva, getAvatarState } from './utils';
 
 export interface AvatarProps {
   size?: 'mini' | 'small' | 'regular' | 'large' | 'x-large';
@@ -21,7 +21,6 @@ export default function Avatar(props: AvatarProps) {
 
   return (
     <span
-      data-ctrl={typeof bindControllerProps}
       role="img"
       aria-label={getAvatarState(props).accessibleName}
       class={cn(

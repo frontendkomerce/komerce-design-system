@@ -21,7 +21,7 @@ export default function InputFileDropZone(props: InputFileDropZoneProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col gap-3', (props.disabled || props.state === 'disabled') && 'cursor-not-allowed opacity-50', props.className)}>
+    <div class={cn('flex w-full flex-col gap-3', (props.disabled || props.state === 'disabled') && 'cursor-not-allowed opacity-50', props.className)}>
       <Show when={props.showLabel && props.label !== ''}>
         <label for={props.id} class="flex items-center gap-1 text-sm font-medium text-foreground-default">
           {props.label}

@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, getChartGaugeState, bindControllerProps, type ChartTooltipContext } from './utils';
+import { cn, getChartGaugeState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
 
 export interface ChartGaugeProps {
@@ -18,7 +18,7 @@ export default function ChartGauge(props: ChartGaugeProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col items-center justify-start', props.className)}>
+    <div class={cn('flex w-full flex-col items-center justify-start', props.className)}>
       <div class="relative flex flex-col items-center justify-center">
         <Tooltip text={getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
           <div class="relative flex items-end justify-center">

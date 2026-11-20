@@ -20,7 +20,7 @@ export default function TimePicker(props: TimePickerProps) {
     selectedHour: 0, selectedMinute: 0, selectedSecond: 0, selectedPeriod: 'AM',
   });
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('relative inline-flex flex-col items-start gap-2', props.className)} onKeyDown={(e) => e.key === 'Escape' && getTimePickerState(props).isOpen && props.onOpenChange && props.onOpenChange(false)}>
+    <div class={cn('relative inline-flex flex-col items-start gap-2', props.className)} onKeyDown={(e) => e.key === 'Escape' && getTimePickerState(props).isOpen && props.onOpenChange && props.onOpenChange(false)}>
       <div class="relative inline-flex flex-col items-start">
         <div class={cn('flex flex-col items-start gap-2', props.editable ? 'w-48' : 'w-44')}>
           <Show when={getTimePickerState(props).hasLabel}>

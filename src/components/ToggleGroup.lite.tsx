@@ -17,7 +17,6 @@ export default function ToggleGroup(props: ToggleGroupProps) {
 
   return (
     <div
-      data-ctrl={typeof bindControllerProps}
       data-size={props.size}
       role="group"
       aria-label={props.ariaLabel}

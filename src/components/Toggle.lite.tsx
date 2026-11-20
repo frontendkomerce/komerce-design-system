@@ -29,7 +29,6 @@ export default function Toggle(props: ToggleProps) {
   return (
     <button
       type="button"
-      data-ctrl={typeof bindControllerProps}
       aria-pressed={props.pressed}
       aria-disabled={props.disabled}
       aria-label={props.ariaLabel || undefined}

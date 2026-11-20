@@ -23,7 +23,7 @@ export default function DatePicker(props: DatePickerProps) {
     yearGridTitle: 'Select Year', inputText: '', label: '', placeholder: 'Select a date', hint: '', displayValue: '', className: '',
   });
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('relative inline-flex flex-col items-start gap-2', props.editable ? 'w-60' : cva(props.mode, { single: 'w-48', range: 'w-60', month: 'w-48', year: 'w-48' }, 'w-48'), props.className)} onKeyDown={(e) => e.key === 'Escape' && getDatePickerState(props).isOpen && props.onOpenChange && props.onOpenChange(false)}>
+    <div class={cn('relative inline-flex flex-col items-start gap-2', props.editable ? 'w-60' : cva(props.mode, { single: 'w-48', range: 'w-60', month: 'w-48', year: 'w-48' }, 'w-48'), props.className)} onKeyDown={(e) => e.key === 'Escape' && getDatePickerState(props).isOpen && props.onOpenChange && props.onOpenChange(false)}>
       <div class="relative inline-flex w-full flex-col items-start">
         <div class="flex w-full flex-col items-start gap-2">
           <Show when={getDatePickerState(props).hasLabel}><span class="flex items-center gap-1 px-0.5 text-sm font-medium text-foreground-default">{getDatePickerState(props).resolvedLabel}<Show when={props.required}><span aria-hidden="true" class="text-destructive-default">*</span></Show></span></Show>

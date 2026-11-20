@@ -28,7 +28,7 @@ export default function AlertDialog(props: AlertDialogProps) {
 
   return (
     <Show when={props.open}>
-      <div data-ctrl={typeof bindControllerProps} class={props.inline ? 'relative flex w-full items-center justify-center p-4' : 'fixed inset-0 z-50 flex items-center justify-center p-4'}>
+      <div class={props.inline ? 'relative flex w-full items-center justify-center p-4' : 'fixed inset-0 z-50 flex items-center justify-center p-4'}>
         <Show when={!props.inline}>
           <div class="absolute inset-0 bg-overlay-backdrop" aria-hidden="true" onClick={() => props.onCancel && props.onCancel()} />
         </Show>

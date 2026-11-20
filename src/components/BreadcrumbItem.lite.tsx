@@ -1,5 +1,5 @@
 import { Show, useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface BreadcrumbItemProps {
   href?: string;
@@ -22,7 +22,6 @@ export default function BreadcrumbItem(props: BreadcrumbItemProps) {
 
   return (
     <li
-      data-ctrl={typeof bindControllerProps}
       class={cn('inline-flex flex-row items-center gap-1.5', props.className)}
     >
       <Show when={props.href && !props.current}>

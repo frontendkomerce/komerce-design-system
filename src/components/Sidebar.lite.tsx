@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface SidebarProps {
   expanded?: boolean;
@@ -17,7 +17,6 @@ export default function Sidebar(props: SidebarProps) {
 
   return (
     <aside
-      data-ctrl={typeof bindControllerProps}
       data-expanded={props.expanded ? 'true' : 'false'}
       aria-label={props.ariaLabel}
       class={cn(

@@ -29,7 +29,7 @@ export default function InputOTP(props: InputOTPProps) {
   });
 
   return (
-    <div id={props.id} data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col gap-3', props.className)}>
+    <div id={props.id} class={cn('flex w-full flex-col gap-3', props.className)}>
       <Show when={props.showLabel && props.label !== ''}>
         <span class="flex items-center gap-2 text-sm font-medium text-foreground-default">
           {props.label}

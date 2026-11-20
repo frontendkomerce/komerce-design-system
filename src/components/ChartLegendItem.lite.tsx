@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps, resolveSeriesColor } from './utils';
+import { cn, resolveSeriesColor } from './utils';
 
 export interface ChartLegendItemProps {
   color?: string;
@@ -24,7 +24,6 @@ export default function ChartLegendItem(props: ChartLegendItemProps) {
 
   return (
     <div
-      data-ctrl={typeof bindControllerProps}
       role={props.interactive ? 'button' : undefined}
       tabIndex={props.interactive && !props.disabled ? 0 : undefined}
       aria-pressed={props.interactive ? props.active : undefined}

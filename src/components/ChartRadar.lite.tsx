@@ -1,5 +1,5 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { cn, getChartRadarState, bindControllerProps, type ChartTooltipContext } from './utils';
+import { cn, getChartRadarState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
 
 export interface ChartDataPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
@@ -21,7 +21,7 @@ export default function ChartRadar(props: ChartRadarProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col items-center justify-start', props.className)}>
+    <div class={cn('flex w-full flex-col items-center justify-start', props.className)}>
       <div class="relative flex h-44 w-44 items-center justify-center">
         <svg class="h-44 w-44 shrink-0 overflow-visible" viewBox="0 0 200 200" role="img" aria-label={props.ariaLabel}>
           <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.sharedTooltip).ringPolygons}>

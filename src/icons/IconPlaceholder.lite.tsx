@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface IconPlaceholderProps {
   size?: number;
@@ -16,7 +16,6 @@ export default function IconPlaceholder(props: IconPlaceholderProps) {
 
   return (
     <svg
-      data-ctrl={typeof bindControllerProps}
       role="img"
       aria-label={props.ariaLabel}
       width={props.size}

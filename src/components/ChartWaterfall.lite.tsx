@@ -1,5 +1,5 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { cn, getChartWaterfallState, sliceChartWindow, bindControllerProps, type ChartTooltipContext, type ChartZoomRange } from './utils';
+import { cn, getChartWaterfallState, sliceChartWindow, type ChartTooltipContext, type ChartZoomRange } from './utils';
 import Tooltip from './Tooltip.lite';
 
 export interface ChartWaterfallPoint { label: string; value: number; isTotal?: boolean; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
@@ -19,7 +19,7 @@ export default function ChartWaterfall(props: ChartWaterfallProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
+    <div class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
       <div class="flex w-full flex-row items-end justify-start gap-2">
         <Show when={props.yTicks && props.yTicks.length > 0}>
           <div class="flex h-40 w-7 flex-col items-end justify-between">

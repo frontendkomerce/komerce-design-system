@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, ICON_PATHS, bindControllerProps } from './utils';
+import { cn, ICON_PATHS } from './utils';
 
 export interface MainMenuProps {
   active?: boolean;
@@ -24,7 +24,6 @@ export default function MainMenu(props: MainMenuProps) {
 
   return (
     <button
-      data-ctrl={typeof bindControllerProps}
       type="button"
       disabled={props.disabled}
       aria-disabled={props.disabled}

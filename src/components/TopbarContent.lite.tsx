@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface TopbarContentProps {
   className?: string;
@@ -13,7 +13,6 @@ export default function TopbarContent(props: TopbarContentProps) {
 
   return (
     <div
-      data-ctrl={typeof bindControllerProps}
       class={cn('ml-auto flex flex-1 items-center justify-end gap-2.5', props.className)}
     >
       {props.children}

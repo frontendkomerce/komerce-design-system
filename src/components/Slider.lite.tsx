@@ -36,7 +36,7 @@ export default function Slider(props: SliderProps) {
   });
 
   return (
-    <div data-ctrl={typeof bindControllerProps} class={cn('flex w-full flex-col gap-2', props.className)}>
+    <div class={cn('flex w-full flex-col gap-2', props.className)}>
       <Show when={(props.showLabel && getSliderState(props).resolvedLabel !== '') || props.showValue}>
         <div class="flex items-center justify-between gap-2">
           <Show when={props.showLabel && getSliderState(props).resolvedLabel !== ''}>

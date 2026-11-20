@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface BreadcrumbProps {
   ariaLabel?: string;
@@ -15,7 +15,6 @@ export default function Breadcrumb(props: BreadcrumbProps) {
 
   return (
     <nav
-      data-ctrl={typeof bindControllerProps}
       aria-label={props.ariaLabel}
       class={cn('w-full', props.className)}
     >

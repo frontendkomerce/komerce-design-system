@@ -1,0 +1,77 @@
+/** Vue 2 / Vue 3 controller hosts: own controller state and render `<Name>View` with resolved props. */
+export function toKebab(name: string): string {
+  return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+export function renameVue2View(code: string, componentName: string): string {
+  const tag = `kd-${toKebab(componentName)}`;
+  return code.replace(new RegExp(`name:\\s*["']${tag}["']`), `name: "${tag}-view"`);
+}
+
+export function buildVue2Host(componentName: string, propNames: string[]): string {
+  const tag = `kd-${toKebab(componentName)}`;
+  return `<script>
+import View from './${componentName}View.vue';
+import { bindControllerProps } from './utils';
+
+export default {
+  name: "${tag}",
+  inheritAttrs: false,
+  props: ${JSON.stringify(propNames)},
+  data() {
+    return { kdCtrlTick: 0 };
+  },
+  created() {
+    this.kdCtrlState = {};
+  },
+  computed: {
+    kdResolved() {
+      void this.kdCtrlTick;
+      const raw = {};
+      for (const key of Object.keys(this.$props)) {
+        if (this.$props[key] !== undefined) raw[key] = this.$props[key];
+      }
+      return bindControllerProps(raw, this.kdCtrlState, (updater) => {
+        this.kdCtrlState = updater(this.kdCtrlState);
+        this.kdCtrlTick += 1;
+      }, '${componentName}');
+    },
+  },
+  render(h) {
+    return h(View, { props: this.kdResolved, attrs: this.$attrs, on: this.$listeners, scopedSlots: this.$scopedSlots });
+  },
+};
+</script>
+`;
+}
+
+export function buildVue3Host(componentName: string, propNames: string[]): string {
+  return `<script lang="ts">
+import { defineComponent, h, shallowRef } from 'vue';
+import View from './${componentName}View.vue';
+import { bindControllerProps } from './utils';
+
+export default defineComponent({
+  name: '${componentName}',
+  inheritAttrs: false,
+  props: ${JSON.stringify(propNames)},
+  setup(props, { attrs, slots }) {
+    let ctrlState: Record<string, any> = {};
+    const tick = shallowRef(0);
+    const setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
+      ctrlState = updater(ctrlState);
+      tick.value += 1;
+    };
+    return () => {
+      void tick.value;
+      const raw: Record<string, any> = {};
+      for (const key of Object.keys(props)) {
+        if ((props as Record<string, any>)[key] !== undefined) raw[key] = (props as Record<string, any>)[key];
+      }
+      return h(View as any, { ...attrs, ...bindControllerProps(raw, ctrlState, setCtrlState, '${componentName}') }, slots);
+    };
+  },
+});
+</script>
+`;
+}

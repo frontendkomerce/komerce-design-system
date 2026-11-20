@@ -1,5 +1,5 @@
 import { Show, useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface BreadcrumbEllipsisProps {
   isLast?: boolean;
@@ -20,7 +20,6 @@ export default function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
 
   return (
     <li
-      data-ctrl={typeof bindControllerProps}
       role={props.onClick ? undefined : 'presentation'}
       aria-hidden={props.onClick ? undefined : 'true'}
       class={cn('inline-flex flex-row items-center gap-1.5', props.className)}

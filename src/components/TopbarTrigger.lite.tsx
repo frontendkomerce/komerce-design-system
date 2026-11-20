@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface TopbarTriggerProps {
   ariaLabel?: string;
@@ -22,7 +22,6 @@ export default function TopbarTrigger(props: TopbarTriggerProps) {
       disabled={props.disabled}
       aria-disabled={props.disabled}
       aria-label={props.ariaLabel}
-      data-ctrl={typeof bindControllerProps}
       class={cn(
         'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md px-2 text-foreground-default select-none transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
         props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-background-muted active:bg-background-interactive active:scale-[0.97]',

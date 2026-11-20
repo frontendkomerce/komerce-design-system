@@ -42,7 +42,7 @@ export default function Toast(props: ToastProps) {
   return (
     <Show when={props.open}>
       <div
-        id={props.id || undefined} data-ctrl={typeof bindControllerProps}
+        id={props.id || undefined}
         style={mergeDragStyle(props.inlineStyle, state.isDragging, state.dragX, state.dragY, props.placement, props.swipeThreshold)}
         role={props.type === 'error' ? 'alert' : 'status'} aria-live={props.type === 'error' ? 'assertive' : 'polite'}
         onMouseEnter={() => state.onEnter()} onMouseLeave={() => state.onLeave()}

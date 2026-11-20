@@ -15,7 +15,6 @@ export default function TableCheckboxBodyCell(props: TableCheckboxBodyCellProps)
 
   return (
     <td
-      data-ctrl={typeof bindControllerProps}
       class={cn('w-12 whitespace-nowrap border-t border-border-default px-4 py-3 text-center', props.className)}
     >
       <span class="relative inline-flex h-3.5 w-3.5 items-center justify-center">

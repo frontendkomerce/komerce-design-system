@@ -21,7 +21,6 @@ export default function TableHeaderCell(props: TableHeaderCellProps) {
 
   return (
     <th
-      data-ctrl={typeof bindControllerProps}
       scope="col"
       aria-sort={props.sortable ? (props.sortDirection === 'asc' ? 'ascending' : props.sortDirection === 'desc' ? 'descending' : 'none') : undefined}
       class={cn(

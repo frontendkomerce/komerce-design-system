@@ -15,7 +15,7 @@ export default function Pagination(props: PaginationProps) {
   });
 
   return (
-    <nav data-ctrl={typeof bindControllerProps} aria-label={props.ariaLabel} class={cn('flex items-center gap-1', props.className)}>
+    <nav aria-label={props.ariaLabel} class={cn('flex items-center gap-1', props.className)}>
       <button
         type="button" disabled={!getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canPrev} aria-label={props.previousLabel}
         class={cn(

@@ -17,7 +17,6 @@ export default function TableCheckboxHeaderCell(props: TableCheckboxHeaderCellPr
 
   return (
     <th
-      data-ctrl={typeof bindControllerProps}
       scope="col"
       class={cn('w-12 whitespace-nowrap bg-background-muted px-4 py-3 text-center', props.className)}
     >

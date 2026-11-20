@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface StepperProps {
   orientation?: 'horizontal' | 'vertical' | 'responsive' | string;
@@ -17,7 +17,6 @@ export default function Stepper(props: StepperProps) {
 
   return (
     <nav
-      data-ctrl={typeof bindControllerProps}
       aria-label={props.ariaLabel}
       class={cn(
         'w-full bg-background-default',

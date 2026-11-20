@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, bindControllerProps } from './utils';
+import { cn } from './utils';
 
 export interface BubbleChatProps {
   direction?: 'incoming' | 'outgoing';
@@ -17,7 +17,6 @@ export default function BubbleChat(props: BubbleChatProps) {
 
   return (
     <div
-      data-ctrl={typeof bindControllerProps}
       class={cn(
         'flex w-full',
         props.direction === 'outgoing' ? 'justify-end' : 'justify-start',

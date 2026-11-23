@@ -42,7 +42,7 @@ export default function Tooltip(props: TooltipProps) {
         data-floating-offset="6"
         style={{ transform: 'none' }}
         class={cn(
-          'pointer-events-none absolute z-50 inline-flex justify-center gap-0.5 transition-all motion-reduce:transition-none duration-150 w-max max-w-[220px]',
+          'pointer-events-none absolute z-50 inline-flex items-center justify-center gap-0.5 transition-all motion-reduce:transition-none duration-150 w-max max-w-[220px]',
           'data-[side=top]:flex-col data-[side=bottom]:flex-col-reverse data-[side=left]:flex-row data-[side=right]:flex-row-reverse',
           props.open === true && !props.dismissed ? 'visible scale-100 opacity-100' : 'invisible scale-95 opacity-0',
           props.trigger !== 'click' && props.open === undefined && !props.dismissed ? 'group-hover:visible group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:scale-100 group-focus-within:opacity-100' : '',

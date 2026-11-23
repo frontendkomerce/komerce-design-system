@@ -26,10 +26,11 @@ A multi-line text input for collecting longer free-form content such as messages
 | :--- | :--- | :--- | :--- |
 | `value` | `string` | `''` | - |
 | `defaultValue` | `string` | `''` | - |
-| `name` | `string` | `'input-textarea'` | - |
-| `id` | `string` | `'input-textarea'` | - |
+| `name` | `string` | `-` | - |
+| `id` | `string` | `-` | - |
 | `label` | `string` | `''` | - |
 | `placeholder` | `string` | `''` | - |
+| `autoComplete` | `string` | `-` | - |
 | `hint` | `string \| ((value: string) => string)` | `''` | - |
 | `error` | `boolean` | `false` | - |
 | `errorMessage` | `string` | `''` | - |

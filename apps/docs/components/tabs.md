@@ -30,7 +30,9 @@ A horizontal tab bar composed of Tab Item instances. It provides up to eight tab
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `active` | `boolean` | `false` | - |
+| `id` | `string` | `-` | - |
+| `controls` | `string` | `-` | - |
+| `active` | `boolean` | `-` | - |
 | `disabled` | `boolean` | `false` | - |
 | `state` | `'default' \| 'active'` | `'default'` | default, active |
 | `showIcon` | `boolean` | `false` | - |

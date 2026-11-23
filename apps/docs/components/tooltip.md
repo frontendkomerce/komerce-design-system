@@ -28,10 +28,14 @@ Tooltip provides brief contextual information about a UI element without interru
 | :--- | :--- | :--- | :--- |
 | `text` | `string` | `'Label'` | - |
 | `position` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | top, bottom, left, right |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | start, center, end |
 | `trigger` | `'hover' \| 'click'` | `'hover'` | hover, click |
+| `focusable` | `boolean` | `true` | - |
 | `open` | `boolean` | `-` | - |
 | `onOpenChange` | `(open: boolean) => void` | `-` | - |
-| `id` | `string` | `'tooltip'` | - |
+| `dismissed` | `boolean` | `-` | - |
+| `onDismissChange` | `(dismissed: boolean) => void` | `-` | - |
+| `id` | `string` | `-` | - |
 | `contentClassName` | `string` | `''` | - |
 | `dotClassName` | `string` | `''` | - |
 | `className` | `string` | `''` | - |
@@ -44,6 +48,7 @@ Tooltip provides brief contextual information about a UI element without interru
 | Tailwind Token Class | CSS Variable | UI Role |
 | :--- | :--- | :--- |
 | `bg-primary-default` | `--color-primary-default` | Background / Surface fill |
+| `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
 
 ```tsx

@@ -25,8 +25,8 @@ A multi-file upload input for adding and managing several files in one interacti
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
-| `id` | `string` | `'multiple-file-upload'` | - |
-| `name` | `string` | `'files'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `value` | `string` | `''` | - |
 | `label` | `string` | `''` | - |
 | `instruction` | `string` | `'Choose one or more files'` | - |

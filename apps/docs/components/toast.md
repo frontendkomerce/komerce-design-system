@@ -27,7 +27,7 @@ A brief, non-intrusive notification that communicates the status of an action or
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
-| `id` | `string` | `''` | - |
+| `id` | `string` | `-` | - |
 | `open` | `boolean` | `true` | - |
 | `type` | `'default' \| 'success' \| 'error' \| 'warning' \| 'info'` | `'default'` | default, success, error, warning, info |
 | `placement` | `'inline' \| 'top-left' \| 'top-center' \| 'top-right' \| 'bottom-left' \| 'bottom-center' \| 'bottom-right'` | `'inline'` | inline, top-left, top-center, top-right, bottom-left, bottom-center, bottom-right |
@@ -48,8 +48,18 @@ A brief, non-intrusive notification that communicates the status of an action or
 | `icon` | `Component \| ReactNode \| Slot` | `-` | - |
 | `inlineStyle` | `Record<string, string>` | `-` | - |
 | `className` | `string` | `''` | - |
+| `isDragging` | `boolean` | `-` | - |
+| `dragX` | `number` | `-` | - |
+| `dragY` | `number` | `-` | - |
 | `onAction` | `() => void` | `-` | - |
 | `onClose` | `() => void` | `-` | - |
+| `onOpenChange` | `(open: boolean) => void` | `-` | - |
+| `onToastEnter` | `() => void` | `-` | - |
+| `onToastLeave` | `() => void` | `-` | - |
+| `onDragStart` | `(event: unknown) => void` | `-` | - |
+| `onDragMove` | `(event: unknown) => void` | `-` | - |
+| `onDragEnd` | `(event: unknown) => void` | `-` | - |
+| `onDragCancel` | `(event: unknown) => void` | `-` | - |
 
 ### `ToastViewport`
 

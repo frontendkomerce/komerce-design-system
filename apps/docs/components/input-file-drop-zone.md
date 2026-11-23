@@ -24,8 +24,8 @@ A large upload target for adding a file by drag and drop or by opening the devic
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'file-drop-zone'` | - |
-| `name` | `string` | `'drop-file'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `label` | `string` | `''` | - |
 | `primaryText` | `string` | `'Drag and drop files here, or'` | - |
 | `supportingText` | `string` | `''` | - |

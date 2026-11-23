@@ -28,8 +28,8 @@ A slider allows users to select a single value from a defined range by moving a 
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'slider'` | - |
-| `name` | `string` | `'slider'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `value` | `number` | `0` | - |
 | `min` | `number` | `0` | - |
 | `max` | `number` | `100` | - |

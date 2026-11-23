@@ -27,8 +27,8 @@ A switch lets users turn one setting on or off. It communicates a binary state a
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'switch-button'` | - |
-| `name` | `string` | `'switch'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `value` | `string` | `'on'` | - |
 | `checked` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |

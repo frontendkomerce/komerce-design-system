@@ -26,8 +26,8 @@ A one-time password input for entering short verification or authentication code
 | :--- | :--- | :--- | :--- |
 | `value` | `string` | `''` | - |
 | `length` | `number` | `6` | - |
-| `id` | `string` | `'input-otp'` | - |
-| `name` | `string` | `'otp'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `label` | `string` | `''` | - |
 | `hint` | `string \| ((value: string) => string)` | `''` | - |
 | `error` | `boolean` | `false` | - |

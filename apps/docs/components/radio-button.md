@@ -28,7 +28,7 @@ A radio button lets users select exactly one option from a set of mutually exclu
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'radio-button'` | - |
+| `id` | `string` | `-` | - |
 | `checked` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |
 | `required` | `boolean` | `false` | - |
@@ -39,7 +39,7 @@ A radio button lets users select exactly one option from a set of mutually exclu
 | `labelPosition` | `'left' \| 'right'` | `'right'` | left, right |
 | `leftLabel` | `boolean` | `false` | - |
 | `rightLabel` | `boolean` | `false` | - |
-| `name` | `string` | `''` | - |
+| `name` | `string` | `-` | - |
 | `value` | `string` | `''` | - |
 | `ariaLabel` | `string` | `''` | - |
 | `className` | `string` | `''` | - |

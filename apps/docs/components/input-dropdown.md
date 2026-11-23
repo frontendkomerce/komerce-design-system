@@ -29,8 +29,8 @@ A selection input that lets users choose one option from a predefined list while
 | `displayValue` | `string \| ((value: string) => string)` | `''` | - |
 | `searchQuery` | `string` | `''` | - |
 | `searchPlaceholder` | `string` | `'Search'` | - |
-| `id` | `string` | `'input-dropdown'` | - |
-| `name` | `string` | `'dropdown'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `label` | `string` | `''` | - |
 | `placeholder` | `string` | `'Select option'` | - |
 | `hint` | `string \| ((value: string) => string)` | `''` | - |
@@ -50,6 +50,7 @@ A selection input that lets users choose one option from a predefined list while
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 | `className` | `string` | `''` | - |
 | `onValueChange` | `(value: string) => void` | `-` | - |
+| `onSelect` | `(value: string) => void` | `-` | - |
 | `onSearchChange` | `(value: string) => void` | `-` | - |
 | `onOpenChange` | `(open: boolean) => void` | `-` | - |
 | `onBlur` | `(event: unknown) => void` | `-` | - |
@@ -58,6 +59,7 @@ A selection input that lets users choose one option from a predefined list while
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
+| `id` | `string` | `-` | - |
 | `value` | `string` | `''` | - |
 | `selected` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |

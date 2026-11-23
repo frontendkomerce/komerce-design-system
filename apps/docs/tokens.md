@@ -209,8 +209,8 @@ Untuk mengubah seluruh bagian internal komponen yang terikat ke suatu token Figm
 
 | Token Name | CSS Variable | Value |
 | :--- | :--- | :--- |
-| `🌱 Semantic/typography/font-family/body` | `--font-body` | `Plus Jakarta Sans` |
-| `🌱 Semantic/typography/font-family/headings` | `--font-headings` | `Plus Jakarta Sans` |
+| `🌱 Semantic/typography/font-family/body` | `--font-body` | `"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` |
+| `🌱 Semantic/typography/font-family/headings` | `--font-headings` | `"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` |
 | `🌱 Semantic/typography/heading-1/weight` | `--font-heading-1-weight` | `600` |
 | `🌱 Semantic/typography/heading-2/weight` | `--font-heading-2-weight` | `600` |
 | `🌱 Semantic/typography/heading-3/weight` | `--font-heading-3-weight` | `600` |

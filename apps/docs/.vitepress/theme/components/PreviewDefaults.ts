@@ -48,7 +48,8 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   InputFileDropZone: { label: 'Documents', primaryText: 'Drag and drop files here, or', browseText: 'Browse', supportingText: 'PNG, JPG, or PDF up to 10 MB', hint: 'You can upload one file.', accept: '', maxSizeBytes: 10 * 1024 * 1024, showLabel: true, showHint: true },
   InputImageUploader: { label: 'Profile image', primaryText: 'Upload an image', supportingText: 'Square JPG or PNG, up to 5 MB', hint: 'For best results, use a 1:1 image.', showLabel: true, showHint: true },
   InputMultipleFileUpload: { label: 'Project Documents', instruction: 'Choose one or more files', hint: 'Upload up to 5 files (PDF, PNG, DOCX)', state: 'filled', showLabel: true, showHint: true },
-  Checkbox: { children: 'I agree to the terms and privacy policy', size: 'medium', labelPosition: 'right', checked: true },
+  // Mixed state by default so the docs preview (and the a11y audit) covers aria-checked="mixed".
+  Checkbox: { children: 'Select all', size: 'medium', labelPosition: 'right', checked: true, indeterminate: true },
   RadioButton: { children: 'Fast Express Delivery (1-2 days)', size: 'medium', labelPosition: 'right', checked: true },
   SwitchButton: { children: 'Enable email notifications', size: 'medium', labelPosition: 'right', checked: true },
   Toggle: { children: 'Auto-sync', pressed: true, showText: true, showIcon: true, size: 'medium' },

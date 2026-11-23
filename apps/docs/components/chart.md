@@ -265,6 +265,14 @@ const waterfallState = getChartWaterfallState([
 | `ariaLabel` | `string` | `'Bar chart'` | - |
 | `className` | `string` | `''` | - |
 
+### `ChartDataTable`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `caption` | `string` | `'Chart data'` | - |
+| `data` | `{ label?: string; value?: number; values?: number[]; x?: number; y?: number; series?: number }[]` | `-` | - |
+| `seriesNames` | `string[]` | `-` | - |
+
 ### `ChartFunnel`
 
 | Prop | Type | Default | Options |
@@ -348,7 +356,7 @@ const waterfallState = getChartWaterfallState([
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
 | `data` | `ChartPoint[]` | `[]` | - |
-| `yTicks` | `number[]` | `[]` | - |
+| `yTicks` | `number[]` | `undefined` | - |
 | `maxValue` | `number` | `0` | - |
 | `zoomRange` | `ChartZoomRange` | `undefined` | - |
 | `zoomable` | `boolean` | `false` | - |

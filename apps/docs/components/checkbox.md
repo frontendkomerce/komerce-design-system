@@ -21,13 +21,13 @@ A checkbox lets users select or clear one or more independent options. It suppor
 
 ## Live Preview & Usage
 
-<ComponentPreview name="Checkbox" :default-props="{ indeterminate: true, children: 'Select all' }" />
+<ComponentPreview name="Checkbox" />
 
 ## Props & Variants
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'checkbox'` | - |
+| `id` | `string` | `-` | - |
 | `checked` | `boolean` | `false` | - |
 | `indeterminate` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |
@@ -39,7 +39,7 @@ A checkbox lets users select or clear one or more independent options. It suppor
 | `labelPosition` | `'left' \| 'right'` | `'right'` | left, right |
 | `leftLabel` | `boolean` | `false` | - |
 | `rightLabel` | `boolean` | `false` | - |
-| `name` | `string` | `'checkbox'` | - |
+| `name` | `string` | `-` | - |
 | `value` | `string` | `''` | - |
 | `ariaLabel` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |

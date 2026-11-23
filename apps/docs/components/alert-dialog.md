@@ -25,8 +25,8 @@ Alert dialog asks users to explicitly confirm an important, risky, or difficult-
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'alert-dialog'` | - |
-| `open` | `boolean` | `true` | - |
+| `id` | `string` | `-` | - |
+| `open` | `boolean` | `false` | - |
 | `inline` | `boolean` | `false` | - |
 | `heading` | `string` | `''` | - |
 | `description` | `string` | `''` | - |
@@ -39,6 +39,7 @@ Alert dialog asks users to explicitly confirm an important, risky, or difficult-
 | `destructive` | `boolean` | `false` | - |
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `onOpenChange` | `(open: boolean) => void` | `-` | - |
 | `onCancel` | `() => void` | `-` | - |
 | `onConfirm` | `() => void` | `-` | - |
 

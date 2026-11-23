@@ -8,8 +8,8 @@
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'time-picker'` | - |
-| `name` | `string` | `'time'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `value` | `string` | `''` | - |
 | `defaultValue` | `string` | `''` | - |
 | `editable` | `boolean` | `false` | - |

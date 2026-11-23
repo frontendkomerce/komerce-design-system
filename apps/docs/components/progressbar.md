@@ -27,6 +27,7 @@ A horizontal progress bar that communicates how much of an ongoing process has b
 | `value` | `number` | `0` | - |
 | `label` | `string \| ((percentage: number) => string)` | `'Progress'` | - |
 | `showLabel` | `boolean` | `false` | - |
+| `showPercentage` | `boolean` | `true` | - |
 | `trackClassName` | `string` | `''` | - |
 | `indicatorClassName` | `string` | `''` | - |
 | `className` | `string` | `''` | - |

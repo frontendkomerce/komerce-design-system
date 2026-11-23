@@ -24,8 +24,8 @@ A compact file input that lets users browse for and select a single file from th
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'input-file'` | - |
-| `name` | `string` | `'file'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `label` | `string` | `''` | - |
 | `buttonText` | `string` | `'Choose File'` | - |
 | `placeholder` | `string` | `'No file chosen'` | - |

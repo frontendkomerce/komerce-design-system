@@ -24,8 +24,8 @@ An image-specific uploader for selecting or dropping an image and communicating 
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'image-uploader'` | - |
-| `name` | `string` | `'image-file'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `label` | `string` | `'Profile image'` | - |
 | `labelText` | `string` | `-` | - |
 | `primaryText` | `string` | `'Upload an image'` | - |

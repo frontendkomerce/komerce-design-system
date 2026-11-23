@@ -1,5 +1,5 @@
 import { Show, useDefaultProps } from '@builder.io/mitosis';
-import { cn } from './utils';
+import { cn, sanitizeHref } from './utils';
 
 export interface BreadcrumbItemProps {
   href?: string;
@@ -24,15 +24,15 @@ export default function BreadcrumbItem(props: BreadcrumbItemProps) {
     <li
       class={cn('inline-flex flex-row items-center gap-1.5', props.className)}
     >
-      <Show when={props.href && !props.current}>
+      <Show when={sanitizeHref(props.href) && !props.current}>
         <a
-          href={props.href}
+          href={sanitizeHref(props.href)}
           class="flex flex-row justify-center items-center gap-2.5 text-sm font-normal text-foreground-muted hover:text-foreground-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary rounded-xs transition-colors"
         >
           {props.children}
         </a>
       </Show>
-      <Show when={!props.href || props.current}>
+      <Show when={!sanitizeHref(props.href) || props.current}>
         <span
           aria-current={props.current ? 'page' : undefined}
           class={cn(

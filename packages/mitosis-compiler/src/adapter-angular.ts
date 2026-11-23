@@ -5,6 +5,7 @@ import { extractPropsInterfaceInfo } from './adapter-svelte.js';
 import { findObjectLiteralRange } from './click-outside.js';
 import { wireAngularClickOutside } from './click-outside-class.js';
 import { wireAngularAlertDialogTrap } from './focus-trap-wiring.js';
+import { restoreSiblingOutputs } from './angular-outputs.js';
 
 /** Property names of an object literal body; Mitosis may print every key on one line. */
 function objectLiteralKeys(body: string): Set<string> {
@@ -140,7 +141,7 @@ function templateGlobalMembers(code: string): string {
 export function adaptAngularOutput(rawCode: string, source?: string): string {
   if (!rawCode) return rawCode;
 
-  let code = normalizeBooleanAttributes(normalizeTemplateEvents(normalizeAngularComponentMeta(rawCode)))
+  let code = restoreSiblingOutputs(normalizeBooleanAttributes(normalizeTemplateEvents(normalizeAngularComponentMeta(rawCode))))
     .replace(
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
       '<ng-container *ngIf="$1"><ng-container *ngComponentOutlet="$1"></ng-container></ng-container><ng-content select="[$1],[slot=$1]"></ng-content>'

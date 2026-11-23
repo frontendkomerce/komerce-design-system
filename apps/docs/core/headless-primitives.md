@@ -201,7 +201,9 @@ Primitif murni untuk pengolahan data list, virtualisasi scroll, dan tata letak t
 
 | Fungsi | Signature | Deskripsi |
 | :--- | :--- | :--- |
-| `bindControllerProps` | `<P>(rawProps: P, state: Record<string, any>, setState: (updater) => void) => P` | Jembatan state hibrida (*controlled & uncontrolled*) yang memungkinkan setiap komponen Komerce Design bekerja interaktif secara mandiri (uncontrolled) sekaligus langsung patuh ketika dikontrol oleh props framework atau `createFormController` / `createTableController`. |
+| `bindControllerProps` | `<P>(props: P, state: ControllerState, setState: (updater) => void, spec: ControllerSpec) => ResolvedControllerProps<P>` | Jembatan state hibrida *controlled & uncontrolled*: prop yang **tidak `undefined`** dikontrol consumer, selainnya disimpan di `state`; `default{Value,Open,Checked,Pressed}` mengisi state awal. `spec` adalah controller komponen (`<camelName>Controller`, mis. `datePickerController`) yang menambahkan handler (`onValueChange`, `onOpenChange`, …) dan selalu memanggil callback consumer, sehingga komponen bekerja mandiri sekaligus patuh pada `createFormController` / `createTableController`. |
+| `composeControllers` | `(...specs: ControllerSpec[]) => ControllerSpec` | Menggabungkan spec kecil (`valueField`, `openField`, `checkedField`, …) menjadi controller satu komponen. |
+| `disposeController` | `(state: ControllerState, spec: ControllerSpec) => void` | Melepas timer, langganan store, dan listener milik controller saat komponen di-unmount (dipanggil otomatis oleh host tiap framework). |
 | `resolveControllable` | `<T>(controlled: T \| undefined, internal: T \| undefined, fallback: T) => T` | Memilih nilai `controlled` jika didefinisikan, fallback ke state `internal`, lalu `fallback` default. |
 | `resolveId` | `(id: string \| undefined, fallback: string) => string` | Menjamin atribut `id` HTML/ARIA selalu non-kosong dan bebas spasi liar. |
 | `clampPercent` | `(val: number \| undefined, min?: number, max?: number) => number` | Menormalisasi angka pada rentang `[min, max]` menjadi persentase bulat `0..100` (digunakan oleh `Progressbar` dan `Slider`). |

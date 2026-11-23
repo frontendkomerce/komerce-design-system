@@ -172,6 +172,7 @@ git push origin feat/update-design-system
 | `make compile` | Compile `src/{components,icons}/*.lite.tsx` and `src/tokens/*` into `library/*` |
 | `make review` | Start VitePress live multi-framework preview server (`http://localhost:5173`) |
 | `make check` | Build all packages, compile `library/*`, typecheck, and run all test suites |
+| `make audit` | Accessibility gate: axe-core in headless Chrome over the built docs for all 5 frameworks; fails on serious/critical findings (`color-contrast` is report-only). `make audit ARGS="--components Button,Tabs"` narrows it |
 
 ## Environment Variables (`.env`)
 

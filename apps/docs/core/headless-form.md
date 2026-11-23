@@ -254,12 +254,14 @@ async function onSubmit() {
 
 ```vue [Vue 2]
 <script>
-import { createFormController, InputText, Button } from '@komerce-design/vue2';
+// `useForm` (Vue 2 runtime) wraps createFormController in Vue.observable state:
+// templates re-render on every field change without manual subscriptions.
+import { useForm, InputText, Button } from '@komerce-design/vue2';
 
 export default {
   components: { InputText, Button },
-  data() {
-    const form = createFormController({
+  created() {
+    this.form = useForm({
       initialValues: { username: '', email: '' },
       rules: {
         username: {
@@ -278,24 +280,17 @@ export default {
         },
       },
     });
-    return {
-      form,
-      usernameField: form.bindField('username'),
-      emailField: form.bindField('email'),
-    };
-  },
-  mounted() {
-    this.unsubUser = this.form.subscribeField('username', () => {
-      this.usernameField = this.form.bindField('username');
-    });
-    this.unsubEmail = this.form.subscribeField('email', () => {
-      this.emailField = this.form.bindField('email');
-    });
   },
   beforeDestroy() {
-    if (this.unsubUser) this.unsubUser();
-    if (this.unsubEmail) this.unsubEmail();
     this.form.dispose();
+  },
+  computed: {
+    usernameField() {
+      return this.form.bindField('username');
+    },
+    emailField() {
+      return this.form.bindField('email');
+    },
   },
   methods: {
     async onSubmit() {

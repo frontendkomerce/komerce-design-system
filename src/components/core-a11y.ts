@@ -236,6 +236,22 @@ export function findTypeaheadMatch(
  * Handles ArrowUp/ArrowDown/Home/End/Escape and 500 ms prefix typeahead
  * keyboard navigation for dropdown triggers and `[role="listbox"]` options.
  */
+/**
+ * Listbox click → the dropdown's `onSelect` with the clicked option's `data-value`, so a dropdown
+ * whose `open` is not controlled still closes and stores the value when an option is picked.
+ */
+export function handleListboxClick(
+  event: { target?: unknown },
+  onSelect?: ((value: string) => void) | { emit?: (value: string) => void }
+): void {
+  const target = event?.target as { closest?: (selector: string) => A11yElement | null } | undefined;
+  const option = target?.closest?.('[role="option"]');
+  if (!option || option.getAttribute?.('aria-disabled') === 'true' || (option as { disabled?: boolean }).disabled) return;
+  const value = option.getAttribute?.('data-value') ?? '';
+  if (typeof onSelect === 'function') onSelect(value);
+  else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(value);
+}
+
 export function handleDropdownKeyDown(
   event: A11yKeyboardEvent,
   container: A11yElement | null | undefined,

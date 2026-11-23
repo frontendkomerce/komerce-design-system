@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, getDropdownState, ICON_PATHS, bindControllerProps } from './utils';
+import { cn, getDropdownState, handleListboxClick, ICON_PATHS, bindControllerProps } from './utils';
 
 export interface InputDropdownProps {
   open?: boolean; value?: string; displayValue?: string | ((value: string) => string); searchQuery?: string; searchPlaceholder?: string; id?: string; name?: string;
@@ -10,6 +10,7 @@ export interface InputDropdownProps {
   state?: 'default' | 'focus' | 'filled' | 'error' | 'disabled';
   children?: any; className?: string;
   onValueChange?: (value: string) => void;
+  onSelect?: (value: string) => void;
   onSearchChange?: (value: string) => void;
   onOpenChange?: (open: boolean) => void;
   onBlur?: (event: unknown) => void;
@@ -64,7 +65,7 @@ export default function InputDropdown(props: InputDropdownProps) {
               <input type="search" role="combobox" aria-autocomplete="list" aria-expanded={getDropdownState(props).isOpen} aria-controls={getDropdownState(props).isOpen ? props.id + '-listbox' : undefined} value={props.searchQuery} placeholder={props.searchPlaceholder} aria-label="Search options" class="w-full bg-transparent text-sm text-foreground-default outline-none placeholder:text-foreground-subtle" onInput={(event) => props.onSearchChange && props.onSearchChange(event.target.value)} onKeyDown={(event) => event.key === 'Escape' && props.onOpenChange && props.onOpenChange(false)} />
             </div>
           </Show>
-          <div id={props.id + '-listbox'} role="listbox" aria-label={props.label || 'Options'} class="flex max-h-60 w-full flex-col items-start justify-start overflow-y-auto px-1 py-1">
+          <div id={props.id + '-listbox'} role="listbox" aria-label={props.label || 'Options'} onClick={(event) => handleListboxClick(event, props.onSelect)} class="flex max-h-60 w-full flex-col items-start justify-start overflow-y-auto px-1 py-1">
             {props.children}
           </div>
         </div>

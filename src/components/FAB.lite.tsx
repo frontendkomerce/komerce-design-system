@@ -24,7 +24,7 @@ export default function FAB(props: FABProps) {
   return (
     <button
       type={props.type || 'button'}
-      aria-label={props.ariaLabel || 'Action'}
+      aria-label={props.size === 'extended' ? undefined : props.ariaLabel || 'Action'}
       disabled={props.disabled}
       aria-disabled={props.disabled}
       class={cn(

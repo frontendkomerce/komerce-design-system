@@ -91,7 +91,7 @@ function auditExpression(label, axeSource) {
     const canvas = card.querySelector('[data-preview-canvas]');
     if (!canvas) return { error: 'preview canvas not found' };
     const res = await win.axe.run({ include: [['[data-preview-canvas]']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
-    return { violations: res.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, target: v.nodes[0]?.target?.join(' ') })) };
+    return { violations: res.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, target: v.nodes[0]?.target?.join(' '), html: v.nodes[0]?.html?.slice(0, 240), why: v.nodes[0]?.failureSummary?.slice(0, 400) })) };
   })()`;
 }
 

@@ -53,10 +53,11 @@ test-ts: test
 check: build typecheck test
 	@echo "All checks passed successfully."
 
-# Accessibility gate (headless Chrome + axe-core over the built docs, 5 frameworks). ARGS="--enforce" or "--components A,B".
+# Accessibility gate (headless Chrome + axe-core over the built docs, 5 frameworks): fails on any
+# serious/critical violation except report-only color-contrast. ARGS="--components A,B" narrows it.
 audit:
 	$(NIX_EXEC) pnpm --dir apps/docs build
-	$(NIX_EXEC) node apps/docs/scripts/a11y-audit.mjs $(ARGS)
+	$(NIX_EXEC) node apps/docs/scripts/a11y-audit.mjs --enforce $(ARGS)
 
 clean:
 	rm -rf dist

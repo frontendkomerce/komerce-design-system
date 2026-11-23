@@ -21,17 +21,17 @@ export default function TableCheckboxHeaderCell(props: TableCheckboxHeaderCellPr
       class={cn('w-12 whitespace-nowrap bg-background-muted px-4 py-3 text-center', props.className)}
     >
       <span class="relative inline-flex h-3.5 w-3.5 items-center justify-center">
-        <input
-          type="checkbox"
-          checked={props.checked}
+        <button
+          type="button"
+          role="checkbox"
           disabled={props.disabled}
-          aria-checked={props.indeterminate ? 'mixed' : props.checked}
+          aria-checked={props.indeterminate ? 'mixed' : props.checked ? 'true' : 'false'}
           aria-label={props.ariaLabel}
           class={cn(
-            'peer absolute inset-0 h-3.5 w-3.5 cursor-pointer appearance-none rounded-xs border border-border-default bg-background-default checked:border-primary-default checked:bg-primary-default peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-background-muted',
+            'absolute inset-0 h-3.5 w-3.5 cursor-pointer rounded-xs border border-border-default bg-background-default aria-checked:border-primary-default aria-checked:bg-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-background-muted',
             props.indeterminate && 'border-primary-default bg-primary-default'
           )}
-          onChange={() => !props.disabled && props.onCheckedChange && props.onCheckedChange(!props.checked)}
+          onClick={() => !props.disabled && props.onCheckedChange && props.onCheckedChange(!props.checked)}
         />
         <span
           class={cn('pointer-events-none absolute h-0.5 w-2 rounded-full bg-primary-foreground', props.indeterminate ? 'opacity-100' : 'opacity-0')}

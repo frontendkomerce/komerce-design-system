@@ -24,6 +24,7 @@ export default function InputDropdownItem(props: InputDropdownItemProps) {
       id={props.id}
       type="button"
       role="option"
+      data-value={props.value}
       aria-selected={props.selected}
       disabled={props.disabled}
       class={cn(

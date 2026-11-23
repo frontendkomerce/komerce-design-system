@@ -9,6 +9,9 @@ import {
   registerClickOutside,
   handleDropdownKeyDown,
   findTypeaheadMatch,
+  handleListboxClick,
+  bindControllerProps,
+  inputDropdownController,
 } from '../dist/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -633,5 +636,46 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       });
       assert.strictEqual(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
     }
+  });
+
+  it('visible text is part of the accessible name and the select-all checkbox exposes a valid mixed state', async () => {
+    const fab = readComp('FAB');
+    assert.match(fab, /aria-label=\{props\.size === 'extended' \? undefined : props\.ariaLabel \|\| 'Action'\}/);
+    const datePicker = readComp('DatePicker');
+    assert.match(datePicker, /aria-label=\{panel\.monthShortLabel \+ ', select month'\}/);
+    assert.match(datePicker, /aria-label=\{panel\.yearLabel \+ ', select year'\}/);
+    const header = readComp('TableCheckboxHeaderCell');
+    assert.doesNotMatch(header, /type="checkbox"/, 'aria-checked="mixed" is invalid on a native checkbox');
+    assert.match(header, /<button\s+type="button"\s+role="checkbox"/);
+    assert.match(header, /aria-checked=\{props\.indeterminate \? 'mixed' : props\.checked \? 'true' : 'false'\}/);
+    for (const [name, source] of [['FAB', fab], ['TableCheckboxHeaderCell', header]]) {
+      const res = await compileMitosis({ componentName: name, source, targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'], checks: { lint: true, types: true, targets: true }, normalize: true });
+      assert.strictEqual(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
+    }
+  });
+
+  it('an uncontrolled InputDropdown stores the picked option and closes; controlled consumers hear both changes', () => {
+    const option = (attrs) => ({ getAttribute: (n) => attrs[n] ?? null, disabled: attrs.disabled === true });
+    const clickOn = (opt) => ({ target: { closest: (sel) => (sel === '[role="option"]' ? opt : null) } });
+    const picked = [];
+    handleListboxClick(clickOn(option({ 'data-value': 'resign' })), (v) => picked.push(v));
+    handleListboxClick(clickOn(option({ 'data-value': 'x', 'aria-disabled': 'true' })), (v) => picked.push(v));
+    handleListboxClick(clickOn(option({ 'data-value': 'y', disabled: true })), (v) => picked.push(v));
+    handleListboxClick(clickOn(null), (v) => picked.push(v));
+    handleListboxClick(clickOn(option({ 'data-value': 'ng' })), { emit: (v) => picked.push(`emit:${v}`) });
+    assert.deepEqual(picked, ['resign', 'emit:ng']);
+
+    let state = { open: true };
+    const setState = (next) => { state = { ...state, ...(typeof next === 'function' ? next(state) : next) }; };
+    const calls = [];
+    const raw = { onValueChange: (v) => calls.push(['value', v]), onOpenChange: (o) => calls.push(['open', o]), onSelect: (v) => calls.push(['select', v]) };
+    bindControllerProps(raw, state, setState, inputDropdownController).onSelect('resign');
+    assert.equal(state.value, 'resign');
+    assert.equal(state.open, false);
+    assert.deepEqual(calls, [['select', 'resign'], ['value', 'resign'], ['open', false]]);
+
+    const dropdown = readComp('InputDropdown');
+    assert.match(dropdown, /role="listbox"[^>]*onClick=\{\(event\) => handleListboxClick\(event, props\.onSelect\)\}/);
+    assert.match(readComp('InputDropdownItem'), /role="option"\s+data-value=\{props\.value\}/);
   });
 });

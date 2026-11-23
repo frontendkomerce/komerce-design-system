@@ -27,6 +27,8 @@ export const searchSelectField: ControllerSpec = {
       if (isDomEventLike(val)) { raw.onSelect?.(val); return; }
       update({ value: val, open: false, searchQuery: '', searchValue: '' });
       raw.onSelect?.(val);
+      raw.onValueChange?.(val);
+      raw.onOpenChange?.(false);
     },
   }),
 };

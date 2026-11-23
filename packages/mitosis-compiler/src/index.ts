@@ -15,5 +15,6 @@ export * from './adapter-angular.js';
 export * from './utils-source.js';
 export * from './runtime-react.js';
 export * from './runtime-vue3.js';
+export * from './runtime-vue2.js';
 export * from './controller-host.js';
 export * from './angular-outputs.js';

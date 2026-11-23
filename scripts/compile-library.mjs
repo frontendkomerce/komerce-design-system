@@ -79,6 +79,7 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
     getUtilsSource,
     getReactRuntimeSource,
     getVue3RuntimeSource,
+    getVue2RuntimeSource,
   } = await loadCompiler(rootDir);
   const entries = await collectLiteFiles(componentsDir, iconsDir);
 
@@ -156,6 +157,11 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
     getVue3RuntimeSource().replace(/from '\.\/utils\.ts'/g, "from './utils'"),
     'utf-8'
   );
+  await fs.writeFile(
+    path.join(libraryDir, 'vue2/dist/runtime.ts'),
+    getVue2RuntimeSource().replace(/from '\.\/utils\.ts'/g, "from './utils'"),
+    'utf-8'
+  );
 
   const reactExports = entries.map(({ name }) => `export { default as ${name} } from './${name}.js';`).join('\n');
   await fs.writeFile(path.join(reactStageDir, 'index.ts'), `${reactExports}\nexport * from './utils.js';\nexport * from './runtime.js';\n`, 'utf-8');
@@ -167,7 +173,7 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
   await fs.writeFile(path.join(libraryDir, 'svelte/dist/index.ts'), `${svelteExports}\nexport * from './utils';\n`, 'utf-8');
 
   const vue2Exports = entries.map(({ name }) => `export { default as ${name} } from './${name}.vue';`).join('\n');
-  await fs.writeFile(path.join(libraryDir, 'vue2/dist/index.ts'), `${vue2Exports}\nexport * from './utils';\n`, 'utf-8');
+  await fs.writeFile(path.join(libraryDir, 'vue2/dist/index.ts'), `${vue2Exports}\nexport * from './utils';\nexport * from './runtime';\n`, 'utf-8');
 
   const angularExports = entries.map(({ name }) => `export { default as ${name}, ${name}Module } from './${name}';`).join('\n');
   await fs.writeFile(path.join(libraryDir, 'angular/dist/index.ts'), `${angularExports}\nexport * from './utils';\n`, 'utf-8');

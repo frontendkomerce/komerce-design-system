@@ -73,6 +73,7 @@ export function getUtilsSource(): string {
 
 let cachedReactRuntimeSource: string | null = null;
 let cachedVue3RuntimeSource: string | null = null;
+let cachedVue2RuntimeSource: string | null = null;
 
 function resolveCompilerSrcDir(): string | null {
   const dirs = [
@@ -83,6 +84,19 @@ function resolveCompilerSrcDir(): string | null {
     if (fs.existsSync(path.join(dir, 'runtime-react.ts'))) return dir;
   }
   return null;
+}
+
+function readVueRuntimeWithShared(srcDir: string, fileName: string): string {
+  const sharedPath = path.join(srcDir, 'runtime-vue-shared.ts');
+  const sharedRaw = fs.existsSync(sharedPath)
+    ? fs.readFileSync(sharedPath, 'utf8').trim() + '\n\n'
+    : '';
+  const targetRaw = fs
+    .readFileSync(path.join(srcDir, fileName), 'utf8')
+    .replace(/^import\s+[\s\S]*?from\s+['"]\.\/runtime-vue-shared\.js['"];?\s*$/gm, '')
+    .replace(/^import\s+[\s\S]*?from\s+['"]\.\/core-[^'"]+['"];?\s*$/gm, '')
+    .trim();
+  return (sharedRaw + targetRaw).replace(/from\s+['"]\.\/core-[^'"]+['"]/g, "from './utils.ts'");
 }
 
 export function getReactRuntimeSource(): string {
@@ -98,14 +112,27 @@ export function getVue3RuntimeSource(): string {
   if (cachedVue3RuntimeSource) return cachedVue3RuntimeSource;
   const srcDir = resolveCompilerSrcDir();
   if (!srcDir) throw new Error('Canonical runtime-vue3.ts source not found');
-  const raw = fs.readFileSync(path.join(srcDir, 'runtime-vue3.ts'), 'utf8');
-  const rewritten = raw.replace(/from\s+['"]\.\/core-[^'"]+['"]/g, "from './utils.ts'");
+  const rewritten = readVueRuntimeWithShared(srcDir, 'runtime-vue3.ts');
   cachedVue3RuntimeSource =
     `import { shallowRef, onScopeDispose } from 'vue';\n\n` +
     rewritten +
-    `\nexport const { useForm, useFormField, useTable, useOverlay } = createVue3Runtime({\n` +
+    `\n\nexport const { useForm, useFormField, useTable, useOverlay } = createVue3Runtime({\n` +
     `  shallowRef,\n` +
     `  onScopeDispose,\n` +
     `});\n`;
   return cachedVue3RuntimeSource;
+}
+
+export function getVue2RuntimeSource(): string {
+  if (cachedVue2RuntimeSource) return cachedVue2RuntimeSource;
+  const srcDir = resolveCompilerSrcDir();
+  if (!srcDir) throw new Error('Canonical runtime-vue2.ts source not found');
+  const rewritten = readVueRuntimeWithShared(srcDir, 'runtime-vue2.ts');
+  cachedVue2RuntimeSource =
+    `import Vue from 'vue';\n\n` +
+    rewritten +
+    `\n\nexport const { useForm, useFormField, useTable, useOverlay } = createVue2Runtime({\n` +
+    `  observable: <T>(state: T): T => Vue.observable(state),\n` +
+    `});\n`;
+  return cachedVue2RuntimeSource;
 }

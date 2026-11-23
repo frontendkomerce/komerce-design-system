@@ -68,17 +68,20 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
       const indexContent = await fs.readFile(path.join(libraryDir, target, 'dist/index.ts'), 'utf-8');
       assert.ok(indexContent.includes('Button'), `expected library/${target}/dist/index.ts to export Button`);
       assert.ok(indexContent.includes("export * from './utils'"), `expected library/${target}/dist/index.ts to re-export utils`);
-      if (target === 'vue3') {
+      if (target === 'vue3' || target === 'vue2') {
         assert.ok(indexContent.includes("export * from './runtime'"), `expected library/${target}/dist/index.ts to re-export runtime`);
         const runtimeContent = await fs.readFile(path.join(libraryDir, target, 'dist/runtime.ts'), 'utf-8');
         assert.ok(runtimeContent.includes('useFormField'), `expected library/${target}/dist/runtime.ts to define useFormField`);
+        if (target === 'vue2') {
+          assert.ok(!/mixin/i.test(runtimeContent), 'library/vue2/dist/runtime.ts must expose composition-style helpers only (no mixins)');
+        }
       }
     }
     await fs.stat(path.join(libraryDir, target, 'dist/index.js'));
     await fs.stat(path.join(libraryDir, target, 'dist/index.d.ts'));
     await fs.stat(path.join(libraryDir, target, 'dist/utils.js'));
     await fs.stat(path.join(libraryDir, target, 'dist/utils.d.ts'));
-    if (target === 'react' || target === 'vue3') {
+    if (target === 'react' || target === 'vue3' || target === 'vue2') {
       await fs.stat(path.join(libraryDir, target, 'dist/runtime.js'));
       await fs.stat(path.join(libraryDir, target, 'dist/runtime.d.ts'));
     }

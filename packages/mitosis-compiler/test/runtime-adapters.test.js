@@ -2,12 +2,15 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import Vue2 from 'vue2';
 import {
   createFormController,
   createOverlayController,
   createTableController,
+  createVue2Runtime,
   createVue3Runtime,
   getReactRuntimeSource,
+  getVue2RuntimeSource,
   getVue3RuntimeSource,
   useForm,
   useFormField,
@@ -246,8 +249,141 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
     });
   });
 
+  describe('runtime-vue2.ts', () => {
+    it('useForm, useFormField, useTable, and useOverlay update observable state on mutations and unsubscribe on dispose', () => {
+      const runtime = createVue2Runtime({
+        observable(state) {
+          return state;
+        },
+      });
+
+      const form = runtime.useForm({
+        initialValues: { username: 'merchant', agree: false },
+        rules: { username: { required: 'Required' } },
+      });
+      const usernameField = runtime.useFormField(form.controller, 'username');
+      const agreeField = runtime.useFormField(form.controller, 'agree');
+
+      assert.strictEqual(form.values.username, 'merchant');
+      assert.strictEqual(form.fields.username.value, 'merchant');
+      assert.strictEqual(usernameField.state.value, 'merchant');
+      assert.strictEqual(agreeField.bindCheckbox().checked, false);
+
+      usernameField.setValue('komerce_pro');
+      assert.strictEqual(form.values.username, 'komerce_pro');
+      assert.strictEqual(form.fields.username.value, 'komerce_pro');
+      assert.strictEqual(usernameField.state.value, 'komerce_pro');
+      assert.strictEqual(usernameField.bind().value, 'komerce_pro');
+
+      usernameField.setError('Taken');
+      assert.strictEqual(usernameField.state.error, true);
+      assert.strictEqual(usernameField.state.errorMessage, 'Taken');
+      assert.strictEqual(form.fields.username.error, true);
+      assert.strictEqual(form.fields.username.errorMessage, 'Taken');
+
+      agreeField.bindCheckbox().onCheckedChange(true);
+      assert.strictEqual(agreeField.state.value, true);
+      assert.strictEqual(form.values.agree, true);
+
+      usernameField.dispose();
+      agreeField.dispose();
+      form.dispose();
+
+      form.controller.setValue('username', 'after_dispose');
+      assert.strictEqual(form.values.username, 'komerce_pro');
+      assert.strictEqual(usernameField.state.value, 'komerce_pro');
+
+      const table = runtime.useTable({
+        rows: [
+          { id: '1', name: 'Zebra' },
+          { id: '2', name: 'Alpha' },
+        ],
+        initialPageSize: 2,
+      });
+      assert.strictEqual(table.state.rows[0].name, 'Zebra');
+      table.toggleSort('name');
+      assert.strictEqual(table.state.rows[0].name, 'Alpha');
+      table.dispose();
+      table.setQuery('Zebra');
+      assert.strictEqual(table.state.rows[0].name, 'Alpha');
+
+      const overlay = runtime.useOverlay();
+      assert.strictEqual(overlay.toast.open, false);
+      overlay.info('Ready', { duration: 0 });
+      assert.strictEqual(overlay.toast.open, true);
+      assert.strictEqual(overlay.toast.title, 'Ready');
+      assert.strictEqual(overlay.queue.length, 1);
+      overlay.dispose();
+      overlay.controller.info('After dispose', { duration: 0 });
+      assert.strictEqual(overlay.toast.title, 'Ready');
+    });
+
+    it('real Vue 2 component using useForm (no mixin) re-renders bound values after setValue and cleans up on $destroy', async () => {
+      const runtime = createVue2Runtime({
+        observable: (obj) => Vue2.observable(obj),
+      });
+
+      const renderSnapshots = [];
+      const LoginForm = Vue2.extend({
+        name: 'kd-login-form-test',
+        created() {
+          this.$form = runtime.useForm({
+            initialValues: { email: 'seller@komerce.id', remember: false },
+            rules: { email: { required: 'Email required' } },
+          });
+        },
+        beforeDestroy() {
+          this.$form.dispose();
+        },
+        render(h) {
+          const emailBinding = this.$form.bindField('email');
+          renderSnapshots.push({
+            email: this.$form.values.email,
+            fieldValue: this.$form.fields.email.value,
+            boundValue: emailBinding.value,
+            errorMessage: this.$form.fields.email.errorMessage,
+          });
+          return h('div', [this.$form.values.email]);
+        },
+      });
+
+      const vm = new LoginForm().$mount();
+      assert.strictEqual(vm.$form.values.email, 'seller@komerce.id');
+      assert.strictEqual(vm.$form.fields.email.value, 'seller@komerce.id');
+      assert.strictEqual(renderSnapshots.length, 1);
+      assert.strictEqual(renderSnapshots[0].email, 'seller@komerce.id');
+
+      vm.$form.setValue('email', 'partner@komerce.id');
+      await Vue2.nextTick();
+
+      assert.strictEqual(vm.$form.values.email, 'partner@komerce.id');
+      assert.strictEqual(vm.$form.fields.email.value, 'partner@komerce.id');
+      assert.strictEqual(renderSnapshots.length, 2);
+      assert.strictEqual(renderSnapshots[1].email, 'partner@komerce.id');
+      assert.strictEqual(renderSnapshots[1].boundValue, 'partner@komerce.id');
+
+      vm.$form.setFieldError('email', 'Invalid email');
+      await Vue2.nextTick();
+
+      assert.strictEqual(vm.$form.fields.email.error, true);
+      assert.strictEqual(vm.$form.fields.email.errorMessage, 'Invalid email');
+      assert.strictEqual(renderSnapshots.length, 3);
+      assert.strictEqual(renderSnapshots[2].errorMessage, 'Invalid email');
+
+      const rendersBeforeDestroy = renderSnapshots.length;
+      const controller = vm.$form.controller;
+      vm.$destroy();
+
+      controller.setValue('email', 'after-destroy@komerce.id');
+      await Vue2.nextTick();
+
+      assert.strictEqual(vm.$form.values.email, 'partner@komerce.id');
+      assert.strictEqual(renderSnapshots.length, rendersBeforeDestroy);
+    });
+  });
+
   describe('runtime source emission', () => {
-    it('getReactRuntimeSource and getVue3RuntimeSource rewrite core imports to ./utils.ts', () => {
+    it('getReactRuntimeSource, getVue3RuntimeSource, and getVue2RuntimeSource rewrite core imports to ./utils.ts', () => {
       const reactSrc = getReactRuntimeSource();
       assert.ok(reactSrc.includes("from './utils.ts'"));
       assert.ok(!reactSrc.includes("from './core-"));
@@ -257,7 +393,15 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
       assert.ok(vue3Src.includes("import { shallowRef, onScopeDispose } from 'vue'"));
       assert.ok(vue3Src.includes("from './utils.ts'"));
       assert.ok(!vue3Src.includes("from './core-"));
+      assert.ok(!vue3Src.includes("from './runtime-vue-shared"));
       assert.ok(vue3Src.includes('export const { useForm, useFormField, useTable, useOverlay }'));
+
+      const vue2Src = getVue2RuntimeSource();
+      assert.ok(vue2Src.includes("import Vue from 'vue'"));
+      assert.ok(vue2Src.includes("from './utils.ts'"));
+      assert.ok(!vue2Src.includes("from './core-"));
+      assert.ok(!vue2Src.includes("from './runtime-vue-shared"));
+      assert.ok(vue2Src.includes('export const { useForm, useFormField, useTable, useOverlay }'));
     });
   });
 });

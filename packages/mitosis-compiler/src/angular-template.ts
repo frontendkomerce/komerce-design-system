@@ -8,6 +8,10 @@
  * List items: an `<li>` root sits inside the `<kd-x>` host element, so the parent `<ol>`/`<ul>`
  * no longer has list-item children. The host becomes the list item (`role="listitem"`, or the
  * root's own `role`/`aria-hidden` bindings) and the inner `<li>` is presentational (`role="none"`).
+ *
+ * Event statements: Angular calls `preventDefault()` when a listener returns `false`, so a
+ * Mitosis handler like `event.key === 'Enter' && …` blocked every other key (Space, Tab, typing)
+ * and `!disabled && …` blocked link clicks. Logical statements end with `; true` instead.
  */
 const NG_CONTENT_RE = /<ng-content(\s+select="[^"]*")?\s*>\s*<\/ng-content\s*>/g;
 const LI_ROOT_RE = /(template:\s*`\s*<li\b)/;
@@ -43,4 +47,14 @@ export function promoteListItemHost(code: string): string {
     hidden ? `'[attr.aria-hidden]': ${JSON.stringify(hidden[1])}` : '',
   ].filter(Boolean).join(', ');
   return out.replace(/(@Component\(\{)/, `$1\n  host: { ${host} },`);
+}
+
+const EVENT_BINDING_RE = /(\([\w.:-]+\)=")([^"]*)(")/g;
+
+export function neverReturnFalseFromEvents(code: string): string {
+  return code.replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
+    full.replace(tpl, tpl.replace(EVENT_BINDING_RE, (m, open: string, body: string, close: string) =>
+      /&&|\|\|/.test(body) && !/;\s*true\s*$/.test(body) ? `${open}${body.trimEnd()}; true${close}` : m
+    ))
+  );
 }

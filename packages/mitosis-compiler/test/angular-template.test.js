@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileMitosis, hoistRepeatedProjections, promoteListItemHost } from '../dist/index.js';
+import { compileMitosis, hoistRepeatedProjections, neverReturnFalseFromEvents, promoteListItemHost } from '../dist/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const readComp = (name) => readFileSync(resolve(__dirname, `../../../src/components/${name}.lite.tsx`), 'utf8');
@@ -55,6 +55,21 @@ describe('Angular template structure', () => {
       assert.match(code, /host: \{ (role: "listitem"|'\[attr\.role\]': "[^"]*\?\? 'listitem'")/, name);
       assert.doesNotMatch(code, /<li role="none"[^>]*\[attr\.role\]/, name);
       assert.match(code, /<li role="none"/, name);
+    }
+  });
+
+  it('logical event statements never return false, so Angular does not call preventDefault', async () => {
+    const tpl = 'template: `<button (keydown)="$event.key === \'Enter\' && $event.preventDefault()" (click)="go()" (blur)="a || b()" (focus)="x && y(); true"></button>`';
+    const out = neverReturnFalseFromEvents(tpl);
+    assert.match(out, /\(keydown\)="\$event\.key === 'Enter' && \$event\.preventDefault\(\); true"/);
+    assert.match(out, /\(click\)="go\(\)"/);
+    assert.match(out, /\(blur\)="a \|\| b\(\); true"/);
+    assert.match(out, /\(focus\)="x && y\(\); true"/);
+    for (const name of ['Checkbox', 'AlertDialog', 'Tooltip']) {
+      const code = await compileAngular(name);
+      const logical = [...code.matchAll(/\([\w.:-]+\)="([^"]*)"/g)].map((m) => m[1]).filter((b) => /&&|\|\|/.test(b));
+      assert.ok(logical.length > 0, name);
+      for (const body of logical) assert.match(body, /; true$/, `${name}: ${body}`);
     }
   });
 });

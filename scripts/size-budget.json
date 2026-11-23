@@ -197,11 +197,11 @@
       "angular": 3589
     },
     "DatePicker": {
-      "react": 3222,
-      "vue3": 5565,
-      "vue2": 4212,
-      "svelte": 11902,
-      "angular": 7709
+      "react": 3308,
+      "vue3": 5658,
+      "vue2": 4298,
+      "svelte": 12068,
+      "angular": 7784
     },
     "Divider": {
       "react": 307,
@@ -218,11 +218,11 @@
       "angular": 1910
     },
     "InputDropdown": {
-      "react": 2059,
-      "vue3": 3549,
-      "vue2": 2904,
-      "svelte": 8412,
-      "angular": 5265
+      "react": 2152,
+      "vue3": 3641,
+      "vue2": 2990,
+      "svelte": 8519,
+      "angular": 5354
     },
     "InputDropdownItem": {
       "react": 516,
@@ -519,11 +519,11 @@
       "angular": 796
     },
     "TimePicker": {
-      "react": 2207,
-      "vue3": 4000,
-      "vue2": 3168,
-      "svelte": 8379,
-      "angular": 5983
+      "react": 2285,
+      "vue3": 4082,
+      "vue2": 3243,
+      "svelte": 8489,
+      "angular": 6058
     },
     "Toast": {
       "react": 2240,
@@ -584,6 +584,6 @@
   },
   "bundles": {
     "react-bundle:Button": 11042,
-    "react-bundle:DatePicker": 18345
+    "react-bundle:DatePicker": 25221
   }
 }

@@ -33,6 +33,7 @@ export default function InputDropdown(props: InputDropdownProps) {
       </Show>
       <div class="relative w-full">
         <button
+          data-floating-anchor
           type="button" aria-haspopup="listbox" disabled={props.disabled || props.state === 'disabled'}
           aria-expanded={getDropdownState(props).isOpen} aria-invalid={getDropdownState(props).hasError} aria-busy={getDropdownState(props).isValidating || undefined}
           aria-describedby={(props.showHint || getDropdownState(props).hasError) && getDropdownState(props).helpText !== '' ? props.id + '-hint' : undefined}
@@ -55,7 +56,7 @@ export default function InputDropdown(props: InputDropdownProps) {
             <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none', getDropdownState(props).isOpen && 'rotate-180', getDropdownState(props).hasError ? 'text-destructive-foreground' : 'text-foreground-muted')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.chevronDown} stroke-linecap="round" stroke-linejoin="round" /></svg>
           </Show>
         </button>
-        <div class={cn('absolute left-0 top-full z-50 mt-1.5 flex w-full flex-col items-start justify-start overflow-hidden rounded-lg border border-border-default bg-background-default shadow-md', getDropdownState(props).isOpen ? 'flex' : 'hidden')}>
+        <div data-floating="bottom-start" data-floating-offset="6" data-floating-width="anchor" class={cn('absolute left-0 top-full z-50 mt-1.5 flex w-full flex-col items-start justify-start overflow-hidden rounded-lg border border-border-default bg-background-default shadow-md', getDropdownState(props).isOpen ? 'flex' : 'hidden')}>
           <Show when={props.showSearch}>
             <div class="flex w-full flex-row items-center justify-start gap-2 border-b border-border-default px-3 py-2">
               <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.search} stroke-linecap="round" stroke-linejoin="round" /></svg>

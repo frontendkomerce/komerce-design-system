@@ -149,7 +149,7 @@ function applyReactForwardRefAndRest(code: string): string {
 
 function wireReactAlertDialog(code: string): string {
   if (!/\bfunction\s+AlertDialog\b/.test(code)) return code;
-  let out = appendNamedImport(code, './utils', ['createFocusTrap']);
+  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer']);
   if (!/\bcreatePortal\b/.test(out)) {
     out = out.replace(
       /(import\s+\*\s+as\s+React\s+from\s+["']react["'];)/,
@@ -159,7 +159,7 @@ function wireReactAlertDialog(code: string): string {
 
   out = out.replace(
     /(\n\s*return\s*\()/,
-    `\n  const __dialogRef = React.useRef<HTMLDivElement>(null);\n  React.useEffect(() => {\n    if (!props.open || !__dialogRef.current) return;\n    return createFocusTrap(__dialogRef.current);\n  }, [props.open]);\n  const __renderOverlay = (node: React.ReactNode) =>\n    !props.inline && typeof document !== "undefined" ? createPortal(node, document.body) : node;$1`
+    `\n  const __dialogRef = React.useRef<HTMLDivElement>(null);\n  React.useEffect(() => {\n    if (!props.open || !__dialogRef.current) return;\n    const __stopTrap = createFocusTrap(__dialogRef.current);\n    const __stopLayer = props.inline ? () => {} : openModalLayer(__dialogRef.current.closest('[data-modal-layer]') as HTMLElement | null, { portal: false });\n    return () => {\n      __stopLayer();\n      __stopTrap();\n    };\n  }, [props.open, props.inline]);\n  const __renderOverlay = (node: React.ReactNode) =>\n    !props.inline && typeof document !== "undefined" ? createPortal(node, document.body) : node;$1`
   );
 
   out = out.replace(

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@builder.io/mitosis": "^0.14.1",
+    "@floating-ui/dom": "1.8.0",
     "@vue/compiler-sfc": "^3.5.0",
     "clsx": "^2.1.1",
     "react": "^19.0.0",

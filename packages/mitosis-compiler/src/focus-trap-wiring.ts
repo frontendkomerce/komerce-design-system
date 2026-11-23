@@ -38,14 +38,19 @@ const VUE2_TRAP_BLOCK = `
       if ((this as any).__trapEl === el) return;
       (this as any).__teardownFocusTrap();
       (this as any).__trapEl = el;
-      (this as any).__cleanupFocusTrap = createFocusTrap(el);
+      const stopTrap = createFocusTrap(el);
+      const stopLayer = (this as any).inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]'), { portal: true });
+      (this as any).__cleanupFocusTrap = () => {
+        stopLayer();
+        stopTrap();
+      };
     },
   },
 `;
 
 export function wireVue2AlertDialogTrap(code: string): string {
   if (!isAlertDialog(code)) return code;
-  let out = appendNamedImport(code, './utils', ['createFocusTrap']);
+  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer']);
   out = out.replace(DIALOG_ROLE_RE, '$1 ref="__dialogRef"$2');
   const range = findObjectLiteralRange(out, /export\s+default\s*\{/);
   if (!range) return out;
@@ -73,7 +78,12 @@ const SVELTE_TRAP_BLOCK = `
     if (__trapEl === __dialogRef) return;
     __teardownFocusTrap();
     __trapEl = __dialogRef;
-    __cleanupFocusTrap = createFocusTrap(__dialogRef);
+    const stopTrap = createFocusTrap(__dialogRef);
+    const stopLayer = inline ? () => {} : openModalLayer(__dialogRef.closest('[data-modal-layer]') as HTMLElement | null, { portal: true });
+    __cleanupFocusTrap = () => {
+      stopLayer();
+      stopTrap();
+    };
   });
   onDestroy(__teardownFocusTrap);
 `;
@@ -84,7 +94,7 @@ export function wireSvelteAlertDialogTrap(code: string): string {
   const match = code.match(instScriptRe);
   if (!match || match.index === undefined) return code;
   let scriptBody = appendNamedImport(match[2]!, 'svelte', ['afterUpdate', 'onDestroy'], /^(\s*)/);
-  scriptBody = appendNamedImport(scriptBody, './utils', ['createFocusTrap']);
+  scriptBody = appendNamedImport(scriptBody, './utils', ['createFocusTrap', 'openModalLayer']);
   const script = `${match[1]}${scriptBody.trimEnd()}\n${SVELTE_TRAP_BLOCK}${match[3]}`;
   const template = code.slice(match.index + match[0].length).replace(DIALOG_ROLE_RE, '$1 bind:this={__dialogRef}$2');
   return code.slice(0, match.index) + script + template;
@@ -104,7 +114,12 @@ const ANGULAR_TRAP_MEMBERS = `
     if (this.__trapEl === el) return;
     this.__teardownFocusTrap();
     this.__trapEl = el;
-    this.__cleanupFocusTrap = createFocusTrap(el);
+    const stopTrap = createFocusTrap(el);
+    const stopLayer = this.inline ? () => {} : openModalLayer(el.closest<HTMLElement>('[data-modal-layer]'), { portal: true });
+    this.__cleanupFocusTrap = () => {
+      stopLayer();
+      stopTrap();
+    };
   }
 
   ngOnDestroy(): void {
@@ -122,7 +137,7 @@ const ANGULAR_TRAP_MEMBERS = `
 
 export function wireAngularAlertDialogTrap(code: string): string {
   if (!isAlertDialog(code) || /\bngOnDestroy\b/.test(code)) return code;
-  let out = appendNamedImport(code, './utils', ['createFocusTrap']);
+  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer']);
   out = appendNamedImport(out, '@angular/core', ['ElementRef', 'inject', 'AfterViewChecked', 'OnDestroy']);
   out = out.replace(/(export\s+default\s+class\s+[A-Za-z0-9_$]+)(\s+implements\s+([^{]+))?(\s*\{)/, (_m, head, _impl, list, brace) =>
     `${head} implements ${[list?.trim(), 'AfterViewChecked', 'OnDestroy'].filter(Boolean).join(', ')}${brace}`

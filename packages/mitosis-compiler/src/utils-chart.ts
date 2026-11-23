@@ -1,6 +1,8 @@
 import * as a11y from './core-a11y.js';
 import * as url from './core-url.js';
 import * as floating from './core-floating.js';
+import * as floatingDom from './core-floating-dom.js';
+import * as modal from './core-modal.js';
 import * as collection from './core-collection.js';
 import * as overlay from './core-overlay.js';
 import * as date from './core-date.js';
@@ -28,6 +30,8 @@ const merged = {
   ...a11y,
   ...url,
   ...floating,
+  ...floatingDom,
+  ...modal,
   ...collection,
   ...overlay,
   ...date,

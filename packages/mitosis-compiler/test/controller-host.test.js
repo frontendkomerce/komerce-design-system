@@ -222,6 +222,27 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
     assert.match(v.angular, /querySelector<HTMLElement>\('\[role="alertdialog"\]'\)/);
   });
 
+  it('opens a modal layer (portal on vue2/svelte/angular, inert + scroll lock everywhere) for non-inline AlertDialog', async () => {
+    const res = await compileMitosis({ componentName: 'AlertDialog', source: await read('AlertDialog'), targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'], checks: { lint: false, types: false } });
+    const code = Object.fromEntries(res.artifacts.filter((a) => a.fileName.startsWith('AlertDialog') && (a.target === 'react' || /View\./.test(a.fileName))).map((a) => [a.target, a.code]));
+    assert.match(code.react, /props\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: false \}\)/);
+    assert.match(code.vue3, /props\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: false \}\)/);
+    assert.match(code.vue2, /\(this as any\)\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true \}\)/);
+    assert.match(code.svelte, /inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true \}\)/);
+    assert.match(code.angular, /this\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true \}\)/);
+    for (const t of ['vue2', 'svelte', 'angular']) assert.match(code[t], /data-modal-layer/, `${t} view keeps the layer marker`);
+  });
+
+  it('positions dropdown, date and time popups with attachFloating on every target', async () => {
+    for (const name of ['InputDropdown', 'DatePicker', 'TimePicker']) {
+      const res = await compileMitosis({ componentName: name, source: await read(name), targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'], checks: { lint: false, types: false } });
+      for (const art of res.artifacts.filter((a) => a.target === 'react' || /View\./.test(a.fileName))) {
+        assert.match(art.code, /attachFloating\(/, `${name} ${art.target} must attach floating positioning`);
+        assert.match(art.code, /data-floating/, `${name} ${art.target} keeps the floating markers`);
+      }
+    }
+  });
+
   it('gives each Vue 2 host instance its own id when none is passed', async () => {
     const host = (await compileVue2()).find((a) => a.fileName === 'Tooltip.vue');
     assert.doesNotMatch(host.code, /raw\.id/, 'fixture without an id prop gets no auto id');

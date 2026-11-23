@@ -55,7 +55,7 @@ function injectVue3UseId(code: string): string {
 function wireVue3AlertDialog(code: string): string {
   if (!/\bexport\s+interface\s+AlertDialogProps\b/.test(code)) return code;
   let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
-  out = appendNamedImport(out, './utils', ['createFocusTrap']);
+  out = appendNamedImport(out, './utils', ['createFocusTrap', 'openModalLayer']);
 
   const hookBlock = `const __dialogRef = ref<HTMLElement | null>(null);
 let __cleanupFocusTrap: (() => void) | null = null;
@@ -67,7 +67,12 @@ watch(
       __cleanupFocusTrap = null;
     }
     if (isOpen && el) {
-      __cleanupFocusTrap = createFocusTrap(el);
+      const stopTrap = createFocusTrap(el);
+      const stopLayer = props.inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: false });
+      __cleanupFocusTrap = () => {
+        stopLayer();
+        stopTrap();
+      };
     }
   },
   { flush: 'post' }

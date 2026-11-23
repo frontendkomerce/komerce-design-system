@@ -313,8 +313,10 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       .replace(/import\s+[\s\S]*?from\s+["']\.\/utils["'];/, '');
     const js = ts.transpileModule(scriptBody, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
     const exportsObj = {};
-    new Function('exports', 'cn', 'cva', 'getDatePickerState', 'ICON_PATHS', 'bindControllerProps', 'registerClickOutside', js)(
-      exportsObj, () => '', () => '', () => ({}), {}, () => ({}), registerClickOutside
+    const floating = { active: 0 };
+    const attachFloatingSpy = () => { floating.active += 1; return () => { floating.active -= 1; }; };
+    new Function('exports', 'cn', 'cva', 'getDatePickerState', 'ICON_PATHS', 'bindControllerProps', 'registerClickOutside', 'attachFloating', js)(
+      exportsObj, () => '', () => '', () => ({}), {}, () => ({}), registerClickOutside, attachFloatingSpy
     );
     const options = exportsObj.default;
 
@@ -349,6 +351,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       ctx.open = true;
       options.watch.open.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 1, 'opening must register once');
+      assert.strictEqual(floating.active, 1, 'opening must position the calendar');
 
       for (const fn of docListeners.get('mousedown')) fn({ target: insideEl });
       assert.deepStrictEqual(events, [], 'inside click must not dismiss');
@@ -359,6 +362,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       ctx.open = false;
       options.watch.open.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 0, 'closing must unregister');
+      assert.strictEqual(floating.active, 0, 'closing must stop positioning');
 
       ctx.open = true;
       options.watch.open.call(ctx);
@@ -366,6 +370,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       ctx.disabled = true;
       options.watch.disabled.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 0, 'disabling while open must unregister');
+      assert.strictEqual(floating.active, 0);
 
       ctx.disabled = false;
       options.watch.open.call(ctx);
@@ -399,10 +404,12 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     }
     const noopDec = () => () => {};
     const exportsObj = {};
+    const ngFloating = { active: 0 };
+    const ngAttachFloating = () => { ngFloating.active += 1; return () => { ngFloating.active -= 1; }; };
     new Function(
-      'exports', 'Component', 'Input', 'Output', 'Optional', 'EventEmitter', 'cn', 'getTimePickerState', 'ICON_PATHS', 'bindControllerProps', 'registerClickOutside',
+      'exports', 'Component', 'Input', 'Output', 'Optional', 'EventEmitter', 'cn', 'getTimePickerState', 'ICON_PATHS', 'bindControllerProps', 'registerClickOutside', 'attachFloating',
       js
-    )(exportsObj, noopDec, noopDec, noopDec, noopDec, MockEmitter, () => '', () => ({}), {}, () => ({}), registerClickOutside);
+    )(exportsObj, noopDec, noopDec, noopDec, noopDec, MockEmitter, () => '', () => ({}), {}, () => ({}), registerClickOutside, ngAttachFloating);
     const TimePickerCls = exportsObj.default;
 
     const prevDoc = globalThis.document;
@@ -427,6 +434,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
 
       inst.ngAfterViewInit();
       assert.strictEqual(docListeners.get('mousedown').size, 1, 'ngAfterViewInit while open must register');
+      assert.strictEqual(ngFloating.active, 1, 'opening must position the panel');
 
       for (const fn of docListeners.get('mousedown')) fn({ target: outsideEl });
       assert.deepStrictEqual(inst.onOpenChange.emitted, [false]);
@@ -440,6 +448,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       assert.strictEqual(docListeners.get('mousedown').size, 1);
       inst.ngOnDestroy();
       assert.strictEqual(docListeners.get('mousedown').size, 0, 'ngOnDestroy while open must unregister');
+      assert.strictEqual(ngFloating.active, 0, 'destroy must stop positioning');
     } finally {
       globalThis.document = prevDoc;
     }

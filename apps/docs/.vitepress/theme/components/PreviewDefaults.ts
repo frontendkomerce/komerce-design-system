@@ -272,6 +272,12 @@ export function measurePopoverSpacing(stage: HTMLElement | null): { top: number;
     if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') continue;
     const r = node.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
+    // Collision-positioned overlays (position: fixed) move with the space we reserve; size by height only to avoid a feedback loop.
+    const floatingRoot = node.closest('[data-floating]') as HTMLElement | null;
+    if (floatingRoot && win.getComputedStyle(floatingRoot).position === 'fixed') {
+      maxBottom = Math.max(maxBottom, Math.ceil(floatingRoot.getBoundingClientRect().height + 8));
+      continue;
+    }
     maxTop = Math.max(maxTop, Math.ceil(baseRect.top - r.top));
     maxBottom = Math.max(maxBottom, Math.ceil(r.bottom - baseRect.bottom));
   }

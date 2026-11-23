@@ -9,6 +9,8 @@ const CORE_MODULE_FILES = [
   'core-a11y.ts',
   'core-url.ts',
   'core-floating.ts',
+  'core-floating-dom.ts',
+  'core-modal.ts',
   'core-collection.ts',
   'core-overlay.ts',
   'core-date.ts',

@@ -64,8 +64,8 @@ export function wireReactClickOutside(code: string): string {
   const spec = findClickOutsideSpec(code, 'function');
   if (!spec) return code;
   const utilsSymbols = spec.hasDropdownKeyDown
-    ? ['registerClickOutside', 'handleDropdownKeyDown']
-    : ['registerClickOutside'];
+    ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown']
+    : ['registerClickOutside', 'attachFloating'];
   let out = appendNamedImport(code, './utils', utilsSymbols);
   const disabledGuard = spec.hasStateDisabled
     ? 'props.disabled || props.state === "disabled"'
@@ -73,7 +73,7 @@ export function wireReactClickOutside(code: string): string {
   const deps = spec.hasStateDisabled ? 'props.open, props.disabled, props.state' : 'props.open, props.disabled';
   out = out.replace(
     /(\n\s*return\s*\()/,
-    `\n  const __rootRef = React.useRef<HTMLDivElement>(null);\n  const __onOpenChangeRef = React.useRef(props.onOpenChange);\n  __onOpenChangeRef.current = props.onOpenChange;\n  React.useEffect(() => {\n    if (!props.open || ${disabledGuard} || !__rootRef.current) return;\n    return registerClickOutside(__rootRef.current, () => {\n      __onOpenChangeRef.current?.(false);\n    });\n  }, [${deps}]);$1`
+    `\n  const __rootRef = React.useRef<HTMLDivElement>(null);\n  const __onOpenChangeRef = React.useRef(props.onOpenChange);\n  __onOpenChangeRef.current = props.onOpenChange;\n  React.useEffect(() => {\n    if (!props.open || ${disabledGuard} || !__rootRef.current) return;\n    const __stopFloating = attachFloating(__rootRef.current);\n    const __stopOutside = registerClickOutside(__rootRef.current, () => {\n      __onOpenChangeRef.current?.(false);\n    });\n    return () => {\n      __stopOutside();\n      __stopFloating();\n    };\n  }, [${deps}]);$1`
   );
   const keyDownAttr = spec.hasDropdownKeyDown
     ? ' onKeyDown={(event) => handleDropdownKeyDown(event as any, __rootRef.current, Boolean(props.open), props.onOpenChange)}'
@@ -86,8 +86,8 @@ export function wireVue3ClickOutside(code: string): string {
   if (!spec) return code;
   let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
   const utilsSymbols = spec.hasDropdownKeyDown
-    ? ['registerClickOutside', 'handleDropdownKeyDown']
-    : ['registerClickOutside'];
+    ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown']
+    : ['registerClickOutside', 'attachFloating'];
   out = appendNamedImport(out, './utils', utilsSymbols);
   const activeExpr = spec.hasStateDisabled
     ? 'Boolean(props.open && !props.disabled && props.state !== "disabled")'
@@ -108,9 +108,14 @@ watch(
   ([isOpen, el]) => {
     __teardownClickOutside();
     if (isOpen && el) {
-      __cleanupClickOutside = registerClickOutside(el, () => {
+      const stopOutside = registerClickOutside(el, () => {
         props.onOpenChange?.(false);
       });
+      const stopFloating = attachFloating(el);
+      __cleanupClickOutside = () => {
+        stopOutside();
+        stopFloating();
+      };
     }
   },
   { flush: 'post' }
@@ -129,7 +134,7 @@ export function wireSvelteClickOutside(code: string): string {
   const match = code.match(instScriptRe);
   if (!match) return code;
   let scriptBody = appendNamedImport(match[2]!, 'svelte', ['onDestroy'], /^(\s*)/);
-  scriptBody = appendNamedImport(scriptBody, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'handleDropdownKeyDown'] : ['registerClickOutside']);
+  scriptBody = appendNamedImport(scriptBody, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating']);
   const activeExpr = spec.hasStateDisabled
     ? 'Boolean(open && !disabled && state !== "disabled")'
     : 'Boolean(open && !disabled)';
@@ -145,9 +150,14 @@ export function wireSvelteClickOutside(code: string): string {
   function __syncClickOutside(isOpen: boolean, el: HTMLElement | null) {
     __teardownClickOutside();
     if (isOpen && el) {
-      __cleanupClickOutside = registerClickOutside(el, () => {
+      const stopOutside = registerClickOutside(el, () => {
         onOpenChange?.(false);
       });
+      const stopFloating = attachFloating(el);
+      __cleanupClickOutside = () => {
+        stopOutside();
+        stopFloating();
+      };
     }
   }
   $: __syncClickOutside(${activeExpr}, __rootRef);

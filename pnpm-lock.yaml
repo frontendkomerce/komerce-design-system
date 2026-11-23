@@ -49,6 +49,9 @@ importers:
       '@angular/platform-browser':
         specifier: 22.2.4
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
+      '@floating-ui/dom':
+        specifier: 1.8.0
+        version: 1.8.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -165,6 +168,9 @@ importers:
       '@angular/core':
         specifier: '>=16.0.0'
         version: 22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)
+      '@floating-ui/dom':
+        specifier: 1.8.0
+        version: 1.8.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -174,6 +180,9 @@ importers:
 
   library/react:
     dependencies:
+      '@floating-ui/dom':
+        specifier: 1.8.0
+        version: 1.8.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -189,6 +198,9 @@ importers:
 
   library/svelte:
     dependencies:
+      '@floating-ui/dom':
+        specifier: 1.8.0
+        version: 1.8.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -203,6 +215,9 @@ importers:
 
   library/vue2:
     dependencies:
+      '@floating-ui/dom':
+        specifier: 1.8.0
+        version: 1.8.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -215,6 +230,9 @@ importers:
 
   library/vue3:
     dependencies:
+      '@floating-ui/dom':
+        specifier: 1.8.0
+        version: 1.8.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -288,6 +306,9 @@ importers:
       '@builder.io/mitosis':
         specifier: ^0.14.1
         version: 0.14.1(postcss@8.5.29)(supports-color@10.2.2)
+      '@floating-ui/dom':
+        specifier: 1.8.0
+        version: 1.8.0
       '@vue/compiler-sfc':
         specifier: ^3.5.0
         version: 3.5.43
@@ -1021,6 +1042,15 @@ packages:
 
   '@figma/plugin-typings@1.141.0':
     resolution: {integrity: sha512-i+6AsBmiwGNpH4I6sgIvj5RX1dMWExzS7h33HGrU++//wPKotlIzJuGhG15woCQY1V1ctG/k5uW9HgfkTyTaWg==}
+
+  '@floating-ui/core@1.8.0':
+    resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
+
+  '@floating-ui/dom@1.8.0':
+    resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
+
+  '@floating-ui/utils@0.2.12':
+    resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
   '@iconify-json/simple-icons@1.2.99':
     resolution: {integrity: sha512-kouZhqvUoNdxEe+lZksbJJZMCZv4b4Ob62O1GW3fcpz/I0mVPzM+9/Qf/DUuv5ns8l6c46D8M/ubhJjjbLp9HQ==}
@@ -3249,6 +3279,17 @@ snapshots:
     optional: true
 
   '@figma/plugin-typings@1.141.0': {}
+
+  '@floating-ui/core@1.8.0':
+    dependencies:
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/dom@1.8.0':
+    dependencies:
+      '@floating-ui/core': 1.8.0
+      '@floating-ui/utils': 0.2.12
+
+  '@floating-ui/utils@0.2.12': {}
 
   '@iconify-json/simple-icons@1.2.99':
     dependencies:

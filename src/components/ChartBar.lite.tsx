@@ -42,10 +42,10 @@ export default function ChartBar(props: ChartBarProps) {
           <div class="relative flex h-full w-full flex-row items-end justify-between gap-3 px-2">
             <For each={getChartBarState(sliceChartWindow(props.data, props.zoomRange), props.barColorClass, props.stacked, props.maxValue, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels).rows}>
               {(row) => (
-                <div key={row.key} class={cn('group/col relative flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-xs transition-colors duration-150', props.sharedTooltip && 'hover:bg-background-muted/40')}>
+                <div key={row.key} class={cn('group/col relative flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-xs transition-colors motion-reduce:transition-none duration-150', props.sharedTooltip && 'hover:bg-background-muted/40')}>
                   <Show when={props.sharedTooltip && props.showTooltip}>
-                    <div class="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-border-default opacity-0 transition-opacity duration-150 group-hover/col:opacity-100" />
-                    <div class={cn('pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 flex min-w-32 -translate-x-1/2 flex-col gap-1 rounded-lg border border-border-default bg-background-default p-2 text-xs shadow-md opacity-0 transition-opacity duration-150 group-hover/col:visible group-hover/col:opacity-100', props.tooltipClassName)}>
+                    <div class="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-border-default opacity-0 transition-opacity motion-reduce:transition-none duration-150 group-hover/col:opacity-100" />
+                    <div class={cn('pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 flex min-w-32 -translate-x-1/2 flex-col gap-1 rounded-lg border border-border-default bg-background-default p-2 text-xs shadow-md opacity-0 transition-opacity motion-reduce:transition-none duration-150 group-hover/col:visible group-hover/col:opacity-100', props.tooltipClassName)}>
                       <span class="font-semibold text-foreground-default">{row.sharedTooltip.label}</span>
                       <For each={row.sharedTooltip.items}>{(item) => <div key={item.key} class="flex items-center justify-between gap-3"><span class="flex items-center gap-1.5 text-foreground-muted"><span class={cn('h-2 w-2 shrink-0 rounded-full', item.colorClass)} style={item.colorStyle ? { backgroundColor: item.colorStyle } : undefined} />{item.name}</span><span class="font-medium text-foreground-default">{item.displayValue}</span></div>}</For>
                     </div>
@@ -58,7 +58,7 @@ export default function ChartBar(props: ChartBarProps) {
                       {(bar) => (
                         <div key={bar.key} class="w-full" style={{ height: bar.height }}>
                           <Tooltip text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="h-full w-full">
-                            <div class={cn('h-full w-full transition-all duration-150', !props.stacked && 'rounded-t-xs', bar.colorClass)} style={bar.colorStyle ? { backgroundColor: bar.colorStyle } : undefined} />
+                            <div class={cn('h-full w-full transition-all motion-reduce:transition-none duration-150', !props.stacked && 'rounded-t-xs', bar.colorClass)} style={bar.colorStyle ? { backgroundColor: bar.colorStyle } : undefined} />
                           </Tooltip>
                         </div>
                       )}

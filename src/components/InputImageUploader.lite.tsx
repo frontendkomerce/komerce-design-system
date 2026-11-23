@@ -14,8 +14,7 @@ export interface InputImageUploaderProps {
 }
 
 export default function InputImageUploader(props: InputImageUploaderProps) {
-  useDefaultProps({
-    id: 'image-uploader', name: 'image-file', label: 'Profile image', primaryText: 'Upload an image',
+  useDefaultProps({ label: 'Profile image', primaryText: 'Upload an image',
     supportingText: 'Square JPG or PNG, up to 5 MB', chooseText: 'Choose image', replaceText: 'Replace', removeText: 'Remove',
     value: '', fileName: '', fileMetadata: '', imageSrc: '', state: 'default', hint: 'For best results, use a 1:1 image.',
     error: false, errorMessage: '', validating: false, accept: 'image/png,image/jpeg', disabled: false, required: true,
@@ -34,7 +33,7 @@ export default function InputImageUploader(props: InputImageUploaderProps) {
       </Show>
       <div
         class={cn(
-          'flex items-center gap-4 rounded-lg border bg-background-default p-3 shadow-sm transition-colors',
+          'flex items-center gap-4 rounded-lg border bg-background-default p-3 shadow-sm transition-colors motion-reduce:transition-none',
           (props.state === 'error' || getFileState(props).hasError)
             ? 'border-destructive-border ring-2 ring-focus-ring-error'
             : 'border-border-default',

@@ -12,8 +12,7 @@ export interface TimePickerProps {
 }
 
 export default function TimePicker(props: TimePickerProps) {
-  useDefaultProps({
-    id: 'time-picker', name: 'time', value: '', defaultValue: '', editable: false, inputText: '',
+  useDefaultProps({ value: '', defaultValue: '', editable: false, inputText: '',
     format: 'HH:mm', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, stepMinute: 1,
     label: '', showLabel: true, placeholder: 'Select time', hint: '', showHint: false,
     required: false, disabled: false, error: false, errorMessage: '', validating: false, open: false, className: '',
@@ -27,13 +26,13 @@ export default function TimePicker(props: TimePickerProps) {
             <span class="flex items-center gap-1 px-0.5 text-sm font-medium text-foreground-default">{getTimePickerState(props).resolvedLabel}<Show when={props.required}><span aria-hidden="true" class="text-destructive-default">*</span></Show></span>
           </Show>
           <Show when={getTimePickerState(props).isInputMode}>
-            <div class={cn('flex h-9 w-full items-center justify-between gap-2 rounded-lg border py-1 pl-3 pr-1.5 shadow-xs transition-colors', getTimePickerState(props).isDisabled ? 'cursor-not-allowed border-border-default bg-background-muted opacity-50' : getTimePickerState(props).hasError ? 'border-destructive-border bg-input-default ring-2 ring-focus-ring-error' : 'border-border-default bg-input-default focus-within:ring-2 focus-within:ring-focus-ring-primary')}>
+            <div class={cn('flex h-9 w-full items-center justify-between gap-2 rounded-lg border py-1 pl-3 pr-1.5 shadow-xs transition-colors motion-reduce:transition-none', getTimePickerState(props).isDisabled ? 'cursor-not-allowed border-border-default bg-background-muted opacity-50' : getTimePickerState(props).hasError ? 'border-destructive-border bg-input-default ring-2 ring-focus-ring-error' : 'border-border-default bg-input-default focus-within:ring-2 focus-within:ring-focus-ring-primary')}>
               <input id={props.id} name={props.name} type="text" disabled={getTimePickerState(props).isDisabled} aria-invalid={getTimePickerState(props).hasError} aria-describedby={getTimePickerState(props).showHintText ? props.id + '-hint' : undefined} aria-label={getTimePickerState(props).resolvedLabel} value={getTimePickerState(props).inputText} placeholder={props.placeholder} class="w-full bg-transparent text-sm text-foreground-default focus:outline-none disabled:cursor-not-allowed" onInput={(e) => !getTimePickerState(props).isDisabled && props.onInputChange && props.onInputChange(e.target.value)} onBlur={(e) => !getTimePickerState(props).isOpen && props.onBlur && props.onBlur(e)} />
               <button type="button" disabled={getTimePickerState(props).isDisabled} aria-label="Toggle time picker" aria-expanded={getTimePickerState(props).isOpen} class={cn('inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-background-muted disabled:cursor-not-allowed', getTimePickerState(props).hasError ? 'text-destructive-foreground' : 'text-foreground-default')} onClick={() => !getTimePickerState(props).isDisabled && props.onOpenChange && props.onOpenChange(!getTimePickerState(props).isOpen)}><svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.clock} stroke-linecap="round" stroke-linejoin="round" /></svg></button>
             </div>
           </Show>
           <Show when={!getTimePickerState(props).isInputMode}>
-            <button id={props.id} name={props.name} type="button" disabled={getTimePickerState(props).isDisabled} aria-haspopup="dialog" aria-expanded={getTimePickerState(props).isOpen} aria-invalid={getTimePickerState(props).hasError} aria-describedby={getTimePickerState(props).showHintText ? props.id + '-hint' : undefined} class={cn('flex h-9 w-full items-center justify-between gap-2 rounded-lg border px-3 py-1 text-left shadow-xs transition-colors focus:outline-none', getTimePickerState(props).isDisabled ? 'cursor-not-allowed border-border-default bg-background-muted opacity-50' : getTimePickerState(props).hasError ? 'border-destructive-border bg-input-default ring-2 ring-focus-ring-error' : 'border-border-default bg-input-default hover:bg-background-subtle focus-visible:ring-2 focus-visible:ring-focus-ring-primary')} onClick={() => !getTimePickerState(props).isDisabled && props.onOpenChange && props.onOpenChange(!getTimePickerState(props).isOpen)} onBlur={(e) => !getTimePickerState(props).isOpen && props.onBlur && props.onBlur(e)}>
+            <button id={props.id} name={props.name} type="button" disabled={getTimePickerState(props).isDisabled} aria-haspopup="dialog" aria-expanded={getTimePickerState(props).isOpen} aria-invalid={getTimePickerState(props).hasError} aria-describedby={getTimePickerState(props).showHintText ? props.id + '-hint' : undefined} class={cn('flex h-9 w-full items-center justify-between gap-2 rounded-lg border px-3 py-1 text-left shadow-xs transition-colors motion-reduce:transition-none focus:outline-none', getTimePickerState(props).isDisabled ? 'cursor-not-allowed border-border-default bg-background-muted opacity-50' : getTimePickerState(props).hasError ? 'border-destructive-border bg-input-default ring-2 ring-focus-ring-error' : 'border-border-default bg-input-default hover:bg-background-subtle focus-visible:ring-2 focus-visible:ring-focus-ring-primary')} onClick={() => !getTimePickerState(props).isDisabled && props.onOpenChange && props.onOpenChange(!getTimePickerState(props).isOpen)} onBlur={(e) => !getTimePickerState(props).isOpen && props.onBlur && props.onBlur(e)}>
               <span class={cn('truncate text-sm', getTimePickerState(props).hasValue ? 'text-foreground-default' : 'text-foreground-muted')}>{getTimePickerState(props).displayText}</span>
               <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0', getTimePickerState(props).hasError ? 'text-destructive-foreground' : 'text-foreground-default')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.clock || ICON_PATHS.circle} stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
@@ -43,20 +42,20 @@ export default function TimePicker(props: TimePickerProps) {
           <div class="flex max-h-52 w-14 flex-col gap-1 overflow-y-auto p-1">
             <span class="text-center text-xs font-semibold text-foreground-muted">HR</span>
             <For each={getTimePickerState(props).hourOptions}>{(item) => (
-              <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onHourSelect && props.onHourSelect(item.value)}>{item.label}</button>
+              <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors motion-reduce:transition-none', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onHourSelect && props.onHourSelect(item.value)}>{item.label}</button>
             )}</For>
           </div>
           <div class="flex max-h-52 w-14 flex-col gap-1 overflow-y-auto p-1">
             <span class="text-center text-xs font-semibold text-foreground-muted">MIN</span>
             <For each={getTimePickerState(props).minuteOptions}>{(item) => (
-              <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onMinuteSelect && props.onMinuteSelect(item.value)}>{item.label}</button>
+              <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors motion-reduce:transition-none', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onMinuteSelect && props.onMinuteSelect(item.value)}>{item.label}</button>
             )}</For>
           </div>
           <Show when={getTimePickerState(props).format === 'HH:mm:ss'}>
             <div class="flex max-h-52 w-14 flex-col gap-1 overflow-y-auto p-1">
               <span class="text-center text-xs font-semibold text-foreground-muted">SEC</span>
               <For each={getTimePickerState(props).secondOptions}>{(item) => (
-                <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onSecondSelect && props.onSecondSelect(item.value)}>{item.label}</button>
+                <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors motion-reduce:transition-none', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onSecondSelect && props.onSecondSelect(item.value)}>{item.label}</button>
               )}</For>
             </div>
           </Show>
@@ -64,7 +63,7 @@ export default function TimePicker(props: TimePickerProps) {
             <div class="flex max-h-52 w-14 flex-col gap-1 overflow-y-auto p-1">
               <span class="text-center text-xs font-semibold text-foreground-muted">AM/PM</span>
               <For each={getTimePickerState(props).periodOptions}>{(item) => (
-                <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onPeriodSelect && props.onPeriodSelect(item.value)}>{item.label}</button>
+                <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('flex h-7 w-full items-center justify-center rounded-md text-xs transition-colors motion-reduce:transition-none', item.isSelected ? 'bg-primary-default font-medium text-primary-foreground' : 'font-normal text-foreground-default hover:bg-background-muted')} onClick={() => props.onPeriodSelect && props.onPeriodSelect(item.value)}>{item.label}</button>
               )}</For>
             </div>
           </Show>

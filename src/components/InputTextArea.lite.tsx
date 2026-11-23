@@ -3,7 +3,7 @@ import { cn, getInputState, handleTextInput, ICON_PATHS, bindControllerProps } f
 
 export interface InputTextAreaProps {
   value?: string; defaultValue?: string; name?: string; id?: string;
-  label?: string; placeholder?: string; hint?: string | ((value: string) => string); error?: boolean; errorMessage?: string; validating?: boolean;
+  label?: string; placeholder?: string; autoComplete?: string; hint?: string | ((value: string) => string); error?: boolean; errorMessage?: string; validating?: boolean;
   disabled?: boolean; readOnly?: boolean; required?: boolean; rows?: number;
   showLabel?: boolean; showHint?: boolean; showCharacterCount?: boolean; maxLength?: number;
   showLeftIcon?: boolean; showRightIcon?: boolean; leftIcon?: any; rightIcon?: any; className?: string;
@@ -13,7 +13,7 @@ export interface InputTextAreaProps {
 
 export default function InputTextArea(props: InputTextAreaProps) {
   useDefaultProps({
-    value: '', defaultValue: '', name: 'input-textarea', id: 'input-textarea', label: '',
+    value: '', defaultValue: '', label: '',
     placeholder: '', hint: '', error: false, errorMessage: '', validating: false, disabled: false, readOnly: false,
     required: false, rows: 4, showLabel: true, showHint: true,
     showCharacterCount: true, maxLength: 200, showLeftIcon: false, showRightIcon: false, className: '',
@@ -29,7 +29,7 @@ export default function InputTextArea(props: InputTextAreaProps) {
       </Show>
       <div
         class={cn(
-          'flex items-start gap-3 rounded-lg border px-3 py-1 shadow-sm transition-colors',
+          'flex items-start gap-3 rounded-lg border px-3 py-1 shadow-sm transition-colors motion-reduce:transition-none',
           props.disabled
             ? 'border-border-default bg-background-muted cursor-not-allowed opacity-50'
             : getInputState(props).hasError
@@ -45,7 +45,7 @@ export default function InputTextArea(props: InputTextAreaProps) {
         </Show>
         <textarea
           id={props.id} name={props.name} rows={props.rows} value={props.value}
-          placeholder={props.placeholder} maxLength={props.maxLength} disabled={props.disabled} readOnly={props.readOnly} required={props.required}
+          placeholder={props.placeholder} autoComplete={props.autoComplete} maxLength={props.maxLength} disabled={props.disabled} readOnly={props.readOnly} required={props.required}
           aria-invalid={getInputState(props).hasError} aria-busy={getInputState(props).isValidating || undefined} aria-describedby={(props.showHint || getInputState(props).hasError) && getInputState(props).helpText !== '' ? props.id + '-hint' : undefined}
           class="w-full resize-y bg-transparent py-2 text-base text-foreground-default outline-none placeholder:text-foreground-subtle disabled:cursor-not-allowed"
           onInput={(event) => handleTextInput(event, props.disabled, props.onValueChange, props.onChange)}

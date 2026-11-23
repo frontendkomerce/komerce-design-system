@@ -89,3 +89,33 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     assert.ok(stat.isFile(), `expected library/tokens/dist/${tokenFile} to exist`);
   }
 });
+
+test('library components keep safe defaults, native input attributes and reduced-motion variants', async () => {
+  const { createRequire } = await import('node:module');
+  const { pathToFileURL } = await import('node:url');
+  const reactRequire = createRequire(path.join(libraryDir, 'react/package.json'));
+  const React = reactRequire('react');
+  const { renderToStaticMarkup } = reactRequire('react-dom/server');
+  const load = async (name) => (await import(pathToFileURL(path.join(libraryDir, `react/dist/${name}.js`)).href)).default;
+
+  const AlertDialog = await load('AlertDialog');
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(AlertDialog, { inline: true })), /role="alertdialog"/, 'AlertDialog must render closed by default');
+  assert.match(renderToStaticMarkup(React.createElement(AlertDialog, { inline: true, open: true, heading: 'Hi' })), /role="alertdialog"/);
+
+  const BreadcrumbItem = await load('BreadcrumbItem');
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(BreadcrumbItem, { href: 'javascript:alert(1)' }, 'Home')), /<a\b/, 'unsafe href must not render a link');
+  assert.match(renderToStaticMarkup(React.createElement(BreadcrumbItem, { href: '/orders' }, 'Orders')), /<a\b[^>]*href="\/orders"/);
+
+  const InputText = await load('InputText');
+  const html = renderToStaticMarkup(React.createElement(InputText, { autoComplete: 'username' }));
+  assert.match(html, /autoComplete="username"|autocomplete="username"/);
+  assert.doesNotMatch(html, /name="input-text"/, 'no fixture name default');
+
+  for (const file of await fs.readdir(path.join(rootDir, 'src/components'))) {
+    if (!file.endsWith('.lite.tsx')) continue;
+    const source = await fs.readFile(path.join(rootDir, 'src/components', file), 'utf-8');
+    for (const literal of source.match(/'[^'\n]*\btransition(?:-[a-z]+)?\b[^'\n]*'/g) || []) {
+      assert.match(literal, /motion-reduce:transition-none/, `${file}: ${literal} needs motion-reduce:transition-none`);
+    }
+  }
+});

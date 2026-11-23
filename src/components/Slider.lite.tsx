@@ -28,8 +28,7 @@ export interface SliderProps {
 }
 
 export default function Slider(props: SliderProps) {
-  useDefaultProps({
-    id: 'slider', name: 'slider', value: 0, min: 0, max: 100, step: 1,
+  useDefaultProps({ value: 0, min: 0, max: 100, step: 1,
     label: '', showLabel: true, showValue: false, hint: '', showHint: true,
     required: false, error: false, errorMessage: '', validating: false,
     disabled: false, ariaLabel: 'Slider', trackClassName: '', indicatorClassName: '', className: '',

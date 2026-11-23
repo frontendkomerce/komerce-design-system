@@ -24,9 +24,8 @@ export interface RadioButtonProps {
 }
 
 export default function RadioButton(props: RadioButtonProps) {
-  useDefaultProps({
-    id: 'radio-button', checked: false, disabled: false, required: false, error: false, errorMessage: '', validating: false, size: 'medium',
-    labelPosition: 'right', leftLabel: false, rightLabel: false, name: '', value: '', ariaLabel: '', className: '',
+  useDefaultProps({ checked: false, disabled: false, required: false, error: false, errorMessage: '', validating: false, size: 'medium',
+    labelPosition: 'right', leftLabel: false, rightLabel: false, value: '', ariaLabel: '', className: '',
   });
 
   return (

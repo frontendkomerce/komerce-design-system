@@ -16,7 +16,7 @@ export interface TooltipProps {
 }
 
 export default function Tooltip(props: TooltipProps) {
-  useDefaultProps({ text: 'Label', position: 'top', align: 'center', trigger: 'hover', id: 'tooltip', contentClassName: '', dotClassName: '', className: '' });
+  useDefaultProps({ text: 'Label', position: 'top', align: 'center', trigger: 'hover', contentClassName: '', dotClassName: '', className: '' });
   const state = useStore({
     isHovered: false,
     isClickedOpen: false,
@@ -61,7 +61,7 @@ export default function Tooltip(props: TooltipProps) {
         id={createTooltipState({ id: props.id }).getContentProps().id}
         style={{ transform: 'none' }}
         class={cn(
-          'pointer-events-none absolute z-50 inline-flex justify-center gap-0.5 transition-all duration-150 w-max max-w-[220px]',
+          'pointer-events-none absolute z-50 inline-flex justify-center gap-0.5 transition-all motion-reduce:transition-none duration-150 w-max max-w-[220px]',
           props.open === true || (props.open !== false && (props.trigger === 'click' ? state.isClickedOpen : state.isHovered))
             ? 'scale-100 opacity-100'
             : 'scale-95 opacity-0',

@@ -35,7 +35,7 @@ export default function Progressbar(props: ProgressbarProps) {
         class={cn('h-2 w-full overflow-hidden rounded-full bg-background-muted', props.trackClassName)}
       >
         <div
-          class={cn('h-2 rounded-full bg-primary-default transition-all', props.indicatorClassName)}
+          class={cn('h-2 rounded-full bg-primary-default transition-all motion-reduce:transition-none', props.indicatorClassName)}
           style={getProgressState(props.value, props.label).barStyle}
         />
       </div>

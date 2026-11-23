@@ -23,7 +23,7 @@ export interface InputOTPProps {
 
 export default function InputOTP(props: InputOTPProps) {
   useDefaultProps({
-    value: '', length: 6, id: 'input-otp', name: 'otp', label: '',
+    value: '', length: 6, label: '',
     hint: '', error: false, errorMessage: '', validating: false,
     disabled: false, required: false, showLabel: true, showHint: true, className: '',
   });
@@ -58,7 +58,7 @@ export default function InputOTP(props: InputOTPProps) {
               aria-invalid={getOtpState(props).hasError}
               aria-describedby={(props.showHint || getOtpState(props).hasError) && getOtpState(props).helpText !== '' ? props.id + '-hint' : undefined}
               class={cn(
-                'h-9 w-9 shrink-0 rounded-md border bg-background-default text-center text-base font-medium text-foreground-default shadow-sm outline-none transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:text-sm',
+                'h-9 w-9 shrink-0 rounded-md border bg-background-default text-center text-base font-medium text-foreground-default shadow-sm outline-none transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:text-sm',
                 getOtpState(props).hasError
                   ? 'border-destructive-border ring-2 ring-focus-ring-error'
                   : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'

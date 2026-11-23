@@ -21,8 +21,7 @@ export interface AlertDialogProps {
 }
 
 export default function AlertDialog(props: AlertDialogProps) {
-  useDefaultProps({
-    id: 'alert-dialog', open: true, inline: false, heading: '', description: '',
+  useDefaultProps({ open: false, inline: false, heading: '', description: '',
     showDescription: true, showCloseButton: true, closeLabel: 'Close', cancelLabel: 'Cancel', confirmLabel: 'Continue', destructive: false, className: '',
   });
 
@@ -43,7 +42,7 @@ export default function AlertDialog(props: AlertDialogProps) {
             <div class="flex items-center justify-between gap-2.5">
               <h2 id={createDialogState({ id: props.id || 'alert-dialog' }).titleId} class="flex-1 text-xl leading-6 font-semibold text-foreground-default">{props.heading}</h2>
               <Show when={props.showCloseButton}>
-                <button type="button" aria-label={props.closeLabel} class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-foreground-muted select-none transition-all duration-150 hover:bg-background-muted hover:text-foreground-default active:scale-[0.95] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onCancel && props.onCancel()}>
+                <button type="button" aria-label={props.closeLabel} class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-foreground-muted select-none transition-all motion-reduce:transition-none duration-150 hover:bg-background-muted hover:text-foreground-default active:scale-[0.95] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onCancel && props.onCancel()}>
                   {props.closeIcon}
                   <Show when={!props.closeIcon}>
                     <svg class="h-3.5 w-3.5" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3L3 11M3 3l8 8" /></svg>
@@ -57,13 +56,13 @@ export default function AlertDialog(props: AlertDialogProps) {
           </div>
           <Show when={props.children}>{props.children}</Show>
           <div class="flex items-center justify-end gap-2">
-            <button type="button" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-secondary-default px-4 py-2 text-sm font-medium text-secondary-foreground shadow-xs select-none transition-all duration-150 hover:bg-secondary-hover active:bg-background-interactive active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onCancel && props.onCancel()}>
+            <button type="button" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-secondary-default px-4 py-2 text-sm font-medium text-secondary-foreground shadow-xs select-none transition-all motion-reduce:transition-none duration-150 hover:bg-secondary-hover active:bg-background-interactive active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onCancel && props.onCancel()}>
               {props.cancelLabel}
             </button>
             <button
               type="button"
               class={cn(
-                'inline-flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs select-none transition-all duration-150 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
+                'inline-flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs select-none transition-all motion-reduce:transition-none duration-150 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
                 props.destructive
                   ? 'bg-destructive-background hover:bg-destructive-hover active:bg-destructive-pressed'
                   : 'bg-primary-default hover:bg-primary-hover active:bg-primary-pressed'

@@ -32,7 +32,7 @@ export default function ToastViewport(props: ToastViewportProps) {
       onMouseEnter={() => props.onMouseEnter && props.onMouseEnter()}
       onMouseLeave={() => props.onMouseLeave && props.onMouseLeave()}
       class={cn(
-        'flex w-full max-w-md gap-2.5 transition-all duration-200 ease-out',
+        'flex w-full max-w-md gap-2.5 transition-all motion-reduce:transition-none duration-200 ease-out',
         props.expanded
           ? 'rounded-2xl border border-border-default bg-background-default/95 p-3 shadow-xl backdrop-blur-md pointer-events-auto'
           : 'border-transparent bg-transparent p-0 shadow-none pointer-events-none [&>*]:pointer-events-auto',

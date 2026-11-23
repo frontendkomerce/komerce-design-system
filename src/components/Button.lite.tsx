@@ -31,7 +31,7 @@ export default function Button(props: ButtonProps) {
       aria-disabled={props.disabled}
       aria-label={props.ariaLabel || undefined}
       class={cn(
-        'inline-flex items-center justify-center font-medium select-none transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
         props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.97]',
         cva(props.variant, {
           primary: cn('bg-primary-default text-primary-foreground shadow-xs', !props.disabled && 'hover:bg-primary-hover active:bg-primary-pressed'),

@@ -13,8 +13,7 @@ export interface InputFileInputProps {
 }
 
 export default function InputFileInput(props: InputFileInputProps) {
-  useDefaultProps({
-    id: 'input-file', name: 'file', label: '', buttonText: 'Choose File', placeholder: 'No file chosen', value: '', fileName: '',
+  useDefaultProps({ label: '', buttonText: 'Choose File', placeholder: 'No file chosen', value: '', fileName: '',
     hint: '', error: false, errorMessage: '', validating: false, accept: 'image/png,image/jpeg,application/pdf',
     disabled: false, required: false, showLabel: true, showHint: true, className: '',
   });
@@ -29,7 +28,7 @@ export default function InputFileInput(props: InputFileInputProps) {
       </Show>
       <div
         class={cn(
-          'flex items-center gap-3 rounded-lg border bg-background-default px-3 py-1 shadow-xs transition-colors',
+          'flex items-center gap-3 rounded-lg border bg-background-default px-3 py-1 shadow-xs transition-colors motion-reduce:transition-none',
           getFileState(props).hasError
             ? 'border-destructive-border ring-2 ring-focus-ring-error'
             : 'border-border-default focus-within:border-primary-border-emphasis focus-within:ring-2 focus-within:ring-focus-ring-primary',

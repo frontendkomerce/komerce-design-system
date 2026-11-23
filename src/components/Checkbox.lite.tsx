@@ -25,9 +25,8 @@ export interface CheckboxProps {
 }
 
 export default function Checkbox(props: CheckboxProps) {
-  useDefaultProps({
-    id: 'checkbox', checked: false, indeterminate: false, disabled: false, required: false, error: false, errorMessage: '', validating: false,
-    size: 'medium', labelPosition: 'right', leftLabel: false, rightLabel: false, name: 'checkbox', value: '', ariaLabel: '', className: '',
+  useDefaultProps({ checked: false, indeterminate: false, disabled: false, required: false, error: false, errorMessage: '', validating: false,
+    size: 'medium', labelPosition: 'right', leftLabel: false, rightLabel: false, value: '', ariaLabel: '', className: '',
   });
 
   return (
@@ -54,7 +53,7 @@ export default function Checkbox(props: CheckboxProps) {
         <span
           aria-hidden="true"
           class={cn(
-            'inline-flex items-center justify-center border shadow-xs transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary',
+            'inline-flex items-center justify-center border shadow-xs transition-colors motion-reduce:transition-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary',
             cva(props.size, { small: 'h-3.5 w-3.5 rounded', medium: 'h-4 w-4 rounded-md', large: 'h-5 w-5 rounded-lg' }, 'medium'),
             props.checked || props.indeterminate
               ? 'border-primary-default bg-primary-default text-primary-foreground'

@@ -49,7 +49,7 @@ export default function TableEmpty(props: TableEmptyProps) {
             <button
               type="button"
               onClick={() => props.onCtaClick?.()}
-              class="flex cursor-pointer flex-row items-center justify-center gap-2 rounded-lg bg-primary-default px-4 py-2 text-center text-sm font-medium text-primary-foreground select-none transition-all duration-150 hover:bg-primary-hover active:bg-primary-pressed active:scale-[0.97]"
+              class="flex cursor-pointer flex-row items-center justify-center gap-2 rounded-lg bg-primary-default px-4 py-2 text-center text-sm font-medium text-primary-foreground select-none transition-all motion-reduce:transition-none duration-150 hover:bg-primary-hover active:bg-primary-pressed active:scale-[0.97]"
             >
               {props.ctaLabel}
             </button>

@@ -45,7 +45,7 @@ export default function TableHeaderCell(props: TableHeaderCellProps) {
           <span>{props.children}</span>
           {props.sortIcon}
           <Show when={!props.sortIcon}>
-            <svg aria-hidden="true" class={cn('h-3.5 w-3.5 shrink-0 transition-colors', props.sortDirection !== 'none' ? 'text-foreground-default' : 'text-foreground-subtle')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" class={cn('h-3.5 w-3.5 shrink-0 transition-colors motion-reduce:transition-none', props.sortDirection !== 'none' ? 'text-foreground-default' : 'text-foreground-subtle')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d={props.sortDirection === 'asc' ? ICON_PATHS.chevronUp : ICON_PATHS.chevronDown} stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </Show>

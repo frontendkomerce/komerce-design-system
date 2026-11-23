@@ -44,7 +44,7 @@ export default function ChartScatter(props: ChartScatterProps) {
                 </Show>
                 <Tooltip text={pt.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
                   <span class="flex h-5 w-5 items-center justify-center">
-                    <span class={cn('block h-2 w-2 rounded-full transition-transform duration-150 group-hover:scale-150', pt.colorClass)} style={pt.colorStyle ? { backgroundColor: pt.colorStyle } : undefined} />
+                    <span class={cn('block h-2 w-2 rounded-full transition-transform motion-reduce:transition-none duration-150 group-hover:scale-150', pt.colorClass)} style={pt.colorStyle ? { backgroundColor: pt.colorStyle } : undefined} />
                   </span>
                 </Tooltip>
               </div>

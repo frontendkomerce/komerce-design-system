@@ -33,7 +33,7 @@ export default function MenuItem(props: MenuItemProps) {
         aria-current={props.active ? 'page' : undefined}
         aria-expanded={props.expanded}
         class={cn(
-          'flex w-full items-center gap-2 rounded-lg px-2 py-3 text-sm select-none transition-colors duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
+          'flex w-full items-center gap-2 rounded-lg px-2 py-3 text-sm select-none transition-colors motion-reduce:transition-none duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
           props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
           props.active
             ? 'bg-background-muted font-medium text-foreground-default'
@@ -60,7 +60,7 @@ export default function MenuItem(props: MenuItemProps) {
         </Show>
         {props.trailingIcon}
         <Show when={props.showTrailingIcon && !props.trailingIcon}>
-          <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 text-foreground-default transition-transform duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 text-foreground-default transition-transform motion-reduce:transition-none duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </Show>

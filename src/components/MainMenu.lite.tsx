@@ -29,7 +29,7 @@ export default function MainMenu(props: MainMenuProps) {
       aria-disabled={props.disabled}
       aria-current={props.active ? 'page' : undefined}
       class={cn(
-        'flex w-full items-center justify-center gap-2 rounded-lg px-2 py-3 text-sm font-normal select-none transition-colors duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
+        'flex w-full items-center justify-center gap-2 rounded-lg px-2 py-3 text-sm font-normal select-none transition-colors motion-reduce:transition-none duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
         props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
         props.active
           ? 'bg-primary-default text-primary-foreground'

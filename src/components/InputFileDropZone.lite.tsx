@@ -13,8 +13,7 @@ export interface InputFileDropZoneProps {
 }
 
 export default function InputFileDropZone(props: InputFileDropZoneProps) {
-  useDefaultProps({
-    id: 'file-drop-zone', name: 'drop-file', label: '', primaryText: 'Drag and drop files here, or',
+  useDefaultProps({ label: '', primaryText: 'Drag and drop files here, or',
     supportingText: '', browseText: 'Browse', replaceText: 'Replace', removeText: 'Remove',
     value: '', fileName: '', fileMetadata: '', hint: '', error: false, errorMessage: '', validating: false,
     accept: '', state: 'default', isDragging: false, disabled: false, required: false, showLabel: true, showHint: true, className: '',
@@ -32,7 +31,7 @@ export default function InputFileDropZone(props: InputFileDropZoneProps) {
         for={props.id}
         data-dragging={props.isDragging ? 'true' : undefined}
         class={cn(
-          'group flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed bg-background-default px-6 py-6 text-center shadow-sm transition-colors',
+          'group flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed bg-background-default px-6 py-6 text-center shadow-sm transition-colors motion-reduce:transition-none',
           'data-[dragging=true]:border-primary-default data-[dragging=true]:bg-primary-subtle data-[dragging=true]:ring-2 data-[dragging=true]:ring-focus-ring-primary',
           getFileState(props).hasError ? 'border-destructive-border ring-2 ring-focus-ring-error' : props.state === 'focus' ? 'border-primary-default ring-2 ring-focus-ring-primary' : 'border-border-default focus-within:border-primary-default focus-within:ring-2 focus-within:ring-focus-ring-primary',
           props.disabled || props.state === 'disabled' ? 'pointer-events-none cursor-not-allowed' : 'cursor-pointer'
@@ -44,7 +43,7 @@ export default function InputFileDropZone(props: InputFileDropZoneProps) {
       >
         {props.icon}
         <Show when={!props.icon}>
-          <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-foreground-default transition-colors group-data-[dragging=true]:text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-foreground-default transition-colors motion-reduce:transition-none group-data-[dragging=true]:text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d={ICON_PATHS.upload} stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </Show>

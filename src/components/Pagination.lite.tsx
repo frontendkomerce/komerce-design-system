@@ -19,7 +19,7 @@ export default function Pagination(props: PaginationProps) {
       <button
         type="button" disabled={!getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canPrev} aria-label={props.previousLabel}
         class={cn(
-          'inline-flex h-9 items-center gap-1 rounded-lg border border-transparent bg-transparent px-3 text-sm font-medium text-foreground-default select-none transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:opacity-50',
+          'inline-flex h-9 items-center gap-1 rounded-lg border border-transparent bg-transparent px-3 text-sm font-medium text-foreground-default select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:opacity-50',
           getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canPrev ? 'cursor-pointer hover:bg-background-muted active:bg-background-interactive active:scale-[0.97]' : 'cursor-not-allowed opacity-50'
         )}
         onClick={() => getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canPrev && props.onPageChange && props.onPageChange(getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).current - 1)}
@@ -41,7 +41,7 @@ export default function Pagination(props: PaginationProps) {
                 <button
                   type="button" aria-current={entry.isCurrent ? 'page' : undefined} aria-label={entry.ariaLabel || ('Page ' + entry.label)}
                   class={cn(
-                    'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium select-none transition-all duration-150 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
+                    'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium select-none transition-all motion-reduce:transition-none duration-150 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
                     entry.isCurrent ? 'border-border-default bg-background-default text-foreground-default shadow-xs' : 'border-transparent bg-transparent text-foreground-default hover:bg-background-muted active:bg-background-interactive'
                   )}
                   onClick={() => !entry.isCurrent && props.onPageChange && props.onPageChange(entry.page)}
@@ -56,7 +56,7 @@ export default function Pagination(props: PaginationProps) {
       <button
         type="button" disabled={!getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canNext} aria-label={props.nextLabel}
         class={cn(
-          'inline-flex h-9 items-center gap-1 rounded-lg border border-transparent bg-transparent px-3 text-sm font-medium text-foreground-default select-none transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:opacity-50',
+          'inline-flex h-9 items-center gap-1 rounded-lg border border-transparent bg-transparent px-3 text-sm font-medium text-foreground-default select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:opacity-50',
           getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canNext ? 'cursor-pointer hover:bg-background-muted active:bg-background-interactive active:scale-[0.97]' : 'cursor-not-allowed opacity-50'
         )}
         onClick={() => getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canNext && props.onPageChange && props.onPageChange(getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).current + 1)}

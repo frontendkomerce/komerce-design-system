@@ -24,8 +24,7 @@ export interface SwitchButtonProps {
 }
 
 export default function SwitchButton(props: SwitchButtonProps) {
-  useDefaultProps({
-    id: 'switch-button', name: 'switch', value: 'on', checked: false, disabled: false, required: false, error: false, errorMessage: '', validating: false,
+  useDefaultProps({ value: 'on', checked: false, disabled: false, required: false, error: false, errorMessage: '', validating: false,
     size: 'medium', labelPosition: 'right', leftLabel: false, rightLabel: false, ariaLabel: '', className: '',
   });
 
@@ -47,7 +46,7 @@ export default function SwitchButton(props: SwitchButtonProps) {
         aria-label={props.ariaLabel || undefined}
         disabled={props.disabled}
         class={cn(
-          'relative inline-flex shrink-0 items-center rounded-full shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:pointer-events-none',
+          'relative inline-flex shrink-0 items-center rounded-full shadow-xs transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:pointer-events-none',
           cva(props.size, { small: 'h-5 w-9 p-0.5', medium: 'h-6 w-11 p-0.5', large: 'h-8 w-14 p-0.5' }, 'medium'),
           props.checked ? 'bg-primary-default' : 'bg-background-interactive'
         )}
@@ -57,7 +56,7 @@ export default function SwitchButton(props: SwitchButtonProps) {
         <span
           aria-hidden="true"
           class={cn(
-            'inline-block rounded-full bg-background-default shadow-sm transition-transform',
+            'inline-block rounded-full bg-background-default shadow-sm transition-transform motion-reduce:transition-none',
             cva(props.size, { small: 'h-4 w-4', medium: 'h-5 w-5', large: 'h-7 w-7' }, 'medium'),
             props.checked ? cva(props.size, { small: 'translate-x-4', medium: 'translate-x-5', large: 'translate-x-6' }, 'medium') : 'translate-x-0'
           )}

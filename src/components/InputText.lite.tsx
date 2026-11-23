@@ -4,7 +4,7 @@ import { cn, getInputState, handleTextInput, ICON_PATHS, bindControllerProps } f
 export interface InputTextProps {
   value?: string; defaultValue?: string; name?: string; id?: string;
   type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number';
-  label?: string; placeholder?: string; hint?: string | ((value: string) => string); error?: boolean; errorMessage?: string;
+  label?: string; placeholder?: string; autoComplete?: string; hint?: string | ((value: string) => string); error?: boolean; errorMessage?: string;
   validating?: boolean; disabled?: boolean; readOnly?: boolean; required?: boolean;
   showLabel?: boolean; showHint?: boolean; showCharacterCount?: boolean; maxLength?: number;
   showLeftIcon?: boolean; showRightIcon?: boolean; leftIcon?: any; rightIcon?: any; className?: string;
@@ -14,7 +14,7 @@ export interface InputTextProps {
 
 export default function InputText(props: InputTextProps) {
   useDefaultProps({
-    value: '', defaultValue: '', name: 'input-text', id: 'input-text', type: 'text', label: '',
+    value: '', defaultValue: '', type: 'text', label: '',
     placeholder: '', hint: '', error: false, errorMessage: '', validating: false,
     disabled: false, readOnly: false, required: false, showLabel: true, showHint: true, showCharacterCount: false,
     maxLength: 200, showLeftIcon: false, showRightIcon: false, className: '',
@@ -30,7 +30,7 @@ export default function InputText(props: InputTextProps) {
       </Show>
       <div
         class={cn(
-          'flex items-center gap-3 rounded-lg border px-3 shadow-xs transition-colors',
+          'flex items-center gap-3 rounded-lg border px-3 shadow-xs transition-colors motion-reduce:transition-none',
           props.disabled
             ? 'border-border-default bg-background-muted cursor-not-allowed opacity-50'
             : getInputState(props).hasError
@@ -46,7 +46,7 @@ export default function InputText(props: InputTextProps) {
         </Show>
         <input
           id={props.id} name={props.name} type={props.type} value={props.value}
-          placeholder={props.placeholder} maxLength={props.maxLength} disabled={props.disabled} readOnly={props.readOnly} required={props.required}
+          placeholder={props.placeholder} autoComplete={props.autoComplete} maxLength={props.maxLength} disabled={props.disabled} readOnly={props.readOnly} required={props.required}
           aria-invalid={getInputState(props).hasError} aria-busy={getInputState(props).isValidating || undefined}
           aria-describedby={(props.showHint || getInputState(props).hasError) && getInputState(props).helpText !== '' ? props.id + '-hint' : undefined}
           class="h-9 w-full bg-transparent text-base text-foreground-default outline-none placeholder:text-foreground-subtle disabled:cursor-not-allowed"

@@ -17,7 +17,7 @@ export interface InputDropdownProps {
 
 export default function InputDropdown(props: InputDropdownProps) {
   useDefaultProps({
-    open: false, value: '', displayValue: '', searchQuery: '', searchPlaceholder: 'Search', id: 'input-dropdown', name: 'dropdown',
+    open: false, value: '', displayValue: '', searchQuery: '', searchPlaceholder: 'Search',
     label: '', placeholder: 'Select option', hint: '', error: false, errorMessage: '', validating: false, disabled: false,
     required: false, showLabel: true, showHint: false, showSearch: true,
     showLeftIcon: false, showRightIcon: true, state: 'default', className: '',
@@ -36,7 +36,7 @@ export default function InputDropdown(props: InputDropdownProps) {
           type="button" aria-haspopup="listbox" disabled={props.disabled || props.state === 'disabled'}
           aria-expanded={getDropdownState(props).isOpen} aria-invalid={getDropdownState(props).hasError} aria-busy={getDropdownState(props).isValidating || undefined}
           aria-describedby={(props.showHint || getDropdownState(props).hasError) && getDropdownState(props).helpText !== '' ? props.id + '-hint' : undefined}
-          class={cn('flex h-9 w-full flex-row items-center justify-between gap-1.5 rounded-lg border px-3 py-2 text-left shadow-sm transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50', props.disabled || props.state === 'disabled' ? 'cursor-not-allowed opacity-50 bg-background-muted border-border-default' : cn('cursor-pointer bg-background-default hover:bg-background-subtle', getDropdownState(props).hasError ? 'border-destructive-border ring-2 ring-focus-ring-error' : getDropdownState(props).isOpen ? 'border-primary-border-emphasis ring-2 ring-focus-ring-primary' : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'))}
+          class={cn('flex h-9 w-full flex-row items-center justify-between gap-1.5 rounded-lg border px-3 py-2 text-left shadow-sm transition-colors motion-reduce:transition-none focus:outline-none disabled:cursor-not-allowed disabled:opacity-50', props.disabled || props.state === 'disabled' ? 'cursor-not-allowed opacity-50 bg-background-muted border-border-default' : cn('cursor-pointer bg-background-default hover:bg-background-subtle', getDropdownState(props).hasError ? 'border-destructive-border ring-2 ring-focus-ring-error' : getDropdownState(props).isOpen ? 'border-primary-border-emphasis ring-2 ring-focus-ring-primary' : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'))}
           onClick={() => !(props.disabled || props.state === 'disabled') && props.onOpenChange && props.onOpenChange(!props.open)}
           onKeyDown={(event) => event.key === 'Escape' && props.open && props.onOpenChange && props.onOpenChange(false)}
           onBlur={(event) => !(props.disabled || props.state === 'disabled') && props.onBlur && props.onBlur(event)}
@@ -52,7 +52,7 @@ export default function InputDropdown(props: InputDropdownProps) {
           </span>
           {props.rightIcon}
           <Show when={props.showRightIcon && !props.rightIcon}>
-            <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 transition-transform', getDropdownState(props).isOpen && 'rotate-180', getDropdownState(props).hasError ? 'text-destructive-foreground' : 'text-foreground-muted')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.chevronDown} stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none', getDropdownState(props).isOpen && 'rotate-180', getDropdownState(props).hasError ? 'text-destructive-foreground' : 'text-foreground-muted')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.chevronDown} stroke-linecap="round" stroke-linejoin="round" /></svg>
           </Show>
         </button>
         <div class={cn('absolute left-0 top-full z-50 mt-1.5 flex w-full flex-col items-start justify-start overflow-hidden rounded-lg border border-border-default bg-background-default shadow-md', getDropdownState(props).isOpen ? 'flex' : 'hidden')}>

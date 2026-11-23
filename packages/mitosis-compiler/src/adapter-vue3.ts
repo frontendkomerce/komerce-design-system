@@ -32,7 +32,7 @@ function injectVue3UseId(code: string): string {
   const staticIdRe = /^(\s*id\s*:\s*)(["'][^"']+["'])(\s*,?\s*)$/m;
   const withDefaultsRe = /(withDefaults\(\s*defineProps<[\s\S]*?>\(\)\s*,\s*\{[\s\S]*?\}\s*\)\s*;?)/m;
   const wdMatch = code.match(withDefaultsRe);
-  if (!wdMatch || !staticIdRe.test(wdMatch[1]!)) return code;
+  if (!wdMatch || !/export\s+interface\s+\w+Props\s*\{[^}]*\bid\?\s*:/.test(code)) return code;
 
   const updatedWd = wdMatch[1]!.replace(staticIdRe, '$1""$3');
   let out = code.replace(

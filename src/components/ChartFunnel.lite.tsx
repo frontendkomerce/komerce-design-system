@@ -43,7 +43,7 @@ export default function ChartFunnel(props: ChartFunnelProps) {
             <div class="flex flex-1 flex-row items-center justify-start gap-2.5">
               <div style={{ width: step.width }}>
                 <Tooltip text={step.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="w-full">
-                  <div class={cn('h-7 w-full rounded-sm transition-all duration-150', step.colorClass)} />
+                  <div class={cn('h-7 w-full rounded-sm transition-all motion-reduce:transition-none duration-150', step.colorClass)} />
                 </Tooltip>
               </div>
               <Show when={props.showDataLabels}>

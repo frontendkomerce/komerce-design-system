@@ -19,3 +19,4 @@ export * from './runtime-vue2.js';
 export * from './controller-host.js';
 export * from './angular-outputs.js';
 export * from './angular-template.js';
+export * from './vue2-aria.js';

@@ -240,6 +240,11 @@ export function findTypeaheadMatch(
  * Listbox click → the dropdown's `onSelect` with the clicked option's `data-value`, so a dropdown
  * whose `open` is not controlled still closes and stores the value when an option is picked.
  */
+/** ARIA state for Vue 2 templates: `false` stays the string "false" (Vue 2 drops false-bound attributes). */
+export function ariaState<T>(value: T): T | 'false' {
+  return value === false ? 'false' : value;
+}
+
 export function handleListboxClick(
   event: { target?: unknown },
   onSelect?: ((value: string) => void) | { emit?: (value: string) => void }

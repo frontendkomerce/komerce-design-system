@@ -1,5 +1,5 @@
 import { componentExamples, componentRegistry, type ComponentLoader, type PreviewFramework } from '../preview/registry';
-import { parseDateInput } from '../preview/utils';
+import { getToday } from '../preview/utils';
 
 /** Frameworks offered by every preview surface (tabs, usage snippets, showcase switcher). */
 export const PREVIEW_FRAMEWORKS: ReadonlyArray<{ id: PreviewFramework; label: string }> = [
@@ -117,8 +117,11 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   TruckDelivery: { size: 36 },
 };
 
+const today = getToday();
+const TODAY_ISO = `${today.year}-${String(today.month).padStart(2, '0')}-${String(today.day).padStart(2, '0')}`;
+
 const STATE_PATCH_BY_COMPONENT: Record<string, { empty: Record<string, any>; filled: Record<string, any>; error: string }> = {
-  DatePicker: { empty: { value: 0, displayValue: '', inputText: '' }, filled: { value: 15, selectedMonth: 6, selectedYear: 2025 }, error: 'Please select a valid date.' },
+  DatePicker: { empty: { value: 0, displayValue: '', inputText: '' }, filled: { value: TODAY_ISO }, error: 'Please select a valid date.' },
   TimePicker: { empty: { value: '' }, filled: { value: '14:30' }, error: 'Please select a valid time.' },
   InputText: { empty: { value: '' }, filled: { value: 'alex.morgan@komerce.id' }, error: 'Please enter a valid email address.' },
   InputTextArea: { empty: { value: '' }, filled: { value: 'Please leave the package with the receptionist on the ground floor.' }, error: 'Notes must be at least 20 characters long.' },
@@ -284,8 +287,6 @@ export function measurePopoverSpacing(stage: HTMLElement | null): { top: number;
   return { top: maxTop > 0 ? maxTop + 12 : 0, bottom: maxBottom > 0 ? maxBottom + 12 : 0 };
 }
 
-const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 export function validateFileRestriction(
   file: { name?: string; size?: number; type?: string },
   accept?: string,
@@ -421,144 +422,8 @@ export function buildInteractivePreviewProps(
         updateProps({ fileName: '', value: '', fileMetadata: '', imageSrc: '', error: false, errorMessage: '', state: 'default', previewState: 'default' });
       }
     },
-    onMonthStep: (delta: number) => {
-      const mode = currentProps.mode || 'single';
-      const vMode = currentProps.viewMode || (mode === 'year' ? 'years' : mode === 'month' ? 'months' : 'days');
-      const curY = currentProps.year || (mode === 'year' ? 2026 : 2025);
-      const curM = currentProps.month || 6;
-      const selY = currentProps.selectedYear || curY;
-      const selM = currentProps.selectedMonth || curM;
-      if (vMode === 'years') {
-        updateProps({ year: curY + delta * 9, selectedYear: selY, selectedMonth: selM });
-        return;
-      }
-      if (vMode === 'months') {
-        updateProps({ year: curY + delta, selectedYear: selY, selectedMonth: selM });
-        return;
-      }
-      const d = new Date(Date.UTC(curY, curM - 1 + delta, 1));
-      const nextYear = d.getUTCFullYear();
-      const nextMonth = d.getUTCMonth() + 1;
-      if (mode === 'range') {
-        const nextPanel = new Date(Date.UTC(curY, curM, 1));
-        updateProps({
-          year: nextYear,
-          month: nextMonth,
-          startYear: currentProps.startYear || selY,
-          startMonth: currentProps.startMonth || selM,
-          selectedYear: selY,
-          selectedMonth: selM,
-          endYear: currentProps.endYear || nextPanel.getUTCFullYear(),
-          endMonth: currentProps.endMonth || nextPanel.getUTCMonth() + 1,
-        });
-      } else {
-        updateProps({ year: nextYear, month: nextMonth, selectedYear: selY, selectedMonth: selM });
-      }
-    },
-    onMonthChange: (month: number) => {
-      const safeM = Math.min(12, Math.max(1, month));
-      const y = currentProps.year || 2025;
-      if ((currentProps.mode || 'single') === 'month') {
-        updateProps({ month: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_ABBR[safeM - 1]} ${y}`, open: false, state: 'closed' });
-      } else {
-        updateProps({ month: safeM, viewMode: 'days', selectedYear: currentProps.selectedYear || y, selectedMonth: currentProps.selectedMonth || (currentProps.month || 6) });
-      }
-    },
-    onYearChange: (year: number) => {
-      if ((currentProps.mode || 'single') === 'year') {
-        updateProps({ year, selectedYear: year, displayValue: String(year), open: false, state: 'closed' });
-      } else {
-        updateProps({ year, viewMode: 'days', selectedYear: currentProps.selectedYear || (currentProps.year || 2025), selectedMonth: currentProps.selectedMonth || (currentProps.month || 6) });
-      }
-    },
-    onGridSelect: (val: number) => {
-      const mode = currentProps.mode || 'single';
-      const vMode = currentProps.viewMode || (mode === 'year' ? 'years' : mode === 'month' ? 'months' : 'days');
-      if (vMode === 'years') {
-        if (mode === 'year') {
-          updateProps({ year: val, selectedYear: val, displayValue: String(val), open: false, state: 'closed' });
-        } else {
-          updateProps({ year: val, viewMode: 'days', selectedYear: currentProps.selectedYear || (currentProps.year || 2025), selectedMonth: currentProps.selectedMonth || (currentProps.month || 6) });
-        }
-      } else {
-        const safeM = Math.min(12, Math.max(1, val));
-        const y = currentProps.year || 2025;
-        if (mode === 'month') {
-          updateProps({ month: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_ABBR[safeM - 1]} ${y}`, open: false, state: 'closed' });
-        } else {
-          updateProps({ month: safeM, viewMode: 'days', selectedYear: currentProps.selectedYear || y, selectedMonth: currentProps.selectedMonth || (currentProps.month || 6) });
-        }
-      }
-    },
-    onViewModeChange: (viewMode: 'days' | 'months' | 'years') => {
-      updateProps({ viewMode });
-    },
-    onTimeChange: (timeValue: string) => {
-      updateProps({ timeValue });
-    },
-    onInputChange: (inputText: string) => {
-      if (inputText === '') {
-        updateProps({ inputText: '', value: -1 });
-        return;
-      }
-      const parsed = parseDateInput(inputText, currentProps.year || 2025, currentProps.month || 6);
-      if (parsed) {
-        const disp = `${MONTH_ABBR[(parsed.month - 1) % 12]} ${String(parsed.day).padStart(2, '0')}, ${parsed.year}`;
-        updateProps({ inputText, year: parsed.year, month: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, displayValue: disp });
-      } else {
-        updateProps({ inputText });
-      }
-    },
-    onRangeSelect: (sel: { year: number; month: number; day: number }) => {
-      if ((currentProps.mode || 'single') === 'range') {
-        if (!currentProps.__rangeSelectingEnd) {
-          const disp = `${MONTH_ABBR[(sel.month - 1) % 12]} ${String(sel.day).padStart(2, '0')}, ${sel.year} – ...`;
-          updateProps({ year: sel.year, month: sel.month, startYear: sel.year, startMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: disp, __rangeSelectingEnd: true });
-        } else {
-          const sY = currentProps.startYear || currentProps.selectedYear || currentProps.year || sel.year;
-          const sM = currentProps.startMonth || currentProps.selectedMonth || currentProps.month || sel.month;
-          const sD = currentProps.value || sel.day;
-          const startKey = sY * 10000 + sM * 100 + sD;
-          const endKey = sel.year * 10000 + sel.month * 100 + sel.day;
-          const [fY, fM, fD, tY, tM, tD] = endKey < startKey ? [sel.year, sel.month, sel.day, sY, sM, sD] : [sY, sM, sD, sel.year, sel.month, sel.day];
-          const disp = `${MONTH_ABBR[(fM - 1) % 12]} ${String(fD).padStart(2, '0')}, ${fY} – ${MONTH_ABBR[(tM - 1) % 12]} ${String(tD).padStart(2, '0')}, ${tY}`;
-          updateProps({ year: fY, month: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: disp, __rangeSelectingEnd: false });
-        }
-        return;
-      }
-      const disp = `${MONTH_ABBR[(sel.month - 1) % 12]} ${String(sel.day).padStart(2, '0')}, ${sel.year}`;
-      updateProps({ year: sel.year, month: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, displayValue: disp, inputText: disp, open: false, state: 'closed' });
-    },
-    onHoverDate: (sel: { year: number; month: number; day: number }) => {
-      if (((currentProps.mode || 'single') === 'range' && (currentProps.__rangeSelectingEnd || currentProps.endValue === 0)) || (sel.day === 0 && currentProps.hoverValue)) {
-        updateProps({ hoverYear: sel.year, hoverMonth: sel.month, hoverValue: sel.day });
-      }
-    },
     onSelect: (val: any, second?: boolean) => {
-      if (val && typeof val === 'object' && typeof val.day === 'number') {
-        if ((currentProps.mode || 'single') === 'range') {
-          if (!currentProps.__rangeSelectingEnd) {
-            const disp = `${MONTH_ABBR[(val.month - 1) % 12]} ${String(val.day).padStart(2, '0')}, ${val.year} – ...`;
-            updateProps({ year: val.year, month: val.month, startYear: val.year, startMonth: val.month, selectedYear: val.year, selectedMonth: val.month, value: val.day, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: disp, __rangeSelectingEnd: true });
-          } else {
-            const sY = currentProps.startYear || currentProps.selectedYear || currentProps.year || val.year;
-            const sM = currentProps.startMonth || currentProps.selectedMonth || currentProps.month || val.month;
-            const sD = currentProps.value || val.day;
-            const startKey = sY * 10000 + sM * 100 + sD;
-            const endKey = val.year * 10000 + val.month * 100 + val.day;
-            const [fY, fM, fD, tY, tM, tD] = endKey < startKey ? [val.year, val.month, val.day, sY, sM, sD] : [sY, sM, sD, val.year, val.month, val.day];
-            const disp = `${MONTH_ABBR[(fM - 1) % 12]} ${String(fD).padStart(2, '0')}, ${fY} – ${MONTH_ABBR[(tM - 1) % 12]} ${String(tD).padStart(2, '0')}, ${tY}`;
-            updateProps({ year: fY, month: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: disp, __rangeSelectingEnd: false });
-          }
-          return;
-        }
-        const disp = `${MONTH_ABBR[(val.month - 1) % 12]} ${String(val.day).padStart(2, '0')}, ${val.year}`;
-        updateProps({ year: val.year, month: val.month, selectedYear: val.year, selectedMonth: val.month, value: val.day, displayValue: disp, inputText: disp, open: false, state: 'closed' });
-      } else if (typeof val === 'number') {
-        const m = currentProps.month || 6;
-        const y = currentProps.year || 2025;
-        updateProps({ value: val, selectedYear: y, selectedMonth: m, displayValue: `${MONTH_ABBR[(m - 1) % 12]} ${val}, ${y}`, open: false, state: 'closed' });
-      } else if (typeof second === 'boolean') {
+      if (typeof second === 'boolean') {
         updateProps({ checked: second });
       } else if (typeof val === 'string') {
         updateProps({ value: val, open: false, previewState: val ? 'filled' : 'default' });

@@ -68,10 +68,10 @@ export const zoomField: ControllerSpec = {
   }),
 };
 
-export const radioButtonController = composeControllers(valueField, radioField);
-export const inputDropdownController = composeControllers(valueField, openField, searchSelectField);
-export const tableCheckboxHeaderCellController = composeControllers(checkedField, tableRowCheckField);
-export const tableCheckboxBodyCellController = composeControllers(checkedField, tableRowCheckField);
+export const radioButtonController = /* @__PURE__ */ composeControllers(valueField, radioField);
+export const inputDropdownController = /* @__PURE__ */ composeControllers(valueField, openField, searchSelectField);
+export const tableCheckboxHeaderCellController = /* @__PURE__ */ composeControllers(checkedField, tableRowCheckField);
+export const tableCheckboxBodyCellController = /* @__PURE__ */ composeControllers(checkedField, tableRowCheckField);
 export const paginationController = pageField;
 export const tableHeaderCellController = sortField;
 export const chartLineController = zoomField;

@@ -172,6 +172,7 @@
     <!-- Preview Studio Canvas with subtle dot grid -->
     <div
       ref="canvasRef"
+      data-preview-canvas
       class="p-8 flex-1 flex items-center justify-center min-h-[160px] bg-background-default transition-[padding] duration-150"
       style="background-image: radial-gradient(rgba(156, 163, 175, 0.16) 1px, transparent 1px); background-size: 16px 16px;"
       @mousedown="onCanvasBackdropClick"

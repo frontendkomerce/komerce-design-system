@@ -9,7 +9,7 @@
     "build": "pnpm -r --if-present build && node scripts/compile-library.mjs",
     "compile:library": "node scripts/compile-library.mjs",
     "komerce": "node apps/api/dist/cli.js",
-    "test": "pnpm -r --if-present test && node --test scripts/compile-library.test.mjs",
+    "test": "pnpm -r --if-present test && node --test scripts/compile-library.test.mjs && node scripts/size-budget.mjs",
     "typecheck": "pnpm -r --if-present typecheck"
   },
   "dependencies": {

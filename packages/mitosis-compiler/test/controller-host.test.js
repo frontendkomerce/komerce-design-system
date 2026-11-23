@@ -73,6 +73,20 @@ describe('controller host (vue2)', () => {
     assert.match(host.code, /"open","text","onOpenChange"/);
   });
 
+  it('forwards normal slots so views that check $slots.default still render children', async () => {
+    const host = (await compileVue2()).find((a) => a.fileName === 'Tooltip.vue');
+    const Host = await loadHost(host.code, 'TooltipView.vue');
+    const vm = new (Vue.extend(Host))({ propsData: {} });
+    const text = { text: 'I agree' };
+    const named = { text: 'icon', data: { slot: 'leftIcon' } };
+    vm.$slots = { default: [text], leftIcon: [named] };
+    let call = null;
+    vm.$options.render.call(vm, (...args) => { call = args; return null; });
+    assert.ok(Array.isArray(call[2]), 'host must pass slot vnodes as children');
+    assert.deepEqual(call[2], [text, named]);
+    vm.$destroy();
+  });
+
   it('keeps open state internally when the consumer passes no open prop', async () => {
     const host = (await compileVue2()).find((a) => a.fileName === 'Tooltip.vue');
     const Host = await loadHost(host.code, 'TooltipView.vue');

@@ -102,7 +102,7 @@ function typeDate(ctx: ControllerContext, text: string): void {
 }
 
 export const dateField: ControllerSpec = {
-  keys: ['value', 'month', 'year', 'endValue', 'endMonth', 'endYear', ...DATE_VIEW_KEYS],
+  keys: ['value', 'month', 'year', 'endValue', 'endMonth', 'endYear', 'viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear'],
   resolve: resetOnModeChange,
   handlers: (ctx) => ({
     onSelect: (val: number | DateSel) => {
@@ -126,4 +126,4 @@ export const dateField: ControllerSpec = {
   }),
 };
 
-export const datePickerController = composeControllers(openField, dateField);
+export const datePickerController = /* @__PURE__ */ composeControllers(openField, dateField);

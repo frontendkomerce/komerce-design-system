@@ -30,7 +30,7 @@ export const multiFileField: ControllerSpec = {
   }),
 };
 
-export const inputFileInputController = composeControllers(valueField, singleFileField);
-export const inputFileDropZoneController = composeControllers(valueField, singleFileField);
-export const inputImageUploaderController = composeControllers(valueField, singleFileField);
-export const inputMultipleFileUploadController = composeControllers(valueField, multiFileField);
+export const inputFileInputController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
+export const inputFileDropZoneController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
+export const inputImageUploaderController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
+export const inputMultipleFileUploadController = /* @__PURE__ */ composeControllers(valueField, multiFileField);

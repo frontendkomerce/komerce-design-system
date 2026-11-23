@@ -41,7 +41,8 @@ ${propNames.includes('id') ? '      if (!raw.id) raw.id = this.kdAutoId;\n' : ''
     },
   },
   render(h) {
-    return h(View, { props: this.kdResolved, attrs: this.$attrs, on: this.$listeners, scopedSlots: this.$scopedSlots });
+    const children = Object.keys(this.$slots).reduce((all, name) => all.concat(this.$slots[name] || []), []);
+    return h(View, { props: this.kdResolved, attrs: this.$attrs, on: this.$listeners, scopedSlots: this.$scopedSlots }, children);
   },
 };
 </script>

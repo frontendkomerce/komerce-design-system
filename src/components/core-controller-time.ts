@@ -59,4 +59,4 @@ export const timeField: ControllerSpec = {
   }),
 };
 
-export const timePickerController = composeControllers(openField, timeField);
+export const timePickerController = /* @__PURE__ */ composeControllers(openField, timeField);

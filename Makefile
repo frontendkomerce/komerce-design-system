@@ -1,4 +1,4 @@
-.PHONY: install test test-ts typecheck build check clean run dev listen sync regen compile review example-react preview-pr preview-build dev-sync
+.PHONY: install test test-ts typecheck build check clean run dev listen sync regen compile review example-react preview-pr preview-build dev-sync audit
 
 HAS_PNPM := $(shell command -v pnpm 2>/dev/null)
 NIX_BIN := $(shell command -v nix 2>/dev/null || echo /nix/var/nix/profiles/default/bin/nix)
@@ -52,6 +52,11 @@ test-ts: test
 
 check: build typecheck test
 	@echo "All checks passed successfully."
+
+# Accessibility gate (headless Chrome + axe-core over the built docs, 5 frameworks). ARGS="--enforce" or "--components A,B".
+audit:
+	$(NIX_EXEC) pnpm --dir apps/docs build
+	$(NIX_EXEC) node apps/docs/scripts/a11y-audit.mjs $(ARGS)
 
 clean:
 	rm -rf dist

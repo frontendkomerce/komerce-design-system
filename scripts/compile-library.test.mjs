@@ -111,6 +111,14 @@ test('library components keep safe defaults, native input attributes and reduced
   assert.match(html, /autoComplete="username"|autocomplete="username"/);
   assert.doesNotMatch(html, /name="input-text"/, 'no fixture name default');
 
+  const DatePicker = await load('DatePicker');
+  const datePickerHtml = renderToStaticMarkup(React.createElement(DatePicker, { name: 'd', value: '2026-03-09' }));
+  assert.match(
+    datePickerHtml,
+    /<input\b[^>]*type="hidden"[^>]*name="d"[^>]*value="2026-03-09"/,
+    'DatePicker must submit its canonical ISO value through a hidden input'
+  );
+
   for (const file of await fs.readdir(path.join(rootDir, 'src/components'))) {
     if (!file.endsWith('.lite.tsx')) continue;
     const source = await fs.readFile(path.join(rootDir, 'src/components', file), 'utf-8');

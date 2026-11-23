@@ -266,6 +266,34 @@ export function getDatePickerState(props: DatePickerStateInput) {
   const hasSingleSelection = numericVal > 0 || Boolean(parsedValDate) || Boolean(parsedFromInput);
   const selectedKey = !isRangeMode && hasSingleSelection ? toDateKey(effSelY, effSelM, effDay) : 0;
 
+  const pad2 = (value: number) => String(value).padStart(2, '0');
+  const rawMonthMatch = rawValStr.match(/^(\d{4})-(\d{1,2})$/);
+  const rawYearMatch = rawValStr.match(/^(\d{4})$/);
+  const pickedYear =
+    rawMonthMatch ? parseInt(rawMonthMatch[1]!, 10)
+      : rawYearMatch ? parseInt(rawYearMatch[1]!, 10)
+        : props.selectedYear && props.selectedYear > 1900 ? props.selectedYear
+          : props.year && props.year > 1900 ? props.year
+            : today.year;
+  const pickedMonth =
+    rawMonthMatch ? Math.min(12, Math.max(1, parseInt(rawMonthMatch[2]!, 10)))
+      : props.selectedMonth && props.selectedMonth >= 1 && props.selectedMonth <= 12 ? props.selectedMonth
+        : props.month && props.month >= 1 && props.month <= 12 ? props.month
+          : today.month;
+  const hasMonthSelection = Boolean(rawMonthMatch || (props.selectedMonth && props.selectedMonth >= 1 && props.selectedMonth <= 12));
+  const hasYearSelection = Boolean(rawYearMatch || (props.selectedYear && props.selectedYear > 1900));
+  const hasRangeStartSelection = isRangeMode && (Boolean(parsedRangeStart) || numericVal > 0);
+  const hasRangeEndSelection = isRangeMode && (Boolean(parsedRangeEnd) || (numericVal > 0 && Boolean(props.endValue && props.endValue > 0)));
+  const formValue = isRangeMode
+    ? hasRangeStartSelection && hasRangeEndSelection
+      ? `${startY}-${pad2(startM)}-${pad2(activeDay)}/${endY}-${pad2(endM)}-${pad2(endD)}`
+      : ''
+    : mode === 'month'
+      ? hasMonthSelection ? `${pickedYear}-${pad2(pickedMonth)}` : ''
+      : mode === 'year'
+        ? hasYearSelection ? String(pickedYear) : ''
+        : hasSingleSelection ? `${effSelY}-${pad2(effSelM)}-${pad2(effDay)}` : '';
+
   const firstPanel = buildCalendarPanel(cal.year, cal.month, {
     selectedKey,
     rangeStartKey,
@@ -452,6 +480,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
     monthEntries: getMonthGridEntries(selM),
     yearEntries: rawYearEntries,
     hasValue,
+    formValue,
     displayText,
     inputText,
     resolvedLabel,
@@ -528,6 +557,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
 
   const formattedValue = hasValue ? formatTimeDisplay(parsed!.hour, parsed!.minute, parsed!.second, format, use12Hours) : '';
   const iso = hasValue ? `${String(parsed!.hour).padStart(2, '0')}:${String(parsed!.minute).padStart(2, '0')}:${String(parsed!.second).padStart(2, '0')}` : '';
+  const formValue = hasValue ? (format === 'HH:mm:ss' ? iso : iso.slice(0, 5)) : '';
 
   const formatArg = createTimePickerFormatArg({
     hour: selH,
@@ -604,6 +634,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
     inputText: props.inputText !== undefined ? props.inputText : (hasValue ? formattedValue : ''),
     displayText: formattedValue || props.placeholder || (use12Hours ? '12:00 AM' : '00:00'),
     iso,
+    formValue,
     format,
     use12Hours,
     hour: selH,

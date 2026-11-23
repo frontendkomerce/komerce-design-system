@@ -51,4 +51,80 @@ describe('secondary framework preview builds (@komerce-design/docs)', () => {
     assert.match(registry, /export type PreviewFramework = 'vue3' \| 'react' \| 'svelte' \| 'vue2' \| 'angular';/);
     assert.match(registry, /"Badge": \{\s*"angular": "children"\s*\}/);
   });
+
+  it('R32 regression: trusted click with mid-propagation microtask re-render toggles Vue 3 Checkbox and SwitchButton once without reverting or polluting value', async () => {
+    const fs = await import('node:fs/promises');
+    const path = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const ts = (await import('typescript')).default;
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    const compiler = await import('@komerce-design/mitosis-compiler');
+
+    const previewDefaultsPath = path.resolve(__dirname, '../.vitepress/theme/components/PreviewDefaults.ts');
+    const rawTs = await fs.readFile(previewDefaultsPath, 'utf-8');
+    const strippedTs = rawTs
+      .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
+      .replace(/const today = getToday\(\);/, 'const today = { year: 2026, month: 11, day: 23 };');
+    const jsCode = ts.transpileModule(strippedTs, {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    const modUrl = `data:text/javascript;base64,${Buffer.from(jsCode).toString('base64')}`;
+    const { DEFAULT_PROPS_BY_COMPONENT, buildInteractivePreviewProps } = await import(modUrl);
+
+    // 1. SwitchButton trusted click: <button> @click runs first, microtask re-renders props, then click bubbles to <label>
+    {
+      let interactiveProps = { ...DEFAULT_PROPS_BY_COMPONENT.SwitchButton };
+      let ctrlState = {};
+      const setCtrlState = (updater) => { ctrlState = updater(ctrlState); };
+      const updateProps = (patch) => { interactiveProps = { ...interactiveProps, ...patch }; };
+
+      const renderSwitch = () => {
+        const previewProps = buildInteractivePreviewProps(interactiveProps, updateProps);
+        const bound = compiler.bindControllerProps(previewProps, ctrlState, setCtrlState, compiler.switchButtonController);
+        return { previewProps, bound };
+      };
+
+      // Initial render (checked: true)
+      const r1 = renderSwitch();
+      assert.equal(r1.bound.checked, true);
+
+      // Step 1: <button role="switch"> @click fires onCheckedChange(!checked)
+      r1.bound.onCheckedChange(!r1.bound.checked);
+      // Step 2: Trusted event microtask checkpoint runs Vue 3 re-render before click bubbles to <label>
+      const r2 = renderSwitch();
+      assert.equal(r2.bound.checked, false, 'SwitchButton should be false after button @click');
+      // Step 3: click finishes bubbling to root <label> (if onClick fell through or runs)
+      r2.previewProps.onClick?.();
+      const r3 = renderSwitch();
+      assert.equal(r3.bound.checked, false, 'SwitchButton must stay false and not revert to true on label click');
+      assert.equal(interactiveProps.value, undefined, 'SwitchButton string value prop must not be overwritten with a boolean');
+    }
+
+    // 2. Checkbox trusted click: click bubbles to <label> first, microtask re-renders props, then <input> fires @change
+    {
+      let interactiveProps = { ...DEFAULT_PROPS_BY_COMPONENT.Checkbox };
+      let ctrlState = {};
+      const setCtrlState = (updater) => { ctrlState = updater(ctrlState); };
+      const updateProps = (patch) => { interactiveProps = { ...interactiveProps, ...patch }; };
+
+      const renderCheckbox = () => {
+        const previewProps = buildInteractivePreviewProps(interactiveProps, updateProps);
+        const bound = compiler.bindControllerProps(previewProps, ctrlState, setCtrlState, compiler.checkboxController);
+        return { previewProps, bound };
+      };
+
+      const r1 = renderCheckbox();
+      assert.equal(r1.bound.checked, true);
+
+      // Step 1: click bubbles to <label> before post-click activation change event
+      r1.previewProps.onClick?.();
+      // Step 2: Trusted event microtask checkpoint runs Vue 3 re-render before <input> change event
+      const r2 = renderCheckbox();
+      // Step 3: <input type="checkbox"> fires @change -> onCheckedChange(!checked)
+      r2.bound.onCheckedChange(!r2.bound.checked);
+      const r3 = renderCheckbox();
+      assert.equal(r3.bound.checked, false, 'Checkbox must toggle once (true -> false) and not revert to true');
+      assert.equal(interactiveProps.value, undefined, 'Checkbox string value prop must not be overwritten with a boolean');
+    }
+  });
 });

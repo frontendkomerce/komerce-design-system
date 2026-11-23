@@ -343,7 +343,10 @@ export function buildInteractivePreviewProps(
     onCheckedChange: (checked: boolean) => updateProps({ checked }),
     'onUpdate:checked': (val: boolean) => updateProps({ checked: val }),
     onPressedChange: (val: boolean) => updateProps({ pressed: val }),
-    onValueChange: (val: any) => updateProps({ value: val, ...(val === '' ? { fileName: '', fileMetadata: '', imageSrc: '', state: 'default' } : {}) }),
+    onValueChange: (val: any) =>
+      typeof val === 'boolean'
+        ? updateProps({ checked: val })
+        : updateProps({ value: val, ...(val === '' ? { fileName: '', fileMetadata: '', imageSrc: '', state: 'default' } : {}) }),
     onOpenChange: (open: boolean) => updateProps({ open }),
     onSearchChange: (q: string) => updateProps({ searchQuery: q, searchValue: q }),
     onPageChange: (page: number) => updateProps({ currentPage: page }),
@@ -431,8 +434,7 @@ export function buildInteractivePreviewProps(
     },
     onChange: (e: any) => {
       if (typeof e === 'boolean') updateProps({ checked: e });
-      else if (typeof e === 'string') updateProps({ value: e });
-      else if (e && typeof e.target?.checked === 'boolean') updateProps({ checked: e.target.checked });
+      else if (typeof e === 'string') updateProps({ value: e, ...('checked' in currentProps ? { checked: true } : {}) });
     },
     onClose: () => updateProps({ open: false }),
     onCancel: () => updateProps({ open: false }),
@@ -444,9 +446,7 @@ export function buildInteractivePreviewProps(
       updateProps({ sortDirection: next });
     },
     onClick: () => {
-      if ('checked' in currentProps) updateProps({ checked: !currentProps.checked });
-      else if ('pressed' in currentProps) updateProps({ pressed: !currentProps.pressed });
-      else if ('active' in currentProps) updateProps({ active: !currentProps.active });
+      if ('active' in currentProps) updateProps({ active: !currentProps.active });
       else if ('selected' in currentProps) updateProps({ selected: !currentProps.selected });
       else if ('status' in currentProps) {
         const order = ['completed', 'active', 'upcoming'];

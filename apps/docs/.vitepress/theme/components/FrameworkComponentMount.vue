@@ -62,12 +62,24 @@ function createVue3Icon(pathData: string) {
   );
 }
 
+function declaredVue3Props(comp: any): Set<string> | null {
+  const raw = comp?.props;
+  if (Array.isArray(raw)) return new Set(raw);
+  if (raw && typeof raw === 'object') return new Set(Object.keys(raw));
+  return null;
+}
+
 /** A string `children` fixture is text content: slot/projection per framework, never an attribute. */
 const content = computed(() => (typeof compProps.props?.children === 'string' ? compProps.props.children : undefined));
 const rest = computed(() => {
   const { children: _children, ...others } = compProps.props ?? {};
   if (!host.value) {
+    const declared = declaredVue3Props(compProps.component);
     for (const [k, v] of Object.entries(others)) {
+      if (declared && k.startsWith('on') && !declared.has(k)) {
+        delete others[k];
+        continue;
+      }
       if ((k === 'icon' || k.endsWith('Icon')) && typeof v === 'string') {
         others[k] = v && ICON_PATHS[v] ? createVue3Icon(ICON_PATHS[v]!) : undefined;
       }

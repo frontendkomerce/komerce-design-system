@@ -1,4 +1,5 @@
 export * from './core-a11y.js';
+export * from './core-url.js';
 export * from './core-floating.js';
 export * from './core-collection.js';
 export * from './core-overlay.js';
@@ -9,6 +10,7 @@ export * from './core-table.js';
 export * from './core-chart.js';
 export * from './core-virtual.js';
 export * from './core-chart-series.js';
+export * from './core-chart-table.js';
 export * from './core-icons.js';
 export * from './core-views.js';
 export * from './core-views-nav.js';

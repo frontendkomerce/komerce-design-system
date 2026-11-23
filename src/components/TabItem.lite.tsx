@@ -2,6 +2,8 @@ import { useDefaultProps, Show } from '@builder.io/mitosis';
 import { cn, ICON_PATHS } from './utils';
 
 export interface TabItemProps {
+  id?: string;
+  controls?: string;
   active?: boolean;
   disabled?: boolean;
   state?: 'default' | 'active';
@@ -16,7 +18,6 @@ export interface TabItemProps {
 
 export default function TabItem(props: TabItemProps) {
   useDefaultProps({
-    active: false,
     disabled: false,
     state: 'default',
     showIcon: false,
@@ -29,10 +30,12 @@ export default function TabItem(props: TabItemProps) {
     <button
       type="button"
       role="tab"
+      id={props.id}
+      aria-controls={props.controls}
       disabled={props.disabled}
       aria-disabled={props.disabled}
       aria-selected={props.active || props.state === 'active'}
-      tabIndex={props.active || props.state === 'active' ? 0 : -1}
+      tabIndex={props.active || props.state === 'active' || props.active === undefined ? 0 : -1}
       class={cn(
         'inline-flex h-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-sm font-medium select-none transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
         props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.98]',

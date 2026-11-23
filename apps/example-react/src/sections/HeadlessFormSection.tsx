@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Badge, Button, Checkbox, DatePicker, InputDropdown, InputDropdownItem,
   InputOTP, InputText, InputTextArea, RadioButton, Slider, SwitchButton,
-  TabItem, Tabs, TimePicker, getDropdownOptions, useFormField,
+  TabItem, TabPanel, Tabs, TimePicker, getDropdownOptions, useFormField,
 } from '@komerce-design/react';
 import { CodeShowcaseCard } from '../components/CodeShowcaseCard';
 import { useRenderCount } from '../components/RerenderMonitor';
@@ -236,8 +236,8 @@ export function HeadlessFormSection(props: {
       <section className="rounded-2xl border border-border-default bg-background-default p-6 lg:p-7 shadow-xs flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-5">
           <Tabs ariaLabel="Sub-halaman Formulir Pengiriman">
-            <TabItem active={activeTab === 'details'} state={activeTab === 'details' ? 'active' : 'default'} showNum num="9" onClick={() => setActiveTab('details')}>Detail Pengiriman Merchant</TabItem>
-            <TabItem active={activeTab === 'uploads'} state={activeTab === 'uploads' ? 'active' : 'default'} showNum num="4" onClick={() => setActiveTab('uploads')}>Dokumen &amp; Media Upload</TabItem>
+            <TabItem id="shipment-tab-details" controls="shipment-panel" active={activeTab === 'details'} state={activeTab === 'details' ? 'active' : 'default'} showNum num="9" onClick={() => setActiveTab('details')}>Detail Pengiriman Merchant</TabItem>
+            <TabItem id="shipment-tab-uploads" controls="shipment-panel" active={activeTab === 'uploads'} state={activeTab === 'uploads' ? 'active' : 'default'} showNum num="4" onClick={() => setActiveTab('uploads')}>Dokumen &amp; Media Upload</TabItem>
           </Tabs>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="small" variant="outline" onClick={() => { setActiveTab('details'); form.setValue('username', 'admin', { shouldValidate: true }); }}>Simulasi Username Bentrok (&quot;admin&quot;)</Button>
@@ -247,6 +247,7 @@ export function HeadlessFormSection(props: {
           </div>
         </div>
         {showTelemetry && <FormTelemetryDrawer form={form} logs={logs} />}
+        <TabPanel id="shipment-panel" labelledBy={`shipment-tab-${activeTab}`} active>
         <form onSubmit={(e) => { e.preventDefault(); void form.handleSubmit((v) => props.onNotify('success', 'Pengiriman Siap Diproses', `Manifest ${v.username} (${v.courier}) lolos seluruh validasi.`), (errs) => props.onNotify('error', 'Validasi Belum Lengkap', `Terdapat ${Object.keys(errs).length} field yang memerlukan perbaikan.`)); }} className="flex flex-col gap-6">
           {activeTab === 'details' ? <ShipmentDetailsGrid form={form} /> : <InvoiceUploadField form={form} />}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-default pt-5">
@@ -257,6 +258,7 @@ export function HeadlessFormSection(props: {
             </div>
           </div>
         </form>
+        </TabPanel>
       </section>
       <CodeShowcaseCard title={activeTab === 'details' ? 'Headless Form Controller & Field-Isolated Bindings' : 'Document & Media Upload Suite + getFileState'} description="Salin pola lengkap integrasi createFormController, SubscribedField, bindCheckboxField, bindRadioField, dan setFieldError." helpers={['createFormController', 'subscribeField', 'bindField', 'bindCheckboxField', 'bindRadioField', 'setFieldError', 'getDropdownOptions', 'getFileState']} code={buildFormCodeSnippet(activeTab)} defaultExpanded={false} />
     </div>

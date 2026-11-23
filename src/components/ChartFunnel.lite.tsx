@@ -2,6 +2,7 @@ import { useDefaultProps, For, Show } from '@builder.io/mitosis';
 import { cn, getChartFunnelState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
 import type { ChartDataPoint } from './Chart.lite';
+import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartFunnelProps {
   data?: ChartDataPoint[];
@@ -28,10 +29,11 @@ export default function ChartFunnel(props: ChartFunnelProps) {
 
   return (
     <div
-      role="img"
+      role="figure"
       aria-label={props.ariaLabel}
       class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}
     >
+      <ChartDataTable caption={props.ariaLabel} data={props.data} />
       <For each={getChartFunnelState(props.data, props.formatTooltip, props.formatValue).steps}>
         {(step) => (
           <div key={step.key} class="flex w-full flex-row items-center justify-start gap-3">

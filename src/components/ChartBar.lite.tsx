@@ -1,6 +1,7 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
 import { cn, formatChartValue, getChartBarState, sliceChartWindow, type ChartTooltipContext, type ChartZoomRange } from './utils';
 import Tooltip from './Tooltip.lite';
+import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartDataPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
 
@@ -31,6 +32,7 @@ export default function ChartBar(props: ChartBarProps) {
             </For>
           </div>
         </Show>
+        <ChartDataTable caption={props.ariaLabel} data={props.data} seriesNames={props.seriesNames} />
         <div role="img" aria-label={props.ariaLabel} class="relative flex h-40 flex-1 flex-col items-start justify-between">
           <Show when={props.showGridLines}>
             <div class="pointer-events-none absolute inset-0 flex flex-col justify-between">

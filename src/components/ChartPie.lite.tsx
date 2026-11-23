@@ -1,6 +1,7 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
 import { cn, cva, getChartPieState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
+import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartPoint { label: string; value: number; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
 
@@ -22,6 +23,7 @@ export default function ChartPie(props: ChartPieProps) {
   return (
     <div class={cn('relative flex w-full items-center justify-center', props.className)}>
       <div class="relative flex items-center justify-center">
+        <ChartDataTable caption={props.ariaLabel} data={props.data} />
         <svg class={cn('shrink-0 -rotate-90', props.chartClassName)} viewBox="0 0 100 100" role="img" aria-label={props.ariaLabel}>
           <For each={getChartPieState(props.data, props.innerRadius, props.formatTooltip, props.formatValue).slices}>
             {(slice) => (

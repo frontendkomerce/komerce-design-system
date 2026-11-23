@@ -1,6 +1,7 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
 import { cn, getChartHorizontalBarState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
+import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartDataPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
 
@@ -22,7 +23,8 @@ export default function ChartHorizontalBar(props: ChartHorizontalBarProps) {
   });
 
   return (
-    <div role="img" aria-label={props.ariaLabel} class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
+    <div role="figure" aria-label={props.ariaLabel} class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
+      <ChartDataTable caption={props.ariaLabel} data={props.data} seriesNames={props.seriesNames} />
       <Show when={props.stacked}>
         <div class="flex w-full flex-row items-center gap-0.5">
           <For each={getChartHorizontalBarState(props.data, props.barColorClass, props.maxValue, props.valueSuffix, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels).rows}>

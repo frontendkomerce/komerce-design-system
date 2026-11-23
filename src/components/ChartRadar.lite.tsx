@@ -1,6 +1,7 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
 import { cn, getChartRadarState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
+import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartDataPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
 
@@ -23,6 +24,7 @@ export default function ChartRadar(props: ChartRadarProps) {
   return (
     <div class={cn('flex w-full flex-col items-center justify-start', props.className)}>
       <div class="relative flex h-44 w-44 items-center justify-center">
+        <ChartDataTable caption={props.ariaLabel} data={props.data} seriesNames={props.seriesNames} />
         <svg class="h-44 w-44 shrink-0 overflow-visible" viewBox="0 0 200 200" role="img" aria-label={props.ariaLabel}>
           <For each={getChartRadarState(props.data, props.rings, props.maxValue, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.sharedTooltip).ringPolygons}>
             {(ring) => <polygon key={ring.key} points={ring.points} fill="none" class="stroke-border-default" stroke-width="1" />}

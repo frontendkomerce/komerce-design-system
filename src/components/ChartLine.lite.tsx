@@ -1,6 +1,7 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
 import { cn, formatChartValue, resolveChartYScale, getChartLineState, getChartLineAxisPoints, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, bindControllerProps, type ChartTooltipContext, type ChartZoomRange } from './utils';
 import Tooltip from './Tooltip.lite';
+import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
 
@@ -28,6 +29,7 @@ export default function ChartLine(props: ChartLineProps) {
         <div class={cn('flex w-auto min-w-12 shrink-0 flex-col items-end justify-between pr-2', props.chartClassName)}><For each={resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).yTicks}>{(tick: number) => <span key={tick} class="-translate-y-1/2 whitespace-nowrap text-right text-xs font-normal text-foreground-muted">{formatChartValue(tick, props.formatYTick || props.formatValue)}</span>}</For></div>
       </Show>
       <div class="flex min-w-0 flex-1 flex-col gap-3 pr-5">
+        <ChartDataTable caption={props.ariaLabel} data={props.data} seriesNames={props.seriesNames} />
         <div class={cn('relative w-full', props.zoomable && 'cursor-crosshair select-none', props.chartClassName)} role="img" aria-label={props.ariaLabel} onMouseDown={(event) => handleChartBrushStart(event, props.zoomable)} onMouseMove={(event) => handleChartBrushMove(event, props.zoomable)} onMouseUp={(event) => handleChartBrushEnd(event, props.zoomable, (props.data || []).length, props.zoomRange, props.onZoomRangeChange)} onMouseLeave={(event) => handleChartBrushCancel(event)}>
           <Show when={props.showGridLines}><div class="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden="true"><div class="border-t border-border-subtle" /><div class="border-t border-border-subtle" /><div class="border-t border-border-subtle" /><div class="border-t border-border-subtle" /><div class="border-t border-border-default" /></div></Show>
           <div data-chart-brush="true" class="pointer-events-none absolute inset-y-0 z-20 border-x border-primary-default bg-primary-subtle opacity-0 transition-opacity duration-75" style={{ left: '0%', width: '0%' }} />

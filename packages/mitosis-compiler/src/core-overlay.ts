@@ -34,7 +34,8 @@ export function handleGroupKeyDown(event: { key?: string; preventDefault?: () =>
   if (!event || !event.key) return;
   const container = event.currentTarget as { querySelectorAll?: (s: string) => unknown[] } | undefined;
   if (!container || typeof container.querySelectorAll !== 'function') return;
-  const items = Array.from(container.querySelectorAll('[role="tab"]:not([disabled]), button:not([disabled])'));
+  const tabs = Array.from(container.querySelectorAll('[role="tab"]:not([disabled]):not([aria-disabled="true"])'));
+  const items = tabs.length > 0 ? tabs : Array.from(container.querySelectorAll('button:not([disabled]):not([aria-disabled="true"])'));
   if (items.length === 0) return;
   const nextIdx = getNextRovingIndex(event.key, Math.max(0, items.indexOf(event.target)), items.length);
   if (nextIdx < 0) return;

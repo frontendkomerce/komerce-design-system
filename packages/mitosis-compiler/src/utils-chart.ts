@@ -1,4 +1,5 @@
 import * as a11y from './core-a11y.js';
+import * as url from './core-url.js';
 import * as floating from './core-floating.js';
 import * as collection from './core-collection.js';
 import * as overlay from './core-overlay.js';
@@ -9,6 +10,7 @@ import * as table from './core-table.js';
 import * as chart from './core-chart.js';
 import * as virtual from './core-virtual.js';
 import * as chartSeries from './core-chart-series.js';
+import * as chartTable from './core-chart-table.js';
 import * as icons from './core-icons.js';
 import * as views from './core-views.js';
 import * as viewsNav from './core-views-nav.js';
@@ -24,6 +26,7 @@ export * from './core-chart-series.js';
 
 const merged = {
   ...a11y,
+  ...url,
   ...floating,
   ...collection,
   ...overlay,
@@ -34,6 +37,7 @@ const merged = {
   ...chart,
   ...virtual,
   ...chartSeries,
+  ...chartTable,
   ...icons,
   ...views,
   ...viewsNav,

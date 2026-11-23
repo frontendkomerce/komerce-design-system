@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 
 const CORE_MODULE_FILES = [
   'core-a11y.ts',
+  'core-url.ts',
   'core-floating.ts',
   'core-collection.ts',
   'core-overlay.ts',
@@ -17,6 +18,7 @@ const CORE_MODULE_FILES = [
   'core-chart.ts',
   'core-virtual.ts',
   'core-chart-series.ts',
+  'core-chart-table.ts',
   'core-icons.ts',
   'core-views.ts',
   'core-views-nav.ts',

@@ -1,6 +1,7 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
 import { cn, getChartWaterfallState, sliceChartWindow, type ChartTooltipContext, type ChartZoomRange } from './utils';
 import Tooltip from './Tooltip.lite';
+import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartWaterfallPoint { label: string; value: number; isTotal?: boolean; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
 
@@ -26,6 +27,7 @@ export default function ChartWaterfall(props: ChartWaterfallProps) {
             <For each={props.yTicks}>{(tick: number) => <span key={tick} class="text-right text-xs font-normal text-foreground-muted">{tick}</span>}</For>
           </div>
         </Show>
+        <ChartDataTable caption={props.ariaLabel} data={props.data} />
         <div role="img" aria-label={props.ariaLabel} class="relative flex h-40 flex-1 flex-row items-end justify-between gap-2 px-2">
           <Show when={props.showGridLines}>
             <div class="pointer-events-none absolute inset-0 flex flex-col justify-between">

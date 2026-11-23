@@ -1,6 +1,7 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
 import { cn, formatChartValue, getChartScatterState, type ChartTooltipContext } from './utils';
 import Tooltip from './Tooltip.lite';
+import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartScatterPoint { label?: string; x: number; y: number; series?: number; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
 
@@ -28,6 +29,7 @@ export default function ChartScatter(props: ChartScatterProps) {
             <For each={props.yTicks}>{(tick: number) => <span key={tick} class="whitespace-nowrap text-right text-xs font-normal text-foreground-muted">{formatChartValue(tick, props.formatValue)}</span>}</For>
           </div>
         </Show>
+        <ChartDataTable caption={props.ariaLabel} data={props.data} seriesNames={props.seriesNames} />
         <div role="img" aria-label={props.ariaLabel} class="relative flex h-40 flex-1 flex-col items-start justify-start">
           <Show when={props.showGridLines}>
             <div class="pointer-events-none absolute inset-0 flex flex-col justify-between">

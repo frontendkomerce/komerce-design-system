@@ -5,6 +5,7 @@ export interface MenuItemProps {
   label?: string;
   active?: boolean;
   expanded?: boolean;
+  hasSubmenu?: boolean;
   disabled?: boolean;
   showLabel?: boolean;
   showLeadingIcon?: boolean;
@@ -20,7 +21,7 @@ export interface MenuItemProps {
 
 export default function MenuItem(props: MenuItemProps) {
   useDefaultProps({
-    label: 'Menu Item', active: false, expanded: false, disabled: false, showLabel: true, showLeadingIcon: true,
+    label: 'Menu Item', active: false, expanded: false, hasSubmenu: false, disabled: false, showLabel: true, showLeadingIcon: true,
     showTrailingIcon: true, showBadge: false, badgeLabel: '', className: '',
   });
 
@@ -31,7 +32,7 @@ export default function MenuItem(props: MenuItemProps) {
         disabled={props.disabled}
         aria-disabled={props.disabled}
         aria-current={props.active ? 'page' : undefined}
-        aria-expanded={props.expanded}
+        aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
         class={cn(
           'flex w-full items-center gap-2 rounded-lg px-2 py-3 text-sm select-none transition-colors motion-reduce:transition-none duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
           props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',

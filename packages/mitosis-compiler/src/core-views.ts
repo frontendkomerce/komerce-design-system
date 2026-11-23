@@ -158,6 +158,8 @@ export interface DatePickerStateInput {
   hoverMonth?: number;
   hoverValue?: number;
   focusedDay?: number;
+  /** Range mode: 0 = first panel holds focus, 1 = second panel. */
+  focusedPanel?: number;
   minYear?: number;
   maxYear?: number;
   yearGridTitle?: string;
@@ -207,17 +209,17 @@ export function getDatePickerState(props: DatePickerStateInput) {
   const rangeParts = isRangeMode && rawValStr ? rawValStr.split(/\s*(?:–|—|\s+to\s+)\s*/) : [];
   const baseY = props.year || today.year;
   const baseM = props.month || today.month;
-  const parsedRangeStart = rangeParts[0] ? parseDateInput(rangeParts[0], baseY, baseM) : null;
+  const parsedRangeStart = rangeParts[0] ? parseDateInput(rangeParts[0], baseY, baseM, props.today) : null;
   const parsedValDate =
     !isRangeMode && rawValStr !== ''
-      ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM)
+      ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM, props.today)
       : null;
   const cal = getCalendarDays(
     props.year || parsedValDate?.year || parsedRangeStart?.year || today.year,
     props.month || parsedValDate?.month || parsedRangeStart?.month || today.month
   );
   const nextYM = shiftYearMonth(cal.year, cal.month, 1);
-  const parsedRangeEnd = rangeParts[1] ? parseDateInput(rangeParts[1], nextYM.year, nextYM.month) : null;
+  const parsedRangeEnd = rangeParts[1] ? parseDateInput(rangeParts[1], nextYM.year, nextYM.month, props.today) : null;
 
   const defaultSelectedDay = isRangeMode ? (typeof props.value === 'string' && rawValStr === '' ? 0 : 25) : 1;
   const activeDay =
@@ -242,7 +244,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
         : cal.month;
   const parsedFromInput =
     props.inputText && props.inputText.trim() !== '' && numericVal <= 0 && !parsedValDate
-      ? parseDateInput(props.inputText, cal.year, cal.month)
+      ? parseDateInput(props.inputText, cal.year, cal.month, props.today)
       : null;
   const effSelY = parsedFromInput ? parsedFromInput.year : selY;
   const effSelM = parsedFromInput ? parsedFromInput.month : selM;
@@ -300,7 +302,8 @@ export function getDatePickerState(props: DatePickerStateInput) {
     rangeStartKey,
     rangeEndKey,
     todayKey,
-    focusedDay: props.focusedDay,
+    focusedDay: props.focusedPanel === 1 ? undefined : props.focusedDay,
+    tabbable: !isRangeMode || props.focusedPanel !== 1,
     idPrefix: props.id,
     showPrev: true,
     showNext: !isRangeMode,
@@ -313,6 +316,8 @@ export function getDatePickerState(props: DatePickerStateInput) {
           rangeStartKey,
           rangeEndKey,
           todayKey,
+          focusedDay: props.focusedPanel === 1 ? props.focusedDay : undefined,
+          tabbable: props.focusedPanel === 1,
           idPrefix: props.id,
           showPrev: false,
           showNext: true,
@@ -479,7 +484,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
     monthLabel: cal.monthLabel,
     monthShortLabel: cal.monthShortLabel,
     yearLabel: String(cal.year),
-    focusedDay: firstPanel.focusedDay,
+    focusedDay: (panels[props.focusedPanel === 1 ? 1 : 0] || firstPanel).focusedDay,
     cells: legacyCells,
     panels,
     monthEntries: getMonthGridEntries(selM),

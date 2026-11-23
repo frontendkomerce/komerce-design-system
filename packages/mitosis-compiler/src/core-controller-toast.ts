@@ -28,7 +28,13 @@ export const toastDragField: ControllerSpec = {
   resolve: (ctx) => {
     ctx.state.__toastCtx = ctx;
     const duration = ctx.resolved.duration || 0;
-    if (ctx.state.__toastArmed || duration <= 0 || ctx.resolved.open === false) return;
+    if (ctx.resolved.open === false) {
+      // A closed toast drops its pending timer and re-arms when it opens again.
+      if (ctx.state.__toastArmed) stopBagTimer(bagOf(ctx.state));
+      ctx.state.__toastArmed = false;
+      return;
+    }
+    if (ctx.state.__toastArmed || duration <= 0) return;
     ctx.state.__toastArmed = true;
     armBagTimer(bagOf(ctx.state), duration, ctx.resolved.open ?? true, () => closeToast(ctx.state));
   },

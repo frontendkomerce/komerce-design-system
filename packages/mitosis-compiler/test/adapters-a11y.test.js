@@ -10,6 +10,10 @@ import {
   handleDropdownKeyDown,
   findTypeaheadMatch,
   handleListboxClick,
+  handleGridKeyDown,
+  handleOverlayEscape,
+  handleTooltipFocus,
+  handleTooltipBlur,
   bindControllerProps,
   inputDropdownController,
 } from '../dist/index.js';
@@ -63,8 +67,10 @@ function createMockElement(attrs = {}) {
       return el.children.filter((c) => !c.attrs.disabled && c.attrs['aria-hidden'] !== 'true');
     },
     querySelector(selector) {
+      if (selector === '[data-floating-anchor]') return el.children.find((c) => 'data-floating-anchor' in c.attrs) ?? null;
       if (selector === '[role="listbox"]') return el.children.find((c) => c.attrs.role === 'listbox') ?? null;
       if (selector === '[aria-haspopup="listbox"]') return el.children.find((c) => c.attrs['aria-haspopup'] === 'listbox') ?? null;
+      if (selector === '[aria-haspopup="dialog"]') return el.children.find((c) => c.attrs['aria-haspopup'] === 'dialog') ?? null;
       if (selector === '[role="combobox"]') return el.children.find((c) => c.attrs.role === 'combobox') ?? null;
       return null;
     },
@@ -413,9 +419,9 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     const ngFloating = { active: 0 };
     const ngAttachFloating = () => { ngFloating.active += 1; return () => { ngFloating.active -= 1; }; };
     new Function(
-      'exports', 'Component', 'Input', 'Output', 'Optional', 'EventEmitter', 'cn', 'getTimePickerState', 'ICON_PATHS', 'bindControllerProps', 'registerClickOutside', 'attachFloating',
+      'exports', 'Component', 'Input', 'Output', 'Optional', 'EventEmitter', 'cn', 'getTimePickerState', 'ICON_PATHS', 'bindControllerProps', 'handleOverlayEscape', 'registerClickOutside', 'attachFloating',
       js
-    )(exportsObj, noopDec, noopDec, noopDec, noopDec, MockEmitter, () => '', () => ({}), {}, () => ({}), registerClickOutside, ngAttachFloating);
+    )(exportsObj, noopDec, noopDec, noopDec, noopDec, MockEmitter, () => '', () => ({}), {}, () => ({}), handleOverlayEscape, registerClickOutside, ngAttachFloating);
     const TimePickerCls = exportsObj.default;
 
     const prevDoc = globalThis.document;
@@ -698,5 +704,134 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       normalize: true,
     });
     assert.strictEqual(res.success, true, `Checkbox failed: ${JSON.stringify(res.errors)}`);
+  });
+
+  it('R44: MenuItem only renders aria-expanded when the item has a submenu (hasSubmenu or expanded)', async () => {
+    const menuSrc = readComp('MenuItem');
+    assert.match(menuSrc, /hasSubmenu\?:\s*boolean/);
+    assert.match(menuSrc, /aria-expanded=\{props\.hasSubmenu \|\| props\.expanded \? Boolean\(props\.expanded\) : undefined\}/);
+    const res = await compileMitosis({
+      componentName: 'MenuItem',
+      source: menuSrc,
+      targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+      checks: { lint: true, types: true, targets: true },
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true, `MenuItem failed: ${JSON.stringify(res.errors)}`);
+
+    const React = (await import('react')).default;
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const ts = (await import('typescript')).default;
+    const reactCode = res.artifacts.find((a) => a.target === 'react').code
+      .replace(/import\s+\*\s+as\s+React\s+from\s+["']react["'];/, '')
+      .replace(/import\s*\{[^}]+\}\s*from\s*["']\.\/utils["'];/, '');
+    const js = ts.transpileModule(reactCode, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2020 } }).outputText;
+    const exportsObj = {};
+    new Function('exports', 'React', 'cn', 'ICON_PATHS', js)(exportsObj, React, (...a) => a.filter(Boolean).join(' '), { chevronRight: 'M0 0' });
+    const MenuItemComp = exportsObj.default;
+
+    const leafHtml = renderToStaticMarkup(React.createElement(MenuItemComp, { label: 'Leaf Item' }));
+    assert.doesNotMatch(leafHtml, /aria-expanded/, 'leaf MenuItem must not render aria-expanded');
+
+    const collapsedSubHtml = renderToStaticMarkup(React.createElement(MenuItemComp, { label: 'Parent', hasSubmenu: true, expanded: false }));
+    assert.match(collapsedSubHtml, /aria-expanded="false"/, 'collapsed parent MenuItem with hasSubmenu must render aria-expanded="false"');
+
+    const expandedSubHtml = renderToStaticMarkup(React.createElement(MenuItemComp, { label: 'Parent', expanded: true }));
+    assert.match(expandedSubHtml, /aria-expanded="true"/, 'expanded MenuItem must render aria-expanded="true"');
+  });
+
+  it('R42: Tooltip defaults focusable to false, sets aria-describedby on focused child trigger, removes on blur, and uses focusin/focusout on Vue/Svelte/Angular', async () => {
+    const tooltipSrc = readComp('Tooltip');
+    assert.match(tooltipSrc, /focusable:\s*false/);
+    const res = await compileMitosis({
+      componentName: 'Tooltip',
+      source: tooltipSrc,
+      targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+      checks: { lint: true, types: true, targets: true },
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true, `Tooltip failed: ${JSON.stringify(res.errors)}`);
+
+    const viewOf = (target) => res.artifacts.find((a) => a.target === target && (target === 'react' || /View\./.test(a.fileName))).code;
+    assert.match(viewOf('vue3'), /@focusin=/);
+    assert.match(viewOf('vue3'), /@focusout=/);
+    assert.match(viewOf('vue2'), /@focusin=/);
+    assert.match(viewOf('vue2'), /@focusout=/);
+    assert.match(viewOf('svelte'), /on:focusin=/);
+    assert.match(viewOf('svelte'), /on:focusout=/);
+    assert.match(viewOf('angular'), /\(focusin\)=/);
+    assert.match(viewOf('angular'), /\(focusout\)=/);
+
+    const wrapper = createMockElement();
+    const childBtn = {
+      attrs: {},
+      getAttribute(k) { return this.attrs[k] ?? null; },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      removeAttribute(k) { delete this.attrs[k]; },
+    };
+    handleTooltipFocus({ target: childBtn, currentTarget: wrapper }, 'tip-save');
+    assert.strictEqual(childBtn.getAttribute('aria-describedby'), 'tip-save');
+
+    let dismissReset = null;
+    handleTooltipBlur({ target: childBtn, currentTarget: wrapper }, 'tip-save', false, true, (d) => { dismissReset = d; });
+    assert.strictEqual(childBtn.getAttribute('aria-describedby'), null);
+    assert.strictEqual(dismissReset, false);
+  });
+
+  it('Review #10: InputDropdown, DatePicker, and TimePicker return focus to the trigger after Enter/Space selection or Escape', () => {
+    const prevDoc = globalThis.document;
+    try {
+      // 1. InputDropdown Enter/Space selection & handleListboxClick return focus to trigger
+      const ddRoot = createMockElement();
+      const ddTrigger = createMockElement({ 'data-floating-anchor': true, 'aria-haspopup': 'listbox' });
+      const listbox = createMockElement({ role: 'listbox' });
+      let picked = null;
+      const opt1 = createMockElement({ role: 'option', 'data-value': 'ops' });
+      opt1.parentElement = listbox;
+      opt1.click = () => handleListboxClick({ target: { closest: () => opt1 }, currentTarget: listbox }, (v) => { picked = v; });
+      listbox.parentElement = ddRoot;
+      listbox.children.push(opt1);
+      ddRoot.children.push(ddTrigger, listbox);
+
+      globalThis.document = { activeElement: opt1 };
+      handleDropdownKeyDown({ key: 'Enter', target: opt1, preventDefault() {} }, ddRoot, true, () => {});
+      assert.strictEqual(picked, 'ops');
+      assert.strictEqual(globalThis.document.activeElement, ddTrigger, 'Enter on dropdown option must return focus to trigger');
+
+      // 2. DatePicker handleGridKeyDown Enter/Space returns focus to trigger
+      const dpRoot = createMockElement();
+      const dpTrigger = createMockElement({ 'data-floating-anchor': true, 'aria-haspopup': 'dialog' });
+      const dpDialog = createMockElement({ role: 'dialog', class: 'w-[250px]' });
+      const dpCell = createMockElement({ 'data-day': '18' });
+      dpDialog.parentElement = dpRoot;
+      dpRoot.children.push(dpTrigger, dpDialog);
+      const dpGrid = {
+        closest: (sel) => (sel === '[role="dialog"]' ? dpDialog : null),
+        querySelector: () => dpCell,
+      };
+      globalThis.document = { activeElement: dpCell };
+      let selectedDate = null;
+      handleGridKeyDown(
+        { key: 'Enter', currentTarget: dpGrid, target: dpCell, preventDefault() {} },
+        { year: 2026, month: 11, day: 18, focusedDay: 18 },
+        () => {},
+        (sel) => { selectedDate = sel; }
+      );
+      assert.deepStrictEqual(selectedDate, { year: 2026, month: 11, day: 18 });
+      assert.strictEqual(globalThis.document.activeElement, dpTrigger, 'DatePicker Enter selection must restore focus to trigger');
+
+      // 3. DatePicker / TimePicker handleOverlayEscape closes and restores focus to trigger
+      const tpRoot = createMockElement();
+      const tpTrigger = createMockElement({ 'data-floating-anchor': true, 'aria-haspopup': 'dialog' });
+      const tpBtn = createMockElement();
+      tpRoot.children.push(tpTrigger, tpBtn);
+      globalThis.document = { activeElement: tpBtn };
+      let tpOpen = true;
+      handleOverlayEscape({ key: 'Escape', currentTarget: tpRoot, target: tpBtn, preventDefault() {} }, true, (o) => { tpOpen = o; });
+      assert.strictEqual(tpOpen, false);
+      assert.strictEqual(globalThis.document.activeElement, tpTrigger, 'Escape inside DatePicker/TimePicker must restore focus to trigger');
+    } finally {
+      globalThis.document = prevDoc;
+    }
   });
 });

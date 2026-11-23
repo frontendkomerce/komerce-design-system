@@ -1,4 +1,5 @@
 import { focusElementSafely, getNextRovingIndex, resolveId } from './core-a11y.js';
+import { attachFloating } from './core-floating-dom.js';
 import { buildFloatingRegions, parseFloatingPlacement, type FloatingPlacement, type FloatingRegion } from './core-floating.js';
 
 export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
@@ -37,7 +38,9 @@ export function handleGroupKeyDown(event: { key?: string; preventDefault?: () =>
   const tabs = Array.from(container.querySelectorAll('[role="tab"]:not([disabled]):not([aria-disabled="true"])'));
   const items = tabs.length > 0 ? tabs : Array.from(container.querySelectorAll('button:not([disabled]):not([aria-disabled="true"])'));
   if (items.length === 0) return;
-  const nextIdx = getNextRovingIndex(event.key, Math.max(0, items.indexOf(event.target)), items.length);
+  const current = items.findIndex((el) => el === event.target || (el as { contains?: (n: unknown) => boolean }).contains?.(event.target));
+  if (current < 0) return;
+  const nextIdx = getNextRovingIndex(event.key, current, items.length);
   if (nextIdx < 0) return;
   event.preventDefault?.();
   const nextEl = items[nextIdx] as { focus?: () => void; click?: () => void; getAttribute?: (attr: string) => string | null };
@@ -70,6 +73,63 @@ export function createTabsState<T extends { id: string }>(options: TabsStateOpti
 export function createTooltipState(options: { id?: string } = {}) {
   const id = resolveId(options.id, 'tooltip');
   return { id, getTriggerProps: () => ({ 'aria-describedby': id }), getContentProps: () => ({ role: 'tooltip' as const, id }) };
+}
+
+interface TooltipFocusTarget {
+  getAttribute?: (name: string) => string | null;
+  setAttribute?: (name: string, value: string) => void;
+  removeAttribute?: (name: string) => void;
+  querySelector?: (selector: string) => TooltipFocusTarget | null;
+}
+
+function resolveTooltipId(currentTarget: unknown, id?: string): string {
+  const domId = (currentTarget as TooltipFocusTarget | null | undefined)?.querySelector?.('[role="tooltip"]')?.getAttribute?.('id');
+  return domId && domId.trim() !== '' ? domId.trim() : resolveId(id, 'tooltip');
+}
+
+export function handleTooltipFocus(
+  event: { type?: string; target?: unknown; currentTarget?: unknown } | null | undefined,
+  id?: string
+): void {
+  if (event?.currentTarget) attachFloating(event.currentTarget, { track: false });
+  if (event?.type === 'mouseenter' || event?.type === 'mouseover') return;
+  const tooltipId = resolveTooltipId(event?.currentTarget, id);
+  const target = (event?.target ?? event?.currentTarget) as TooltipFocusTarget | null | undefined;
+  if (!target || typeof target.setAttribute !== 'function') return;
+  const existing = typeof target.getAttribute === 'function' ? (target.getAttribute('aria-describedby') || '').trim() : '';
+  const tokens = existing ? existing.split(/\s+/).filter(Boolean) : [];
+  if (!tokens.includes(tooltipId)) {
+    tokens.push(tooltipId);
+    target.setAttribute('aria-describedby', tokens.join(' '));
+  }
+}
+
+export function handleTooltipBlur(
+  event: { target?: unknown; currentTarget?: unknown } | null | undefined,
+  id?: string,
+  focusable?: boolean,
+  dismissed?: boolean,
+  onDismissChange?: ((dismissed: boolean) => void) | { emit?: (dismissed: boolean) => void }
+): true {
+  const tooltipId = resolveTooltipId(event?.currentTarget, id);
+  const target = (event?.target ?? event?.currentTarget) as TooltipFocusTarget | null | undefined;
+  const isFocusableWrapper =
+    (focusable ?? target?.getAttribute?.('tabindex') === '0') && target === event?.currentTarget;
+  if (target && !isFocusableWrapper) {
+    const existing = typeof target.getAttribute === 'function' ? (target.getAttribute('aria-describedby') || '').trim() : '';
+    if (existing) {
+      const next = existing.split(/\s+/).filter((t) => Boolean(t) && t !== tooltipId);
+      if (next.length > 0) target.setAttribute?.('aria-describedby', next.join(' '));
+      else target.removeAttribute?.('aria-describedby');
+    } else {
+      target.removeAttribute?.('aria-describedby');
+    }
+  }
+  if (dismissed) {
+    if (typeof onDismissChange === 'function') onDismissChange(false);
+    else if (onDismissChange && typeof onDismissChange.emit === 'function') onDismissChange.emit(false);
+  }
+  return true;
 }
 
 export function getTooltipPositionClasses(position: string = 'top', align: string = 'center'): string {

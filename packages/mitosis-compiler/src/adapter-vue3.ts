@@ -1,3 +1,4 @@
+import { countIconSlotsInConditions } from './icon-slots.js';
 import ts from 'typescript';
 import { fixVue3ComputedRefs } from './vue3-computed.js';
 import { appendNamedImport, wireVue3ClickOutside } from './click-outside.js';
@@ -110,7 +111,9 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
   const fixedComputed = fixVue3ComputedRefs(rawCode);
   const sourceDefaults = extractDefaultPropsFromSource(source);
 
-  let code = fixedComputed
+  let code = countIconSlotsInConditions(fixedComputed, 'vue3')
+    .replace(/(?<=[\s<])@focus="/g, '@focusin="')
+    .replace(/(?<=[\s<])@blur="/g, '@focusout="')
     .replace(
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
       '<component :is="$1" v-if="$1" class="h-4 w-4 shrink-0" /><slot v-else name="$1" />'

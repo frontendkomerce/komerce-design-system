@@ -88,6 +88,21 @@ function injectReactUseId(code: string): string {
     /^(\s*id\s*:\s*)(["'][^"']+["'])(\s*,?\s*)$/m,
     '$1__autoId$3'
   );
+  if (/\bbindControllerProps\(__rawProps\b/.test(code)) {
+    return code
+      .replace(
+        /(\n(\s*)const \[__ctrlState, __setCtrlState\] = React\.useState)/,
+        '\n$2const __autoId = React.useId();$1'
+      )
+      .replace(
+        'bindControllerProps(__rawProps,',
+        "bindControllerProps(!__rawProps.id || String(__rawProps.id).trim() === '' ? { ...__rawProps, id: __autoId } : __rawProps,"
+      )
+      .replace(
+        defaultBlockMatch[0],
+        `${updatedBlock}  if (!props.id || String(props.id).trim() === '') props = { ...props, id: __autoId };\n`
+      );
+  }
   return code.replace(
     defaultBlockMatch[0],
     `const __autoId = React.useId();\n  ${updatedBlock}  if (!props.id || String(props.id).trim() === '') props = { ...props, id: __autoId };\n`

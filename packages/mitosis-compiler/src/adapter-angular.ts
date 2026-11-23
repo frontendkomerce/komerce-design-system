@@ -3,7 +3,7 @@ import ts from 'typescript';
 import { angularSelector } from './angular-selectors.js';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
-import { findObjectLiteralRange } from './click-outside.js';
+import { appendNamedImport, findObjectLiteralRange } from './click-outside.js';
 import { wireAngularClickOutside } from './click-outside-class.js';
 import { wireAngularAlertDialogTrap } from './focus-trap-wiring.js';
 import { restoreSiblingOutputs } from './angular-outputs.js';
@@ -48,6 +48,7 @@ function buildBackfilledInputs(
   candidateKeys: Set<string>,
   existingInputs: Set<string>,
   existingOutputs: Set<string>,
+  outputSet: Set<string>,
   interfaceName: string,
   hasDefaultProps: boolean,
   sourceDefaults: Map<string, string>
@@ -55,6 +56,10 @@ function buildBackfilledInputs(
   const lines: string[] = [];
   for (const key of candidateKeys) {
     if (key === 'children' || existingInputs.has(key) || existingOutputs.has(key)) {
+      continue;
+    }
+    if (outputSet.has(key)) {
+      lines.push(`  @Output() ${key} = new EventEmitter<any>();`);
       continue;
     }
     const hasDefault = hasDefaultProps && sourceDefaults.has(key);
@@ -103,9 +108,15 @@ const TEMPLATE_GLOBALS = ['Boolean', 'Number', 'String', 'Math', 'JSON', 'Array'
  */
 function normalizeTemplateEvents(code: string): string {
   return code.replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
-    full.replace(tpl, tpl.replace(/(\([\w.-]+\)=")([^"]*)(")/g, (_m, open: string, body: string, close: string) =>
-      `${open}${body.replace(/(?<![$\w.])event\b/g, '$event').replace(/\$event\.target\./g, '$any($event.target).')}${close}`
-    ))
+    full.replace(
+      tpl,
+      tpl
+        .replace(/\(focus\)="/g, '(focusin)="')
+        .replace(/\(blur\)="/g, '(focusout)="')
+        .replace(/(\([\w.-]+\)=")([^"]*)(")/g, (_m, open: string, body: string, close: string) =>
+          `${open}${body.replace(/(?<![$\w.])event\b/g, '$event').replace(/\$event\.target\./g, '$any($event.target).')}${close}`
+        )
+    )
   );
 }
 
@@ -157,8 +168,23 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
     .replace(/^\s*@Input\(\)\s+children\b[^\n]*\n?/gm, '')
     // `<Show when={props.children}>` guards projection; Prettier may split the closing tag (`</ng-container\n>`).
     .replace(/<ng-container\s+\*ngIf=["']children["']\s*>([\s\S]*?<ng-content[\s\S]*?<\/ng-container\s*>)/g, '<ng-container>$1');
-  const ifaceInfo = source ? extractPropsInterfaceInfo(source) : null;
+  const ifaceInfo = extractPropsInterfaceInfo(source || code);
   const sourceDefaults = extractDefaultPropsFromSource(source);
+  const outputSet = new Set<string>(ifaceInfo?.outputKeys || []);
+
+  if (outputSet.size > 0) {
+    code = code
+      .replace(
+        /^(\s*)@Input\([^)]*\)\s+([a-zA-Z_$][a-zA-Z0-9_$]*)\s*!?\s*:[^;\n]*;/gm,
+        (full, indent: string, name: string) => (outputSet.has(name) ? `${indent}@Output() ${name} = new EventEmitter<any>();` : full)
+      )
+      .replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
+        full.replace(
+          tpl,
+          tpl.replace(/(?:this\.)?\b(on[A-Z]\w*)\?\.\(/g, (m, name: string) => (outputSet.has(name) ? `this.${name}.emit(` : m))
+        )
+      );
+  }
 
   if (sourceDefaults.size > 0) {
     code = backfillDefaultPropsObject(code, sourceDefaults);
@@ -173,10 +199,10 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
   const existingInputs = new Set<string>();
   const existingOutputs = new Set<string>();
 
-  for (const m of code.matchAll(/@Input\(\)\s+([a-zA-Z_$][a-zA-Z0-9_$]*)/g)) {
+  for (const m of code.matchAll(/@Input\([^)]*\)\s+([a-zA-Z_$][a-zA-Z0-9_$]*)/g)) {
     existingInputs.add(m[1]!);
   }
-  for (const m of code.matchAll(/@Output\(\)\s+([a-zA-Z_$][a-zA-Z0-9_$]*)/g)) {
+  for (const m of code.matchAll(/@Output\([^)]*\)\s+([a-zA-Z_$][a-zA-Z0-9_$]*)/g)) {
     existingOutputs.add(m[1]!);
   }
 
@@ -185,6 +211,7 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
     candidateKeys,
     existingInputs,
     existingOutputs,
+    outputSet,
     interfaceName,
     hasDefaultProps,
     sourceDefaults
@@ -204,11 +231,11 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
     if (extraMembers) {
       code = code.slice(0, insertIdx) + extraMembers + code.slice(insertIdx);
     }
-    if (inputAdditions && !/\bimport\s*\{[^}]*\bInput\b[^}]*\}\s*from\s*["']@angular\/core["']/.test(code)) {
-      code = code.replace(
-        /import\s*\{([^}]*)\bComponent\b([^}]*)\}\s*from\s*["']@angular\/core["']/,
-        'import {$1Component, Input$2} from "@angular/core"'
-      );
+    if (/@Input\(/.test(code)) {
+      code = appendNamedImport(code, '@angular/core', ['Input']);
+    }
+    if (/@Output\(/.test(code)) {
+      code = appendNamedImport(code, '@angular/core', ['Output', 'EventEmitter']);
     }
   }
 

@@ -25,6 +25,7 @@ A secondary or expandable navigation item used within a menu hierarchy. It suppo
 | `label` | `string` | `'Menu Item'` | - |
 | `active` | `boolean` | `false` | - |
 | `expanded` | `boolean` | `false` | - |
+| `hasSubmenu` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |
 | `showLabel` | `boolean` | `true` | - |
 | `showLeadingIcon` | `boolean` | `true` | - |

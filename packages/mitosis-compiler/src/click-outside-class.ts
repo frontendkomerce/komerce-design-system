@@ -113,8 +113,10 @@ function buildAngularClickOutsideMembers(spec: ClickOutsideSpec): string {
   }
 
 ${spec.hasDropdownKeyDown ? ANGULAR_KEYDOWN_METHOD : ''}  private __syncClickOutside(): void {
+    const active = ${activeExpr};
+    if (active === Boolean(this.__cleanupClickOutside)) return;
     this.__teardownClickOutside();
-    if (${activeExpr} && this.__elRef?.nativeElement) {
+    if (active && this.__elRef?.nativeElement) {
       const stopOutside = registerClickOutside(this.__elRef.nativeElement, () => {
         this.onOpenChange.emit(false);
       });

@@ -109,6 +109,8 @@ export async function emitReactPackage(rootDir, srcDir, distDir = srcDir) {
     strict: true,
     verbatimModuleSyntax: true,
     declaration: true,
+    // Props marked /** @internal */ are filled by controllers and stay out of the public types.
+    stripInternal: true,
     skipLibCheck: true,
     typeRoots: typesReact ? [path.dirname(typesReact)] : undefined,
     outDir: distDir,

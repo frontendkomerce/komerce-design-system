@@ -30,16 +30,17 @@ const VUE2_TRAP_BLOCK = `
       (this as any).__trapEl = null;
     },
     __syncFocusTrap() {
-      const el = (this as any).$refs?.__dialogRef;
-      if (!(this as any).open || !el) {
+      const refEl = (this as any).$refs?.__dialogRef;
+      const el = (this as any).open ? ((this as any).__trapEl && (this as any).__trapEl.isConnected !== false ? (this as any).__trapEl : refEl) : null;
+      if (!el) {
         (this as any).__teardownFocusTrap();
         return;
       }
       if ((this as any).__trapEl === el) return;
       (this as any).__teardownFocusTrap();
       (this as any).__trapEl = el;
-      const stopTrap = createFocusTrap(el);
       const stopLayer = (this as any).inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]'), { portal: true });
+      const stopTrap = createFocusTrap(el);
       (this as any).__cleanupFocusTrap = () => {
         stopLayer();
         stopTrap();
@@ -71,15 +72,16 @@ const SVELTE_TRAP_BLOCK = `
     __trapEl = null;
   }
   afterUpdate(() => {
-    if (!open || !__dialogRef) {
+    const el = open ? (__trapEl && __trapEl.isConnected !== false ? __trapEl : __dialogRef) : null;
+    if (!el) {
       __teardownFocusTrap();
       return;
     }
-    if (__trapEl === __dialogRef) return;
+    if (__trapEl === el) return;
     __teardownFocusTrap();
-    __trapEl = __dialogRef;
-    const stopTrap = createFocusTrap(__dialogRef);
-    const stopLayer = inline ? () => {} : openModalLayer(__dialogRef.closest('[data-modal-layer]') as HTMLElement | null, { portal: true });
+    __trapEl = el;
+    const stopLayer = inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: true });
+    const stopTrap = createFocusTrap(el);
     __cleanupFocusTrap = () => {
       stopLayer();
       stopTrap();
@@ -106,7 +108,11 @@ const ANGULAR_TRAP_MEMBERS = `
   private __cleanupFocusTrap: (() => void) | null = null;
 
   ngAfterViewChecked(): void {
-    const el = this.open ? (this.__trapHost.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="alertdialog"]') : null;
+    const el = this.open
+      ? (this.__trapEl && this.__trapEl.isConnected !== false
+          ? this.__trapEl
+          : (this.__trapHost.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="alertdialog"]'))
+      : null;
     if (!el) {
       this.__teardownFocusTrap();
       return;
@@ -114,8 +120,8 @@ const ANGULAR_TRAP_MEMBERS = `
     if (this.__trapEl === el) return;
     this.__teardownFocusTrap();
     this.__trapEl = el;
-    const stopTrap = createFocusTrap(el);
     const stopLayer = this.inline ? () => {} : openModalLayer(el.closest<HTMLElement>('[data-modal-layer]'), { portal: true });
+    const stopTrap = createFocusTrap(el);
     this.__cleanupFocusTrap = () => {
       stopLayer();
       stopTrap();

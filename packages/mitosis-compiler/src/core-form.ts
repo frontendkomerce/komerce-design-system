@@ -17,19 +17,25 @@ export function applyOtpPasteString(pasted = '', length = 6): string {
   return String(pasted ?? '').replace(/\s/g, '').slice(0, Math.max(1, length || 6));
 }
 
-export function handleOtpInputEvent(event: unknown, index: number, currentValue: string | undefined, length: number, onChange?: (val: string) => void): void {
+type EmitOrFn<T> = ((val: T) => void) | { emit?: (val: T) => void };
+function callOrEmit<T>(cb: EmitOrFn<T> | undefined, val: T): void {
+  if (typeof cb === 'function') cb(val);
+  else if (cb && typeof cb.emit === 'function') cb.emit(val);
+}
+
+export function handleOtpInputEvent(event: unknown, index: number, currentValue: string | undefined, length: number, onChange?: EmitOrFn<string>): void {
   const raw = (event as { target?: { value?: string } })?.target?.value ?? '';
-  onChange?.(applyOtpChar(currentValue ?? '', index, raw, length));
+  callOrEmit(onChange, applyOtpChar(currentValue ?? '', index, raw, length));
   if (raw && index < length - 1) focusSiblingInput(event, 1);
 }
 
 export function handleOtpKeyDownEvent(
   event: { key?: string; preventDefault?: () => void; currentTarget?: unknown },
-  index: number, currentValue: string | undefined, length: number, onChange?: (val: string) => void
+  index: number, currentValue: string | undefined, length: number, onChange?: EmitOrFn<string>
 ): void {
   const digits = computeOtpDigits(currentValue, length);
   if (event?.key === 'Backspace' && !digits[index] && index > 0) {
-    event.preventDefault?.(); onChange?.(applyOtpChar(currentValue ?? '', index - 1, '', length)); focusSiblingInput(event, -1);
+    event.preventDefault?.(); callOrEmit(onChange, applyOtpChar(currentValue ?? '', index - 1, '', length)); focusSiblingInput(event, -1);
   } else if (event?.key === 'ArrowLeft' && index > 0) {
     event.preventDefault?.(); focusSiblingInput(event, -1);
   } else if (event?.key === 'ArrowRight' && index < length - 1) {
@@ -39,10 +45,10 @@ export function handleOtpKeyDownEvent(
 
 export function handleOtpPasteEvent(
   event: { preventDefault?: () => void; clipboardData?: { getData?: (t: string) => string } },
-  length: number, onChange?: (val: string) => void
+  length: number, onChange?: EmitOrFn<string>
 ): void {
   const text = event?.clipboardData?.getData?.('text') ?? '';
-  if (text) { event.preventDefault?.(); onChange?.(applyOtpPasteString(text, length)); }
+  if (text) { event.preventDefault?.(); callOrEmit(onChange, applyOtpPasteString(text, length)); }
 }
 
 export type DropdownOptionInput = string | { label: string; value: string; disabled?: boolean };
@@ -64,10 +70,10 @@ export function getDropdownOptions(
   return filterDropdownOptions(normalized, query);
 }
 
-export function handleTextInput(event: unknown, disabled?: boolean, onValueChange?: (val: string) => void, onChange?: (event: unknown) => void): void {
+export function handleTextInput(event: unknown, disabled?: boolean, onValueChange?: EmitOrFn<string>, onChange?: EmitOrFn<unknown>): void {
   if (disabled) return;
-  onValueChange?.(String((event as { target?: { value?: string } })?.target?.value ?? ''));
-  onChange?.(event);
+  callOrEmit(onValueChange, String((event as { target?: { value?: string } })?.target?.value ?? ''));
+  callOrEmit(onChange, event);
 }
 
 export interface FormFieldRule<V = string, All = Record<string, any>> {
@@ -130,34 +136,47 @@ function scheduleAsyncRule<T>(
   });
 }
 
+const UNSAFE_FIELD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const isSafeFieldKey = (name: string): boolean => typeof name === 'string' && !UNSAFE_FIELD_KEYS.has(name);
+
 export function createFormController<T extends Record<string, any>>(options: FormControllerOptions<T>) {
-  let baseValues: T = { ...options.initialValues };
-  const rules = (options.rules || {}) as Record<string, FormFieldRule<any, T> | undefined>;
-  const fields: Record<string, FormFieldState> = {};
-  const fieldListeners: Record<string, Set<(s: FormFieldState) => void>> = {};
+  const copySafe = <S extends Record<string, any>>(src?: S): S => {
+    const dst: Record<string, any> = Object.create(null);
+    if (src) for (const k of Object.keys(src)) if (isSafeFieldKey(k)) dst[k] = src[k];
+    return dst as S;
+  };
+  let baseValues: T = copySafe(options.initialValues);
+  const rules = copySafe((options.rules || {}) as Record<string, FormFieldRule<any, T> | undefined>);
+  const fields: Record<string, FormFieldState> = Object.create(null);
+  const fieldListeners: Record<string, Set<(s: FormFieldState) => void>> = Object.create(null);
   const formListeners = new Set<() => void>();
-  const timers: Record<string, ReturnType<typeof setTimeout> | undefined> = {};
-  const aborters: Record<string, AbortController | undefined> = {};
-  const seqs: Record<string, number> = {};
+  const timers: Record<string, ReturnType<typeof setTimeout> | undefined> = Object.create(null);
+  const aborters: Record<string, AbortController | undefined> = Object.create(null);
+  const seqs: Record<string, number> = Object.create(null);
 
   const ensureField = (name: string): FormFieldState =>
-    (fields[name] ||= { value: baseValues[name] ?? '', errorMessage: '', error: false, validating: false, touched: false, dirty: false });
+    !isSafeFieldKey(name)
+      ? { value: '' as any, errorMessage: '', error: false, validating: false, touched: false, dirty: false }
+      : (fields[name] ||= { value: baseValues[name] ?? '', errorMessage: '', error: false, validating: false, touched: false, dirty: false });
   for (const k of new Set([...Object.keys(baseValues), ...Object.keys(rules)])) ensureField(k);
 
   const cancelAsync = (name: string) => {
+    if (!isSafeFieldKey(name)) return;
     if (timers[name]) { clearTimeout(timers[name]); delete timers[name]; }
     if (aborters[name]) { aborters[name]!.abort(); delete aborters[name]; }
   };
   const notifyField = (name: string) => {
+    if (!isSafeFieldKey(name)) return;
     const snap = { ...ensureField(name) };
     fieldListeners[name]?.forEach((fn) => fn(snap)); formListeners.forEach((fn) => fn());
   };
   const getValues = (): T => {
     const out: Record<string, any> = { ...baseValues };
-    for (const [k, st] of Object.entries(fields)) out[k] = st.value;
+    for (const [k, st] of Object.entries(fields)) if (isSafeFieldKey(k)) out[k] = st.value;
     return out as T;
   };
   const validateField = (name: keyof T & string, trigger: 'change' | 'blur' | 'submit' = 'blur'): Promise<string> => {
+    if (!isSafeFieldKey(name)) return Promise.resolve('');
     const st = ensureField(name), rule = rules[name], syncErr = runSyncRule(st.value, getValues(), rule);
     cancelAsync(name);
     const seq = (seqs[name] = (seqs[name] || 0) + 1);
@@ -208,12 +227,13 @@ export function createFormController<T extends Record<string, any>>(options: For
       }
     },
     subscribeField: <K extends keyof T & string>(name: K, listener: (state: FormFieldState<T[K]>) => void) => {
+      if (!isSafeFieldKey(name)) return () => {};
       ensureField(name); (fieldListeners[name] ||= new Set()).add(listener);
       return () => { fieldListeners[name]?.delete(listener); };
     },
     subscribe: (listener: () => void) => { formListeners.add(listener); return () => { formListeners.delete(listener); }; },
     handleSubmit: async (onValid: (values: T) => void | Promise<void>, onInvalid?: (errors: Record<string, string>) => void) => {
-      const keys = Array.from(new Set([...Object.keys(fields), ...Object.keys(rules)])) as (keyof T & string)[];
+      const keys = Array.from(new Set([...Object.keys(fields), ...Object.keys(rules)])).filter(isSafeFieldKey) as (keyof T & string)[];
       keys.forEach((k) => { ensureField(k).touched = true; });
       const results = await Promise.all(keys.map(async (k) => [k, await validateField(k, 'submit')] as const));
       const errors = Object.fromEntries(results.filter(([, err]) => Boolean(err)));
@@ -221,7 +241,7 @@ export function createFormController<T extends Record<string, any>>(options: For
       await onValid(getValues()); return true;
     },
     reset: (nextInitialValues?: T) => {
-      if (nextInitialValues) baseValues = { ...nextInitialValues };
+      if (nextInitialValues) baseValues = copySafe(nextInitialValues);
       for (const k of Object.keys(fields)) {
         cancelAsync(k); seqs[k] = (seqs[k] || 0) + 1;
         fields[k] = { value: baseValues[k] ?? '', errorMessage: '', error: false, validating: false, touched: false, dirty: false };

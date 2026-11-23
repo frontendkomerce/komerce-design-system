@@ -24,4 +24,48 @@ describe('Angular sibling outputs', () => {
     const code = res.artifacts.find((a) => a.target === 'angular').code;
     assert.match(code, /<kd-toast\b[^>]*\(onClose\)="removeItem\(item\.id\)"/);
   });
+
+  it('R36: compiles every on[A-Z]* callback prop as @Output() EventEmitter (never @Input()) across Angular views and hosts', async () => {
+    const expectedOutputs = {
+      InputText: ['onValueChange', 'onChange', 'onBlur', 'onFocus'],
+      InputDropdown: ['onValueChange', 'onSelect', 'onSearchChange', 'onOpenChange', 'onBlur'],
+      DatePicker: ['onValueChange', 'onSelect', 'onOpenChange', 'onInputChange', 'onBlur'],
+      TableEmpty: ['onCtaClick'],
+      AlertDialog: ['onOpenChange', 'onCancel', 'onConfirm'],
+    };
+    for (const [name, outputs] of Object.entries(expectedOutputs)) {
+      const source = readFileSync(resolve(__dirname, `../../../src/components/${name}.lite.tsx`), 'utf8');
+      const res = await compileMitosis({
+        componentName: name,
+        source,
+        targets: ['angular'],
+        normalize: true,
+        checks: { lint: false, types: false, targets: true },
+      });
+      assert.equal(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
+      for (const art of res.artifacts) {
+        const badInputs = [...art.code.matchAll(/@Input\([^)]*\)\s+(on[A-Z]\w*)/g)].map((m) => m[1]);
+        assert.deepEqual(badInputs, [], `${art.fileName} must not declare @Input() for callbacks`);
+      }
+      const publicArt = res.artifacts.find((a) => a.fileName === `${name}.ts`);
+      assert.ok(publicArt, `missing public ${name}.ts`);
+      for (const outName of outputs) {
+        assert.match(
+          publicArt.code,
+          new RegExp(`@Output\\(\\)\\s+${outName}\\s*=\\s*new\\s+EventEmitter`),
+          `${name}.ts missing @Output() ${outName}`
+        );
+      }
+    }
+
+    const tableEmptySrc = readFileSync(resolve(__dirname, '../../../src/components/TableEmpty.lite.tsx'), 'utf8');
+    const tableEmptyRes = await compileMitosis({ componentName: 'TableEmpty', source: tableEmptySrc, targets: ['angular'], normalize: true });
+    const tableEmptyCode = tableEmptyRes.artifacts[0].code;
+    assert.match(tableEmptyCode, /\(click\)="(?:onCtaClick && )?this\.onCtaClick\.emit\(\)/);
+    assert.doesNotMatch(tableEmptyCode, /onCtaClick\?\.\(\)/);
+
+    const tableExSrc = readFileSync(resolve(__dirname, '../../../src/examples/TableExample.lite.tsx'), 'utf8').replace(/\.\.\/components\//g, './');
+    const tableExRes = await compileMitosis({ componentName: 'TableExample', source: tableExSrc, targets: ['angular'], checks: { lint: false, types: false, targets: false } });
+    assert.match(tableExRes.artifacts[0].code, /<kd-table-empty\b[^>]*\(onCtaClick\)="\s*showEmpty = false;\s*"/);
+  });
 });

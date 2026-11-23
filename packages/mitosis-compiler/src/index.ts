@@ -20,3 +20,5 @@ export * from './controller-host.js';
 export * from './angular-outputs.js';
 export * from './angular-template.js';
 export * from './vue2-aria.js';
+export * from './react-internal.js';
+export * from './icon-slots.js';

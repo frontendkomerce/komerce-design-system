@@ -1,9 +1,22 @@
 import { composeControllers, valueField, type ControllerSpec } from './core-controller.js';
 
+const FILE_COMPANION_KEYS = ['fileName', 'files', 'imageSrc'] as const;
+
 /** Single-file inputs: `fileName` mirrors the value; clearing it also clears the preview. */
 export const singleFileField: ControllerSpec = {
   keys: ['fileName', 'files', 'imageSrc'],
-  resolve: ({ raw, resolved }) => {
+  resolve: ({ raw, resolved, state }) => {
+    if (raw.value !== undefined) {
+      const prevRaw = state.__rawValue;
+      state.__rawValue = raw.value;
+      if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.value !== undefined && raw.value !== state.value)) {
+        delete state.value;
+        for (const key of FILE_COMPANION_KEYS) {
+          delete state[key];
+          if (raw[key] === undefined) delete resolved[key];
+        }
+      }
+    }
     if (!resolved.fileName && typeof resolved.value === 'string' && resolved.value !== '' && raw.fileName === undefined) resolved.fileName = resolved.value;
   },
   handlers: ({ raw, update }) => ({
@@ -24,6 +37,16 @@ export const singleFileField: ControllerSpec = {
 /** Multi-file inputs: the file list is the value. */
 export const multiFileField: ControllerSpec = {
   keys: ['files'],
+  resolve: ({ raw, resolved, state }) => {
+    if (raw.value !== undefined) {
+      const prevRaw = state.__rawValue;
+      state.__rawValue = raw.value;
+      if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.files !== undefined && Array.isArray(raw.value) && raw.value !== state.files)) {
+        delete state.files;
+        if (raw.files === undefined) resolved.files = Array.isArray(raw.value) ? raw.value : [];
+      }
+    }
+  },
   handlers: ({ raw, update }) => ({
     onFilesChange: (files: any[]) => { update({ files }); raw.onFilesChange?.(files); raw.onValueChange?.(files); },
     onRemove: (id?: string) => { raw.onRemove?.(id); },

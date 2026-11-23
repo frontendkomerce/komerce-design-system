@@ -79,6 +79,8 @@ const FOCUSABLE_SELECTOR =
 export interface A11yElement {
   focus?: () => void;
   contains?: (node: any) => boolean;
+  closest?: (selector: string) => A11yElement | null;
+  parentElement?: A11yElement | null;
   querySelector?: (selector: string) => A11yElement | null;
   querySelectorAll?: (selector: string) => ArrayLike<A11yElement>;
   addEventListener?: (type: string, listener: (event: any) => void, capture?: boolean) => void;
@@ -108,6 +110,11 @@ function getDoc(): A11yDocument | undefined {
   return (globalThis as { document?: A11yDocument }).document;
 }
 
+/** The document that owns `node` (an iframe's own document), falling back to the global one. */
+function docOf(node: unknown): A11yDocument | undefined {
+  return (node as { ownerDocument?: A11yDocument } | null | undefined)?.ownerDocument ?? getDoc();
+}
+
 function getFocusableElements(container: A11yElement): A11yElement[] {
   if (typeof container.querySelectorAll !== 'function') return [];
   return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
@@ -120,7 +127,7 @@ function getFocusableElements(container: A11yElement): A11yElement[] {
  * previously active element when the returned cleanup function is called.
  */
 export function createFocusTrap(container: A11yElement | null | undefined): () => void {
-  const doc = getDoc();
+  const doc = docOf(container);
   if (!container || !doc) return () => {};
   const previouslyFocused = doc.activeElement ?? null;
   const initialFocusable = getFocusableElements(container);
@@ -169,7 +176,7 @@ export function registerClickOutside(
   element: A11yElement | null | undefined,
   onOutsideClick: () => void
 ): () => void {
-  const doc = (element as { ownerDocument?: A11yDocument } | null | undefined)?.ownerDocument ?? getDoc();
+  const doc = docOf(element);
   if (!element || !doc?.addEventListener) return () => {};
   const handleMouseDown = (event: { target?: unknown }) => {
     const target = event?.target ?? null;
@@ -245,8 +252,56 @@ export function ariaState<T>(value: T): T | 'false' {
   return value === false ? 'false' : value;
 }
 
+function findTriggerInContainer(container: A11yElement | null | undefined): A11yElement | null {
+  if (!container || typeof container.querySelector !== 'function') return null;
+  const anchor =
+    container.querySelector('[data-floating-anchor]') ??
+    container.querySelector('[aria-haspopup="listbox"]') ??
+    container.querySelector('[aria-haspopup="dialog"]') ??
+    container.querySelector('[role="combobox"]');
+  if (!anchor) return null;
+  if (typeof anchor.querySelector === 'function') {
+    const inner =
+      anchor.querySelector('input:not([disabled])') ??
+      anchor.querySelector('button:not([disabled])') ??
+      anchor.querySelector('input') ??
+      anchor.querySelector('button');
+    if (inner) return inner;
+  }
+  return anchor;
+}
+
+export function findOverlayTrigger(source: unknown): A11yElement | null {
+  let cur = source as (A11yElement & { parentElement?: unknown; parent?: unknown; closest?: (s: string) => A11yElement | null }) | null | undefined;
+  for (let depth = 0; cur && depth < 10; depth++) {
+    const found = findTriggerInContainer(cur);
+    if (found) return found;
+    cur = ((cur.parentElement ?? cur.parent) as typeof cur) ?? null;
+  }
+  const byClosest = (source as { closest?: (s: string) => A11yElement | null } | null | undefined)?.closest?.(
+    '[data-floating-root], .relative'
+  );
+  return findTriggerInContainer(byClosest);
+}
+
+export function focusOverlayTrigger(source: unknown): void {
+  focusElementSafely(findOverlayTrigger(source));
+}
+
+export function handleOverlayEscape(
+  event: { key?: string; preventDefault?: () => void; currentTarget?: unknown; target?: unknown } | null | undefined,
+  isOpen: boolean,
+  onOpenChange?: ((open: boolean) => void) | { emit?: (open: boolean) => void }
+): void {
+  if (event?.key !== 'Escape' || !isOpen) return;
+  event.preventDefault?.();
+  if (typeof onOpenChange === 'function') onOpenChange(false);
+  else if (onOpenChange && typeof onOpenChange.emit === 'function') onOpenChange.emit(false);
+  focusOverlayTrigger(event.currentTarget ?? event.target);
+}
+
 export function handleListboxClick(
-  event: { target?: unknown },
+  event: { target?: unknown; currentTarget?: unknown },
   onSelect?: ((value: string) => void) | { emit?: (value: string) => void }
 ): void {
   const target = event?.target as { closest?: (selector: string) => A11yElement | null } | undefined;
@@ -255,6 +310,7 @@ export function handleListboxClick(
   const value = option.getAttribute?.('data-value') ?? '';
   if (typeof onSelect === 'function') onSelect(value);
   else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(value);
+  focusOverlayTrigger(event?.currentTarget ?? option);
 }
 
 export function handleDropdownKeyDown(
@@ -268,11 +324,22 @@ export function handleDropdownKeyDown(
   if (key === 'Escape' && isOpen) {
     event.preventDefault?.();
     onOpenChange?.(false);
-    focusElementSafely(
-      container.querySelector?.('[aria-haspopup="listbox"]') ??
-        container.querySelector?.('[role="combobox"]')
-    );
+    focusOverlayTrigger(container);
     return;
+  }
+  if (isOpen && (key === 'Enter' || (key === ' ' && !(typeaheadStates.get(container)?.buffer.length)))) {
+    const doc = docOf(container);
+    const rawActive = (event.target as (A11yElement & { closest?: (s: string) => A11yElement | null }) | null | undefined) ?? doc?.activeElement ?? null;
+    const option = (rawActive?.closest?.('[role="option"]') ?? (rawActive?.getAttribute?.('role') === 'option' ? rawActive : null)) as
+      | (A11yElement & { click?: () => void; disabled?: boolean })
+      | null;
+    const listbox = container.querySelector?.('[role="listbox"]');
+    if (option && (!listbox?.contains || listbox.contains(option)) && option.getAttribute?.('aria-disabled') !== 'true' && !option.disabled) {
+      event.preventDefault?.();
+      option.click?.();
+      focusOverlayTrigger(container);
+      return;
+    }
   }
   const isNavKey = key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End';
   if (!isNavKey) {
@@ -283,7 +350,7 @@ export function handleDropdownKeyDown(
       !event.metaKey &&
       !event.altKey
     ) {
-      const doc = getDoc();
+      const doc = docOf(container);
       const active = (event.target as A11yElement | null | undefined) ?? doc?.activeElement ?? null;
       const isEditableInput =
         (active as { tagName?: string } | null)?.tagName?.toUpperCase() === 'INPUT' ||
@@ -348,7 +415,7 @@ export function handleDropdownKeyDown(
     listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"]), button:not([disabled])')
   );
   if (options.length === 0) return;
-  const doc = getDoc();
+  const doc = docOf(container);
   const active = doc?.activeElement ?? null;
   const currentIdx = active ? options.indexOf(active) : -1;
   const baseIdx = currentIdx >= 0 ? currentIdx : key === 'ArrowUp' || key === 'End' ? 0 : -1;
@@ -439,7 +506,10 @@ export function handleGridKeyDown(
     const sel = { year: current.year, month: current.month, day };
     if (typeof onSelect === 'function') onSelect(sel);
     else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);
-    focusElementSafely(grid?.querySelector?.(`[data-day="${day}"]`));
+    const dialog = grid?.closest?.('[role="dialog"]') ?? null;
+    const isRange = Boolean(dialog?.getAttribute?.('class')?.includes('w-max'));
+    const trigger = !isRange ? findOverlayTrigger(dialog ?? grid) : null;
+    focusElementSafely(trigger ?? grid?.querySelector?.(`[data-day="${day}"]`));
     return;
   }
   const next = getGridKeyTarget(event.key, event.shiftKey, { year: current.year, month: current.month, day });

@@ -1,5 +1,5 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, getTimePickerState, ICON_PATHS, bindControllerProps, type TimePickerFormatArg } from './utils';
+import { cn, getTimePickerState, ICON_PATHS, bindControllerProps, handleOverlayEscape, type TimePickerFormatArg } from './utils';
 
 export interface TimePickerProps {
   id?: string; name?: string; value?: string; defaultValue?: string; editable?: boolean; inputText?: string;
@@ -19,7 +19,7 @@ export default function TimePicker(props: TimePickerProps) {
     selectedHour: 0, selectedMinute: 0, selectedSecond: 0, selectedPeriod: 'AM',
   });
   return (
-    <div class={cn('relative inline-flex flex-col items-start gap-2', props.className)} onKeyDown={(e) => e.key === 'Escape' && getTimePickerState(props).isOpen && props.onOpenChange && props.onOpenChange(false)}>
+    <div class={cn('relative inline-flex flex-col items-start gap-2', props.className)} onKeyDown={(event) => handleOverlayEscape(event, getTimePickerState(props).isOpen, props.onOpenChange)}>
       <div class="relative inline-flex flex-col items-start">
         <div class={cn('flex flex-col items-start gap-2', props.editable ? 'w-48' : 'w-44')}>
           <Show when={getTimePickerState(props).hasLabel}>

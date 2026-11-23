@@ -79,6 +79,8 @@ const FOCUSABLE_SELECTOR =
 export interface A11yElement {
   focus?: () => void;
   contains?: (node: any) => boolean;
+  closest?: (selector: string) => A11yElement | null;
+  parentElement?: A11yElement | null;
   querySelector?: (selector: string) => A11yElement | null;
   querySelectorAll?: (selector: string) => ArrayLike<A11yElement>;
   addEventListener?: (type: string, listener: (event: any) => void, capture?: boolean) => void;
@@ -194,23 +196,8 @@ interface TypeaheadState {
 const typeaheadStates = new WeakMap<A11yElement, TypeaheadState>();
 
 function getOptionLabel(el: A11yElement): string {
-  const anyEl = el as {
-    textContent?: string | null;
-    innerText?: string | null;
-    label?: string | null;
-    attrs?: Record<string, unknown>;
-  };
-  const raw =
-    anyEl.textContent ||
-    anyEl.innerText ||
-    anyEl.label ||
-    el.getAttribute?.('aria-label') ||
-    el.getAttribute?.('data-label') ||
-    el.getAttribute?.('textContent') ||
-    anyEl.attrs?.textContent ||
-    anyEl.attrs?.label ||
-    '';
-  return String(raw).trim();
+  const node = el as { textContent?: string | null };
+  return String(node.textContent || el.getAttribute?.('aria-label') || '').trim();
 }
 
 /**
@@ -251,6 +238,76 @@ export function findTypeaheadMatch(
  * Handles ArrowUp/ArrowDown/Home/End/Escape and 500 ms prefix typeahead
  * keyboard navigation for dropdown triggers and `[role="listbox"]` options.
  */
+/**
+ * Listbox click → the dropdown's `onSelect` with the clicked option's `data-value`, so a dropdown
+ * whose `open` is not controlled still closes and stores the value when an option is picked.
+ */
+/** ARIA state for Vue 2 templates: `false` stays the string "false" (Vue 2 drops false-bound attributes). */
+export function ariaState<T>(value: T): T | 'false' {
+  return value === false ? 'false' : value;
+}
+
+function findTriggerInContainer(container: A11yElement | null | undefined): A11yElement | null {
+  if (!container || typeof container.querySelector !== 'function') return null;
+  const anchor =
+    container.querySelector('[data-floating-anchor]') ??
+    container.querySelector('[aria-haspopup="listbox"]') ??
+    container.querySelector('[aria-haspopup="dialog"]') ??
+    container.querySelector('[role="combobox"]');
+  if (!anchor) return null;
+  if (typeof anchor.querySelector === 'function') {
+    const inner =
+      anchor.querySelector('input:not([disabled])') ??
+      anchor.querySelector('button:not([disabled])') ??
+      anchor.querySelector('input') ??
+      anchor.querySelector('button');
+    if (inner) return inner;
+  }
+  return anchor;
+}
+
+export function findOverlayTrigger(source: unknown): A11yElement | null {
+  let cur = source as (A11yElement & { parentElement?: unknown; parent?: unknown; closest?: (s: string) => A11yElement | null }) | null | undefined;
+  for (let depth = 0; cur && depth < 10; depth++) {
+    const found = findTriggerInContainer(cur);
+    if (found) return found;
+    cur = ((cur.parentElement ?? cur.parent) as typeof cur) ?? null;
+  }
+  const byClosest = (source as { closest?: (s: string) => A11yElement | null } | null | undefined)?.closest?.(
+    '[data-floating-root], .relative'
+  );
+  return findTriggerInContainer(byClosest);
+}
+
+export function focusOverlayTrigger(source: unknown): void {
+  focusElementSafely(findOverlayTrigger(source));
+}
+
+export function handleOverlayEscape(
+  event: { key?: string; preventDefault?: () => void; currentTarget?: unknown; target?: unknown } | null | undefined,
+  isOpen: boolean,
+  onOpenChange?: ((open: boolean) => void) | { emit?: (open: boolean) => void }
+): void {
+  if (event?.key !== 'Escape' || !isOpen) return;
+  event.preventDefault?.();
+  if (typeof onOpenChange === 'function') onOpenChange(false);
+  else if (onOpenChange && typeof onOpenChange.emit === 'function') onOpenChange.emit(false);
+  focusOverlayTrigger(event.currentTarget ?? event.target);
+}
+
+export function handleListboxClick(
+  event: { target?: unknown; currentTarget?: unknown },
+  onSelect?: ((value: string) => void) | { emit?: (value: string) => void }
+): void {
+  const target = event?.target as { closest?: (selector: string) => A11yElement | null } | undefined;
+  const option = target?.closest?.('[role="option"]');
+  if (!option || option.getAttribute?.('aria-disabled') === 'true' || (option as { disabled?: boolean }).disabled) return;
+  const value = option.getAttribute?.('data-value') ?? '';
+  if (typeof onSelect === 'function') onSelect(value);
+  else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(value);
+  focusOverlayTrigger(event?.currentTarget ?? option);
+}
+
 export function handleDropdownKeyDown(
   event: A11yKeyboardEvent,
   container: A11yElement | null | undefined,
@@ -262,11 +319,22 @@ export function handleDropdownKeyDown(
   if (key === 'Escape' && isOpen) {
     event.preventDefault?.();
     onOpenChange?.(false);
-    focusElementSafely(
-      container.querySelector?.('[aria-haspopup="listbox"]') ??
-        container.querySelector?.('[role="combobox"]')
-    );
+    focusOverlayTrigger(container);
     return;
+  }
+  if (isOpen && (key === 'Enter' || (key === ' ' && !(typeaheadStates.get(container)?.buffer.length)))) {
+    const doc = (container as { ownerDocument?: A11yDocument }).ownerDocument ?? getDoc();
+    const rawActive = (event.target as (A11yElement & { closest?: (s: string) => A11yElement | null }) | null | undefined) ?? doc?.activeElement ?? null;
+    const option = (rawActive?.closest?.('[role="option"]') ?? (rawActive?.getAttribute?.('role') === 'option' ? rawActive : null)) as
+      | (A11yElement & { click?: () => void; disabled?: boolean })
+      | null;
+    const listbox = container.querySelector?.('[role="listbox"]');
+    if (option && (!listbox?.contains || listbox.contains(option)) && option.getAttribute?.('aria-disabled') !== 'true' && !option.disabled) {
+      event.preventDefault?.();
+      option.click?.();
+      focusOverlayTrigger(container);
+      return;
+    }
   }
   const isNavKey = key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End';
   if (!isNavKey) {
@@ -373,8 +441,8 @@ export function getGridKeyTarget(
   shiftKey: boolean | undefined,
   current: GridDateTarget
 ): GridDateTarget | null {
-  const cur = (typeof shiftKey === 'object' && shiftKey !== null ? shiftKey : current) as GridDateTarget | undefined;
-  const isShift = typeof shiftKey === 'boolean' ? shiftKey : false;
+  const cur = current;
+  const isShift = shiftKey === true;
   if (!cur || !Number.isFinite(cur.year) || !Number.isFinite(cur.month) || !Number.isFinite(cur.day)) {
     return null;
   }
@@ -433,7 +501,10 @@ export function handleGridKeyDown(
     const sel = { year: current.year, month: current.month, day };
     if (typeof onSelect === 'function') onSelect(sel);
     else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);
-    focusElementSafely(grid?.querySelector?.(`[data-day="${day}"]`));
+    const dialog = grid?.closest?.('[role="dialog"]') ?? null;
+    const isRange = Boolean(dialog?.getAttribute?.('class')?.includes('w-max'));
+    const trigger = !isRange ? findOverlayTrigger(dialog ?? grid) : null;
+    focusElementSafely(trigger ?? grid?.querySelector?.(`[data-day="${day}"]`));
     return;
   }
   const next = getGridKeyTarget(event.key, event.shiftKey, { year: current.year, month: current.month, day });
@@ -447,7 +518,9 @@ export function handleGridKeyDown(
     focusElementSafely(scope?.querySelector?.(`[data-day="${next.day}"]`));
   };
   focusCell();
+  // Frameworks re-render the new month asynchronously (Angular zoneless after the microtask queue), so retry after render.
   if (typeof queueMicrotask === 'function') queueMicrotask(focusCell);
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focusCell);
 }
 
 /**
@@ -1017,7 +1090,7 @@ export function groupByKey<T, K extends string>(
   items: ReadonlyArray<T>,
   getKey: (item: T) => K
 ): Partial<Record<K, T[]>> {
-  const out: Partial<Record<K, T[]>> = {};
+  const out: Partial<Record<K, T[]>> = Object.create(null);
   for (const item of items || []) {
     const key = getKey(item);
     const list = out[key];
@@ -1097,7 +1170,9 @@ export function handleGroupKeyDown(event: { key?: string; preventDefault?: () =>
   const tabs = Array.from(container.querySelectorAll('[role="tab"]:not([disabled]):not([aria-disabled="true"])'));
   const items = tabs.length > 0 ? tabs : Array.from(container.querySelectorAll('button:not([disabled]):not([aria-disabled="true"])'));
   if (items.length === 0) return;
-  const nextIdx = getNextRovingIndex(event.key, Math.max(0, items.indexOf(event.target)), items.length);
+  const current = items.findIndex((el) => el === event.target || (el as { contains?: (n: unknown) => boolean }).contains?.(event.target));
+  if (current < 0) return;
+  const nextIdx = getNextRovingIndex(event.key, current, items.length);
   if (nextIdx < 0) return;
   event.preventDefault?.();
   const nextEl = items[nextIdx] as { focus?: () => void; click?: () => void; getAttribute?: (attr: string) => string | null };
@@ -1130,6 +1205,63 @@ export function createTabsState<T extends { id: string }>(options: TabsStateOpti
 export function createTooltipState(options: { id?: string } = {}) {
   const id = resolveId(options.id, 'tooltip');
   return { id, getTriggerProps: () => ({ 'aria-describedby': id }), getContentProps: () => ({ role: 'tooltip' as const, id }) };
+}
+
+interface TooltipFocusTarget {
+  getAttribute?: (name: string) => string | null;
+  setAttribute?: (name: string, value: string) => void;
+  removeAttribute?: (name: string) => void;
+  querySelector?: (selector: string) => TooltipFocusTarget | null;
+}
+
+function resolveTooltipId(currentTarget: unknown, id?: string): string {
+  const domId = (currentTarget as TooltipFocusTarget | null | undefined)?.querySelector?.('[role="tooltip"]')?.getAttribute?.('id');
+  return domId && domId.trim() !== '' ? domId.trim() : resolveId(id, 'tooltip');
+}
+
+export function handleTooltipFocus(
+  event: { type?: string; target?: unknown; currentTarget?: unknown } | null | undefined,
+  id?: string
+): void {
+  if (event?.currentTarget) attachFloating(event.currentTarget, { track: false });
+  if (event?.type === 'mouseenter' || event?.type === 'mouseover') return;
+  const tooltipId = resolveTooltipId(event?.currentTarget, id);
+  const target = (event?.target ?? event?.currentTarget) as TooltipFocusTarget | null | undefined;
+  if (!target || typeof target.setAttribute !== 'function') return;
+  const existing = typeof target.getAttribute === 'function' ? (target.getAttribute('aria-describedby') || '').trim() : '';
+  const tokens = existing ? existing.split(/\s+/).filter(Boolean) : [];
+  if (!tokens.includes(tooltipId)) {
+    tokens.push(tooltipId);
+    target.setAttribute('aria-describedby', tokens.join(' '));
+  }
+}
+
+export function handleTooltipBlur(
+  event: { target?: unknown; currentTarget?: unknown } | null | undefined,
+  id?: string,
+  focusable?: boolean,
+  dismissed?: boolean,
+  onDismissChange?: ((dismissed: boolean) => void) | { emit?: (dismissed: boolean) => void }
+): true {
+  const tooltipId = resolveTooltipId(event?.currentTarget, id);
+  const target = (event?.target ?? event?.currentTarget) as TooltipFocusTarget | null | undefined;
+  const isFocusableWrapper =
+    (focusable ?? target?.getAttribute?.('tabindex') === '0') && target === event?.currentTarget;
+  if (target && !isFocusableWrapper) {
+    const existing = typeof target.getAttribute === 'function' ? (target.getAttribute('aria-describedby') || '').trim() : '';
+    if (existing) {
+      const next = existing.split(/\s+/).filter((t) => Boolean(t) && t !== tooltipId);
+      if (next.length > 0) target.setAttribute?.('aria-describedby', next.join(' '));
+      else target.removeAttribute?.('aria-describedby');
+    } else {
+      target.removeAttribute?.('aria-describedby');
+    }
+  }
+  if (dismissed) {
+    if (typeof onDismissChange === 'function') onDismissChange(false);
+    else if (onDismissChange && typeof onDismissChange.emit === 'function') onDismissChange.emit(false);
+  }
+  return true;
 }
 
 export function getTooltipPositionClasses(position: string = 'top', align: string = 'center'): string {
@@ -1814,6 +1946,8 @@ export function buildCalendarPanel(
     rangeEndKey?: number;
     todayKey?: number;
     focusedDay?: number;
+    /** False for the range panel that does not hold the roving tab stop. */
+    tabbable?: boolean;
     idPrefix?: string;
     showPrev?: boolean;
     showNext?: boolean;
@@ -1847,7 +1981,7 @@ export function buildCalendarPanel(
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
     const isSelected = (!isOutside && opts.selectedKey === k) || isRangeStart || isRangeEnd;
     const isToday = !isOutside && !isSelected && effTodayKey > 0 && k === effTodayKey;
-    const isFocused = !isOutside && d === focusedDay;
+    const isFocused = opts.tabbable !== false && !isOutside && d === focusedDay;
     return {
       key: `${prefix}-${y}-${m}-${d}`,
       day: d,
@@ -1962,14 +2096,21 @@ const WEEKDAY_NAME_MAP: Record<string, number> = {
 
 export function parseDateInput(
   raw: string,
-  fallbackYear = getToday().year,
-  fallbackMonth = getToday().month
+  fallbackYear: number | string = getToday().year,
+  _fallbackMonth = getToday().month,
+  todayProp?: string
 ): { year: number; month: number; day: number } | null {
   const text = (raw || '').trim();
   if (!text) return null;
   const lower = text.toLowerCase();
-  const today = getToday();
-  const baseDate = new Date(Date.UTC(fallbackYear || today.year, (fallbackMonth || today.month) - 1, 1));
+  const today = resolveToday(
+    typeof todayProp === 'string' && todayProp.trim() !== ''
+      ? todayProp
+      : typeof fallbackYear === 'string' && fallbackYear.trim() !== ''
+        ? fallbackYear
+        : undefined
+  );
+  const baseDate = new Date(Date.UTC(today.year, today.month - 1, today.day));
   const addDays = (days: number) => {
     const d = new Date(baseDate.getTime() + days * 86400000);
     return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
@@ -2099,19 +2240,25 @@ export function applyOtpPasteString(pasted = '', length = 6): string {
   return String(pasted ?? '').replace(/\s/g, '').slice(0, Math.max(1, length || 6));
 }
 
-export function handleOtpInputEvent(event: unknown, index: number, currentValue: string | undefined, length: number, onChange?: (val: string) => void): void {
+type EmitOrFn<T> = ((val: T) => void) | { emit?: (val: T) => void };
+function callOrEmit<T>(cb: EmitOrFn<T> | undefined, val: T): void {
+  if (typeof cb === 'function') cb(val);
+  else if (cb && typeof cb.emit === 'function') cb.emit(val);
+}
+
+export function handleOtpInputEvent(event: unknown, index: number, currentValue: string | undefined, length: number, onChange?: EmitOrFn<string>): void {
   const raw = (event as { target?: { value?: string } })?.target?.value ?? '';
-  onChange?.(applyOtpChar(currentValue ?? '', index, raw, length));
+  callOrEmit(onChange, applyOtpChar(currentValue ?? '', index, raw, length));
   if (raw && index < length - 1) focusSiblingInput(event, 1);
 }
 
 export function handleOtpKeyDownEvent(
   event: { key?: string; preventDefault?: () => void; currentTarget?: unknown },
-  index: number, currentValue: string | undefined, length: number, onChange?: (val: string) => void
+  index: number, currentValue: string | undefined, length: number, onChange?: EmitOrFn<string>
 ): void {
   const digits = computeOtpDigits(currentValue, length);
   if (event?.key === 'Backspace' && !digits[index] && index > 0) {
-    event.preventDefault?.(); onChange?.(applyOtpChar(currentValue ?? '', index - 1, '', length)); focusSiblingInput(event, -1);
+    event.preventDefault?.(); callOrEmit(onChange, applyOtpChar(currentValue ?? '', index - 1, '', length)); focusSiblingInput(event, -1);
   } else if (event?.key === 'ArrowLeft' && index > 0) {
     event.preventDefault?.(); focusSiblingInput(event, -1);
   } else if (event?.key === 'ArrowRight' && index < length - 1) {
@@ -2121,10 +2268,10 @@ export function handleOtpKeyDownEvent(
 
 export function handleOtpPasteEvent(
   event: { preventDefault?: () => void; clipboardData?: { getData?: (t: string) => string } },
-  length: number, onChange?: (val: string) => void
+  length: number, onChange?: EmitOrFn<string>
 ): void {
   const text = event?.clipboardData?.getData?.('text') ?? '';
-  if (text) { event.preventDefault?.(); onChange?.(applyOtpPasteString(text, length)); }
+  if (text) { event.preventDefault?.(); callOrEmit(onChange, applyOtpPasteString(text, length)); }
 }
 
 export type DropdownOptionInput = string | { label: string; value: string; disabled?: boolean };
@@ -2146,10 +2293,10 @@ export function getDropdownOptions(
   return filterDropdownOptions(normalized, query);
 }
 
-export function handleTextInput(event: unknown, disabled?: boolean, onValueChange?: (val: string) => void, onChange?: (event: unknown) => void): void {
+export function handleTextInput(event: unknown, disabled?: boolean, onValueChange?: EmitOrFn<string>, onChange?: EmitOrFn<unknown>): void {
   if (disabled) return;
-  onValueChange?.(String((event as { target?: { value?: string } })?.target?.value ?? ''));
-  onChange?.(event);
+  callOrEmit(onValueChange, String((event as { target?: { value?: string } })?.target?.value ?? ''));
+  callOrEmit(onChange, event);
 }
 
 export interface FormFieldRule<V = string, All = Record<string, any>> {
@@ -2212,34 +2359,47 @@ function scheduleAsyncRule<T>(
   });
 }
 
+const UNSAFE_FIELD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const isSafeFieldKey = (name: string): boolean => typeof name === 'string' && !UNSAFE_FIELD_KEYS.has(name);
+
 export function createFormController<T extends Record<string, any>>(options: FormControllerOptions<T>) {
-  let baseValues: T = { ...options.initialValues };
-  const rules = (options.rules || {}) as Record<string, FormFieldRule<any, T> | undefined>;
-  const fields: Record<string, FormFieldState> = {};
-  const fieldListeners: Record<string, Set<(s: FormFieldState) => void>> = {};
+  const copySafe = <S extends Record<string, any>>(src?: S): S => {
+    const dst: Record<string, any> = Object.create(null);
+    if (src) for (const k of Object.keys(src)) if (isSafeFieldKey(k)) dst[k] = src[k];
+    return dst as S;
+  };
+  let baseValues: T = copySafe(options.initialValues);
+  const rules = copySafe((options.rules || {}) as Record<string, FormFieldRule<any, T> | undefined>);
+  const fields: Record<string, FormFieldState> = Object.create(null);
+  const fieldListeners: Record<string, Set<(s: FormFieldState) => void>> = Object.create(null);
   const formListeners = new Set<() => void>();
-  const timers: Record<string, ReturnType<typeof setTimeout> | undefined> = {};
-  const aborters: Record<string, AbortController | undefined> = {};
-  const seqs: Record<string, number> = {};
+  const timers: Record<string, ReturnType<typeof setTimeout> | undefined> = Object.create(null);
+  const aborters: Record<string, AbortController | undefined> = Object.create(null);
+  const seqs: Record<string, number> = Object.create(null);
 
   const ensureField = (name: string): FormFieldState =>
-    (fields[name] ||= { value: baseValues[name] ?? '', errorMessage: '', error: false, validating: false, touched: false, dirty: false });
+    !isSafeFieldKey(name)
+      ? { value: '' as any, errorMessage: '', error: false, validating: false, touched: false, dirty: false }
+      : (fields[name] ||= { value: baseValues[name] ?? '', errorMessage: '', error: false, validating: false, touched: false, dirty: false });
   for (const k of new Set([...Object.keys(baseValues), ...Object.keys(rules)])) ensureField(k);
 
   const cancelAsync = (name: string) => {
+    if (!isSafeFieldKey(name)) return;
     if (timers[name]) { clearTimeout(timers[name]); delete timers[name]; }
     if (aborters[name]) { aborters[name]!.abort(); delete aborters[name]; }
   };
   const notifyField = (name: string) => {
+    if (!isSafeFieldKey(name)) return;
     const snap = { ...ensureField(name) };
     fieldListeners[name]?.forEach((fn) => fn(snap)); formListeners.forEach((fn) => fn());
   };
   const getValues = (): T => {
     const out: Record<string, any> = { ...baseValues };
-    for (const [k, st] of Object.entries(fields)) out[k] = st.value;
+    for (const [k, st] of Object.entries(fields)) if (isSafeFieldKey(k)) out[k] = st.value;
     return out as T;
   };
   const validateField = (name: keyof T & string, trigger: 'change' | 'blur' | 'submit' = 'blur'): Promise<string> => {
+    if (!isSafeFieldKey(name)) return Promise.resolve('');
     const st = ensureField(name), rule = rules[name], syncErr = runSyncRule(st.value, getValues(), rule);
     cancelAsync(name);
     const seq = (seqs[name] = (seqs[name] || 0) + 1);
@@ -2290,12 +2450,13 @@ export function createFormController<T extends Record<string, any>>(options: For
       }
     },
     subscribeField: <K extends keyof T & string>(name: K, listener: (state: FormFieldState<T[K]>) => void) => {
+      if (!isSafeFieldKey(name)) return () => {};
       ensureField(name); (fieldListeners[name] ||= new Set()).add(listener);
       return () => { fieldListeners[name]?.delete(listener); };
     },
     subscribe: (listener: () => void) => { formListeners.add(listener); return () => { formListeners.delete(listener); }; },
     handleSubmit: async (onValid: (values: T) => void | Promise<void>, onInvalid?: (errors: Record<string, string>) => void) => {
-      const keys = Array.from(new Set([...Object.keys(fields), ...Object.keys(rules)])) as (keyof T & string)[];
+      const keys = Array.from(new Set([...Object.keys(fields), ...Object.keys(rules)])).filter(isSafeFieldKey) as (keyof T & string)[];
       keys.forEach((k) => { ensureField(k).touched = true; });
       const results = await Promise.all(keys.map(async (k) => [k, await validateField(k, 'submit')] as const));
       const errors = Object.fromEntries(results.filter(([, err]) => Boolean(err)));
@@ -2303,7 +2464,7 @@ export function createFormController<T extends Record<string, any>>(options: For
       await onValid(getValues()); return true;
     },
     reset: (nextInitialValues?: T) => {
-      if (nextInitialValues) baseValues = { ...nextInitialValues };
+      if (nextInitialValues) baseValues = copySafe(nextInitialValues);
       for (const k of Object.keys(fields)) {
         cancelAsync(k); seqs[k] = (seqs[k] || 0) + 1;
         fields[k] = { value: baseValues[k] ?? '', errorMessage: '', error: false, validating: false, touched: false, dirty: false };
@@ -2342,34 +2503,40 @@ export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
   return { files, firstFileName, previewUrl };
 }
 
+type FileCallback<T = void> = ([T] extends [void] ? () => void : (val: T) => void) | { emit?: (val?: T) => void };
+function emitFileCallback<T>(cb: FileCallback<T> | undefined, val?: T): void {
+  if (typeof cb === 'function') (cb as (v?: T) => void)(val);
+  else if (cb && typeof cb.emit === 'function') cb.emit(val);
+}
+
 export function handleFileSelectEvent(
   event: unknown,
-  onFileNameChange?: (name: string) => void,
-  onFilesChange?: (files: unknown[]) => void,
-  onPreviewChange?: (url: string) => void
+  onFileNameChange?: FileCallback<string>,
+  onFilesChange?: FileCallback<unknown[]>,
+  onPreviewChange?: FileCallback<string>
 ): ExtractedFileResult {
   const ev = event as { preventDefault?: () => void };
   ev?.preventDefault?.();
   const res = extractFilesFromEvent(event);
   if (res.firstFileName) {
-    onFileNameChange?.(res.firstFileName);
+    emitFileCallback(onFileNameChange, res.firstFileName);
   }
   if (res.files.length > 0) {
-    onFilesChange?.(res.files);
+    emitFileCallback(onFilesChange, res.files);
   }
   if (res.previewUrl) {
-    onPreviewChange?.(res.previewUrl);
+    emitFileCallback(onPreviewChange, res.previewUrl);
   }
   return res;
 }
 
 export function clearFileInputEvent(
   event: unknown,
-  onFileNameChange?: (name: string) => void,
-  onFilesChange?: (files: unknown[]) => void,
-  onClear?: () => void,
-  onPreviewChange?: (url: string) => void,
-  onValueChange?: (val: string) => void
+  onFileNameChange?: FileCallback<string>,
+  onFilesChange?: FileCallback<unknown[]>,
+  onClear?: FileCallback<void>,
+  onPreviewChange?: FileCallback<string>,
+  onValueChange?: FileCallback<string>
 ): void {
   const ev = event as {
     preventDefault?: () => void;
@@ -2384,16 +2551,16 @@ export function clearFileInputEvent(
   if (input) {
     input.value = '';
   }
-  onFileNameChange?.('');
-  onFilesChange?.([]);
-  onPreviewChange?.('');
-  onValueChange?.('');
-  onClear?.();
+  emitFileCallback(onFileNameChange, '');
+  emitFileCallback(onFilesChange, []);
+  emitFileCallback(onPreviewChange, '');
+  emitFileCallback(onValueChange, '');
+  emitFileCallback(onClear);
 }
 
 export function handleFileDragEnter(
   event: unknown,
-  onDragStateChange?: (dragging: boolean) => void
+  onDragStateChange?: FileCallback<boolean>
 ): void {
   const ev = event as {
     preventDefault?: () => void;
@@ -2408,7 +2575,7 @@ export function handleFileDragEnter(
   el._dragDepth = (el._dragDepth || 0) + 1;
   if (el._dragDepth === 1) {
     el.setAttribute?.('data-dragging', 'true');
-    onDragStateChange?.(true);
+    emitFileCallback(onDragStateChange, true);
   }
 }
 
@@ -2419,7 +2586,7 @@ export function handleFileDragOver(event: unknown): void {
 
 export function handleFileDragLeave(
   event: unknown,
-  onDragStateChange?: (dragging: boolean) => void
+  onDragStateChange?: FileCallback<boolean>
 ): void {
   const ev = event as {
     preventDefault?: () => void;
@@ -2434,15 +2601,15 @@ export function handleFileDragLeave(
   el._dragDepth = Math.max(0, (el._dragDepth || 0) - 1);
   if (el._dragDepth === 0) {
     el.removeAttribute?.('data-dragging');
-    onDragStateChange?.(false);
+    emitFileCallback(onDragStateChange, false);
   }
 }
 
 export function handleFileDropEvent(
   event: unknown,
-  onFileNameChange?: (name: string) => void,
-  onFilesChange?: (files: unknown[]) => void,
-  onDragStateChange?: (dragging: boolean) => void
+  onFileNameChange?: FileCallback<string>,
+  onFilesChange?: FileCallback<unknown[]>,
+  onDragStateChange?: FileCallback<boolean>
 ): ExtractedFileResult {
   const ev = event as {
     preventDefault?: () => void;
@@ -2456,7 +2623,7 @@ export function handleFileDropEvent(
   if (el) {
     el._dragDepth = 0;
     el.removeAttribute?.('data-dragging');
-    onDragStateChange?.(false);
+    emitFileCallback(onDragStateChange, false);
   }
   return handleFileSelectEvent(event, onFileNameChange, onFilesChange);
 }
@@ -4282,6 +4449,8 @@ export interface DatePickerStateInput {
   hoverMonth?: number;
   hoverValue?: number;
   focusedDay?: number;
+  /** Range mode: 0 = first panel holds focus, 1 = second panel. */
+  focusedPanel?: number;
   minYear?: number;
   maxYear?: number;
   yearGridTitle?: string;
@@ -4331,17 +4500,17 @@ export function getDatePickerState(props: DatePickerStateInput) {
   const rangeParts = isRangeMode && rawValStr ? rawValStr.split(/\s*(?:–|—|\s+to\s+)\s*/) : [];
   const baseY = props.year || today.year;
   const baseM = props.month || today.month;
-  const parsedRangeStart = rangeParts[0] ? parseDateInput(rangeParts[0], baseY, baseM) : null;
+  const parsedRangeStart = rangeParts[0] ? parseDateInput(rangeParts[0], baseY, baseM, props.today) : null;
   const parsedValDate =
     !isRangeMode && rawValStr !== ''
-      ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM)
+      ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM, props.today)
       : null;
   const cal = getCalendarDays(
     props.year || parsedValDate?.year || parsedRangeStart?.year || today.year,
     props.month || parsedValDate?.month || parsedRangeStart?.month || today.month
   );
   const nextYM = shiftYearMonth(cal.year, cal.month, 1);
-  const parsedRangeEnd = rangeParts[1] ? parseDateInput(rangeParts[1], nextYM.year, nextYM.month) : null;
+  const parsedRangeEnd = rangeParts[1] ? parseDateInput(rangeParts[1], nextYM.year, nextYM.month, props.today) : null;
 
   const defaultSelectedDay = isRangeMode ? (typeof props.value === 'string' && rawValStr === '' ? 0 : 25) : 1;
   const activeDay =
@@ -4366,7 +4535,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
         : cal.month;
   const parsedFromInput =
     props.inputText && props.inputText.trim() !== '' && numericVal <= 0 && !parsedValDate
-      ? parseDateInput(props.inputText, cal.year, cal.month)
+      ? parseDateInput(props.inputText, cal.year, cal.month, props.today)
       : null;
   const effSelY = parsedFromInput ? parsedFromInput.year : selY;
   const effSelM = parsedFromInput ? parsedFromInput.month : selM;
@@ -4391,12 +4560,41 @@ export function getDatePickerState(props: DatePickerStateInput) {
   const hasSingleSelection = numericVal > 0 || Boolean(parsedValDate) || Boolean(parsedFromInput);
   const selectedKey = !isRangeMode && hasSingleSelection ? toDateKey(effSelY, effSelM, effDay) : 0;
 
+  const pad2 = (value: number) => String(value).padStart(2, '0');
+  const rawMonthMatch = rawValStr.match(/^(\d{4})-(\d{1,2})$/);
+  const rawYearMatch = rawValStr.match(/^(\d{4})$/);
+  const pickedYear =
+    rawMonthMatch ? parseInt(rawMonthMatch[1]!, 10)
+      : rawYearMatch ? parseInt(rawYearMatch[1]!, 10)
+        : props.selectedYear && props.selectedYear > 1900 ? props.selectedYear
+          : props.year && props.year > 1900 ? props.year
+            : today.year;
+  const pickedMonth =
+    rawMonthMatch ? Math.min(12, Math.max(1, parseInt(rawMonthMatch[2]!, 10)))
+      : props.selectedMonth && props.selectedMonth >= 1 && props.selectedMonth <= 12 ? props.selectedMonth
+        : props.month && props.month >= 1 && props.month <= 12 ? props.month
+          : today.month;
+  const hasMonthSelection = Boolean(rawMonthMatch || (props.selectedMonth && props.selectedMonth >= 1 && props.selectedMonth <= 12));
+  const hasYearSelection = Boolean(rawYearMatch || (props.selectedYear && props.selectedYear > 1900));
+  const hasRangeStartSelection = isRangeMode && (Boolean(parsedRangeStart) || numericVal > 0);
+  const hasRangeEndSelection = isRangeMode && (Boolean(parsedRangeEnd) || (numericVal > 0 && Boolean(props.endValue && props.endValue > 0)));
+  const formValue = isRangeMode
+    ? hasRangeStartSelection && hasRangeEndSelection
+      ? `${startY}-${pad2(startM)}-${pad2(activeDay)}/${endY}-${pad2(endM)}-${pad2(endD)}`
+      : ''
+    : mode === 'month'
+      ? hasMonthSelection ? `${pickedYear}-${pad2(pickedMonth)}` : ''
+      : mode === 'year'
+        ? hasYearSelection ? String(pickedYear) : ''
+        : hasSingleSelection ? `${effSelY}-${pad2(effSelM)}-${pad2(effDay)}` : '';
+
   const firstPanel = buildCalendarPanel(cal.year, cal.month, {
     selectedKey,
     rangeStartKey,
     rangeEndKey,
     todayKey,
-    focusedDay: props.focusedDay,
+    focusedDay: props.focusedPanel === 1 ? undefined : props.focusedDay,
+    tabbable: !isRangeMode || props.focusedPanel !== 1,
     idPrefix: props.id,
     showPrev: true,
     showNext: !isRangeMode,
@@ -4409,6 +4607,8 @@ export function getDatePickerState(props: DatePickerStateInput) {
           rangeStartKey,
           rangeEndKey,
           todayKey,
+          focusedDay: props.focusedPanel === 1 ? props.focusedDay : undefined,
+          tabbable: props.focusedPanel === 1,
           idPrefix: props.id,
           showPrev: false,
           showNext: true,
@@ -4575,12 +4775,13 @@ export function getDatePickerState(props: DatePickerStateInput) {
     monthLabel: cal.monthLabel,
     monthShortLabel: cal.monthShortLabel,
     yearLabel: String(cal.year),
-    focusedDay: firstPanel.focusedDay,
+    focusedDay: (panels[props.focusedPanel === 1 ? 1 : 0] || firstPanel).focusedDay,
     cells: legacyCells,
     panels,
     monthEntries: getMonthGridEntries(selM),
     yearEntries: rawYearEntries,
     hasValue,
+    formValue,
     displayText,
     inputText,
     resolvedLabel,
@@ -4657,6 +4858,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
 
   const formattedValue = hasValue ? formatTimeDisplay(parsed!.hour, parsed!.minute, parsed!.second, format, use12Hours) : '';
   const iso = hasValue ? `${String(parsed!.hour).padStart(2, '0')}:${String(parsed!.minute).padStart(2, '0')}:${String(parsed!.second).padStart(2, '0')}` : '';
+  const formValue = hasValue ? (format === 'HH:mm:ss' ? iso : iso.slice(0, 5)) : '';
 
   const formatArg = createTimePickerFormatArg({
     hour: selH,
@@ -4733,6 +4935,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
     inputText: props.inputText !== undefined ? props.inputText : (hasValue ? formattedValue : ''),
     displayText: formattedValue || props.placeholder || (use12Hours ? '12:00 AM' : '00:00'),
     iso,
+    formValue,
     format,
     use12Hours,
     hour: selH,
@@ -4956,7 +5159,14 @@ export function isDomEventLike(val: unknown): boolean {
 
 function applyStoreSnapshot(rawProps: Record<string, any>, state: ControllerState, setState: ControllerSetState): Record<string, any> {
   const store = rawProps.__store;
-  if (!store || typeof store.getSnapshot !== 'function') return rawProps;
+  if (!store || typeof store.getSnapshot !== 'function') {
+    if (state.__unsubStore) {
+      state.__unsubStore();
+      state.__unsubStore = undefined;
+      state.__boundStore = undefined;
+    }
+    return rawProps;
+  }
   if (state.__boundStore !== store && typeof store.subscribeChanges === 'function') {
     state.__unsubStore?.();
     state.__boundStore = store;
@@ -4983,6 +5193,42 @@ function warnControlledSwitch(rawProps: Record<string, any>, state: ControllerSt
   }
 }
 
+interface ControllerCache {
+  handlers: Record<string, (...args: any[]) => void>;
+  latest: Record<string, (...args: any[]) => void>;
+  /** Consumer callbacks passed through unchanged (not controller handlers). */
+  passthrough: Set<string>;
+  prevRaw: Record<string, any> | null;
+  prevState: ControllerState | null;
+  prevStateSnap: Record<string, any> | null;
+  prevResolved: Record<string, any> | null;
+}
+
+function sameStateSnap(a: Record<string, any>, b: Record<string, any> | null): boolean {
+  if (!b) return false;
+  const aKeys = Object.keys(a);
+  if (aKeys.length !== Object.keys(b).length) return false;
+  return aKeys.every((k) => Object.is(a[k], b[k]));
+}
+
+function sameRawInputs(raw: Record<string, any>, prevRaw: Record<string, any> | null): boolean {
+  if (!prevRaw) return false;
+  const keys = Object.keys(raw);
+  if (keys.length !== Object.keys(prevRaw).length) return false;
+  return keys.every((k) =>
+    (/^on[A-Z]/.test(k) && typeof raw[k] === 'function' && typeof prevRaw[k] === 'function') || Object.is(raw[k], prevRaw[k])
+  );
+}
+
+function getControllerCache(state: ControllerState): ControllerCache {
+  let cache = (state as { __cache?: ControllerCache }).__cache;
+  if (!cache) {
+    cache = { handlers: {}, latest: {}, passthrough: new Set(), prevRaw: null, prevState: null, prevStateSnap: null, prevResolved: null };
+    Object.defineProperty(state, '__cache', { value: cache, configurable: true });
+  }
+  return cache;
+}
+
 /** Specs may precompute a per-render view model under the `snapshot` key (filled in `resolve`); the view can rely on it being present. */
 export type ResolvedControllerProps<P> = P & { [K in keyof P & 'snapshot']-?: NonNullable<P[K]> };
 
@@ -4993,6 +5239,16 @@ export function bindControllerProps<P extends Record<string, any>>(
   spec: ControllerSpec
 ): ResolvedControllerProps<P> {
   const raw = applyStoreSnapshot(props, state, setState);
+  const cache = getControllerCache(state);
+  if (cache.prevResolved && cache.prevState === state && sameStateSnap(state, cache.prevStateSnap) && sameRawInputs(raw, cache.prevRaw)) {
+    for (const k of Object.keys(raw)) {
+      if (/^on[A-Z]/.test(k) && typeof raw[k] === 'function') {
+        cache.prevRaw![k] = raw[k];
+        if (cache.passthrough.has(k)) cache.latest[k] = raw[k];
+      }
+    }
+    return cache.prevResolved as unknown as ResolvedControllerProps<P>;
+  }
   warnControlledSwitch(raw, state, spec.keys);
   const resolved: Record<string, any> = { ...raw };
   for (const key of spec.keys) {
@@ -5000,12 +5256,43 @@ export function bindControllerProps<P extends Record<string, any>>(
     if (state[key] !== undefined) resolved[key] = state[key];
     else if (DEFAULT_PREFIXED_KEYS[key] && raw[DEFAULT_PREFIXED_KEYS[key]] !== undefined) resolved[key] = raw[DEFAULT_PREFIXED_KEYS[key]];
   }
-  const ctx: ControllerContext = { raw, resolved, state, update: (patch) => setState((prev) => ({ ...prev, ...patch })) };
+  const ctx: ControllerContext = {
+    raw,
+    resolved,
+    state,
+    update: (patch) =>
+      setState((prev) => {
+        const next = { ...prev, ...patch };
+        Object.defineProperty(next, '__cache', { value: cache, configurable: true });
+        return next;
+      }),
+  };
   spec.resolve?.(ctx);
-  return { ...resolved, ...spec.handlers(ctx) } as unknown as ResolvedControllerProps<P>;
+  const rawHandlers = spec.handlers(ctx);
+  for (const k of Object.keys(rawHandlers)) {
+    cache.latest[k] = rawHandlers[k]!;
+    cache.passthrough.delete(k);
+    rawHandlers[k] = (cache.handlers[k] ||= (...args: any[]) => cache.latest[k]!(...args));
+  }
+  for (const k of Object.keys(resolved)) {
+    if (/^on[A-Z]/.test(k) && typeof resolved[k] === 'function' && !(k in rawHandlers)) {
+      cache.latest[k] = resolved[k];
+      cache.passthrough.add(k);
+      resolved[k] = (cache.handlers[k] ||= (...args: any[]) => cache.latest[k]!(...args));
+    }
+  }
+  const out = { ...resolved, ...rawHandlers };
+  cache.prevRaw = raw;
+  cache.prevState = state;
+  cache.prevStateSnap = { ...state };
+  cache.prevResolved = out;
+  return out as unknown as ResolvedControllerProps<P>;
 }
 
 export function disposeController(state: ControllerState, spec: ControllerSpec): void {
+  state.__unsubStore?.();
+  state.__unsubStore = undefined;
+  state.__boundStore = undefined;
   spec.dispose?.(state);
 }
 
@@ -5025,7 +5312,12 @@ export const valueField: ControllerSpec = {
 export const checkedField: ControllerSpec = {
   keys: ['checked'],
   resolve: ({ raw, resolved, state }) => {
-    if (raw.checked === undefined && state.checked === undefined && typeof resolved.value === 'boolean') resolved.checked = resolved.value;
+    if (raw.checked === undefined && typeof raw.value === 'boolean') {
+      state.checked = raw.value;
+      resolved.checked = raw.value;
+    } else if (raw.checked === undefined && state.checked === undefined && typeof resolved.value === 'boolean') {
+      resolved.checked = resolved.value;
+    }
   },
   handlers: ({ raw, update }) => ({
     onCheckedChange: (checked: boolean) => { update({ checked }); raw.onCheckedChange?.(checked); raw.onValueChange?.(checked); },
@@ -5101,6 +5393,8 @@ export const searchSelectField: ControllerSpec = {
       if (isDomEventLike(val)) { raw.onSelect?.(val); return; }
       update({ value: val, open: false, searchQuery: '', searchValue: '' });
       raw.onSelect?.(val);
+      raw.onValueChange?.(val);
+      raw.onOpenChange?.(false);
     },
   }),
 };
@@ -5150,10 +5444,23 @@ export const paginationController = pageField;
 export const tableHeaderCellController = sortField;
 export const chartLineController = zoomField;
 
+const FILE_COMPANION_KEYS = ['fileName', 'files', 'imageSrc'] as const;
+
 /** Single-file inputs: `fileName` mirrors the value; clearing it also clears the preview. */
 export const singleFileField: ControllerSpec = {
   keys: ['fileName', 'files', 'imageSrc'],
-  resolve: ({ raw, resolved }) => {
+  resolve: ({ raw, resolved, state }) => {
+    if (raw.value !== undefined) {
+      const prevRaw = state.__rawValue;
+      state.__rawValue = raw.value;
+      if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.value !== undefined && raw.value !== state.value)) {
+        delete state.value;
+        for (const key of FILE_COMPANION_KEYS) {
+          delete state[key];
+          if (raw[key] === undefined) delete resolved[key];
+        }
+      }
+    }
     if (!resolved.fileName && typeof resolved.value === 'string' && resolved.value !== '' && raw.fileName === undefined) resolved.fileName = resolved.value;
   },
   handlers: ({ raw, update }) => ({
@@ -5174,6 +5481,16 @@ export const singleFileField: ControllerSpec = {
 /** Multi-file inputs: the file list is the value. */
 export const multiFileField: ControllerSpec = {
   keys: ['files'],
+  resolve: ({ raw, resolved, state }) => {
+    if (raw.value !== undefined) {
+      const prevRaw = state.__rawValue;
+      state.__rawValue = raw.value;
+      if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.files !== undefined && Array.isArray(raw.value) && raw.value !== state.files)) {
+        delete state.files;
+        if (raw.files === undefined) resolved.files = Array.isArray(raw.value) ? raw.value : [];
+      }
+    }
+  },
   handlers: ({ raw, update }) => ({
     onFilesChange: (files: any[]) => { update({ files }); raw.onFilesChange?.(files); raw.onValueChange?.(files); },
     onRemove: (id?: string) => { raw.onRemove?.(id); },
@@ -5188,6 +5505,7 @@ export const inputMultipleFileUploadController = /* @__PURE__ */ composeControll
 type DateSel = { year: number; month: number; day: number };
 
 const DATE_VIEW_KEYS = ['viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'focusedDay'] as const;
+const DATE_VALUE_COMPANION_KEYS = ['displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'endValue', 'endMonth', 'endYear', 'hoverValue', 'hoverMonth', 'hoverYear'] as const;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const shortDate = (y: number, m: number, d: number) => `${MONTH_ABBR[m - 1]} ${pad2(d)}, ${y}`;
 const isoDate = (y: number, m: number, d: number) => `${y}-${pad2(m)}-${pad2(d)}`;
@@ -5207,8 +5525,32 @@ function resetOnModeChange({ raw, resolved, state }: ControllerContext): void {
     delete state.__navYear;
     delete state.__navMonth;
     delete state.__navFocusedDay;
+    delete state.__focusedPanel;
   }
   state.__mode = mode;
+}
+
+function syncControlledDateValue({ raw, resolved, state }: ControllerContext): void {
+  if (raw.value === undefined) { delete state.__rawValue; return; }
+  const prevRaw = state.__rawValue;
+  state.__rawValue = raw.value;
+  if (state.__rangeSelectingEnd) return;
+  const committed = state.__committedValue;
+  const matchesCommit = committed !== undefined && (raw.value === committed || raw.value === state.value);
+  if ((prevRaw !== undefined && raw.value !== prevRaw && !matchesCommit) || (committed !== undefined && !matchesCommit)) {
+    for (const key of DATE_VALUE_COMPANION_KEYS) {
+      delete state[key];
+      if (raw[key] === undefined) delete resolved[key];
+    }
+    delete state.value;
+    delete state.__committedValue;
+    delete state.__navYear;
+    delete state.__navMonth;
+    delete state.__navFocusedDay;
+    if (raw.year === undefined) delete resolved.year;
+    if (raw.month === undefined) delete resolved.month;
+    if (raw.focusedDay === undefined) delete resolved.focusedDay;
+  }
 }
 
 function syncNavigatedState({ raw, resolved, state }: ControllerContext): void {
@@ -5225,6 +5567,7 @@ function syncNavigatedState({ raw, resolved, state }: ControllerContext): void {
   if (state.__navYear !== undefined) resolved.year = state.__navYear;
   if (state.__navMonth !== undefined) resolved.month = state.__navMonth;
   if (state.__navFocusedDay !== undefined) resolved.focusedDay = state.__navFocusedDay;
+  resolved.focusedPanel = state.__focusedPanel || 0;
 }
 
 function moveVisibleMonth(ctx: ControllerContext, nextY: number, nextM: number, extra: Record<string, any> = {}): void {
@@ -5266,16 +5609,19 @@ function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
   const sD = resolved.value || sel.day;
   const swap = toDateKey(sel.year, sel.month, sel.day) < toDateKey(sY, sM, sD);
   const [fY, fM, fD, tY, tM, tD] = swap ? [sel.year, sel.month, sel.day, sY, sM, sD] : [sY, sM, sD, sel.year, sel.month, sel.day];
-  update({ year: fY, month: fM, __navYear: fY, __navMonth: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false });
-  raw.onValueChange?.(`${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`);
+  const rangeIso = `${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`;
+  update({ year: fY, month: fM, __navYear: fY, __navMonth: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false, __committedValue: rangeIso });
+  raw.onValueChange?.(rangeIso);
   raw.onBlur?.();
 }
 
 function selectDay(ctx: ControllerContext, sel: DateSel): void {
   if (pickerMode(ctx) === 'range') { selectRangeDay(ctx, sel); return; }
   const human = formatHumanDate(sel.year, sel.month, sel.day);
-  ctx.update({ year: sel.year, month: sel.month, __navYear: sel.year, __navMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, displayValue: human, inputText: human, open: false });
-  ctx.raw.onValueChange?.(isoDate(sel.year, sel.month, sel.day));
+  const committed = isoDate(sel.year, sel.month, sel.day);
+  ctx.update({ year: sel.year, month: sel.month, __navYear: sel.year, __navMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, displayValue: human, inputText: human, open: false, __committedValue: committed });
+  ctx.raw.onValueChange?.(committed);
+  ctx.raw.onOpenChange?.(false);
   ctx.raw.onBlur?.();
 }
 
@@ -5284,8 +5630,10 @@ function commitMonth(ctx: ControllerContext, month: number): void {
   const today = resolveToday(ctx.resolved.today);
   const y = ctx.resolved.year || today.year;
   if (pickerMode(ctx) === 'month') {
-    ctx.update({ month: safeM, __navMonth: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_NAMES[safeM - 1]} ${y}`, open: false });
-    ctx.raw.onValueChange?.(`${y}-${pad2(safeM)}`);
+    const committed = `${y}-${pad2(safeM)}`;
+    ctx.update({ month: safeM, __navMonth: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_NAMES[safeM - 1]} ${y}`, open: false, __committedValue: committed });
+    ctx.raw.onValueChange?.(committed);
+    ctx.raw.onOpenChange?.(false);
     ctx.raw.onBlur?.();
   } else {
     ctx.update({ month: safeM, __navMonth: safeM, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || y, selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
@@ -5296,8 +5644,10 @@ function commitMonth(ctx: ControllerContext, month: number): void {
 function commitYear(ctx: ControllerContext, year: number): void {
   const today = resolveToday(ctx.resolved.today);
   if (pickerMode(ctx) === 'year') {
-    ctx.update({ year, __navYear: year, selectedYear: year, displayValue: String(year), open: false });
-    ctx.raw.onValueChange?.(String(year));
+    const committed = String(year);
+    ctx.update({ year, __navYear: year, selectedYear: year, displayValue: committed, open: false, __committedValue: committed });
+    ctx.raw.onValueChange?.(committed);
+    ctx.raw.onOpenChange?.(false);
     ctx.raw.onBlur?.();
   } else {
     ctx.update({ year, __navYear: year, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || (ctx.resolved.year || today.year), selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
@@ -5338,27 +5688,36 @@ function focusDay(ctx: ControllerContext, val: number | DateSel): void {
   const panel = resolved.snapshot?.panels?.[0];
   const curY = resolved.year || panel?.year || today.year;
   const curM = resolved.month || panel?.month || today.month;
-  if (val.year && val.month && (val.year !== curY || val.month !== curM)) {
-    moveVisibleMonth(ctx, val.year, val.month, { focusedDay: val.day, __navFocusedDay: val.day });
+  const focus = { focusedDay: val.day, __navFocusedDay: val.day };
+  const second = shiftYearMonth(curY, curM, 1);
+  const inFirst = !val.year || !val.month || (val.year === curY && val.month === curM);
+  const inSecond = pickerMode(ctx) === 'range' && val.year === second.year && val.month === second.month;
+  if (inFirst || inSecond) {
+    update({ ...focus, __focusedPanel: inSecond ? 1 : 0 });
+  } else if (pickerMode(ctx) === 'range' && toDateKey(val.year, val.month, 1) > toDateKey(second.year, second.month, 1)) {
+    const prev = shiftYearMonth(val.year, val.month, -1);
+    moveVisibleMonth(ctx, prev.year, prev.month, { ...focus, __focusedPanel: 1 });
   } else {
-    update({ focusedDay: val.day, __navFocusedDay: val.day });
+    moveVisibleMonth(ctx, val.year, val.month, { ...focus, __focusedPanel: 0 });
   }
   raw.onFocusedDayChange?.(val.day);
 }
 
 function typeDate(ctx: ControllerContext, text: string): void {
-  if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '' }); ctx.raw.onValueChange?.(''); return; }
+  if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '', __committedValue: '' }); ctx.raw.onValueChange?.(''); return; }
   const today = resolveToday(ctx.resolved.today);
-  const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month);
+  const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month, ctx.resolved.today);
   if (!parsed) { ctx.update({ inputText: text }); return; }
-  ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day) });
-  ctx.raw.onValueChange?.(isoDate(parsed.year, parsed.month, parsed.day));
+  const committed = isoDate(parsed.year, parsed.month, parsed.day);
+  ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day), __committedValue: committed });
+  ctx.raw.onValueChange?.(committed);
 }
 
 export const dateField: ControllerSpec = {
   keys: ['value', 'month', 'year', 'endValue', 'endMonth', 'endYear', 'viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'focusedDay'],
   resolve: (ctx) => {
     resetOnModeChange(ctx);
+    syncControlledDateValue(ctx);
     syncNavigatedState(ctx);
     ctx.resolved.snapshot = getDatePickerState(ctx.resolved);
     ctx.resolved.focusedDay = ctx.resolved.snapshot.focusedDay;
@@ -5385,13 +5744,15 @@ export const dateField: ControllerSpec = {
     onGridSelect: (val: number) => (viewModeOf(ctx) === 'years' ? commitYear(ctx, val) : commitMonth(ctx, val)),
     onViewModeChange: (mode: DatePickerViewMode) => { ctx.update({ viewMode: mode }); ctx.raw.onViewModeChange?.(mode); },
     onInputChange: (text: string) => { typeDate(ctx, text); ctx.raw.onInputChange?.(text); },
-    onValueChange: (val: any) => { ctx.update({ value: val }); ctx.raw.onValueChange?.(val); },
+    onValueChange: (val: any) => { ctx.update({ value: val, __committedValue: val }); ctx.raw.onValueChange?.(val); },
   }),
 };
 
 export const datePickerController = /* @__PURE__ */ composeControllers(openField, dateField);
 
 type TimeParts = { hour: number; minute: number; second: number };
+
+const TIME_COMPANION_KEYS = ['inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'] as const;
 
 function currentParts({ resolved }: ControllerContext): TimeParts {
   const parsed = parseTimeInput(resolved.value);
@@ -5415,7 +5776,7 @@ function typeTime(ctx: ControllerContext, text: string): void {
     return;
   }
   const parsed = parseTimeInput(text);
-  if (!parsed) { ctx.update({ inputText: text }); return; }
+  if (!parsed) { ctx.update({ inputText: text, value: ctx.resolved.value }); return; }
   const timeStr = formatTimeDisplay(parsed.hour, parsed.minute, parsed.second, ctx.resolved.format || 'HH:mm', Boolean(ctx.resolved.use12Hours));
   ctx.update({ inputText: text, value: timeStr, selectedHour: parsed.hour, selectedMinute: parsed.minute, selectedSecond: parsed.second, selectedPeriod: parsed.period || (parsed.hour >= 12 ? 'PM' : 'AM') });
   ctx.raw.onValueChange?.(timeStr);
@@ -5423,6 +5784,18 @@ function typeTime(ctx: ControllerContext, text: string): void {
 
 export const timeField: ControllerSpec = {
   keys: ['value', 'inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'],
+  resolve: ({ raw, resolved, state }) => {
+    if (raw.value === undefined) { delete state.__rawValue; return; }
+    const prevRaw = state.__rawValue;
+    state.__rawValue = raw.value;
+    if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.value !== undefined && raw.value !== state.value)) {
+      delete state.value;
+      for (const key of TIME_COMPANION_KEYS) {
+        delete state[key];
+        if (raw[key] === undefined) delete resolved[key];
+      }
+    }
+  },
   handlers: (ctx) => ({
     onHourSelect: (hour: number) => {
       commitTime(ctx, { ...currentParts(ctx), hour }, { selectedHour: hour });
@@ -5431,6 +5804,7 @@ export const timeField: ControllerSpec = {
     onMinuteSelect: (minute: number) => {
       commitTime(ctx, { ...currentParts(ctx), minute }, { selectedMinute: minute, open: false });
       ctx.raw.onMinuteSelect?.(minute);
+      ctx.raw.onOpenChange?.(false);
       ctx.raw.onBlur?.();
     },
     onSecondSelect: (second: number) => {
@@ -5478,7 +5852,13 @@ export const toastDragField: ControllerSpec = {
   resolve: (ctx) => {
     ctx.state.__toastCtx = ctx;
     const duration = ctx.resolved.duration || 0;
-    if (ctx.state.__toastArmed || duration <= 0 || ctx.resolved.open === false) return;
+    if (ctx.resolved.open === false) {
+      // A closed toast drops its pending timer and re-arms when it opens again.
+      if (ctx.state.__toastArmed) stopBagTimer(bagOf(ctx.state));
+      ctx.state.__toastArmed = false;
+      return;
+    }
+    if (ctx.state.__toastArmed || duration <= 0) return;
     ctx.state.__toastArmed = true;
     armBagTimer(bagOf(ctx.state), duration, ctx.resolved.open ?? true, () => closeToast(ctx.state));
   },

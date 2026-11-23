@@ -26,34 +26,40 @@ export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
   return { files, firstFileName, previewUrl };
 }
 
+type FileCallback<T = void> = ([T] extends [void] ? () => void : (val: T) => void) | { emit?: (val?: T) => void };
+function emitFileCallback<T>(cb: FileCallback<T> | undefined, val?: T): void {
+  if (typeof cb === 'function') (cb as (v?: T) => void)(val);
+  else if (cb && typeof cb.emit === 'function') cb.emit(val);
+}
+
 export function handleFileSelectEvent(
   event: unknown,
-  onFileNameChange?: (name: string) => void,
-  onFilesChange?: (files: unknown[]) => void,
-  onPreviewChange?: (url: string) => void
+  onFileNameChange?: FileCallback<string>,
+  onFilesChange?: FileCallback<unknown[]>,
+  onPreviewChange?: FileCallback<string>
 ): ExtractedFileResult {
   const ev = event as { preventDefault?: () => void };
   ev?.preventDefault?.();
   const res = extractFilesFromEvent(event);
   if (res.firstFileName) {
-    onFileNameChange?.(res.firstFileName);
+    emitFileCallback(onFileNameChange, res.firstFileName);
   }
   if (res.files.length > 0) {
-    onFilesChange?.(res.files);
+    emitFileCallback(onFilesChange, res.files);
   }
   if (res.previewUrl) {
-    onPreviewChange?.(res.previewUrl);
+    emitFileCallback(onPreviewChange, res.previewUrl);
   }
   return res;
 }
 
 export function clearFileInputEvent(
   event: unknown,
-  onFileNameChange?: (name: string) => void,
-  onFilesChange?: (files: unknown[]) => void,
-  onClear?: () => void,
-  onPreviewChange?: (url: string) => void,
-  onValueChange?: (val: string) => void
+  onFileNameChange?: FileCallback<string>,
+  onFilesChange?: FileCallback<unknown[]>,
+  onClear?: FileCallback<void>,
+  onPreviewChange?: FileCallback<string>,
+  onValueChange?: FileCallback<string>
 ): void {
   const ev = event as {
     preventDefault?: () => void;
@@ -68,16 +74,16 @@ export function clearFileInputEvent(
   if (input) {
     input.value = '';
   }
-  onFileNameChange?.('');
-  onFilesChange?.([]);
-  onPreviewChange?.('');
-  onValueChange?.('');
-  onClear?.();
+  emitFileCallback(onFileNameChange, '');
+  emitFileCallback(onFilesChange, []);
+  emitFileCallback(onPreviewChange, '');
+  emitFileCallback(onValueChange, '');
+  emitFileCallback(onClear);
 }
 
 export function handleFileDragEnter(
   event: unknown,
-  onDragStateChange?: (dragging: boolean) => void
+  onDragStateChange?: FileCallback<boolean>
 ): void {
   const ev = event as {
     preventDefault?: () => void;
@@ -92,7 +98,7 @@ export function handleFileDragEnter(
   el._dragDepth = (el._dragDepth || 0) + 1;
   if (el._dragDepth === 1) {
     el.setAttribute?.('data-dragging', 'true');
-    onDragStateChange?.(true);
+    emitFileCallback(onDragStateChange, true);
   }
 }
 
@@ -103,7 +109,7 @@ export function handleFileDragOver(event: unknown): void {
 
 export function handleFileDragLeave(
   event: unknown,
-  onDragStateChange?: (dragging: boolean) => void
+  onDragStateChange?: FileCallback<boolean>
 ): void {
   const ev = event as {
     preventDefault?: () => void;
@@ -118,15 +124,15 @@ export function handleFileDragLeave(
   el._dragDepth = Math.max(0, (el._dragDepth || 0) - 1);
   if (el._dragDepth === 0) {
     el.removeAttribute?.('data-dragging');
-    onDragStateChange?.(false);
+    emitFileCallback(onDragStateChange, false);
   }
 }
 
 export function handleFileDropEvent(
   event: unknown,
-  onFileNameChange?: (name: string) => void,
-  onFilesChange?: (files: unknown[]) => void,
-  onDragStateChange?: (dragging: boolean) => void
+  onFileNameChange?: FileCallback<string>,
+  onFilesChange?: FileCallback<unknown[]>,
+  onDragStateChange?: FileCallback<boolean>
 ): ExtractedFileResult {
   const ev = event as {
     preventDefault?: () => void;
@@ -140,7 +146,7 @@ export function handleFileDropEvent(
   if (el) {
     el._dragDepth = 0;
     el.removeAttribute?.('data-dragging');
-    onDragStateChange?.(false);
+    emitFileCallback(onDragStateChange, false);
   }
   return handleFileSelectEvent(event, onFileNameChange, onFilesChange);
 }

@@ -11,11 +11,20 @@ import {
   getMonthGridEntries,
   getYearGridEntries,
   getDatePickerState,
+  getTimePickerState,
   getToday,
   MONTH_NAMES,
   bindControllerProps,
   datePickerController,
+  timePickerController,
+  inputFileInputController,
+  inputFileDropZoneController,
+  inputImageUploaderController,
+  checkboxController,
+  switchButtonController,
+  alertDialogController,
   toastController,
+  disposeController,
   getPaginationEntries,
   getBreadcrumbItems,
   computeOtpDigits,
@@ -129,12 +138,24 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(monthState.gridEntries.length, 12);
     assert.ok(monthState.gridEntries.some((m) => m.value === 6 && m.label === 'Jun' && m.isSelected));
 
-    assert.deepStrictEqual(parseDateInput('In 2 days', 2025, 6), { year: 2025, month: 6, day: 3 });
+    const realToday = getToday();
+    const realBase = new Date(Date.UTC(realToday.year, realToday.month - 1, realToday.day));
+    const addRealDays = (n) => {
+      const d = new Date(realBase.getTime() + n * 86400000);
+      return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+    };
+    assert.deepStrictEqual(parseDateInput('today', 2025, 6), realToday);
+    assert.deepStrictEqual(parseDateInput('tomorrow', 2025, 6), addRealDays(1));
+    assert.deepStrictEqual(parseDateInput('yesterday', 2025, 6), addRealDays(-1));
+    assert.deepStrictEqual(parseDateInput('In 2 days', 2025, 6), addRealDays(2));
+    assert.deepStrictEqual(parseDateInput('In 2 days', 2025, 6, '2025-06-15'), { year: 2025, month: 6, day: 17 });
     assert.deepStrictEqual(parseDateInput('June 15, 2025', 2025, 6), { year: 2025, month: 6, day: 15 });
     assert.deepStrictEqual(parseDateInput('15 June 2025', 2025, 6), { year: 2025, month: 6, day: 15 });
     assert.deepStrictEqual(parseDateInput('15/06/2025', 2025, 6), { year: 2025, month: 6, day: 15 });
-    assert.deepStrictEqual(parseDateInput('next week', 2025, 6), { year: 2025, month: 6, day: 8 });
-    assert.deepStrictEqual(parseDateInput('3 hari lagi', 2025, 6), { year: 2025, month: 6, day: 4 });
+    assert.deepStrictEqual(parseDateInput('next week', 2025, 6), addRealDays(7));
+    assert.deepStrictEqual(parseDateInput('next week', 2025, 6, '2025-06-15'), { year: 2025, month: 6, day: 22 });
+    assert.deepStrictEqual(parseDateInput('3 hari lagi', 2025, 6), addRealDays(3));
+    assert.deepStrictEqual(parseDateInput('3 hari lagi', 2025, 6, '2025-06-15'), { year: 2025, month: 6, day: 18 });
     assert.deepStrictEqual(parseDateInput('2025-12-31', 2025, 6), { year: 2025, month: 12, day: 31 });
     assert.strictEqual(parseDateInput('invalid partial text', 2025, 6), null);
     assert.strictEqual(parseDateInput('', 2025, 6), null);
@@ -1100,5 +1121,152 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     unsub();
     host.destroy();
     ov.dispose();
+  });
+
+  it('R39: controlled open on DatePicker (single/month/year) and TimePicker emits onOpenChange(false) upon selection', () => {
+    let dpOpen = true;
+    let dpState = {};
+    const dp = bindControllerProps(
+      { open: dpOpen, onOpenChange: (o) => { dpOpen = o; } },
+      dpState,
+      (fn) => { dpState = fn(dpState); },
+      datePickerController
+    );
+    dp.onSelect({ year: 2026, month: 11, day: 23 });
+    assert.strictEqual(dpOpen, false, 'DatePicker selectDay must call raw.onOpenChange(false)');
+
+    let monthOpen = true;
+    let monthState = {};
+    const mp = bindControllerProps(
+      { mode: 'month', open: monthOpen, onOpenChange: (o) => { monthOpen = o; } },
+      monthState,
+      (fn) => { monthState = fn(monthState); },
+      datePickerController
+    );
+    mp.onMonthChange(6);
+    assert.strictEqual(monthOpen, false, 'DatePicker commitMonth in month mode must call raw.onOpenChange(false)');
+
+    let yearOpen = true;
+    let yearState = {};
+    const yp = bindControllerProps(
+      { mode: 'year', open: yearOpen, onOpenChange: (o) => { yearOpen = o; } },
+      yearState,
+      (fn) => { yearState = fn(yearState); },
+      datePickerController
+    );
+    yp.onYearChange(2028);
+    assert.strictEqual(yearOpen, false, 'DatePicker commitYear in year mode must call raw.onOpenChange(false)');
+
+    let tpOpen = true;
+    let tpState = {};
+    const tp = bindControllerProps(
+      { open: tpOpen, onOpenChange: (o) => { tpOpen = o; } },
+      tpState,
+      (fn) => { tpState = fn(tpState); },
+      timePickerController
+    );
+    tp.onMinuteSelect(30);
+    assert.strictEqual(tpOpen, false, 'TimePicker onMinuteSelect must call raw.onOpenChange(false)');
+  });
+
+  it('R40: disposeController releases overlay store subscriptions (__unsubStore) for every spec', () => {
+    const overlay = createOverlayController({ defaultDuration: 0 });
+    let toastState = {};
+    let toastUpdates = 0;
+    bindControllerProps(
+      overlay.bindToast(),
+      toastState,
+      (fn) => { toastUpdates++; toastState = fn(toastState); },
+      toastController
+    );
+    let dialogState = {};
+    let dialogUpdates = 0;
+    bindControllerProps(
+      overlay.bindDialog(),
+      dialogState,
+      (fn) => { dialogUpdates++; dialogState = fn(dialogState); },
+      alertDialogController
+    );
+
+    overlay.info('Before dispose');
+    overlay.openDialog({ heading: 'Before dispose' });
+    assert.strictEqual(toastUpdates, 1);
+    assert.strictEqual(dialogUpdates, 1);
+
+    disposeController(toastState, toastController);
+    disposeController(dialogState, alertDialogController);
+
+    overlay.info('After dispose');
+    overlay.openDialog({ heading: 'After dispose' });
+    assert.strictEqual(toastUpdates, 1, 'disposed toast controller must not receive store notifications');
+    assert.strictEqual(dialogUpdates, 1, 'disposed dialog controller must not receive store notifications');
+    overlay.dispose();
+  });
+
+  it('R38: groupByKey and createFormController resist prototype-collision and prototype-pollution keys (__proto__, constructor, prototype)', () => {
+    const grouped = groupByKey(
+      [{ k: 'constructor', v: 1 }, { k: '__proto__', v: 2 }, { k: 'toString', v: 3 }, { k: 'prototype', v: 4 }, { k: 'constructor', v: 5 }],
+      (x) => x.k
+    );
+    assert.strictEqual(grouped.constructor?.length, 2);
+    assert.strictEqual(grouped.__proto__?.length, 1);
+    assert.strictEqual(grouped.toString?.length, 1);
+    assert.strictEqual(grouped.prototype?.length, 1);
+
+    const form = createFormController({ initialValues: { safe: 'ok' } });
+    for (const bad of ['__proto__', 'constructor', 'prototype']) {
+      form.setValue(bad, 'polluted');
+      form.setFieldError(bad, 'bad');
+      form.handleBlur(bad);
+      void form.validateField(bad, 'submit');
+    }
+    assert.strictEqual(({}).value, undefined, 'Object.prototype.value must not be polluted');
+    assert.strictEqual(({}).error, undefined, 'Object.prototype.error must not be polluted');
+    assert.strictEqual(({}).dirty, undefined, 'Object.prototype.dirty must not be polluted');
+    assert.deepStrictEqual(form.getValues(), { safe: 'ok' });
+    form.dispose();
+  });
+
+  it('Review #4: controlled value updates and form.reset() clear stale companion keys across DatePicker, TimePicker, InputFile*, Checkbox, and SwitchButton', () => {
+    const form = createFormController({
+      initialValues: { date: '', time: '', file: '', drop: '', image: '', agree: false, notify: false },
+    });
+    let dpState = {}, tpState = {}, fileState = {}, dropState = {}, imgState = {}, cbState = {}, swState = {};
+    let dp = bindControllerProps({ ...form.bindField('date') }, dpState, (fn) => { dpState = fn(dpState); }, datePickerController);
+    dp.onSelect({ year: 2026, month: 11, day: 18 });
+    let tp = bindControllerProps({ ...form.bindField('time') }, tpState, (fn) => { tpState = fn(tpState); }, timePickerController);
+    tp.onInputChange('14:30');
+    let fi = bindControllerProps({ ...form.bindField('file') }, fileState, (fn) => { fileState = fn(fileState); }, inputFileInputController);
+    fi.onFileNameChange('doc.pdf');
+    let dz = bindControllerProps({ ...form.bindField('drop') }, dropState, (fn) => { dropState = fn(dropState); }, inputFileDropZoneController);
+    dz.onFileNameChange('archive.zip');
+    let im = bindControllerProps({ ...form.bindField('image') }, imgState, (fn) => { imgState = fn(imgState); }, inputImageUploaderController);
+    im.onFileNameChange('avatar.png');
+    im.onPreviewChange('blob:avatar');
+    let cb = bindControllerProps({ ...form.bindField('agree') }, cbState, (fn) => { cbState = fn(cbState); }, checkboxController);
+    cb.onCheckedChange(true);
+    let sw = bindControllerProps({ ...form.bindField('notify') }, swState, (fn) => { swState = fn(swState); }, switchButtonController);
+    sw.onCheckedChange(true);
+
+    form.reset();
+    dp = bindControllerProps({ ...form.bindField('date') }, dpState, (fn) => { dpState = fn(dpState); }, datePickerController);
+    tp = bindControllerProps({ ...form.bindField('time') }, tpState, (fn) => { tpState = fn(tpState); }, timePickerController);
+    fi = bindControllerProps({ ...form.bindField('file') }, fileState, (fn) => { fileState = fn(fileState); }, inputFileInputController);
+    dz = bindControllerProps({ ...form.bindField('drop') }, dropState, (fn) => { dropState = fn(dropState); }, inputFileDropZoneController);
+    im = bindControllerProps({ ...form.bindField('image') }, imgState, (fn) => { imgState = fn(imgState); }, inputImageUploaderController);
+    cb = bindControllerProps({ ...form.bindField('agree') }, cbState, (fn) => { cbState = fn(cbState); }, checkboxController);
+    sw = bindControllerProps({ ...form.bindField('notify') }, swState, (fn) => { swState = fn(swState); }, switchButtonController);
+
+    assert.strictEqual(dp.snapshot.displayText, 'Select a date');
+    assert.strictEqual(dp.snapshot.inputText, '');
+    assert.strictEqual(dp.snapshot.hasValue, false);
+    assert.strictEqual(getTimePickerState(tp).inputText, '');
+    assert.strictEqual(getFileState(fi).displayName, 'No file chosen');
+    assert.strictEqual(getFileState(dz).displayName, 'No file chosen');
+    assert.strictEqual(getFileState(im).displayName, 'No file chosen');
+    assert.strictEqual(im.imageSrc, undefined);
+    assert.strictEqual(cb.checked, false);
+    assert.strictEqual(sw.checked, false);
+    form.dispose();
   });
 });

@@ -1,3 +1,4 @@
+import { countIconSlotsInConditions } from './icon-slots.js';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
 import { findObjectLiteralRange } from './click-outside.js';
@@ -91,7 +92,10 @@ function normalizeVue2Template(code: string): string {
   const start = code.indexOf('<template>');
   const end = code.lastIndexOf('</template>');
   if (start !== 0 || end < 0) return code;
-  const body = code.slice('<template>'.length, end);
+  const body = code
+    .slice('<template>'.length, end)
+    .replace(/(?<=[\s<])@focus="/g, '@focusin="')
+    .replace(/(?<=[\s<])@blur="/g, '@focusout="');
   return `<template>\n${ensureSingleRootElement(moveTemplateKeysToChildren(unwrapAsyncHandlers(body)))}\n${code.slice(end)}`;
 }
 
@@ -141,7 +145,7 @@ export function adaptVue2Output(rawCode: string, source?: string): string {
   if (!rawCode) return rawCode;
 
   let code = normalizeVue2Template(
-    rawCode.replace(
+    countIconSlotsInConditions(rawCode, 'vue2').replace(
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
       '<component :is="$1" v-if="$1" class="h-4 w-4 shrink-0" /><slot v-else name="$1" />'
     )

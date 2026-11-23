@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, getDropdownState, handleListboxClick, ICON_PATHS, bindControllerProps } from './utils';
+import { cn, getDropdownState, handleListboxClick, handleOverlayEscape, ICON_PATHS, bindControllerProps } from './utils';
 
 export interface InputDropdownProps {
   open?: boolean; value?: string; displayValue?: string | ((value: string) => string); searchQuery?: string; searchPlaceholder?: string; id?: string; name?: string;
@@ -62,7 +62,7 @@ export default function InputDropdown(props: InputDropdownProps) {
           <Show when={props.showSearch}>
             <div class="flex w-full flex-row items-center justify-start gap-2 border-b border-border-default px-3 py-2">
               <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.search} stroke-linecap="round" stroke-linejoin="round" /></svg>
-              <input type="search" role="combobox" aria-autocomplete="list" aria-expanded={getDropdownState(props).isOpen} aria-controls={getDropdownState(props).isOpen ? props.id + '-listbox' : undefined} value={props.searchQuery} placeholder={props.searchPlaceholder} aria-label="Search options" class="w-full bg-transparent text-sm text-foreground-default outline-none placeholder:text-foreground-subtle" onInput={(event) => props.onSearchChange && props.onSearchChange(event.target.value)} onKeyDown={(event) => event.key === 'Escape' && props.onOpenChange && props.onOpenChange(false)} />
+              <input type="search" role="combobox" aria-autocomplete="list" aria-expanded={getDropdownState(props).isOpen} aria-controls={getDropdownState(props).isOpen ? props.id + '-listbox' : undefined} value={props.searchQuery} placeholder={props.searchPlaceholder} aria-label="Search options" class="w-full bg-transparent text-sm text-foreground-default outline-none placeholder:text-foreground-subtle" onInput={(event) => props.onSearchChange && props.onSearchChange(event.target.value)} onKeyDown={(event) => handleOverlayEscape(event, getDropdownState(props).isOpen, props.onOpenChange)} />
             </div>
           </Show>
           <div id={props.id + '-listbox'} role="listbox" aria-label={props.label || 'Options'} onClick={(event) => handleListboxClick(event, props.onSelect)} class="flex max-h-60 w-full flex-col items-start justify-start overflow-y-auto px-1 py-1">

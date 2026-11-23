@@ -42,6 +42,7 @@ export default function SwitchButton(props: SwitchButtonProps) {
         type="button"
         role="switch"
         aria-checked={props.checked}
+        aria-required={props.required || undefined}
         aria-invalid={props.error || Boolean(props.errorMessage) || undefined}
         aria-label={props.ariaLabel || undefined}
         disabled={props.disabled}
@@ -65,6 +66,7 @@ export default function SwitchButton(props: SwitchButtonProps) {
       <Show when={props.children}>
         <span class="text-sm text-foreground-default">{props.children}</span>
       </Show>
+      <Show when={props.name && props.checked && !props.disabled}><input type="hidden" name={props.name} value={props.value || 'on'} /></Show>
     </label>
   );
 }

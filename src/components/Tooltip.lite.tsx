@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, attachFloating, createTooltipState, bindControllerProps, getTooltipPlacement, getTooltipPositionClasses, getTooltipDotClasses } from './utils';
+import { cn, createTooltipState, handleTooltipFocus, handleTooltipBlur, bindControllerProps, getTooltipPlacement, getTooltipPositionClasses, getTooltipDotClasses } from './utils';
 
 export interface TooltipProps {
   text?: string;
@@ -19,25 +19,25 @@ export interface TooltipProps {
 }
 
 export default function Tooltip(props: TooltipProps) {
-  useDefaultProps({ text: 'Label', position: 'top', align: 'center', trigger: 'hover', focusable: true, contentClassName: '', dotClassName: '', className: '' });
+  useDefaultProps({ text: 'Label', position: 'top', align: 'center', trigger: 'hover', focusable: false, contentClassName: '', dotClassName: '', className: '' });
 
   return (
     <span
       data-floating-anchor
       tabIndex={props.focusable ? 0 : undefined}
-      aria-describedby={props.focusable ? createTooltipState({ id: props.id }).getTriggerProps()['aria-describedby'] : undefined}
-      onMouseEnter={(event) => attachFloating(event.currentTarget, { track: false })}
-      onFocus={(event) => attachFloating(event.currentTarget, { track: false })}
+      aria-describedby={props.focusable ? createTooltipState({ id: props.id }).id : undefined}
+      onMouseEnter={(event) => handleTooltipFocus(event)}
+      onFocus={(event) => handleTooltipFocus(event)}
       onMouseLeave={() => props.dismissed && props.onDismissChange && props.onDismissChange(false)}
-      onBlur={() => props.dismissed && props.onDismissChange && props.onDismissChange(false)}
+      onBlur={(event) => handleTooltipBlur(event) && props.dismissed && props.onDismissChange && props.onDismissChange(false)}
       onClick={() => props.trigger === 'click' && props.onOpenChange && props.onOpenChange(!props.open)}
       onKeyDown={(event) => event.key === 'Escape' && (props.trigger === 'click' ? props.onOpenChange && props.onOpenChange(false) : props.onDismissChange && props.onDismissChange(true))}
       class={cn('group relative inline-flex items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary', props.trigger === 'click' && 'cursor-pointer', props.className)}
     >
       {props.children}
       <span
-        role={createTooltipState({ id: props.id }).getContentProps().role}
-        id={createTooltipState({ id: props.id }).getContentProps().id}
+        role="tooltip"
+        id={createTooltipState({ id: props.id }).id}
         data-floating={getTooltipPlacement(props.position, props.align)}
         data-floating-offset="6"
         style={{ transform: 'none' }}

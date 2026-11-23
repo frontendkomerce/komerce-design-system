@@ -2,7 +2,7 @@ export function groupByKey<T, K extends string>(
   items: ReadonlyArray<T>,
   getKey: (item: T) => K
 ): Partial<Record<K, T[]>> {
-  const out: Partial<Record<K, T[]>> = {};
+  const out: Partial<Record<K, T[]>> = Object.create(null);
   for (const item of items || []) {
     const key = getKey(item);
     const list = out[key];

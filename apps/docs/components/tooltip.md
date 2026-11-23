@@ -30,7 +30,7 @@ Tooltip provides brief contextual information about a UI element without interru
 | `position` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | top, bottom, left, right |
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | start, center, end |
 | `trigger` | `'hover' \| 'click'` | `'hover'` | hover, click |
-| `focusable` | `boolean` | `true` | - |
+| `focusable` | `boolean` | `false` | - |
 | `open` | `boolean` | `-` | - |
 | `onOpenChange` | `(open: boolean) => void` | `-` | - |
 | `dismissed` | `boolean` | `-` | - |

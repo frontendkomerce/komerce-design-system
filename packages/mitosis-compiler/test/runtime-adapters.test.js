@@ -380,6 +380,26 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
       assert.strictEqual(vm.$form.values.email, 'partner@komerce.id');
       assert.strictEqual(renderSnapshots.length, rendersBeforeDestroy);
     });
+
+    it('R38: Vue 2 and Vue 3 runtimes ignore __proto__, constructor, and prototype field names', () => {
+      const vue2Runtime = createVue2Runtime({ observable: (s) => s });
+      const form2 = vue2Runtime.useForm({ initialValues: { safe: 'yes' } });
+      form2.setValue('__proto__', 'polluted');
+      form2.setValue('constructor', 'polluted');
+      form2.setValue('prototype', 'polluted');
+      form2.bindField('__proto__');
+      assert.strictEqual(({}).value, undefined);
+      assert.strictEqual(typeof form2.fields.constructor, 'function');
+      form2.dispose();
+
+      const scope3 = createVue3TestScope();
+      const form3 = scope3.runtime.useForm({ initialValues: { safe: 'yes' } });
+      form3.setValue('__proto__', 'polluted');
+      form3.setValue('constructor', 'polluted');
+      assert.strictEqual(({}).value, undefined);
+      assert.deepStrictEqual(form3.values.value, { safe: 'yes' });
+      scope3.stop();
+    });
   });
 
   describe('runtime source emission', () => {

@@ -47,7 +47,14 @@ export function isDomEventLike(val: unknown): boolean {
 
 function applyStoreSnapshot(rawProps: Record<string, any>, state: ControllerState, setState: ControllerSetState): Record<string, any> {
   const store = rawProps.__store;
-  if (!store || typeof store.getSnapshot !== 'function') return rawProps;
+  if (!store || typeof store.getSnapshot !== 'function') {
+    if (state.__unsubStore) {
+      state.__unsubStore();
+      state.__unsubStore = undefined;
+      state.__boundStore = undefined;
+    }
+    return rawProps;
+  }
   if (state.__boundStore !== store && typeof store.subscribeChanges === 'function') {
     state.__unsubStore?.();
     state.__boundStore = store;
@@ -74,6 +81,42 @@ function warnControlledSwitch(rawProps: Record<string, any>, state: ControllerSt
   }
 }
 
+interface ControllerCache {
+  handlers: Record<string, (...args: any[]) => void>;
+  latest: Record<string, (...args: any[]) => void>;
+  /** Consumer callbacks passed through unchanged (not controller handlers). */
+  passthrough: Set<string>;
+  prevRaw: Record<string, any> | null;
+  prevState: ControllerState | null;
+  prevStateSnap: Record<string, any> | null;
+  prevResolved: Record<string, any> | null;
+}
+
+function sameStateSnap(a: Record<string, any>, b: Record<string, any> | null): boolean {
+  if (!b) return false;
+  const aKeys = Object.keys(a);
+  if (aKeys.length !== Object.keys(b).length) return false;
+  return aKeys.every((k) => Object.is(a[k], b[k]));
+}
+
+function sameRawInputs(raw: Record<string, any>, prevRaw: Record<string, any> | null): boolean {
+  if (!prevRaw) return false;
+  const keys = Object.keys(raw);
+  if (keys.length !== Object.keys(prevRaw).length) return false;
+  return keys.every((k) =>
+    (/^on[A-Z]/.test(k) && typeof raw[k] === 'function' && typeof prevRaw[k] === 'function') || Object.is(raw[k], prevRaw[k])
+  );
+}
+
+function getControllerCache(state: ControllerState): ControllerCache {
+  let cache = (state as { __cache?: ControllerCache }).__cache;
+  if (!cache) {
+    cache = { handlers: {}, latest: {}, passthrough: new Set(), prevRaw: null, prevState: null, prevStateSnap: null, prevResolved: null };
+    Object.defineProperty(state, '__cache', { value: cache, configurable: true });
+  }
+  return cache;
+}
+
 /** Specs may precompute a per-render view model under the `snapshot` key (filled in `resolve`); the view can rely on it being present. */
 export type ResolvedControllerProps<P> = P & { [K in keyof P & 'snapshot']-?: NonNullable<P[K]> };
 
@@ -84,6 +127,16 @@ export function bindControllerProps<P extends Record<string, any>>(
   spec: ControllerSpec
 ): ResolvedControllerProps<P> {
   const raw = applyStoreSnapshot(props, state, setState);
+  const cache = getControllerCache(state);
+  if (cache.prevResolved && cache.prevState === state && sameStateSnap(state, cache.prevStateSnap) && sameRawInputs(raw, cache.prevRaw)) {
+    for (const k of Object.keys(raw)) {
+      if (/^on[A-Z]/.test(k) && typeof raw[k] === 'function') {
+        cache.prevRaw![k] = raw[k];
+        if (cache.passthrough.has(k)) cache.latest[k] = raw[k];
+      }
+    }
+    return cache.prevResolved as unknown as ResolvedControllerProps<P>;
+  }
   warnControlledSwitch(raw, state, spec.keys);
   const resolved: Record<string, any> = { ...raw };
   for (const key of spec.keys) {
@@ -91,12 +144,43 @@ export function bindControllerProps<P extends Record<string, any>>(
     if (state[key] !== undefined) resolved[key] = state[key];
     else if (DEFAULT_PREFIXED_KEYS[key] && raw[DEFAULT_PREFIXED_KEYS[key]] !== undefined) resolved[key] = raw[DEFAULT_PREFIXED_KEYS[key]];
   }
-  const ctx: ControllerContext = { raw, resolved, state, update: (patch) => setState((prev) => ({ ...prev, ...patch })) };
+  const ctx: ControllerContext = {
+    raw,
+    resolved,
+    state,
+    update: (patch) =>
+      setState((prev) => {
+        const next = { ...prev, ...patch };
+        Object.defineProperty(next, '__cache', { value: cache, configurable: true });
+        return next;
+      }),
+  };
   spec.resolve?.(ctx);
-  return { ...resolved, ...spec.handlers(ctx) } as unknown as ResolvedControllerProps<P>;
+  const rawHandlers = spec.handlers(ctx);
+  for (const k of Object.keys(rawHandlers)) {
+    cache.latest[k] = rawHandlers[k]!;
+    cache.passthrough.delete(k);
+    rawHandlers[k] = (cache.handlers[k] ||= (...args: any[]) => cache.latest[k]!(...args));
+  }
+  for (const k of Object.keys(resolved)) {
+    if (/^on[A-Z]/.test(k) && typeof resolved[k] === 'function' && !(k in rawHandlers)) {
+      cache.latest[k] = resolved[k];
+      cache.passthrough.add(k);
+      resolved[k] = (cache.handlers[k] ||= (...args: any[]) => cache.latest[k]!(...args));
+    }
+  }
+  const out = { ...resolved, ...rawHandlers };
+  cache.prevRaw = raw;
+  cache.prevState = state;
+  cache.prevStateSnap = { ...state };
+  cache.prevResolved = out;
+  return out as unknown as ResolvedControllerProps<P>;
 }
 
 export function disposeController(state: ControllerState, spec: ControllerSpec): void {
+  state.__unsubStore?.();
+  state.__unsubStore = undefined;
+  state.__boundStore = undefined;
   spec.dispose?.(state);
 }
 
@@ -116,7 +200,12 @@ export const valueField: ControllerSpec = {
 export const checkedField: ControllerSpec = {
   keys: ['checked'],
   resolve: ({ raw, resolved, state }) => {
-    if (raw.checked === undefined && state.checked === undefined && typeof resolved.value === 'boolean') resolved.checked = resolved.value;
+    if (raw.checked === undefined && typeof raw.value === 'boolean') {
+      state.checked = raw.value;
+      resolved.checked = raw.value;
+    } else if (raw.checked === undefined && state.checked === undefined && typeof resolved.value === 'boolean') {
+      resolved.checked = resolved.value;
+    }
   },
   handlers: ({ raw, update }) => ({
     onCheckedChange: (checked: boolean) => { update({ checked }); raw.onCheckedChange?.(checked); raw.onValueChange?.(checked); },

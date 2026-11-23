@@ -34,6 +34,12 @@ export type SharedVueTableSnapshot<T extends Record<string, any> = Record<string
 
 export type SharedVueOverlayController = ReturnType<typeof createOverlayController>;
 
+const UNSAFE_VUE_FIELD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export function isSafeVueFieldKey(key: string): boolean {
+  return typeof key === 'string' && !UNSAFE_VUE_FIELD_KEYS.has(key);
+}
+
 export function isSharedVueFormController<T extends Record<string, any>>(
   value: FormControllerOptions<T> | SharedVueFormController<T>
 ): value is SharedVueFormController<T> {

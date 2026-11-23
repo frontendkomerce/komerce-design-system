@@ -56,6 +56,7 @@ export default function InputOTP(props: InputOTPProps) {
               disabled={props.disabled}
               aria-label={props.label + ' digit ' + (digit.index + 1)}
               aria-invalid={getOtpState(props).hasError}
+              aria-required={props.required || undefined}
               aria-describedby={(props.showHint || getOtpState(props).hasError) && getOtpState(props).helpText !== '' ? props.id + '-hint' : undefined}
               class={cn(
                 'h-9 w-9 shrink-0 rounded-md border bg-background-default text-center text-base font-medium text-foreground-default shadow-sm outline-none transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:text-sm',
@@ -70,6 +71,7 @@ export default function InputOTP(props: InputOTPProps) {
           )}
         </For>
       </div>
+      <Show when={props.name}><input type="hidden" name={props.name} value={props.value || ''} /></Show>
       <Show when={(props.showHint || getOtpState(props).hasError) && getOtpState(props).helpText !== ''}>
         <span id={props.id + '-hint'} class={cn('text-sm font-normal', getOtpState(props).hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>
           {getOtpState(props).helpText}

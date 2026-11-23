@@ -3,6 +3,7 @@ import {
   bindVueFormFieldMethods,
   bindVueOverlayControllerMethods,
   bindVueTableControllerMethods,
+  isSafeVueFieldKey,
   resolveVueFormController,
   resolveVueOverlayController,
   resolveVueTableController,
@@ -61,8 +62,9 @@ function touchFormFieldState<T extends Record<string, any>, K extends keyof T & 
   fields: Vue2FormFields<T>,
   name: K
 ): void {
+  if (!isSafeVueFieldKey(name)) return;
   void values[name];
-  const field = fields[name];
+  const field = Object.prototype.hasOwnProperty.call(fields, name) ? fields[name] : undefined;
   if (field) {
     void field.value;
     void field.error;
@@ -79,20 +81,24 @@ export function createVue2Runtime(bindings: Vue2RuntimeBindings) {
     optionsOrController: FormControllerOptions<T> | Vue2FormController<T>
   ): Vue2UseFormReturn<T> {
     const { owned, controller } = resolveVueFormController(optionsOrController);
-    const initialValues = controller.getValues();
+    const rawInitialValues = controller.getValues();
+    const initialValues = {} as T;
     const initialFields = {} as Vue2FormFields<T>;
-    for (const key of Object.keys(initialValues) as (keyof T & string)[]) {
+    for (const key of Object.keys(rawInitialValues) as (keyof T & string)[]) {
+      if (!isSafeVueFieldKey(key)) continue;
+      initialValues[key] = rawInitialValues[key];
       initialFields[key] = { ...controller.getFieldState(key) };
     }
-    const state = observable<Vue2FormState<T>>({ values: { ...initialValues }, fields: initialFields });
+    const state = observable<Vue2FormState<T>>({ values: initialValues, fields: initialFields });
     const { values, fields } = state;
 
     const unsubscribe = controller.subscribe(() => {
       const nextValues = controller.getValues();
-      Object.assign(values, nextValues);
       for (const key of Object.keys(nextValues) as (keyof T & string)[]) {
+        if (!isSafeVueFieldKey(key)) continue;
+        values[key] = nextValues[key];
         const nextField = controller.getFieldState(key);
-        if (fields[key]) Object.assign(fields[key], nextField);
+        if (Object.prototype.hasOwnProperty.call(fields, key) && fields[key]) Object.assign(fields[key], nextField);
         else fields[key] = observable({ ...nextField });
       }
     });

@@ -93,7 +93,8 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   },
   AlertDialog: { open: true, inline: true, heading: 'Are you absolutely sure?', description: 'This action cannot be undone. This will permanently delete your account and remove your data from our servers.', showDescription: true, showCloseButton: true, cancelLabel: 'Cancel', confirmLabel: 'Continue', destructive: false },
   Toast: { type: 'success', title: 'Changes Saved', description: 'Your configuration was successfully updated.', showDescription: true, showAction: true, actionText: 'Undo', showClose: true, timestamp: 'Just now', showTimestamp: true },
-  Tooltip: { children: 'Hover me', text: 'Label', position: 'top', trigger: 'hover' },
+  // Plain-text trigger: it needs focusable so keyboard users can reach it (interactive triggers do not).
+  Tooltip: { children: 'Hover me', text: 'Label', position: 'top', trigger: 'hover', focusable: true },
   Pagination: { currentPage: 2, totalPages: 10, previousLabel: 'Previous', nextLabel: 'Next' },
   TabItem: { children: 'General', active: true, showIcon: true, showNum: true, num: '4' },
   StepperItem: { children: 'Shipping', index: 1, status: 'active', orientation: 'horizontal' },

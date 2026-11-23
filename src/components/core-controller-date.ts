@@ -5,6 +5,7 @@ import { composeControllers, openField, type ControllerContext, type ControllerS
 type DateSel = { year: number; month: number; day: number };
 
 const DATE_VIEW_KEYS = ['viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'focusedDay'] as const;
+const DATE_VALUE_COMPANION_KEYS = ['displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'endValue', 'endMonth', 'endYear', 'hoverValue', 'hoverMonth', 'hoverYear'] as const;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const shortDate = (y: number, m: number, d: number) => `${MONTH_ABBR[m - 1]} ${pad2(d)}, ${y}`;
 const isoDate = (y: number, m: number, d: number) => `${y}-${pad2(m)}-${pad2(d)}`;
@@ -24,8 +25,32 @@ function resetOnModeChange({ raw, resolved, state }: ControllerContext): void {
     delete state.__navYear;
     delete state.__navMonth;
     delete state.__navFocusedDay;
+    delete state.__focusedPanel;
   }
   state.__mode = mode;
+}
+
+function syncControlledDateValue({ raw, resolved, state }: ControllerContext): void {
+  if (raw.value === undefined) { delete state.__rawValue; return; }
+  const prevRaw = state.__rawValue;
+  state.__rawValue = raw.value;
+  if (state.__rangeSelectingEnd) return;
+  const committed = state.__committedValue;
+  const matchesCommit = committed !== undefined && (raw.value === committed || raw.value === state.value);
+  if ((prevRaw !== undefined && raw.value !== prevRaw && !matchesCommit) || (committed !== undefined && !matchesCommit)) {
+    for (const key of DATE_VALUE_COMPANION_KEYS) {
+      delete state[key];
+      if (raw[key] === undefined) delete resolved[key];
+    }
+    delete state.value;
+    delete state.__committedValue;
+    delete state.__navYear;
+    delete state.__navMonth;
+    delete state.__navFocusedDay;
+    if (raw.year === undefined) delete resolved.year;
+    if (raw.month === undefined) delete resolved.month;
+    if (raw.focusedDay === undefined) delete resolved.focusedDay;
+  }
 }
 
 function syncNavigatedState({ raw, resolved, state }: ControllerContext): void {
@@ -42,6 +67,7 @@ function syncNavigatedState({ raw, resolved, state }: ControllerContext): void {
   if (state.__navYear !== undefined) resolved.year = state.__navYear;
   if (state.__navMonth !== undefined) resolved.month = state.__navMonth;
   if (state.__navFocusedDay !== undefined) resolved.focusedDay = state.__navFocusedDay;
+  resolved.focusedPanel = state.__focusedPanel || 0;
 }
 
 function moveVisibleMonth(ctx: ControllerContext, nextY: number, nextM: number, extra: Record<string, any> = {}): void {
@@ -83,16 +109,19 @@ function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
   const sD = resolved.value || sel.day;
   const swap = toDateKey(sel.year, sel.month, sel.day) < toDateKey(sY, sM, sD);
   const [fY, fM, fD, tY, tM, tD] = swap ? [sel.year, sel.month, sel.day, sY, sM, sD] : [sY, sM, sD, sel.year, sel.month, sel.day];
-  update({ year: fY, month: fM, __navYear: fY, __navMonth: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false });
-  raw.onValueChange?.(`${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`);
+  const rangeIso = `${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`;
+  update({ year: fY, month: fM, __navYear: fY, __navMonth: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false, __committedValue: rangeIso });
+  raw.onValueChange?.(rangeIso);
   raw.onBlur?.();
 }
 
 function selectDay(ctx: ControllerContext, sel: DateSel): void {
   if (pickerMode(ctx) === 'range') { selectRangeDay(ctx, sel); return; }
   const human = formatHumanDate(sel.year, sel.month, sel.day);
-  ctx.update({ year: sel.year, month: sel.month, __navYear: sel.year, __navMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, displayValue: human, inputText: human, open: false });
-  ctx.raw.onValueChange?.(isoDate(sel.year, sel.month, sel.day));
+  const committed = isoDate(sel.year, sel.month, sel.day);
+  ctx.update({ year: sel.year, month: sel.month, __navYear: sel.year, __navMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, displayValue: human, inputText: human, open: false, __committedValue: committed });
+  ctx.raw.onValueChange?.(committed);
+  ctx.raw.onOpenChange?.(false);
   ctx.raw.onBlur?.();
 }
 
@@ -101,8 +130,10 @@ function commitMonth(ctx: ControllerContext, month: number): void {
   const today = resolveToday(ctx.resolved.today);
   const y = ctx.resolved.year || today.year;
   if (pickerMode(ctx) === 'month') {
-    ctx.update({ month: safeM, __navMonth: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_NAMES[safeM - 1]} ${y}`, open: false });
-    ctx.raw.onValueChange?.(`${y}-${pad2(safeM)}`);
+    const committed = `${y}-${pad2(safeM)}`;
+    ctx.update({ month: safeM, __navMonth: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_NAMES[safeM - 1]} ${y}`, open: false, __committedValue: committed });
+    ctx.raw.onValueChange?.(committed);
+    ctx.raw.onOpenChange?.(false);
     ctx.raw.onBlur?.();
   } else {
     ctx.update({ month: safeM, __navMonth: safeM, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || y, selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
@@ -113,8 +144,10 @@ function commitMonth(ctx: ControllerContext, month: number): void {
 function commitYear(ctx: ControllerContext, year: number): void {
   const today = resolveToday(ctx.resolved.today);
   if (pickerMode(ctx) === 'year') {
-    ctx.update({ year, __navYear: year, selectedYear: year, displayValue: String(year), open: false });
-    ctx.raw.onValueChange?.(String(year));
+    const committed = String(year);
+    ctx.update({ year, __navYear: year, selectedYear: year, displayValue: committed, open: false, __committedValue: committed });
+    ctx.raw.onValueChange?.(committed);
+    ctx.raw.onOpenChange?.(false);
     ctx.raw.onBlur?.();
   } else {
     ctx.update({ year, __navYear: year, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || (ctx.resolved.year || today.year), selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
@@ -155,27 +188,36 @@ function focusDay(ctx: ControllerContext, val: number | DateSel): void {
   const panel = resolved.snapshot?.panels?.[0];
   const curY = resolved.year || panel?.year || today.year;
   const curM = resolved.month || panel?.month || today.month;
-  if (val.year && val.month && (val.year !== curY || val.month !== curM)) {
-    moveVisibleMonth(ctx, val.year, val.month, { focusedDay: val.day, __navFocusedDay: val.day });
+  const focus = { focusedDay: val.day, __navFocusedDay: val.day };
+  const second = shiftYearMonth(curY, curM, 1);
+  const inFirst = !val.year || !val.month || (val.year === curY && val.month === curM);
+  const inSecond = pickerMode(ctx) === 'range' && val.year === second.year && val.month === second.month;
+  if (inFirst || inSecond) {
+    update({ ...focus, __focusedPanel: inSecond ? 1 : 0 });
+  } else if (pickerMode(ctx) === 'range' && toDateKey(val.year, val.month, 1) > toDateKey(second.year, second.month, 1)) {
+    const prev = shiftYearMonth(val.year, val.month, -1);
+    moveVisibleMonth(ctx, prev.year, prev.month, { ...focus, __focusedPanel: 1 });
   } else {
-    update({ focusedDay: val.day, __navFocusedDay: val.day });
+    moveVisibleMonth(ctx, val.year, val.month, { ...focus, __focusedPanel: 0 });
   }
   raw.onFocusedDayChange?.(val.day);
 }
 
 function typeDate(ctx: ControllerContext, text: string): void {
-  if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '' }); ctx.raw.onValueChange?.(''); return; }
+  if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '', __committedValue: '' }); ctx.raw.onValueChange?.(''); return; }
   const today = resolveToday(ctx.resolved.today);
-  const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month);
+  const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month, ctx.resolved.today);
   if (!parsed) { ctx.update({ inputText: text }); return; }
-  ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day) });
-  ctx.raw.onValueChange?.(isoDate(parsed.year, parsed.month, parsed.day));
+  const committed = isoDate(parsed.year, parsed.month, parsed.day);
+  ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day), __committedValue: committed });
+  ctx.raw.onValueChange?.(committed);
 }
 
 export const dateField: ControllerSpec = {
   keys: ['value', 'month', 'year', 'endValue', 'endMonth', 'endYear', 'viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'focusedDay'],
   resolve: (ctx) => {
     resetOnModeChange(ctx);
+    syncControlledDateValue(ctx);
     syncNavigatedState(ctx);
     ctx.resolved.snapshot = getDatePickerState(ctx.resolved);
     ctx.resolved.focusedDay = ctx.resolved.snapshot.focusedDay;
@@ -202,7 +244,7 @@ export const dateField: ControllerSpec = {
     onGridSelect: (val: number) => (viewModeOf(ctx) === 'years' ? commitYear(ctx, val) : commitMonth(ctx, val)),
     onViewModeChange: (mode: DatePickerViewMode) => { ctx.update({ viewMode: mode }); ctx.raw.onViewModeChange?.(mode); },
     onInputChange: (text: string) => { typeDate(ctx, text); ctx.raw.onInputChange?.(text); },
-    onValueChange: (val: any) => { ctx.update({ value: val }); ctx.raw.onValueChange?.(val); },
+    onValueChange: (val: any) => { ctx.update({ value: val, __committedValue: val }); ctx.raw.onValueChange?.(val); },
   }),
 };
 

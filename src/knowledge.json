@@ -50,10 +50,10 @@
     "Tooltip": {
       "rules": [
         "Tooltip wraps {props.children} as the interactive trigger element and renders {props.text} inside the floating role=\"tooltip\" bubble. The trigger wrapper span must NEVER apply visual button styles (no border, background, or padding) so {props.children} renders unmodified.",
-        "Support trigger?: 'hover' | 'click' (default 'hover'), open?: boolean, and onOpenChange?: (open: boolean) => void. Hover/focus opening in hover mode is pure CSS (group-hover / group-focus-within) unless open === false; click mode and controlled open come from the adapter-injected tooltip controller (no useStore in Tooltip.lite.tsx), toggles on click in click mode, and can be controlled via open.",
+        "Support trigger?: 'hover' | 'click' (default 'hover'), focusable?: boolean (default false), open?: boolean, and onOpenChange?: (open: boolean) => void. Hover/focus opening in hover mode is pure CSS (group-hover / group-focus-within) unless open === false; handleTooltipFocus and handleTooltipBlur sync aria-describedby onto the focused interactive child trigger on focusin/focus and remove it on focusout/blur across all 5 targets, while focusable={true} remains available for non-interactive triggers.",
         "Strictly follow the Figma extraction blueprint for Tooltip Container: inline-flex items-center justify-center gap-0.5 with flex-col (top), flex-col-reverse (bottom), flex-row (left), flex-row-reverse (right), rendering the rounded-lg bg-primary-default px-3 py-2 text-primary-foreground bubble and the circular dot indicator (Vector 1: h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default)."
       ],
-      "updatedAt": "2026-11-09T14:30:00.000Z"
+      "updatedAt": "2026-11-23T18:30:00.000Z"
     },
     "Table": {
       "rules": [
@@ -125,10 +125,10 @@
     },
     "MenuItem": {
       "rules": [
-        "Support label, active, expanded, disabled, showLabel, showLeadingIcon, leadingIcon?: any, showTrailingIcon, trailingIcon?: any, showBadge, badgeLabel, active/disabled visual feedback, and collapsible submenu {props.children} when expanded is true.",
+        "Support label, active, expanded, hasSubmenu, disabled, showLabel, showLeadingIcon, leadingIcon?: any, showTrailingIcon, trailingIcon?: any, showBadge, badgeLabel, active/disabled visual feedback, and collapsible submenu {props.children} when expanded is true; only render aria-expanded when hasSubmenu or expanded is true so leaf items do not announce aria-expanded=\"false\".",
         "MenuItem uses bg-background-muted when active or hovered, text-foreground-default for label/icons, bg-primary-default text-foreground-inverse for badge, and rotates trailing chevron (rotate-90) strictly when props.expanded is true."
       ],
-      "updatedAt": "2026-11-11T08:35:00.000Z"
+      "updatedAt": "2026-11-23T18:30:00.000Z"
     },
     "MainMenu": {
       "rules": [

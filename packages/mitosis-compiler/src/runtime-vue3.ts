@@ -3,6 +3,7 @@ import {
   bindVueFormFieldMethods,
   bindVueOverlayControllerMethods,
   bindVueTableControllerMethods,
+  isSafeVueFieldKey,
   resolveVueFormController,
   resolveVueOverlayController,
   resolveVueTableController,
@@ -45,9 +46,16 @@ export function createVue3Runtime(bindings: Vue3RuntimeBindings) {
     optionsOrController: FormControllerOptions<T> | Vue3FormController<T>
   ) {
     const { owned, controller } = resolveVueFormController(optionsOrController);
-    const values = shallowRef<T>(controller.getValues());
+    const sanitizeValues = (raw: T): T => {
+      const out = {} as T;
+      for (const k of Object.keys(raw) as (keyof T & string)[]) {
+        if (isSafeVueFieldKey(k)) out[k] = raw[k];
+      }
+      return out;
+    };
+    const values = shallowRef<T>(sanitizeValues(controller.getValues()));
     const unsubscribe = controller.subscribe(() => {
-      values.value = controller.getValues();
+      values.value = sanitizeValues(controller.getValues());
     });
 
     onScopeDispose(() => {

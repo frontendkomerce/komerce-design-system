@@ -3,6 +3,8 @@ import { composeControllers, openField, type ControllerContext, type ControllerS
 
 type TimeParts = { hour: number; minute: number; second: number };
 
+const TIME_COMPANION_KEYS = ['inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'] as const;
+
 function currentParts({ resolved }: ControllerContext): TimeParts {
   const parsed = parseTimeInput(resolved.value);
   return {
@@ -25,7 +27,7 @@ function typeTime(ctx: ControllerContext, text: string): void {
     return;
   }
   const parsed = parseTimeInput(text);
-  if (!parsed) { ctx.update({ inputText: text }); return; }
+  if (!parsed) { ctx.update({ inputText: text, value: ctx.resolved.value }); return; }
   const timeStr = formatTimeDisplay(parsed.hour, parsed.minute, parsed.second, ctx.resolved.format || 'HH:mm', Boolean(ctx.resolved.use12Hours));
   ctx.update({ inputText: text, value: timeStr, selectedHour: parsed.hour, selectedMinute: parsed.minute, selectedSecond: parsed.second, selectedPeriod: parsed.period || (parsed.hour >= 12 ? 'PM' : 'AM') });
   ctx.raw.onValueChange?.(timeStr);
@@ -33,6 +35,18 @@ function typeTime(ctx: ControllerContext, text: string): void {
 
 export const timeField: ControllerSpec = {
   keys: ['value', 'inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'],
+  resolve: ({ raw, resolved, state }) => {
+    if (raw.value === undefined) { delete state.__rawValue; return; }
+    const prevRaw = state.__rawValue;
+    state.__rawValue = raw.value;
+    if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.value !== undefined && raw.value !== state.value)) {
+      delete state.value;
+      for (const key of TIME_COMPANION_KEYS) {
+        delete state[key];
+        if (raw[key] === undefined) delete resolved[key];
+      }
+    }
+  },
   handlers: (ctx) => ({
     onHourSelect: (hour: number) => {
       commitTime(ctx, { ...currentParts(ctx), hour }, { selectedHour: hour });
@@ -41,6 +55,7 @@ export const timeField: ControllerSpec = {
     onMinuteSelect: (minute: number) => {
       commitTime(ctx, { ...currentParts(ctx), minute }, { selectedMinute: minute, open: false });
       ctx.raw.onMinuteSelect?.(minute);
+      ctx.raw.onOpenChange?.(false);
       ctx.raw.onBlur?.();
     },
     onSecondSelect: (second: number) => {

@@ -1,3 +1,4 @@
+import { placeInternalJsDoc } from './react-internal.js';
 import * as mitosisModule from '@builder.io/mitosis';
 import { lintSource } from './lint.js';
 import { renderCheck } from './render-check.js';
@@ -210,7 +211,7 @@ export async function compileMitosis(req: CompileRequest): Promise<CompileRespon
           const generator = componentToReact({ typescript: true });
           const res = generator({ component });
           const rawReact = typeof res === 'string' ? res : await res;
-          code = adaptReactOutput(rawReact);
+          code = placeInternalJsDoc(adaptReactOutput(rawReact), effectiveSource);
           fileName = `${componentName}.tsx`;
           break;
         }

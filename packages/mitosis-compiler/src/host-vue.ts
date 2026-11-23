@@ -37,6 +37,15 @@ export default {
       for (const key of Object.keys(this.$props)) {
         if (this.$props[key] !== undefined) raw[key] = this.$props[key];
       }
+      const listeners = this.$listeners || {};
+      for (const ev of Object.keys(listeners)) {
+        const fn = listeners[ev];
+        if (typeof fn !== 'function') continue;
+        const camel = ev.replace(/-([a-zA-Z0-9])/g, (_, c) => c.toUpperCase());
+        const key = /^on[A-Z]/.test(camel) ? camel : 'on' + camel.charAt(0).toUpperCase() + camel.slice(1);
+        const prev = raw[key];
+        raw[key] = typeof prev === 'function' ? (...args) => { prev(...args); fn(...args); } : fn;
+      }
 ${propNames.includes('id') ? '      if (!raw.id) raw.id = this.kdAutoId;\n' : ''}      return bindControllerProps(raw, this.kdCtrlState, (updater) => {
         this.kdCtrlState = updater(this.kdCtrlState);
         this.kdCtrlTick += 1;
@@ -53,10 +62,12 @@ ${propNames.includes('id') ? '      if (!raw.id) raw.id = this.kdAutoId;\n' : ''
 }
 
 export function buildVue3Host(componentName: string, propNames: string[]): string {
+  const tag = `kd-${toKebab(componentName)}`;
+  const hasId = propNames.includes('id');
   return `<script lang="ts">
 import { defineComponent, h, onBeforeUnmount, shallowRef } from 'vue';
 import View from './${componentName}View.vue';
-import { bindControllerProps, disposeController, ${controllerSpecName(componentName)} } from './utils';
+import { bindControllerProps, ${hasId ? 'createInstanceId, ' : ''}disposeController, ${controllerSpecName(componentName)} } from './utils';
 
 export default defineComponent({
   name: '${componentName}',
@@ -64,7 +75,7 @@ export default defineComponent({
   props: ${JSON.stringify(propNames)},
   setup(props, { attrs, slots }) {
     let ctrlState: Record<string, any> = {};
-    const tick = shallowRef(0);
+${hasId ? `    const autoId = createInstanceId('${tag}');\n` : ''}    const tick = shallowRef(0);
     const setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
       ctrlState = updater(ctrlState);
       tick.value += 1;
@@ -76,7 +87,7 @@ export default defineComponent({
       for (const key of Object.keys(props)) {
         if ((props as Record<string, any>)[key] !== undefined) raw[key] = (props as Record<string, any>)[key];
       }
-      return h(View as any, { ...attrs, ...bindControllerProps(raw, ctrlState, setCtrlState, ${controllerSpecName(componentName)}) }, slots);
+${hasId ? "      if (!raw.id || String(raw.id).trim() === '') raw.id = (attrs.id as string) || autoId;\n" : ''}      return h(View as any, { ...attrs, ...bindControllerProps(raw, ctrlState, setCtrlState, ${controllerSpecName(componentName)}) }, slots);
     };
   },
 });

@@ -94,7 +94,7 @@ function AppSidebar(props: {
         <SidebarSection label="Composable Helpers" expanded={sidebarExpanded}>
           {CONTROLLER_MENUS.map((ctrl) => (
             <MenuItem
-              key={ctrl.id} label={ctrl.label} expanded={sidebarExpanded && Boolean(expandedMenus[ctrl.id])}
+              key={ctrl.id} label={ctrl.label} hasSubmenu expanded={sidebarExpanded && Boolean(expandedMenus[ctrl.id])}
               active={ctrl.children.includes(activeSubmenu)} showLabel={sidebarExpanded}
               showTrailingIcon={sidebarExpanded} showBadge={sidebarExpanded} badgeLabel={ctrl.badge}
               onClick={() => props.onToggleControllerMenu(ctrl.id)}

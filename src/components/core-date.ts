@@ -228,6 +228,8 @@ export function buildCalendarPanel(
     rangeEndKey?: number;
     todayKey?: number;
     focusedDay?: number;
+    /** False for the range panel that does not hold the roving tab stop. */
+    tabbable?: boolean;
     idPrefix?: string;
     showPrev?: boolean;
     showNext?: boolean;
@@ -261,7 +263,7 @@ export function buildCalendarPanel(
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
     const isSelected = (!isOutside && opts.selectedKey === k) || isRangeStart || isRangeEnd;
     const isToday = !isOutside && !isSelected && effTodayKey > 0 && k === effTodayKey;
-    const isFocused = !isOutside && d === focusedDay;
+    const isFocused = opts.tabbable !== false && !isOutside && d === focusedDay;
     return {
       key: `${prefix}-${y}-${m}-${d}`,
       day: d,
@@ -376,14 +378,21 @@ const WEEKDAY_NAME_MAP: Record<string, number> = {
 
 export function parseDateInput(
   raw: string,
-  fallbackYear = getToday().year,
-  fallbackMonth = getToday().month
+  fallbackYear: number | string = getToday().year,
+  _fallbackMonth = getToday().month,
+  todayProp?: string
 ): { year: number; month: number; day: number } | null {
   const text = (raw || '').trim();
   if (!text) return null;
   const lower = text.toLowerCase();
-  const today = getToday();
-  const baseDate = new Date(Date.UTC(fallbackYear || today.year, (fallbackMonth || today.month) - 1, 1));
+  const today = resolveToday(
+    typeof todayProp === 'string' && todayProp.trim() !== ''
+      ? todayProp
+      : typeof fallbackYear === 'string' && fallbackYear.trim() !== ''
+        ? fallbackYear
+        : undefined
+  );
+  const baseDate = new Date(Date.UTC(today.year, today.month - 1, today.day));
   const addDays = (days: number) => {
     const d = new Date(baseDate.getTime() + days * 86400000);
     return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };

@@ -144,7 +144,7 @@ test('example-react headless controllers handle dirty state, rapid abort, placem
 
   // Date parser malformed & natural language input
   assert.equal(parseDateInput('   ', 2026, 11), null);
-  assert.deepEqual(parseDateInput('3 hari lagi', 2026, 11), { year: 2026, month: 11, day: 4 });
+  assert.deepEqual(parseDateInput('3 hari lagi', 2026, 11, '2026-11-01'), { year: 2026, month: 11, day: 4 });
 
   // Regression: handleTextInput + bindControllerProps must never overwrite string value with DOM/SyntheticEvent
   let ctrlState = {};

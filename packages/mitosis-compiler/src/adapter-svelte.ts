@@ -1,3 +1,4 @@
+import { countIconSlotsInConditions } from './icon-slots.js';
 import ts from 'typescript';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { wireSvelteClickOutside } from './click-outside.js';
@@ -42,7 +43,15 @@ export function isInternalMember(member: ts.TypeElement, sf: ts.SourceFile): boo
   return /\/\*\*[^]*?@internal\b[^]*?\*\//.test(sf.text.slice(member.pos, member.getStart(sf)));
 }
 
-export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName: string; keys: string[]; publicKeys: string[] } | null {
+function isFunctionTypeNode(node: ts.TypeNode | undefined): boolean {
+  if (!node) return false;
+  if (ts.isFunctionTypeNode(node)) return true;
+  if (ts.isParenthesizedTypeNode(node)) return isFunctionTypeNode(node.type);
+  if (ts.isUnionTypeNode(node)) return node.types.some(isFunctionTypeNode);
+  return false;
+}
+
+export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName: string; keys: string[]; publicKeys: string[]; outputKeys: string[] } | null {
   const sf = ts.createSourceFile('comp.tsx', codeOrSource, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TSX);
   let targetInterface: ts.InterfaceDeclaration | null = null;
   for (const stmt of sf.statements) {
@@ -53,17 +62,22 @@ export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName
   if (!targetInterface) return null;
   const keys: string[] = [];
   const publicKeys: string[] = [];
+  const outputKeys: string[] = [];
   for (const member of targetInterface.members) {
     if (ts.isPropertySignature(member) && (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))) {
-      if (member.name.text !== 'children') {
-        keys.push(member.name.text);
+      const name = member.name.text;
+      if (name !== 'children') {
+        keys.push(name);
         if (!isInternalMember(member, sf)) {
-          publicKeys.push(member.name.text);
+          publicKeys.push(name);
+        }
+        if (/^on[A-Z]/.test(name) && isFunctionTypeNode(member.type)) {
+          outputKeys.push(name);
         }
       }
     }
   }
-  return { interfaceName: targetInterface.name.text, keys, publicKeys };
+  return { interfaceName: targetInterface.name.text, keys, publicKeys, outputKeys };
 }
 
 /**
@@ -74,7 +88,9 @@ export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName
  * 3. Ensures reactive getter closures `$: foo = () => { ... }` reference local state variables at the top level.
  */
 export function adaptSvelteOutput(rawCode: string, source?: string): string {
-  let code = restoreTypeOnlyImports(rawCode, extractTypeOnlyImportNames(source))
+  let code = countIconSlotsInConditions(restoreTypeOnlyImports(rawCode, extractTypeOnlyImportNames(source)), 'svelte')
+    .replace(/\bon:focus=\{/g, 'on:focusin={')
+    .replace(/\bon:blur=\{/g, 'on:focusout={')
     .replace(
       /(?<!=)\{(icon|[a-zA-Z0-9_]+Icon)\}/g,
       '{#if $1}<svelte:component this={$1} class="h-4 w-4 shrink-0" />{:else}<slot name="$1" />{/if}'

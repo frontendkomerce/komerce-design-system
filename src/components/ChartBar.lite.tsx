@@ -57,7 +57,7 @@ export default function ChartBar(props: ChartBarProps) {
                     <For each={row.bars}>
                       {(bar) => (
                         <div key={bar.key} class="w-full" style={{ height: bar.height }}>
-                          <Tooltip text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="h-full w-full">
+                          <Tooltip focusable={false} text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="h-full w-full">
                             <div class={cn('h-full w-full transition-all motion-reduce:transition-none duration-150', !props.stacked && 'rounded-t-xs', bar.colorClass)} style={bar.colorStyle ? { backgroundColor: bar.colorStyle } : undefined} />
                           </Tooltip>
                         </div>

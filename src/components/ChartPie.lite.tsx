@@ -50,7 +50,7 @@ export default function ChartPie(props: ChartPieProps) {
         <For each={getChartPieState(props.data, props.innerRadius, props.formatTooltip, props.formatValue).slices}>
           {(slice) => (
             <div key={slice.key} class="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: slice.left, top: slice.top }}>
-              <Tooltip text={slice.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
+              <Tooltip focusable={false} text={slice.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
                 <span class="h-7 w-7 rounded-full" />
               </Tooltip>
             </div>

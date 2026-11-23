@@ -20,7 +20,7 @@ export default function ChartGauge(props: ChartGaugeProps) {
   return (
     <div class={cn('flex w-full flex-col items-center justify-start', props.className)}>
       <div class="relative flex flex-col items-center justify-center">
-        <Tooltip text={getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
+        <Tooltip focusable={false} text={getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
           <div class="relative flex items-end justify-center">
             <svg class="h-28 w-48 shrink-0 overflow-visible" viewBox="0 0 120 68" role="img" aria-label={props.ariaLabel}>
               <path d={getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).arcPath} fill="none" class="stroke-background-muted" stroke-width="12" stroke-linecap="butt" />

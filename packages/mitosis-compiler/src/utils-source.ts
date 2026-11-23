@@ -30,6 +30,7 @@ const CORE_MODULE_FILES = [
   'core-controller-file.ts',
   'core-controller-date.ts',
   'core-controller-time.ts',
+  'core-controller-toast.ts',
 ];
 
 let cachedUtilsSource: string | null = null;

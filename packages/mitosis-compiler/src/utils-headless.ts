@@ -22,3 +22,4 @@ export * from './core-controller-choice.js';
 export * from './core-controller-file.js';
 export * from './core-controller-date.js';
 export * from './core-controller-time.js';
+export * from './core-controller-toast.js';

@@ -99,6 +99,12 @@ export function getTooltipPositionClasses(position: string = 'top', align: strin
   return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
 }
 
+/** Floating placement (`top`, `top-start`, …) for a tooltip's position + align. */
+export function getTooltipPlacement(position: string = 'top', align: string = 'center'): string {
+  const pos = ['top', 'bottom', 'left', 'right'].includes(position) ? position : 'top';
+  return align === 'start' || align === 'end' ? `${pos}-${align}` : pos;
+}
+
 export function getTooltipDotClasses(position: string = 'top', align: string = 'center'): string {
   const pos = position || 'top';
   const al = align || 'center';

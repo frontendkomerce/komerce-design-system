@@ -14,7 +14,7 @@ export function buildVue2Host(componentName: string, propNames: string[]): strin
   const tag = `kd-${toKebab(componentName)}`;
   return `<script>
 import View from './${componentName}View.vue';
-import { bindControllerProps, createInstanceId, ${controllerSpecName(componentName)} } from './utils';
+import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from './utils';
 
 export default {
   name: "${tag}",
@@ -22,6 +22,9 @@ export default {
   props: ${JSON.stringify(propNames)},
   data() {
     return { kdCtrlTick: 0 };
+  },
+  beforeDestroy() {
+    disposeController(this.kdCtrlState, ${controllerSpecName(componentName)});
   },
   created() {
     this.kdCtrlState = {};
@@ -51,9 +54,9 @@ ${propNames.includes('id') ? '      if (!raw.id) raw.id = this.kdAutoId;\n' : ''
 
 export function buildVue3Host(componentName: string, propNames: string[]): string {
   return `<script lang="ts">
-import { defineComponent, h, shallowRef } from 'vue';
+import { defineComponent, h, onBeforeUnmount, shallowRef } from 'vue';
 import View from './${componentName}View.vue';
-import { bindControllerProps, ${controllerSpecName(componentName)} } from './utils';
+import { bindControllerProps, disposeController, ${controllerSpecName(componentName)} } from './utils';
 
 export default defineComponent({
   name: '${componentName}',
@@ -66,6 +69,7 @@ export default defineComponent({
       ctrlState = updater(ctrlState);
       tick.value += 1;
     };
+    onBeforeUnmount(() => disposeController(ctrlState, ${controllerSpecName(componentName)}));
     return () => {
       void tick.value;
       const raw: Record<string, any> = {};

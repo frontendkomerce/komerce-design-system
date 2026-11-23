@@ -11,7 +11,8 @@ export function buildSvelteHost(componentName: string, namedSlots: string[], has
     .join('');
   return `<script lang="ts">
   import View from './${componentName}View.svelte';
-  import { bindControllerProps, createInstanceId, ${controllerSpecName(componentName)} } from './utils';
+  import { onDestroy } from 'svelte';
+  import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from './utils';
 
   let ctrlState: Record<string, any> = {};
   const autoId = createInstanceId('kd-${componentName.toLowerCase()}');
@@ -23,6 +24,7 @@ export function buildSvelteHost(componentName: string, namedSlots: string[], has
     return ${hasId ? '!props.id ? { ...props, id: autoId } : props' : 'props'};
   }
   $: resolved = bindControllerProps(raw, ctrlState, setCtrlState, ${controllerSpecName(componentName)});
+  onDestroy(() => disposeController(ctrlState, ${controllerSpecName(componentName)}));
 </script>
 
 {#if $$slots.default}

@@ -1,13 +1,16 @@
-import { useDefaultProps, useStore } from '@builder.io/mitosis';
-import { cn, createTooltipState, bindControllerProps, getTooltipPositionClasses, getTooltipDotClasses } from './utils';
+import { useDefaultProps } from '@builder.io/mitosis';
+import { cn, attachFloating, createTooltipState, bindControllerProps, getTooltipPlacement, getTooltipPositionClasses, getTooltipDotClasses } from './utils';
 
 export interface TooltipProps {
   text?: string;
   position?: 'top' | 'bottom' | 'left' | 'right';
   align?: 'start' | 'center' | 'end';
   trigger?: 'hover' | 'click';
+  focusable?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  dismissed?: boolean;
+  onDismissChange?: (dismissed: boolean) => void;
   id?: string;
   contentClassName?: string;
   dotClassName?: string;
@@ -16,56 +19,33 @@ export interface TooltipProps {
 }
 
 export default function Tooltip(props: TooltipProps) {
-  useDefaultProps({ text: 'Label', position: 'top', align: 'center', trigger: 'hover', contentClassName: '', dotClassName: '', className: '' });
-  const state = useStore({
-    isHovered: false,
-    isClickedOpen: false,
-    handleMouseEnter() {
-      if (props.trigger !== 'click') state.isHovered = true;
-    },
-    handleMouseLeave() {
-      if (props.trigger !== 'click') state.isHovered = false;
-    },
-    handleClick() {
-      if (props.trigger === 'click') {
-        state.isClickedOpen = !(props.open ?? state.isClickedOpen);
-        props.onOpenChange?.(state.isClickedOpen);
-      }
-    },
-    handleKeyDown(event: { key?: string }) {
-      if (event.key === 'Escape') {
-        state.isHovered = false;
-        state.isClickedOpen = false;
-        props.onOpenChange?.(false);
-      }
-    },
-  });
+  useDefaultProps({ text: 'Label', position: 'top', align: 'center', trigger: 'hover', focusable: true, contentClassName: '', dotClassName: '', className: '' });
 
   return (
     <span
-      onMouseEnter={() => state.handleMouseEnter()}
-      onMouseLeave={() => state.handleMouseLeave()}
-      onClick={() => state.handleClick()}
-      onKeyDown={(event) => state.handleKeyDown(event)}
-      class={cn('group relative inline-flex items-center justify-center', props.className)}
+      data-floating-anchor
+      tabIndex={props.focusable ? 0 : undefined}
+      aria-describedby={props.focusable ? createTooltipState({ id: props.id }).getTriggerProps()['aria-describedby'] : undefined}
+      onMouseEnter={(event) => attachFloating(event.currentTarget, { track: false })}
+      onFocus={(event) => attachFloating(event.currentTarget, { track: false })}
+      onMouseLeave={() => props.dismissed && props.onDismissChange && props.onDismissChange(false)}
+      onBlur={() => props.dismissed && props.onDismissChange && props.onDismissChange(false)}
+      onClick={() => props.trigger === 'click' && props.onOpenChange && props.onOpenChange(!props.open)}
+      onKeyDown={(event) => event.key === 'Escape' && (props.trigger === 'click' ? props.onOpenChange && props.onOpenChange(false) : props.onDismissChange && props.onDismissChange(true))}
+      class={cn('group relative inline-flex items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary', props.trigger === 'click' && 'cursor-pointer', props.className)}
     >
-      <span
-        tabIndex={0}
-        aria-describedby={createTooltipState({ id: props.id }).getTriggerProps()['aria-describedby']}
-        class="inline-flex h-full w-full cursor-pointer select-none items-center justify-center focus:outline-none"
-      >
-        {props.children}
-      </span>
+      {props.children}
       <span
         role={createTooltipState({ id: props.id }).getContentProps().role}
         id={createTooltipState({ id: props.id }).getContentProps().id}
+        data-floating={getTooltipPlacement(props.position, props.align)}
+        data-floating-offset="6"
         style={{ transform: 'none' }}
         class={cn(
           'pointer-events-none absolute z-50 inline-flex justify-center gap-0.5 transition-all motion-reduce:transition-none duration-150 w-max max-w-[220px]',
-          props.open === true || (props.open !== false && (props.trigger === 'click' ? state.isClickedOpen : state.isHovered))
-            ? 'scale-100 opacity-100'
-            : 'scale-95 opacity-0',
-          props.trigger !== 'click' && props.open === undefined ? 'group-hover:scale-100 group-hover:opacity-100 group-focus-within:scale-100 group-focus-within:opacity-100' : '',
+          'data-[side=top]:flex-col data-[side=bottom]:flex-col-reverse data-[side=left]:flex-row data-[side=right]:flex-row-reverse',
+          props.open === true && !props.dismissed ? 'visible scale-100 opacity-100' : 'invisible scale-95 opacity-0',
+          props.trigger !== 'click' && props.open === undefined && !props.dismissed ? 'group-hover:visible group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:scale-100 group-focus-within:opacity-100' : '',
           getTooltipPositionClasses(props.position, props.align)
         )}
       >

@@ -7,7 +7,11 @@ import { autoUpdate, computePosition, flip, offset, shift, size, type Placement 
  * `data-floating-anchor` (defaults to the root); `data-floating-width="anchor"` matches the anchor width and `data-floating-fit="height"` caps the height to the space left in the viewport. Uses `position: fixed`, so ancestors with
  * `overflow: hidden` no longer clip the overlay; CSS position classes stay as the SSR fallback.
  */
-type FloatingRoot = { querySelector?: (selector: string) => Element | null } | null | undefined;
+/** Duck-typed so nodes from another realm (iframes) qualify; `instanceof Element` would reject them. */
+function isElementLike(value: unknown): value is Element {
+  const el = value as { querySelector?: unknown; getBoundingClientRect?: unknown } | null | undefined;
+  return typeof el?.querySelector === 'function' && typeof el?.getBoundingClientRect === 'function';
+}
 
 const POSITION_KEYS = ['position', 'left', 'top', 'right', 'bottom', 'margin', 'translate', 'transform', 'maxHeight', 'width'] as const;
 const VIEWPORT_PADDING = 8;
@@ -51,10 +55,11 @@ export function positionFloating(anchor: Element, floating: HTMLElement): Promis
 }
 
 /** Positions the root's floating part and keeps it in place on scroll/resize; returns the cleanup. */
-export function attachFloating(root: FloatingRoot, options: { track?: boolean } = {}): () => void {
-  const floating = root?.querySelector?.('[data-floating]') as HTMLElement | null | undefined;
-  if (!floating || typeof window === 'undefined') return () => {};
-  const anchor = root?.querySelector?.('[data-floating-anchor]') ?? (root as unknown as Element);
+export function attachFloating(root: unknown, options: { track?: boolean } = {}): () => void {
+  if (!isElementLike(root) || typeof window === 'undefined') return () => {};
+  const floating = root.querySelector('[data-floating]') as HTMLElement | null;
+  if (!floating) return () => {};
+  const anchor = root.querySelector('[data-floating-anchor]') ?? root;
   const update = () => { void positionFloating(anchor, floating); };
   const stop = options.track === false ? (update(), () => {}) : autoUpdate(anchor, floating, update);
   return () => {

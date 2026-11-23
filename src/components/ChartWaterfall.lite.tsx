@@ -45,7 +45,7 @@ export default function ChartWaterfall(props: ChartWaterfallProps) {
                   <Show when={props.showDataLabels}>
                     <span class="pointer-events-none absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-xs font-medium whitespace-nowrap text-foreground-default">{bar.displayValue}</span>
                   </Show>
-                  <Tooltip text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="h-full w-full">
+                  <Tooltip focusable={false} text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="h-full w-full">
                     <div class={cn('h-full w-full rounded-xs transition-all motion-reduce:transition-none duration-150', bar.colorClass)} />
                   </Tooltip>
                 </div>

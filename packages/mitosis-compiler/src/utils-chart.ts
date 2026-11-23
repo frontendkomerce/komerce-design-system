@@ -22,6 +22,7 @@ import * as controllerChoice from './core-controller-choice.js';
 import * as controllerFile from './core-controller-file.js';
 import * as controllerDate from './core-controller-date.js';
 import * as controllerTime from './core-controller-time.js';
+import * as controllerToast from './core-controller-toast.js';
 
 export * from './core-chart.js';
 export * from './core-chart-series.js';
@@ -51,6 +52,7 @@ const merged = {
   ...controllerFile,
   ...controllerDate,
   ...controllerTime,
+  ...controllerToast,
 };
 
 export const utilsModule = {

@@ -44,7 +44,8 @@ const compileVue2 = () => compileTarget('vue2');
 
 const VUE3_STUB = `export const defineComponent = (o) => o;
 export const shallowRef = (value) => ({ value });
-export const h = (type, props, slots) => ({ type, props, slots });`;
+export const h = (type, props, slots) => ({ type, props, slots });
+export const onBeforeUnmount = () => {};`;
 
 async function loadHost(hostCode, viewFile, script = (code) => parse({ source: code, filename: 'Tooltip.vue' }).script.content) {
   const dir = mkdtempSync(join(tmpdir(), 'kd-host-'));
@@ -175,6 +176,9 @@ describe('controller host (angular)', () => {
     assert.match(host, /\(onOpenChange\)="r\.onOpenChange && r\.onOpenChange\(\$event\)"/);
     assert.match(host, /export class TooltipModule/);
     assert.match(host, /this\.cdr\.markForCheck\(\)/);
+    const withDefault = await compileMitosis({ componentName: 'Tooltip', source: SOURCE, targets: ['angular'], checks: { lint: false, types: false } });
+    const viewCode = withDefault.artifacts.find((x) => x.fileName === 'TooltipView.ts').code;
+    assert.match(viewCode, /@Input\(\{ transform: \(value: TooltipProps\["open"\]\) => value \?\? defaultProps\["open"\] \}\) open/, 'undefined from the host must fall back to the view default');
   });
 });
 

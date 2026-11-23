@@ -17,6 +17,8 @@ export interface ControllerContext {
 export interface ControllerSpec {
   keys: readonly string[];
   resolve?: (ctx: ControllerContext) => void;
+  /** Releases timers/listeners held in state; hosts and the React adapter call it on unmount. */
+  dispose?: (state: ControllerState) => void;
   handlers: (ctx: ControllerContext) => Record<string, (...args: any[]) => void>;
 }
 
@@ -34,6 +36,7 @@ export function composeControllers(...specs: ControllerSpec[]): ControllerSpec {
   return {
     keys: [...new Set(specs.flatMap((s) => s.keys))],
     resolve: (ctx) => specs.forEach((s) => s.resolve?.(ctx)),
+    dispose: (state) => specs.forEach((s) => s.dispose?.(state)),
     handlers: (ctx) => Object.assign({}, ...specs.map((s) => s.handlers(ctx))),
   };
 }
@@ -90,6 +93,10 @@ export function bindControllerProps<P extends Record<string, any>>(
   return { ...resolved, ...spec.handlers(ctx) } as unknown as P;
 }
 
+export function disposeController(state: ControllerState, spec: ControllerSpec): void {
+  spec.dispose?.(state);
+}
+
 export const valueField: ControllerSpec = {
   keys: ['value'],
   handlers: ({ raw, update }) => ({
@@ -144,6 +151,13 @@ export const checkboxController = /* @__PURE__ */ composeControllers(valueField,
 export const switchButtonController = /* @__PURE__ */ composeControllers(valueField, checkedField);
 export const toggleController = /* @__PURE__ */ composeControllers(valueField, pressedField);
 export const toggleGroupController = /* @__PURE__ */ composeControllers(valueField, pressedField);
-export const tooltipController = openField;
-export const toastController = /* @__PURE__ */ composeControllers(openField, dismissField);
+/** Escape hides a hover/focus tooltip until the pointer leaves or focus moves (WAI-ARIA tooltip pattern). */
+export const tooltipDismissField: ControllerSpec = {
+  keys: ['dismissed'],
+  handlers: ({ raw, update }) => ({
+    onDismissChange: (dismissed: boolean) => { update({ dismissed }); raw.onDismissChange?.(dismissed); },
+  }),
+};
+
+export const tooltipController = /* @__PURE__ */ composeControllers(openField, tooltipDismissField);
 export const alertDialogController = /* @__PURE__ */ composeControllers(openField, dismissField);

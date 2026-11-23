@@ -201,10 +201,10 @@ export function adaptReactOutput(code: string): string {
       out.match(/export\s+default\s+([A-Z][A-Za-z0-9_]*)\s*;/);
     if (compNameMatch) {
       const spec = controllerSpecName(compNameMatch[1]!);
-      out = appendNamedImport(out, './utils', [spec]);
+      out = appendNamedImport(out, './utils', [spec, 'disposeController']);
       out = out.replace(
         /(\n(\s*)props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/,
-        `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2props = bindControllerProps(props, __ctrlState, __setCtrlState, ${spec});$1`
+        `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2props = bindControllerProps(props, __ctrlState, __setCtrlState, ${spec});\n$2React.useEffect(() => () => disposeController(__ctrlState, ${spec}), []);$1`
       );
     }
   }

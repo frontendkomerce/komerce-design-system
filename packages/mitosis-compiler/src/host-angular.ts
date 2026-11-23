@@ -20,9 +20,17 @@ export function readAngularViewShape(viewCode: string): AngularViewShape {
   };
 }
 
+/** The host binds every input, so `undefined` (prop not passed) must fall back to the view default. */
+function keepInputDefaults(code: string): string {
+  return code.replace(
+    /@Input\(\)\s+(\w+):\s*([^=;\n]+?)\s*=\s*defaultProps\["(\w+)"\];/g,
+    (_m, name: string, type: string, key: string) => `@Input({ transform: (value: ${type}) => value ?? defaultProps["${key}"] }) ${name}: ${type} = defaultProps["${key}"];`
+  );
+}
+
 export function renameAngularView(code: string, componentName: string): string {
   const tag = `kd-${toKebab(componentName)}`;
-  return code
+  return keepInputDefaults(code)
     .replace(new RegExp(`selector:\\s*"${tag}(?:,\\s*[\\w-]+)?"`), `selector: "${tag}-view"`)
     .replace(new RegExp(`\\b${componentName}Module\\b`, 'g'), `${componentName}ViewModule`)
     .replace(new RegExp(`\\b${componentName}\\b(?!Props|FormArg|State)`, 'g'), `${componentName}View`);
@@ -44,10 +52,10 @@ export function buildAngularHost(componentName: string, viewCode: string): strin
   const selectorMatch = viewCode.match(new RegExp(`selector:\\s*"(${tag}(?:,\\s*[\\w-]+)?)"`));
   const inputDecls = shape.inputs.map((k) => `  @Input() ${k}: any = undefined;`).join('\n');
   const outputDecls = shape.outputs.map((k) => `  @Output() ${k} = new EventEmitter<any>();`).join('\n');
-  return `import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, NgModule, Output } from "@angular/core";
+  return `import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, NgModule, OnDestroy, Output } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ${componentName}ViewModule } from "./${componentName}View";
-import { bindControllerProps, createInstanceId, ${controllerSpecName(componentName)} } from "./utils";
+import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from "./utils";
 
 const INPUTS = ${JSON.stringify(shape.inputs)};
 const OUTPUTS = ${JSON.stringify(shape.outputs)};
@@ -58,7 +66,7 @@ const OUTPUTS = ${JSON.stringify(shape.outputs)};
   host: { style: "display: contents" },
   template: \`${hostTemplate(tag, shape)}\`,
 })
-export default class ${componentName} implements DoCheck {
+export default class ${componentName} implements DoCheck, OnDestroy {
 ${inputDecls}
 ${outputDecls}
   r: Record<string, any> = {};
@@ -66,6 +74,10 @@ ${outputDecls}
   private autoId = createInstanceId("${tag}");
 
   constructor(private cdr: ChangeDetectorRef) {}
+
+  ngOnDestroy(): void {
+    disposeController(this.ctrlState, ${controllerSpecName(componentName)});
+  }
 
   ngDoCheck(): void {
     const self = this as unknown as Record<string, any>;

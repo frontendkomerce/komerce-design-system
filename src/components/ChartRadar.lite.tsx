@@ -66,7 +66,7 @@ export default function ChartRadar(props: ChartRadarProps) {
                   <For each={spot.sharedTooltip.items}>{(item) => <div key={item.key} class="flex items-center justify-between gap-3"><span class="flex items-center gap-1.5 text-foreground-muted"><span class={cn('h-2 w-2 shrink-0 rounded-full', item.colorClass)} style={item.colorStyle ? { backgroundColor: item.colorStyle } : undefined} />{item.name}</span><span class="font-medium text-foreground-default">{item.displayValue}</span></div>}</For>
                 </div>
               </Show>
-              <Tooltip text={spot.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
+              <Tooltip focusable={false} text={spot.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
                 <span class="block h-5 w-5 rounded-full" />
               </Tooltip>
             </div>

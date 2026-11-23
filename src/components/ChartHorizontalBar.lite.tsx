@@ -30,7 +30,7 @@ export default function ChartHorizontalBar(props: ChartHorizontalBarProps) {
           <For each={getChartHorizontalBarState(props.data, props.barColorClass, props.maxValue, props.valueSuffix, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels).rows}>
             {(row) => (
               <div key={row.key} style={{ width: row.shareWidth }}>
-                <Tooltip text={row.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="w-full">
+                <Tooltip focusable={false} text={row.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="w-full">
                   <div class={cn('h-2 w-full rounded-xs transition-all motion-reduce:transition-none duration-150', row.seriesColorClass, props.barClassName)} style={row.colorStyle ? { backgroundColor: row.colorStyle } : undefined} />
                 </Tooltip>
               </div>
@@ -55,7 +55,7 @@ export default function ChartHorizontalBar(props: ChartHorizontalBarProps) {
                 <For each={row.bars}>
                   {(bar) => (
                     <div key={bar.key} class="flex w-full flex-row items-center gap-2">
-                      <Tooltip text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="flex-1">
+                      <Tooltip focusable={false} text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="flex-1">
                         <div class={cn('flex w-full flex-row items-center justify-start bg-background-muted', props.barClassName)}>
                           <div class={cn('h-full rounded-sm transition-all motion-reduce:transition-none duration-150', bar.colorClass)} style={bar.colorStyle ? { width: bar.width, backgroundColor: bar.colorStyle } : { width: bar.width }} />
                         </div>

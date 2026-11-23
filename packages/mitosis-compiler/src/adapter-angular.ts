@@ -1,3 +1,4 @@
+import { hoistRepeatedProjections, promoteListItemHost } from './angular-template.js';
 import ts from 'typescript';
 import { angularSelector } from './angular-selectors.js';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
@@ -211,5 +212,5 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
     }
   }
 
-  return wireAngularAlertDialogTrap(wireAngularClickOutside(code));
+  return hoistRepeatedProjections(promoteListItemHost(wireAngularAlertDialogTrap(wireAngularClickOutside(code))));
 }

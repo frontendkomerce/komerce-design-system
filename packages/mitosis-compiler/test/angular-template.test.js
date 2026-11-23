@@ -1,0 +1,60 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compileMitosis, hoistRepeatedProjections, promoteListItemHost } from '../dist/index.js';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const readComp = (name) => readFileSync(resolve(__dirname, `../../../src/components/${name}.lite.tsx`), 'utf8');
+
+async function compileAngular(name) {
+  const res = await compileMitosis({ componentName: name, source: readComp(name), targets: ['angular'], checks: { lint: false, types: false, targets: false } });
+  return res.artifacts.find((a) => a.target === 'angular').code;
+}
+
+const countDefaultSlots = (code) => (code.match(/<ng-content\s*>\s*<\/ng-content\s*>/g) || []).length;
+
+describe('Angular template structure', () => {
+  it('hoists a slot rendered in several branches into one ng-template and leaves single slots alone', () => {
+    const tpl = 'template: `<a *ngIf="x"><ng-content></ng-content></a><span *ngIf="!x"><ng-content></ng-content></span><ng-content select="[icon]"></ng-content>`';
+    const out = hoistRepeatedProjections(tpl);
+    assert.strictEqual(countDefaultSlots(out), 1);
+    assert.strictEqual((out.match(/\*ngTemplateOutlet="__projection0"/g) || []).length, 2);
+    assert.match(out, /template: `<ng-template #__projection0><ng-content><\/ng-content><\/ng-template>/);
+    assert.strictEqual((out.match(/<ng-content select="\[icon\]">/g) || []).length, 1);
+    assert.strictEqual(hoistRepeatedProjections('template: `<ng-content></ng-content>`'), 'template: `<ng-content></ng-content>`');
+  });
+
+  it('makes the host the list item for an <li> root, but not for a controller view', () => {
+    const plain = '@Component({\n  selector: "kd-item",\n  template: `\n    <li class="a"></li>`,\n})';
+    const out = promoteListItemHost(plain);
+    assert.match(out, /host: \{ role: "listitem" \}/);
+    assert.match(out, /<li role="none" class="a">/);
+    const view = promoteListItemHost(plain.replace('kd-item', 'kd-item-view'));
+    assert.doesNotMatch(view, /role: "listitem"/);
+    assert.match(view, /<li role="none"/);
+    assert.strictEqual(promoteListItemHost('@Component({ template: `<div></div>` })'), '@Component({ template: `<div></div>` })');
+    const dynamic = promoteListItemHost('@Component({\n  selector: "kd-e",\n  template: `<li\n  [attr.role]="onClick ? undefined : \'presentation\'" [attr.aria-hidden]="onClick ? undefined : \'true\'" class="a"></li>`,\n})');
+    assert.match(dynamic, /'\[attr\.role\]': "\(onClick \? undefined : 'presentation'\) \?\? 'listitem'"/);
+    assert.match(dynamic, /'\[attr\.aria-hidden\]': "onClick \? undefined : 'true'"/);
+    assert.match(dynamic, /<li role="none"\s+class="a">/);
+  });
+
+  it('projects children into every rendered branch of BreadcrumbItem and TableHeaderCell', async () => {
+    for (const name of ['BreadcrumbItem', 'TableHeaderCell']) {
+      const code = await compileAngular(name);
+      assert.strictEqual(countDefaultSlots(code), 1, `${name} must declare its default slot once`);
+      assert.match(code, /\*ngTemplateOutlet="__projection0"/);
+    }
+  });
+
+  it('gives every <li>-root component a listitem host on Angular', async () => {
+    for (const name of ['BreadcrumbItem', 'BreadcrumbEllipsis', 'StepperItem', 'InputMultipleFileUploadItem']) {
+      const code = await compileAngular(name);
+      assert.match(code, /host: \{ (role: "listitem"|'\[attr\.role\]': "[^"]*\?\? 'listitem'")/, name);
+      assert.doesNotMatch(code, /<li role="none"[^>]*\[attr\.role\]/, name);
+      assert.match(code, /<li role="none"/, name);
+    }
+  });
+});

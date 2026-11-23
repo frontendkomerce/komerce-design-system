@@ -1,0 +1,46 @@
+/**
+ * Angular template fixes for structure that Mitosis output gets wrong on this target only.
+ *
+ * Projection: Angular fills only one `<ng-content>` per selector, so a component that renders
+ * `children` in several `*ngIf` branches leaves every rendered branch but one empty. Each
+ * repeated slot is hoisted once into an `<ng-template>` and stamped with `ngTemplateOutlet`.
+ *
+ * List items: an `<li>` root sits inside the `<kd-x>` host element, so the parent `<ol>`/`<ul>`
+ * no longer has list-item children. The host becomes the list item (`role="listitem"`, or the
+ * root's own `role`/`aria-hidden` bindings) and the inner `<li>` is presentational (`role="none"`).
+ */
+const NG_CONTENT_RE = /<ng-content(\s+select="[^"]*")?\s*>\s*<\/ng-content\s*>/g;
+const LI_ROOT_RE = /(template:\s*`\s*<li\b)/;
+
+export function hoistRepeatedProjections(code: string): string {
+  const counts = new Map<string, number>();
+  for (const m of code.matchAll(NG_CONTENT_RE)) counts.set(m[1] ?? '', (counts.get(m[1] ?? '') ?? 0) + 1);
+  const repeated = [...counts].filter(([, n]) => n > 1).map(([select]) => select);
+  if (repeated.length === 0) return code;
+  const slotName = (select: string) => `__projection${repeated.indexOf(select)}`;
+  const body = code.replace(NG_CONTENT_RE, (tag, select: string | undefined) =>
+    repeated.includes(select ?? '') ? `<ng-container *ngTemplateOutlet="${slotName(select ?? '')}"></ng-container>` : tag
+  );
+  const templates = repeated.map((select) => `<ng-template #${slotName(select)}><ng-content${select}></ng-content></ng-template>`).join('');
+  return body.replace(/(template:\s*`)/, `$1${templates}`);
+}
+
+export function hasListItemRoot(code: string): boolean {
+  return LI_ROOT_RE.test(code);
+}
+
+export function promoteListItemHost(code: string): string {
+  const root = code.match(/template:\s*`\s*<li\b[^>]*>/);
+  if (!root || root.index === undefined) return code;
+  const bound = (attr: string) => root[0].match(new RegExp(`\\s\\[attr\\.${attr}\\]="([^"]*)"`));
+  const role = bound('role');
+  const hidden = bound('aria-hidden');
+  const li = root[0].replace(/\s\[attr\.(role|aria-hidden)\]="[^"]*"/g, '').replace(/<li\b/, '<li role="none"');
+  const out = code.slice(0, root.index) + li + code.slice(root.index + root[0].length);
+  if (/selector:\s*"[\w-]+-view"/.test(out)) return out;
+  const host = [
+    role ? `'[attr.role]': ${JSON.stringify(`(${role[1]}) ?? 'listitem'`)}` : 'role: "listitem"',
+    hidden ? `'[attr.aria-hidden]': ${JSON.stringify(hidden[1])}` : '',
+  ].filter(Boolean).join(', ');
+  return out.replace(/(@Component\(\{)/, `$1\n  host: { ${host} },`);
+}

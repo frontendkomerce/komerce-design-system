@@ -1,3 +1,4 @@
+import { hasListItemRoot } from './angular-template.js';
 import { controllerSpecName } from './controller-spec.js';
 
 /** Angular controller host: owns controller state and renders `<kd-x-view>` with resolved inputs. */
@@ -66,7 +67,7 @@ const OUTPUTS = ${JSON.stringify(publicOutputs)};
 @Component({
   standalone: false,
   selector: "${selectorMatch ? selectorMatch[1] : tag}",
-  host: { style: "display: contents" },
+  host: { style: "display: contents"${hasListItemRoot(viewCode) ? ', role: "listitem"' : ''} },
   template: \`${hostTemplate(tag, shape)}\`,
 })
 export default class ${componentName} implements DoCheck, OnDestroy {

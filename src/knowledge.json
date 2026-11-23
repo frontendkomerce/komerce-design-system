@@ -99,9 +99,10 @@
     },
     "Checkbox": {
       "rules": [
-        "Support size ('small' | 'medium' | 'large' with rounded, rounded-md, rounded-lg), labelPosition ('left' | 'right'), checked, indeterminate, disabled, and {props.children} label."
+        "Support size ('small' | 'medium' | 'large' with rounded, rounded-md, rounded-lg), labelPosition ('left' | 'right'), checked, indeterminate, disabled, and {props.children} label.",
+        "Use <button type=\"button\" role=\"checkbox\"> with aria-checked={props.indeterminate ? 'mixed' : props.checked ? 'true' : 'false'}, aria-required={props.required || undefined}, onKeyDown Enter preventDefault, and conditional hidden input (<Show when={props.name && props.checked && !props.disabled}><input type=\"hidden\" name={props.name} value={props.value || 'on'} /></Show>) instead of native <input type=\"checkbox\"> so mixed state satisfies ARIA in HTML."
       ],
-      "updatedAt": "2026-11-10T10:15:00.000Z"
+      "updatedAt": "2026-11-23T08:40:00.000Z"
     },
     "RadioButton": {
       "rules": [

@@ -21,7 +21,7 @@ A checkbox lets users select or clear one or more independent options. It suppor
 
 ## Live Preview & Usage
 
-<ComponentPreview name="Checkbox" />
+<ComponentPreview name="Checkbox" :default-props="{ indeterminate: true, children: 'Select all' }" />
 
 ## Props & Variants
 

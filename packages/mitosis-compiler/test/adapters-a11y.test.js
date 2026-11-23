@@ -678,4 +678,25 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     assert.match(dropdown, /role="listbox"[^>]*onClick=\{\(event\) => handleListboxClick\(event, props\.onSelect\)\}/);
     assert.match(readComp('InputDropdownItem'), /role="option"\s+data-value=\{props\.value\}/);
   });
+
+  it('Checkbox uses WAI-ARIA button role="checkbox" for mixed state with Enter preventDefault and hidden form input', async () => {
+    const checkbox = readComp('Checkbox');
+    assert.doesNotMatch(checkbox, /type="checkbox"/, 'aria-checked="mixed" is invalid on a native checkbox');
+    assert.match(checkbox, /<button\s+type="button"\s+role="checkbox"/);
+    assert.match(checkbox, /aria-checked=\{props\.indeterminate \? 'mixed' : props\.checked \? 'true' : 'false'\}/);
+    assert.match(checkbox, /aria-required=\{props\.required \|\| undefined\}/);
+    assert.match(checkbox, /onKeyDown=\{\(event\) => event\.key === 'Enter' && event\.preventDefault\(\)\}/);
+    assert.match(
+      checkbox,
+      /<Show when=\{props\.name && props\.checked && !props\.disabled\}><input type="hidden" name=\{props\.name\} value=\{props\.value \|\| 'on'\} \/><\/Show>/
+    );
+    const res = await compileMitosis({
+      componentName: 'Checkbox',
+      source: checkbox,
+      targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+      checks: { lint: true, types: true, targets: true },
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true, `Checkbox failed: ${JSON.stringify(res.errors)}`);
+  });
 });

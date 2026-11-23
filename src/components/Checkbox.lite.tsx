@@ -40,14 +40,18 @@ export default function Checkbox(props: CheckboxProps) {
       )}
     >
       <span class="relative inline-flex shrink-0 items-center justify-center">
-        <input
-          id={props.id} type="checkbox" name={props.name} value={props.value} checked={props.checked}
-          disabled={props.disabled} required={props.required}
-          aria-checked={props.indeterminate ? 'mixed' : props.checked}
+        <button
+          type="button"
+          role="checkbox"
+          id={props.id}
+          disabled={props.disabled}
+          aria-checked={props.indeterminate ? 'mixed' : props.checked ? 'true' : 'false'}
+          aria-required={props.required || undefined}
           aria-invalid={props.error || Boolean(props.errorMessage) || undefined}
           aria-label={props.ariaLabel || undefined}
-          class="peer absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
-          onChange={() => !props.disabled && (props.onCheckedChange ? props.onCheckedChange(!props.checked) : props.onValueChange && props.onValueChange(!props.checked))}
+          class="peer absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          onClick={() => !props.disabled && (props.onCheckedChange ? props.onCheckedChange(!props.checked) : props.onValueChange && props.onValueChange(!props.checked))}
+          onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
           onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)}
         />
         <span
@@ -70,6 +74,7 @@ export default function Checkbox(props: CheckboxProps) {
       <Show when={props.children}>
         <span class="text-sm text-foreground-default">{props.children}</span>
       </Show>
+      <Show when={props.name && props.checked && !props.disabled}><input type="hidden" name={props.name} value={props.value || 'on'} /></Show>
     </label>
   );
 }

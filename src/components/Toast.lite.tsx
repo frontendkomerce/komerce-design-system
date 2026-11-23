@@ -1,5 +1,5 @@
-import { useDefaultProps, useStore, onMount, onUnMount, Show } from '@builder.io/mitosis';
-import { cn, cva, getToastIconPath, ICON_PATHS, bindControllerProps, mergeDragStyle, createDragTimerBag, stopBagTimer, armBagTimer, pauseBagTimer, resumeBagTimer, startBagDrag, moveBagDrag, endBagDrag, getBagDeltaX, getBagDeltaY } from './utils';
+import { useDefaultProps, Show } from '@builder.io/mitosis';
+import { cn, cva, getToastIconPath, ICON_PATHS, bindControllerProps, mergeDragStyle } from './utils';
 
 export interface ToastProps {
   children?: any; id?: string; open?: boolean;
@@ -10,7 +10,9 @@ export interface ToastProps {
   timestamp?: string; showTimestamp?: boolean; duration?: number; pauseOnHover?: boolean;
   draggable?: boolean; swipeThreshold?: number; icon?: any;
   inlineStyle?: Record<string, string>; className?: string;
-  onAction?: () => void; onClose?: () => void;
+  isDragging?: boolean; dragX?: number; dragY?: number;
+  onAction?: () => void; onClose?: () => void; onOpenChange?: (open: boolean) => void; onToastEnter?: () => void; onToastLeave?: () => void;
+  onDragStart?: (event: unknown) => void; onDragMove?: (event: unknown) => void; onDragEnd?: (event: unknown) => void; onDragCancel?: (event: unknown) => void;
 }
 
 export default function Toast(props: ToastProps) {
@@ -18,39 +20,21 @@ export default function Toast(props: ToastProps) {
     actionText: 'Undo', showAction: false, showClose: false, closeLabel: 'Dismiss notification', timestamp: '',
     showTimestamp: true, duration: 0, pauseOnHover: true, draggable: true, swipeThreshold: 88, className: '',
   });
-  const state = useStore({
-    bag: createDragTimerBag(), isDragging: false, dragX: 0, dragY: 0,
-    onEnter() { if (props.pauseOnHover !== false) pauseBagTimer(state.bag); },
-    onLeave() { if (props.pauseOnHover !== false) resumeBagTimer(state.bag, props.open, () => props.onClose && props.onClose()); },
-    onDown(e: { button?: number; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown }) {
-      if (startBagDrag(state.bag, e, props.draggable)) { state.isDragging = true; state.dragX = 0; state.dragY = 0; }
-    },
-    onMove(e: { clientX?: number; clientY?: number }) {
-      if (moveBagDrag(state.bag, e)) { state.dragX = getBagDeltaX(state.bag); state.dragY = getBagDeltaY(state.bag); }
-    },
-    onEnd(e: { pointerId?: number; currentTarget?: unknown }, cancelled: boolean) {
-      if (!state.isDragging) return;
-      state.isDragging = false; state.dragX = 0; state.dragY = 0;
-      if (endBagDrag(state.bag, e, props.placement, props.swipeThreshold, cancelled)) props.onClose && props.onClose();
-      else if (cancelled || props.pauseOnHover !== false) resumeBagTimer(state.bag, props.open, () => props.onClose && props.onClose());
-    },
-  });
-  onMount(() => { if ((props.duration || 0) > 0) armBagTimer(state.bag, props.duration || 0, props.open, () => props.onClose && props.onClose()); });
-  onUnMount(() => { stopBagTimer(state.bag); });
 
   return (
     <Show when={props.open}>
       <div
         id={props.id || undefined}
-        style={mergeDragStyle(props.inlineStyle, state.isDragging, state.dragX, state.dragY, props.placement, props.swipeThreshold)}
-        role={props.type === 'error' ? 'alert' : 'status'} aria-live={props.type === 'error' ? 'assertive' : 'polite'}
-        onMouseEnter={() => state.onEnter()} onMouseLeave={() => state.onLeave()}
-        onPointerDown={(event) => state.onDown(event)} onPointerMove={(event) => state.onMove(event)} onPointerUp={(event) => state.onEnd(event, false)} onPointerCancel={(event) => state.onEnd(event, true)}
+        style={mergeDragStyle(props.inlineStyle, Boolean(props.isDragging), props.dragX || 0, props.dragY || 0, props.placement, props.swipeThreshold)}
+        role={props.type === 'error' || props.type === 'warning' ? 'alert' : 'status'} aria-live={props.type === 'error' || props.type === 'warning' ? 'assertive' : 'polite'}
+        onMouseEnter={() => props.onToastEnter && props.onToastEnter()} onMouseLeave={() => props.onToastLeave && props.onToastLeave()}
+                onPointerDown={(event) => props.onDragStart && props.onDragStart(event)} onPointerMove={(event) => props.onDragMove && props.onDragMove(event)}
+        onPointerUp={(event) => props.onDragEnd && props.onDragEnd(event)} onPointerCancel={(event) => props.onDragCancel && props.onDragCancel(event)}
         onKeyDown={(event) => event.key === 'Escape' && props.onClose && props.onClose()}
         class={cn(
           'flex w-full max-w-md items-center gap-1.5 bg-background-default px-3 py-2 shadow-md transition-shadow motion-reduce:transition-none hover:shadow-lg active:shadow-sm',
           props.draggable !== false && 'touch-none select-none',
-          props.draggable !== false && (state.isDragging ? 'cursor-grabbing' : 'cursor-grab'),
+          props.draggable !== false && (props.isDragging ? 'cursor-grabbing' : 'cursor-grab'),
           props.showDescription ? 'rounded-xl' : 'rounded-full',
           cva(props.placement, { inline: '', 'top-left': 'fixed top-4 left-4 z-50', 'top-center': 'fixed top-4 left-1/2 z-50 -translate-x-1/2', 'top-right': 'fixed top-4 right-4 z-50', 'bottom-left': 'fixed bottom-4 left-4 z-50', 'bottom-center': 'fixed bottom-4 left-1/2 z-50 -translate-x-1/2', 'bottom-right': 'fixed bottom-4 right-4 z-50' }, 'inline'),
           props.className

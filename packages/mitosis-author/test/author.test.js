@@ -567,10 +567,10 @@ describe('Mitosis Author - Tools', () => {
     const tools = createAuthorTools(context);
 
     const validSource = `
-      import { useStore } from '@builder.io/mitosis';
+      import { useDefaultProps } from '@builder.io/mitosis';
       export default function TestComp(props: { label?: string }) {
-        const state = useStore({ count: 0 });
-        return <button>{props.label || 'Hello'} - {state.count}</button>;
+        useDefaultProps({ label: 'Hello' });
+        return <button type="button">{props.label}</button>;
       }
     `;
 
@@ -595,8 +595,8 @@ describe('Mitosis Author - Tools', () => {
     const tools = createAuthorTools(context);
 
     const sourceWithCn = `
-      import { useStore, useDefaultProps } from '@builder.io/mitosis';
-      import { cn } from './utils';
+      import { useDefaultProps } from '@builder.io/mitosis';
+      import { cn, cva } from './utils';
 
       export interface BadgeProps {
         variant?: 'success' | 'warning';
@@ -610,14 +610,8 @@ describe('Mitosis Author - Tools', () => {
           className: '',
         });
 
-        const state = useStore({
-          get badgeClasses() {
-            return props.variant === 'warning' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800';
-          },
-        });
-
         return (
-          <span class={cn('inline-flex items-center px-2 py-0.5 rounded text-xs font-medium', state.badgeClasses, props.className)}>
+          <span class={cn('inline-flex items-center px-2 py-0.5 rounded text-xs font-medium', cva(props.variant, { warning: 'bg-amber-100 text-amber-800', success: 'bg-emerald-100 text-emerald-800' }, 'success'), props.className)}>
             {props.children}
           </span>
         );

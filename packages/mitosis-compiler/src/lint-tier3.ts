@@ -140,6 +140,19 @@ function lintRepeatedItemState(sf: ts.SourceFile, lineOf: LineOf): CompileError[
 }
 
 /** Tier 3 rules for stateless `.lite.tsx` components: size budget, no fixtures, composition-only lists. */
+/** Components stay stateless: interaction state lives in Tier 1 controllers. Only `<Name>Example` may use useStore. */
+function lintNoUseStore(sf: ts.SourceFile, lineOf: LineOf): CompileError[] {
+  const isExample = sf.statements.some((s) => ts.isFunctionDeclaration(s) && /Example$/.test(s.name?.text ?? ''));
+  if (isExample) return [];
+  const errors: CompileError[] = [];
+  walk(sf, (n) => {
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'useStore') {
+      errors.push(lintError(LINT_RULES.noUseStore, lineOf(n.getStart()), 'useStore is not allowed in components: move interaction state into a Tier 1 controller spec (<camelName>Controller) and import bindControllerProps; only <Name>Example may use useStore.'));
+    }
+  });
+  return errors;
+}
+
 export function lintTier3(source: string, lineOf: LineOf): CompileError[] {
   const sf = ts.createSourceFile('component.lite.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   return [
@@ -147,5 +160,6 @@ export function lintTier3(source: string, lineOf: LineOf): CompileError[] {
     ...lintFixtureDefaults(sf, lineOf),
     ...lintDualModeList(sf, source, lineOf),
     ...lintRepeatedItemState(sf, lineOf),
+    ...lintNoUseStore(sf, lineOf),
   ];
 }

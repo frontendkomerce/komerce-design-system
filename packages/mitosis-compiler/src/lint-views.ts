@@ -13,6 +13,7 @@ export const LINT_RULES = {
   noFixtureDefaults: 'no-fixture-defaults',
   noDualModeList: 'no-dual-mode-list',
   noRepeatedItemState: 'no-repeated-item-state',
+  noUseStore: 'no-use-store',
   noChildrenCondition: 'no-children-condition',
   noLocalBinding: 'no-local-binding',
   singleArgCallback: 'single-arg-callback',

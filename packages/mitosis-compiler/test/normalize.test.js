@@ -35,7 +35,7 @@ export interface InputTextProps {
   onValueChange?: (val: string) => void;
 }
 
-export default function InputText(props: InputTextProps) {
+export default function InputTextExample(props: InputTextProps) {
   useDefaultProps({ value: '', checked: false });
   const state = useStore({
     handleInput(e: any) {
@@ -52,7 +52,7 @@ export default function InputText(props: InputTextProps) {
 }
 `;
     const res = await compileMitosis({
-      componentName: 'InputText',
+      componentName: 'InputTextExample',
       source: raw,
       targets: ['react', 'svelte', 'vue3'],
       checks: { lint: true, render: true },
@@ -69,7 +69,7 @@ export interface ListProps {
   items?: string[];
 }
 
-export default function List(props: ListProps) {
+export default function ListExample(props: ListProps) {
   useDefaultProps({ items: [] });
   const state = useStore({
     get normalizedItems(): string[] {
@@ -87,7 +87,7 @@ export default function List(props: ListProps) {
 }
 `;
     const res = await compileMitosis({
-      componentName: 'List',
+      componentName: 'ListExample',
       source: raw,
       targets: ['react', 'svelte', 'vue3'],
       checks: { lint: true, render: true },
@@ -113,7 +113,7 @@ export interface UploaderProps {
   errorMessage?: string;
 }
 
-export default function Uploader(props: UploaderProps) {
+export default function UploaderExample(props: UploaderProps) {
   useDefaultProps({ supportingText: 'Max 5MB', hint: '1:1 image', errorMessage: '' });
   const state = useStore({
     get hasError() {
@@ -132,7 +132,7 @@ export default function Uploader(props: UploaderProps) {
 }
 `;
     const res = await compileMitosis({
-      componentName: 'Uploader',
+      componentName: 'UploaderExample',
       source: raw,
       targets: ['react', 'svelte', 'vue3'],
       checks: { lint: true, render: true, targets: true },

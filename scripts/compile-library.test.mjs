@@ -114,6 +114,7 @@ test('library components keep safe defaults, native input attributes and reduced
   for (const file of await fs.readdir(path.join(rootDir, 'src/components'))) {
     if (!file.endsWith('.lite.tsx')) continue;
     const source = await fs.readFile(path.join(rootDir, 'src/components', file), 'utf-8');
+    if (/\bopen\?:\s*boolean/.test(source)) assert.match(source, /\bonOpenChange\?:/, `${file}: a controllable open prop needs onOpenChange`);
     for (const literal of source.match(/'[^'\n]*\btransition(?:-[a-z]+)?\b[^'\n]*'/g) || []) {
       assert.match(literal, /motion-reduce:transition-none/, `${file}: ${literal} needs motion-reduce:transition-none`);
     }

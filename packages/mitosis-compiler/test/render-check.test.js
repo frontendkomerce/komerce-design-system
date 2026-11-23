@@ -234,7 +234,7 @@ describe('renderCheck - render-crash', () => {
         data?: ChartDatum[];
       }
 
-      export default function CrashChart(props: CrashChartProps) {
+      export default function CrashChartExample(props: CrashChartProps) {
         const state = useStore({
           get formattedFirst() {
             return props.data[0].value.toFixed(2);
@@ -250,7 +250,7 @@ describe('renderCheck - render-crash', () => {
     `;
 
     const response = await compileMitosis({
-      componentName: 'CrashChart',
+      componentName: 'CrashChartExample',
       source,
       checks: { render: true },
     });

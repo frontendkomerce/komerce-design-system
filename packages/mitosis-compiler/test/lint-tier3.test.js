@@ -97,3 +97,19 @@ describe('lintSource - no-repeated-item-state rule', () => {
     assert.ok(!rulesOf(component(body)).includes(LINT_RULES.noRepeatedItemState));
   });
 });
+
+describe('lintSource - no-use-store rule', () => {
+  const stateful = (name) => `import { useStore } from '@builder.io/mitosis';
+export default function ${name}() {
+  const state = useStore({ open: false });
+  return <button type="button" onClick={() => { state.open = !state.open; }}>Toggle</button>;
+}`;
+
+  it('flags useStore inside a component', () => {
+    assert.ok(rulesOf(stateful('Disclosure')).includes(LINT_RULES.noUseStore));
+  });
+
+  it('allows useStore inside a <Name>Example', () => {
+    assert.ok(!rulesOf(stateful('DisclosureExample')).includes(LINT_RULES.noUseStore));
+  });
+});

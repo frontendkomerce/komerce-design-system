@@ -10,6 +10,8 @@ import {
   timePickerController,
   tooltipController,
   alertDialogController,
+  toastController,
+  disposeController,
 } from '../dist/index.js';
 import { adaptVue2Output } from '../dist/adapter-vue2.js';
 
@@ -129,6 +131,32 @@ export default function DemoList(props: DemoListProps) {
     const props = { open: true, onOpenChange: (o) => events.push(['open', o]), onCancel: () => events.push(['cancel']) };
     bindControllerProps(props, {}, () => {}, alertDialogController).onCancel();
     assert.deepStrictEqual(events, [['cancel'], ['open', false]]);
+  });
+
+  it('toast controller auto-dismisses, pauses on hover and stops its timer on dispose', async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let state = {};
+    const set = (fn) => { state = fn(state); };
+    const closed = [];
+    const bind = () => bindControllerProps({ duration: 40, onClose: () => closed.push('close') }, state, set, toastController);
+    bind();
+    await wait(80);
+    assert.deepStrictEqual(closed, ['close'], 'expires after duration');
+    assert.strictEqual(state.open, false);
+
+    let hovered = {};
+    const setHovered = (fn) => { hovered = fn(hovered); };
+    const hoverClosed = [];
+    bindControllerProps({ duration: 40, onClose: () => hoverClosed.push(1) }, hovered, setHovered, toastController).onToastEnter();
+    await wait(80);
+    assert.deepStrictEqual(hoverClosed, [], 'hover pauses the timer');
+
+    let disposed = {};
+    const disposedClosed = [];
+    bindControllerProps({ duration: 40, onClose: () => disposedClosed.push(1) }, disposed, (fn) => { disposed = fn(disposed); }, toastController);
+    disposeController(disposed, toastController);
+    await wait(80);
+    assert.deepStrictEqual(disposedClosed, [], 'dispose stops the timer');
   });
 
   it('warns once in development when a key switches between controlled and uncontrolled', () => {

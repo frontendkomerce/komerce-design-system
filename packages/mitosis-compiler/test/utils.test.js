@@ -699,7 +699,7 @@ describe('15. utilsModule synchronization and exports', () => {
         label?: string;
       }
 
-      export default function TestComponent(props: TestComponentProps) {
+      export default function TestComponentExample(props: TestComponentProps) {
         const state = useStore({
           get tooltip() {
             return createTooltipState({ id: 'my-tooltip' });
@@ -718,7 +718,7 @@ describe('15. utilsModule synchronization and exports', () => {
     `;
 
     const result = await compileMitosis({
-      componentName: 'TestComponent',
+      componentName: 'TestComponentExample',
       source,
       checks: { render: true },
     });

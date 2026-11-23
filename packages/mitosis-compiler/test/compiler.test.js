@@ -10,7 +10,7 @@ const __dirname = dirname(__filename);
 const cliPath = resolve(__dirname, '../dist/cli.js');
 
 const VALID_COMPONENT_SOURCE = `
-import { useStore } from '@builder.io/mitosis';
+import { useDefaultProps } from '@builder.io/mitosis';
 
 export interface ButtonProps {
   label?: string;
@@ -19,24 +19,10 @@ export interface ButtonProps {
 }
 
 export default function Button(props: ButtonProps) {
-  const state = useStore({
-    count: 0,
-    increment() {
-      state.count += 1;
-    },
-  });
-
+  useDefaultProps<ButtonProps>({ label: 'Default Button', disabled: false });
   return (
-    <button
-      disabled={props.disabled}
-      onClick={() => {
-        state.increment();
-        if (props.onClick) {
-          props.onClick();
-        }
-      }}
-    >
-      {props.label || 'Default Button'} - {state.count}
+    <button type="button" disabled={props.disabled} onClick={() => props.onClick && props.onClick()}>
+      {props.label}
     </button>
   );
 }

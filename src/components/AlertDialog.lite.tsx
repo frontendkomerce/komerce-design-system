@@ -16,6 +16,7 @@ export interface AlertDialogProps {
   destructive?: boolean;
   className?: string;
   children?: any;
+  onOpenChange?: (open: boolean) => void;
   onCancel?: () => void;
   onConfirm?: () => void;
 }

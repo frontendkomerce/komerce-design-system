@@ -1,4 +1,5 @@
 import * as ts from 'typescript';
+import { isInternalMember } from '@komerce-design/mitosis-compiler';
 
 export interface ExtractedPropMeta {
   name: string;
@@ -55,7 +56,7 @@ export function extractPropsFromLiteSource(sourceCode?: string): ExtractedPropMe
     if (ts.isInterfaceDeclaration(stmt) && stmt.name.text.endsWith('Props')) {
       for (const member of stmt.members) {
         if (ts.isPropertySignature(member) && member.name) {
-          if (ts.getJSDocTags(member).some((t) => t.tagName.text === 'internal')) continue;
+          if (isInternalMember(member, sf)) continue;
           const name = member.name.getText(sf).replace(/^['"]|['"]$/g, '');
           const rawType = member.type ? member.type.getText(sf).replace(/\s+/g, ' ').trim() : 'any';
           const typeText =

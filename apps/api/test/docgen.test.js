@@ -27,7 +27,7 @@ describe('AST-Driven Documentation Generator (@komerce-design/api)', () => {
         size?: 'sm' | 'md' | 'lg';
         disabled?: boolean;
         className?: string;
-        /** @internal */ internalSnapshot?: string;
+        /** @internal */ internalSnapshot?: string; /** @internal */ internalStep?: number;
         children?: any;
       }
 
@@ -57,6 +57,7 @@ describe('AST-Driven Documentation Generator (@komerce-design/api)', () => {
     assert.ok(!md.includes('⮑'));
     assert.ok(!md.includes('instance_swap'));
     assert.ok(!md.includes('internalSnapshot'));
+    assert.ok(!md.includes('internalStep'), 'a second @internal on the same line is hidden too');
   });
 
   it('documents derived compound parts on the parent page', () => {

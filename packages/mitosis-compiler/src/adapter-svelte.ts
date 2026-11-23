@@ -33,6 +33,15 @@ function restoreTypeOnlyImports(code: string, typeOnlyNames: Set<string>): strin
   );
 }
 
+/**
+ * True when a Props member carries `/** @internal *\/`. Several members may share a line; a JSDoc
+ * after the previous member's `;` is then that member's trailing trivia, which `ts.getJSDocTags`
+ * never attaches, so the trivia between the previous member and this one is read instead.
+ */
+export function isInternalMember(member: ts.TypeElement, sf: ts.SourceFile): boolean {
+  return /\/\*\*[^]*?@internal\b[^]*?\*\//.test(sf.text.slice(member.pos, member.getStart(sf)));
+}
+
 export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName: string; keys: string[]; publicKeys: string[] } | null {
   const sf = ts.createSourceFile('comp.tsx', codeOrSource, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TSX);
   let targetInterface: ts.InterfaceDeclaration | null = null;
@@ -48,7 +57,7 @@ export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName
     if (ts.isPropertySignature(member) && (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))) {
       if (member.name.text !== 'children') {
         keys.push(member.name.text);
-        if (!ts.getJSDocTags(member).some((t) => t.tagName.text === 'internal')) {
+        if (!isInternalMember(member, sf)) {
           publicKeys.push(member.name.text);
         }
       }

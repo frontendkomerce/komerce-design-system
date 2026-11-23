@@ -181,10 +181,10 @@ describe('controller host (angular)', () => {
     assert.match(viewCode, /@Input\(\{ transform: \(value: TooltipProps\["open"\]\) => value \?\? defaultProps\["open"\] \}\) open/, 'undefined from the host must fall back to the view default');
   });
 
-  it('omits @internal props from Vue 2, Vue 3, and Angular host public inputs while Angular template still binds them', async () => {
+  it('omits @internal props (also several on one line) from Vue 2, Vue 3, and Angular host public inputs while Angular template still binds them', async () => {
     const internalSource = SOURCE.replace(
       '  text?: string;',
-      '  text?: string;\n  /** @internal */ internalFlag?: boolean;\n  /** @internal */ onInternalStep?: (delta: number) => void;'
+      '  text?: string;\n  /** @internal */ internalFlag?: boolean; /** @internal */ onInternalStep?: (delta: number) => void;'
     ).replace('{props.text}', '{props.text}{props.internalFlag ? "!" : ""}');
     const res = await compileMitosis({
       componentName: 'Tooltip',
@@ -204,6 +204,20 @@ describe('controller host (angular)', () => {
     assert.doesNotMatch(ngHost, /@Input\(\)\s+internalFlag\b/);
     assert.doesNotMatch(ngHost, /@Output\(\)\s+onInternalStep\b/);
     assert.match(ngHost, /\[internalFlag\]="r\.internalFlag"/);
+  });
+});
+
+describe('DatePicker public surface', () => {
+  it('keeps every @internal DatePicker prop out of the Vue 2 host props', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { extractPropsInterfaceInfo } = await import('../dist/index.js');
+    const source = readFileSync(resolve(__dirname, '../../../src/components/DatePicker.lite.tsx'), 'utf8');
+    const iface = source.slice(source.indexOf('export interface DatePickerProps'));
+    const tagged = [...iface.slice(0, iface.indexOf('\n}')).matchAll(/\/\*\* @internal \*\/\s*([A-Za-z]+)\?/g)].map((m) => m[1]);
+    assert.ok(tagged.length > 10);
+    const info = extractPropsInterfaceInfo(source);
+    assert.deepEqual(tagged.filter((k) => info.publicKeys.includes(k)), []);
+    assert.ok(info.publicKeys.includes('value') && info.publicKeys.includes('onValueChange'));
   });
 });
 

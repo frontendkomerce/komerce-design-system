@@ -135,9 +135,16 @@ export interface CalendarCell {
   isOutside: boolean;
   isToday: boolean;
   isSelected: boolean;
+  isFocused: boolean;
+  tabIndex: 0 | -1;
   isRangeStart: boolean;
   isRangeEnd: boolean;
   isInRange: boolean;
+}
+
+export interface CalendarRow {
+  key: string;
+  cells: CalendarCell[];
 }
 
 export interface CalendarPanel {
@@ -147,9 +154,12 @@ export interface CalendarPanel {
   monthLabel: string;
   monthShortLabel: string;
   yearLabel: string;
+  labelId: string;
+  focusedDay: number;
   showPrev: boolean;
   showNext: boolean;
   cells: CalendarCell[];
+  rows: CalendarRow[];
 }
 
 export interface MonthGridEntry {
@@ -217,6 +227,8 @@ export function buildCalendarPanel(
     rangeStartKey?: number;
     rangeEndKey?: number;
     todayKey?: number;
+    focusedDay?: number;
+    idPrefix?: string;
     showPrev?: boolean;
     showNext?: boolean;
   } = {}
@@ -229,6 +241,19 @@ export function buildCalendarPanel(
   const today = getToday();
   const effTodayKey = opts.todayKey !== undefined ? opts.todayKey : toDateKey(today.year, today.month, today.day);
 
+  let selectedInMonthDay = 0;
+  let todayInMonthDay = 0;
+  for (const d of cal.days) {
+    const k = toDateKey(cal.year, cal.month, d);
+    const isSel = opts.selectedKey === k || (rStart > 0 && k === rStart) || (rEnd > 0 && k === rEnd);
+    if (isSel && !selectedInMonthDay) selectedInMonthDay = d;
+    if (effTodayKey > 0 && k === effTodayKey && !todayInMonthDay) todayInMonthDay = d;
+  }
+  const focusedDay =
+    opts.focusedDay && opts.focusedDay > 0
+      ? Math.min(cal.daysInMonth, Math.max(1, opts.focusedDay))
+      : selectedInMonthDay || todayInMonthDay || 1;
+
   const makeCell = (prefix: string, y: number, m: number, d: number, isOutside: boolean): CalendarCell => {
     const k = toDateKey(y, m, d);
     const isRangeStart = rStart > 0 && k === rStart;
@@ -236,6 +261,7 @@ export function buildCalendarPanel(
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
     const isSelected = (!isOutside && opts.selectedKey === k) || isRangeStart || isRangeEnd;
     const isToday = !isOutside && !isSelected && effTodayKey > 0 && k === effTodayKey;
+    const isFocused = !isOutside && d === focusedDay;
     return {
       key: `${prefix}-${y}-${m}-${d}`,
       day: d,
@@ -245,6 +271,8 @@ export function buildCalendarPanel(
       isOutside,
       isToday,
       isSelected,
+      isFocused,
+      tabIndex: isFocused ? 0 : -1,
       isRangeStart,
       isRangeEnd,
       isInRange,
@@ -257,6 +285,14 @@ export function buildCalendarPanel(
     ...cal.trailingDays.map((d) => makeCell('n', nextYM.year, nextYM.month, d, true)),
   ];
 
+  const rows: CalendarRow[] = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    rows.push({
+      key: `row-${cal.year}-${cal.month}-${i / 7}`,
+      cells: cells.slice(i, i + 7),
+    });
+  }
+
   return {
     key: `panel-${cal.year}-${cal.month}`,
     year: cal.year,
@@ -264,9 +300,12 @@ export function buildCalendarPanel(
     monthLabel: cal.monthLabel,
     monthShortLabel: cal.monthShortLabel,
     yearLabel: String(cal.year),
+    labelId: `${opts.idPrefix ? `${opts.idPrefix}-` : ''}panel-${cal.year}-${cal.month}-label`,
+    focusedDay,
     showPrev: opts.showPrev ?? true,
     showNext: opts.showNext ?? true,
     cells,
+    rows,
   };
 }
 

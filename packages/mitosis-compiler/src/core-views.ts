@@ -157,6 +157,7 @@ export interface DatePickerStateInput {
   hoverYear?: number;
   hoverMonth?: number;
   hoverValue?: number;
+  focusedDay?: number;
   minYear?: number;
   maxYear?: number;
   yearGridTitle?: string;
@@ -299,6 +300,8 @@ export function getDatePickerState(props: DatePickerStateInput) {
     rangeStartKey,
     rangeEndKey,
     todayKey,
+    focusedDay: props.focusedDay,
+    idPrefix: props.id,
     showPrev: true,
     showNext: !isRangeMode,
   });
@@ -310,6 +313,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
           rangeStartKey,
           rangeEndKey,
           todayKey,
+          idPrefix: props.id,
           showPrev: false,
           showNext: true,
         }),
@@ -475,6 +479,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
     monthLabel: cal.monthLabel,
     monthShortLabel: cal.monthShortLabel,
     yearLabel: String(cal.year),
+    focusedDay: firstPanel.focusedDay,
     cells: legacyCells,
     panels,
     monthEntries: getMonthGridEntries(selM),

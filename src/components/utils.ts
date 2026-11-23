@@ -353,6 +353,103 @@ export function handleDropdownKeyDown(
   }
 }
 
+export interface GridDateTarget {
+  year: number;
+  month: number;
+  day: number;
+}
+
+function daysInUtcMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/**
+ * Pure WAI-ARIA date-picker grid key mapping:
+ * ArrowLeft/Right ±1 day, ArrowUp/Down ±7 days, Home/End start/end of Sunday-first week,
+ * PageUp/PageDown ±1 month (clamping day), Shift+PageUp/PageDown ±1 year (clamping day).
+ */
+export function getGridKeyTarget(
+  key: string,
+  shiftKey: boolean | undefined,
+  current: GridDateTarget
+): GridDateTarget | null {
+  const cur = (typeof shiftKey === 'object' && shiftKey !== null ? shiftKey : current) as GridDateTarget | undefined;
+  const isShift = typeof shiftKey === 'boolean' ? shiftKey : false;
+  if (!cur || !Number.isFinite(cur.year) || !Number.isFinite(cur.month) || !Number.isFinite(cur.day)) {
+    return null;
+  }
+  const y = Math.trunc(cur.year);
+  const m = Math.trunc(cur.month);
+  if (y <= 0 || m < 1 || m > 12) return null;
+  const maxD = daysInUtcMonth(y, m);
+  const d = Math.min(maxD, Math.max(1, Math.trunc(cur.day)));
+  const moveDays = (delta: number): GridDateTarget => {
+    const dt = new Date(Date.UTC(y, m - 1, d + delta));
+    return { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, day: dt.getUTCDate() };
+  };
+  switch (key) {
+    case 'ArrowLeft':
+      return moveDays(-1);
+    case 'ArrowRight':
+      return moveDays(1);
+    case 'ArrowUp':
+      return moveDays(-7);
+    case 'ArrowDown':
+      return moveDays(7);
+    case 'Home': {
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      return moveDays(-dow);
+    }
+    case 'End': {
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      return moveDays(6 - dow);
+    }
+    case 'PageUp': {
+      const target = isShift ? { year: y - 1, month: m } : m === 1 ? { year: y - 1, month: 12 } : { year: y, month: m - 1 };
+      return { year: target.year, month: target.month, day: Math.min(d, daysInUtcMonth(target.year, target.month)) };
+    }
+    case 'PageDown': {
+      const target = isShift ? { year: y + 1, month: m } : m === 12 ? { year: y + 1, month: 1 } : { year: y, month: m + 1 };
+      return { year: target.year, month: target.month, day: Math.min(d, daysInUtcMonth(target.year, target.month)) };
+    }
+    default:
+      return null;
+  }
+}
+
+export function handleGridKeyDown(
+  event: { key?: string; shiftKey?: boolean; preventDefault?: () => void; currentTarget?: unknown; target?: unknown },
+  current: { year: number; month: number; day?: number; focusedDay?: number },
+  onFocusedDayChange?: ((target: GridDateTarget) => void) | { emit?: (target: GridDateTarget) => void },
+  onSelect?: ((target: GridDateTarget) => void) | { emit?: (target: GridDateTarget) => void }
+): void {
+  if (!event || !event.key || !current) return;
+  const grid = event.currentTarget as (A11yElement & { closest?: (s: string) => A11yElement | null; isConnected?: boolean }) | undefined;
+  const rawDay = current.day ?? current.focusedDay ?? 0;
+  const targetDayAttr = Number((event.target as A11yElement | undefined)?.getAttribute?.('data-day'));
+  const day = rawDay > 0 ? rawDay : targetDayAttr > 0 ? targetDayAttr : 1;
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault?.();
+    const sel = { year: current.year, month: current.month, day };
+    if (typeof onSelect === 'function') onSelect(sel);
+    else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);
+    focusElementSafely(grid?.querySelector?.(`[data-day="${day}"]`));
+    return;
+  }
+  const next = getGridKeyTarget(event.key, event.shiftKey, { year: current.year, month: current.month, day });
+  if (!next) return;
+  event.preventDefault?.();
+  const dialog = grid?.closest?.('[role="dialog"]') ?? null;
+  if (typeof onFocusedDayChange === 'function') onFocusedDayChange(next);
+  else if (onFocusedDayChange && typeof onFocusedDayChange.emit === 'function') onFocusedDayChange.emit(next);
+  const focusCell = () => {
+    const scope = grid?.isConnected === false && dialog ? dialog : grid;
+    focusElementSafely(scope?.querySelector?.(`[data-day="${next.day}"]`));
+  };
+  focusCell();
+  if (typeof queueMicrotask === 'function') queueMicrotask(focusCell);
+}
+
 /**
  * URL safety for rendered links. React and Angular neutralise `javascript:` hrefs themselves,
  * Vue and Svelte do not, so every target routes hrefs through this helper for parity.
@@ -1624,9 +1721,16 @@ export interface CalendarCell {
   isOutside: boolean;
   isToday: boolean;
   isSelected: boolean;
+  isFocused: boolean;
+  tabIndex: 0 | -1;
   isRangeStart: boolean;
   isRangeEnd: boolean;
   isInRange: boolean;
+}
+
+export interface CalendarRow {
+  key: string;
+  cells: CalendarCell[];
 }
 
 export interface CalendarPanel {
@@ -1636,9 +1740,12 @@ export interface CalendarPanel {
   monthLabel: string;
   monthShortLabel: string;
   yearLabel: string;
+  labelId: string;
+  focusedDay: number;
   showPrev: boolean;
   showNext: boolean;
   cells: CalendarCell[];
+  rows: CalendarRow[];
 }
 
 export interface MonthGridEntry {
@@ -1706,6 +1813,8 @@ export function buildCalendarPanel(
     rangeStartKey?: number;
     rangeEndKey?: number;
     todayKey?: number;
+    focusedDay?: number;
+    idPrefix?: string;
     showPrev?: boolean;
     showNext?: boolean;
   } = {}
@@ -1718,6 +1827,19 @@ export function buildCalendarPanel(
   const today = getToday();
   const effTodayKey = opts.todayKey !== undefined ? opts.todayKey : toDateKey(today.year, today.month, today.day);
 
+  let selectedInMonthDay = 0;
+  let todayInMonthDay = 0;
+  for (const d of cal.days) {
+    const k = toDateKey(cal.year, cal.month, d);
+    const isSel = opts.selectedKey === k || (rStart > 0 && k === rStart) || (rEnd > 0 && k === rEnd);
+    if (isSel && !selectedInMonthDay) selectedInMonthDay = d;
+    if (effTodayKey > 0 && k === effTodayKey && !todayInMonthDay) todayInMonthDay = d;
+  }
+  const focusedDay =
+    opts.focusedDay && opts.focusedDay > 0
+      ? Math.min(cal.daysInMonth, Math.max(1, opts.focusedDay))
+      : selectedInMonthDay || todayInMonthDay || 1;
+
   const makeCell = (prefix: string, y: number, m: number, d: number, isOutside: boolean): CalendarCell => {
     const k = toDateKey(y, m, d);
     const isRangeStart = rStart > 0 && k === rStart;
@@ -1725,6 +1847,7 @@ export function buildCalendarPanel(
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
     const isSelected = (!isOutside && opts.selectedKey === k) || isRangeStart || isRangeEnd;
     const isToday = !isOutside && !isSelected && effTodayKey > 0 && k === effTodayKey;
+    const isFocused = !isOutside && d === focusedDay;
     return {
       key: `${prefix}-${y}-${m}-${d}`,
       day: d,
@@ -1734,6 +1857,8 @@ export function buildCalendarPanel(
       isOutside,
       isToday,
       isSelected,
+      isFocused,
+      tabIndex: isFocused ? 0 : -1,
       isRangeStart,
       isRangeEnd,
       isInRange,
@@ -1746,6 +1871,14 @@ export function buildCalendarPanel(
     ...cal.trailingDays.map((d) => makeCell('n', nextYM.year, nextYM.month, d, true)),
   ];
 
+  const rows: CalendarRow[] = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    rows.push({
+      key: `row-${cal.year}-${cal.month}-${i / 7}`,
+      cells: cells.slice(i, i + 7),
+    });
+  }
+
   return {
     key: `panel-${cal.year}-${cal.month}`,
     year: cal.year,
@@ -1753,9 +1886,12 @@ export function buildCalendarPanel(
     monthLabel: cal.monthLabel,
     monthShortLabel: cal.monthShortLabel,
     yearLabel: String(cal.year),
+    labelId: `${opts.idPrefix ? `${opts.idPrefix}-` : ''}panel-${cal.year}-${cal.month}-label`,
+    focusedDay,
     showPrev: opts.showPrev ?? true,
     showNext: opts.showNext ?? true,
     cells,
+    rows,
   };
 }
 
@@ -4145,6 +4281,7 @@ export interface DatePickerStateInput {
   hoverYear?: number;
   hoverMonth?: number;
   hoverValue?: number;
+  focusedDay?: number;
   minYear?: number;
   maxYear?: number;
   yearGridTitle?: string;
@@ -4259,6 +4396,8 @@ export function getDatePickerState(props: DatePickerStateInput) {
     rangeStartKey,
     rangeEndKey,
     todayKey,
+    focusedDay: props.focusedDay,
+    idPrefix: props.id,
     showPrev: true,
     showNext: !isRangeMode,
   });
@@ -4270,6 +4409,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
           rangeStartKey,
           rangeEndKey,
           todayKey,
+          idPrefix: props.id,
           showPrev: false,
           showNext: true,
         }),
@@ -4435,6 +4575,7 @@ export function getDatePickerState(props: DatePickerStateInput) {
     monthLabel: cal.monthLabel,
     monthShortLabel: cal.monthShortLabel,
     yearLabel: String(cal.year),
+    focusedDay: firstPanel.focusedDay,
     cells: legacyCells,
     panels,
     monthEntries: getMonthGridEntries(selM),
@@ -5046,7 +5187,7 @@ export const inputMultipleFileUploadController = /* @__PURE__ */ composeControll
 
 type DateSel = { year: number; month: number; day: number };
 
-const DATE_VIEW_KEYS = ['viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear'] as const;
+const DATE_VIEW_KEYS = ['viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'focusedDay'] as const;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const shortDate = (y: number, m: number, d: number) => `${MONTH_ABBR[m - 1]} ${pad2(d)}, ${y}`;
 const isoDate = (y: number, m: number, d: number) => `${y}-${pad2(m)}-${pad2(d)}`;
@@ -5063,14 +5204,61 @@ function resetOnModeChange({ raw, resolved, state }: ControllerContext): void {
       delete state[key];
       if (raw[key] === undefined) delete resolved[key];
     }
+    delete state.__navYear;
+    delete state.__navMonth;
+    delete state.__navFocusedDay;
   }
   state.__mode = mode;
+}
+
+function syncNavigatedState({ raw, resolved, state }: ControllerContext): void {
+  if (raw.year !== state.__rawYear || raw.month !== state.__rawMonth) {
+    state.__rawYear = raw.year;
+    state.__rawMonth = raw.month;
+    delete state.__navYear;
+    delete state.__navMonth;
+  }
+  if (raw.focusedDay !== state.__rawFocusedDay) {
+    state.__rawFocusedDay = raw.focusedDay;
+    delete state.__navFocusedDay;
+  }
+  if (state.__navYear !== undefined) resolved.year = state.__navYear;
+  if (state.__navMonth !== undefined) resolved.month = state.__navMonth;
+  if (state.__navFocusedDay !== undefined) resolved.focusedDay = state.__navFocusedDay;
+}
+
+function moveVisibleMonth(ctx: ControllerContext, nextY: number, nextM: number, extra: Record<string, any> = {}): void {
+  const { resolved, update } = ctx;
+  const today = resolveToday(resolved.today);
+  const panel = resolved.snapshot?.panels?.[0];
+  const curY = resolved.year || panel?.year || today.year;
+  const curM = resolved.month || panel?.month || today.month;
+  const selY = resolved.selectedYear || curY;
+  const selM = resolved.selectedMonth || curM;
+  if (pickerMode(ctx) !== 'range') {
+    update({ year: nextY, month: nextM, __navYear: nextY, __navMonth: nextM, selectedYear: selY, selectedMonth: selM, ...extra });
+    return;
+  }
+  const nextPanel = shiftYearMonth(curY, curM, 1);
+  update({
+    year: nextY,
+    month: nextM,
+    __navYear: nextY,
+    __navMonth: nextM,
+    startYear: resolved.startYear || selY,
+    startMonth: resolved.startMonth || selM,
+    selectedYear: selY,
+    selectedMonth: selM,
+    endYear: resolved.endYear || nextPanel.year,
+    endMonth: resolved.endMonth || nextPanel.month,
+    ...extra,
+  });
 }
 
 function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
   const { raw, resolved, state, update } = ctx;
   if (!state.__rangeSelectingEnd) {
-    update({ year: sel.year, month: sel.month, startYear: sel.year, startMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(sel.year, sel.month, sel.day)} – ...`, __rangeSelectingEnd: true });
+    update({ year: sel.year, month: sel.month, __navYear: sel.year, __navMonth: sel.month, startYear: sel.year, startMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(sel.year, sel.month, sel.day)} – ...`, __rangeSelectingEnd: true });
     return;
   }
   const sY = resolved.startYear || resolved.selectedYear || resolved.year || sel.year;
@@ -5078,7 +5266,7 @@ function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
   const sD = resolved.value || sel.day;
   const swap = toDateKey(sel.year, sel.month, sel.day) < toDateKey(sY, sM, sD);
   const [fY, fM, fD, tY, tM, tD] = swap ? [sel.year, sel.month, sel.day, sY, sM, sD] : [sY, sM, sD, sel.year, sel.month, sel.day];
-  update({ year: fY, month: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false });
+  update({ year: fY, month: fM, __navYear: fY, __navMonth: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false });
   raw.onValueChange?.(`${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`);
   raw.onBlur?.();
 }
@@ -5086,7 +5274,7 @@ function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
 function selectDay(ctx: ControllerContext, sel: DateSel): void {
   if (pickerMode(ctx) === 'range') { selectRangeDay(ctx, sel); return; }
   const human = formatHumanDate(sel.year, sel.month, sel.day);
-  ctx.update({ year: sel.year, month: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, displayValue: human, inputText: human, open: false });
+  ctx.update({ year: sel.year, month: sel.month, __navYear: sel.year, __navMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, displayValue: human, inputText: human, open: false });
   ctx.raw.onValueChange?.(isoDate(sel.year, sel.month, sel.day));
   ctx.raw.onBlur?.();
 }
@@ -5096,11 +5284,11 @@ function commitMonth(ctx: ControllerContext, month: number): void {
   const today = resolveToday(ctx.resolved.today);
   const y = ctx.resolved.year || today.year;
   if (pickerMode(ctx) === 'month') {
-    ctx.update({ month: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_NAMES[safeM - 1]} ${y}`, open: false });
+    ctx.update({ month: safeM, __navMonth: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_NAMES[safeM - 1]} ${y}`, open: false });
     ctx.raw.onValueChange?.(`${y}-${pad2(safeM)}`);
     ctx.raw.onBlur?.();
   } else {
-    ctx.update({ month: safeM, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || y, selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
+    ctx.update({ month: safeM, __navMonth: safeM, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || y, selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
   }
   ctx.raw.onMonthChange?.(safeM);
 }
@@ -5108,21 +5296,21 @@ function commitMonth(ctx: ControllerContext, month: number): void {
 function commitYear(ctx: ControllerContext, year: number): void {
   const today = resolveToday(ctx.resolved.today);
   if (pickerMode(ctx) === 'year') {
-    ctx.update({ year, selectedYear: year, displayValue: String(year), open: false });
+    ctx.update({ year, __navYear: year, selectedYear: year, displayValue: String(year), open: false });
     ctx.raw.onValueChange?.(String(year));
     ctx.raw.onBlur?.();
   } else {
-    ctx.update({ year, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || (ctx.resolved.year || today.year), selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
+    ctx.update({ year, __navYear: year, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || (ctx.resolved.year || today.year), selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
   }
   ctx.raw.onYearChange?.(year);
 }
 
 function stepMonth(ctx: ControllerContext, delta: number): void {
   const { resolved, update } = ctx;
-  const mode = pickerMode(ctx);
   const today = resolveToday(resolved.today);
-  const curY = resolved.year || today.year;
-  const curM = resolved.month || today.month;
+  const panel = resolved.snapshot?.panels?.[0];
+  const curY = resolved.year || panel?.year || today.year;
+  const curM = resolved.month || panel?.month || today.month;
   const selY = resolved.selectedYear || curY;
   const selM = resolved.selectedMonth || curM;
   const minY = resolved.minYear > 0 ? resolved.minYear : 1904;
@@ -5130,38 +5318,61 @@ function stepMonth(ctx: ControllerContext, delta: number): void {
   const clampY = (y: number) => Math.max(minY, maxY > 0 ? Math.min(maxY, y) : y);
   const vMode = viewModeOf(ctx);
   if (vMode !== 'days') {
-    update({ year: clampY(curY + (vMode === 'years' ? delta * 9 : delta)), selectedYear: selY, selectedMonth: selM });
+    const nextY = clampY(curY + (vMode === 'years' ? delta * 9 : delta));
+    update({ year: nextY, __navYear: nextY, selectedYear: selY, selectedMonth: selM });
     return;
   }
   const next = shiftYearMonth(curY, curM, delta);
-  if (mode !== 'range') { update({ year: next.year, month: next.month, selectedYear: selY, selectedMonth: selM }); return; }
-  const nextPanel = shiftYearMonth(curY, curM, 1);
-  update({ year: next.year, month: next.month, startYear: resolved.startYear || selY, startMonth: resolved.startMonth || selM, selectedYear: selY, selectedMonth: selM, endYear: resolved.endYear || nextPanel.year, endMonth: resolved.endMonth || nextPanel.month });
+  moveVisibleMonth(ctx, next.year, next.month, { focusedDay: 0, __navFocusedDay: 0 });
+}
+
+function focusDay(ctx: ControllerContext, val: number | DateSel): void {
+  const { resolved, update, raw } = ctx;
+  if (typeof val === 'number') {
+    update({ focusedDay: val, __navFocusedDay: val });
+    raw.onFocusedDayChange?.(val);
+    return;
+  }
+  if (!val || typeof val !== 'object' || typeof val.day !== 'number') return;
+  const today = resolveToday(resolved.today);
+  const panel = resolved.snapshot?.panels?.[0];
+  const curY = resolved.year || panel?.year || today.year;
+  const curM = resolved.month || panel?.month || today.month;
+  if (val.year && val.month && (val.year !== curY || val.month !== curM)) {
+    moveVisibleMonth(ctx, val.year, val.month, { focusedDay: val.day, __navFocusedDay: val.day });
+  } else {
+    update({ focusedDay: val.day, __navFocusedDay: val.day });
+  }
+  raw.onFocusedDayChange?.(val.day);
 }
 
 function typeDate(ctx: ControllerContext, text: string): void {
-  if (text === '') { ctx.update({ inputText: '', value: -1, displayValue: '' }); ctx.raw.onValueChange?.(''); return; }
+  if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '' }); ctx.raw.onValueChange?.(''); return; }
   const today = resolveToday(ctx.resolved.today);
   const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month);
   if (!parsed) { ctx.update({ inputText: text }); return; }
-  ctx.update({ inputText: text, year: parsed.year, month: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day) });
+  ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day) });
   ctx.raw.onValueChange?.(isoDate(parsed.year, parsed.month, parsed.day));
 }
 
 export const dateField: ControllerSpec = {
-  keys: ['value', 'month', 'year', 'endValue', 'endMonth', 'endYear', 'viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear'],
+  keys: ['value', 'month', 'year', 'endValue', 'endMonth', 'endYear', 'viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear', 'focusedDay'],
   resolve: (ctx) => {
     resetOnModeChange(ctx);
+    syncNavigatedState(ctx);
     ctx.resolved.snapshot = getDatePickerState(ctx.resolved);
+    ctx.resolved.focusedDay = ctx.resolved.snapshot.focusedDay;
   },
   handlers: (ctx) => ({
     onSelect: (val: number | DateSel) => {
       if (typeof val === 'number') {
         const today = resolveToday(ctx.resolved.today);
-        selectDay(ctx, { year: ctx.resolved.year || today.year, month: ctx.resolved.month || today.month, day: val });
+        const panel = ctx.resolved.snapshot?.panels?.[0];
+        selectDay(ctx, { year: ctx.resolved.year || panel?.year || today.year, month: ctx.resolved.month || panel?.month || today.month, day: val });
       } else if (val && typeof val === 'object' && typeof val.day === 'number') selectDay(ctx, val);
       ctx.raw.onSelect?.(val);
     },
+    onFocusedDayChange: (val: number | DateSel) => focusDay(ctx, val),
     onRangeSelect: (sel: DateSel) => { selectDay(ctx, sel); ctx.raw.onRangeSelect?.(sel); ctx.raw.onSelect?.(sel.day); },
     onHoverDate: (sel: DateSel) => {
       const inRange = pickerMode(ctx) === 'range' && (ctx.state.__rangeSelectingEnd || ctx.resolved.endValue === 0);

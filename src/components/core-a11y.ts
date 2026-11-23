@@ -337,3 +337,102 @@ export function handleDropdownKeyDown(
     focusElementSafely(options[nextIdx]);
   }
 }
+
+export interface GridDateTarget {
+  year: number;
+  month: number;
+  day: number;
+}
+
+function daysInUtcMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/**
+ * Pure WAI-ARIA date-picker grid key mapping:
+ * ArrowLeft/Right ±1 day, ArrowUp/Down ±7 days, Home/End start/end of Sunday-first week,
+ * PageUp/PageDown ±1 month (clamping day), Shift+PageUp/PageDown ±1 year (clamping day).
+ */
+export function getGridKeyTarget(
+  key: string,
+  shiftKey: boolean | undefined,
+  current: GridDateTarget
+): GridDateTarget | null {
+  const cur = current;
+  const isShift = shiftKey === true;
+  if (!cur || !Number.isFinite(cur.year) || !Number.isFinite(cur.month) || !Number.isFinite(cur.day)) {
+    return null;
+  }
+  const y = Math.trunc(cur.year);
+  const m = Math.trunc(cur.month);
+  if (y <= 0 || m < 1 || m > 12) return null;
+  const maxD = daysInUtcMonth(y, m);
+  const d = Math.min(maxD, Math.max(1, Math.trunc(cur.day)));
+  const moveDays = (delta: number): GridDateTarget => {
+    const dt = new Date(Date.UTC(y, m - 1, d + delta));
+    return { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, day: dt.getUTCDate() };
+  };
+  switch (key) {
+    case 'ArrowLeft':
+      return moveDays(-1);
+    case 'ArrowRight':
+      return moveDays(1);
+    case 'ArrowUp':
+      return moveDays(-7);
+    case 'ArrowDown':
+      return moveDays(7);
+    case 'Home': {
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      return moveDays(-dow);
+    }
+    case 'End': {
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      return moveDays(6 - dow);
+    }
+    case 'PageUp': {
+      const target = isShift ? { year: y - 1, month: m } : m === 1 ? { year: y - 1, month: 12 } : { year: y, month: m - 1 };
+      return { year: target.year, month: target.month, day: Math.min(d, daysInUtcMonth(target.year, target.month)) };
+    }
+    case 'PageDown': {
+      const target = isShift ? { year: y + 1, month: m } : m === 12 ? { year: y + 1, month: 1 } : { year: y, month: m + 1 };
+      return { year: target.year, month: target.month, day: Math.min(d, daysInUtcMonth(target.year, target.month)) };
+    }
+    default:
+      return null;
+  }
+}
+
+export function handleGridKeyDown(
+  event: { key?: string; shiftKey?: boolean; preventDefault?: () => void; currentTarget?: unknown; target?: unknown },
+  current: { year: number; month: number; day?: number; focusedDay?: number },
+  onFocusedDayChange?: ((target: GridDateTarget) => void) | { emit?: (target: GridDateTarget) => void },
+  onSelect?: ((target: GridDateTarget) => void) | { emit?: (target: GridDateTarget) => void }
+): void {
+  if (!event || !event.key || !current) return;
+  const grid = event.currentTarget as (A11yElement & { closest?: (s: string) => A11yElement | null; isConnected?: boolean }) | undefined;
+  const rawDay = current.day ?? current.focusedDay ?? 0;
+  const targetDayAttr = Number((event.target as A11yElement | undefined)?.getAttribute?.('data-day'));
+  const day = rawDay > 0 ? rawDay : targetDayAttr > 0 ? targetDayAttr : 1;
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault?.();
+    const sel = { year: current.year, month: current.month, day };
+    if (typeof onSelect === 'function') onSelect(sel);
+    else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);
+    focusElementSafely(grid?.querySelector?.(`[data-day="${day}"]`));
+    return;
+  }
+  const next = getGridKeyTarget(event.key, event.shiftKey, { year: current.year, month: current.month, day });
+  if (!next) return;
+  event.preventDefault?.();
+  const dialog = grid?.closest?.('[role="dialog"]') ?? null;
+  if (typeof onFocusedDayChange === 'function') onFocusedDayChange(next);
+  else if (onFocusedDayChange && typeof onFocusedDayChange.emit === 'function') onFocusedDayChange.emit(next);
+  const focusCell = () => {
+    const scope = grid?.isConnected === false && dialog ? dialog : grid;
+    focusElementSafely(scope?.querySelector?.(`[data-day="${next.day}"]`));
+  };
+  focusCell();
+  // Frameworks re-render the new month asynchronously (Angular zoneless after the microtask queue), so retry after render.
+  if (typeof queueMicrotask === 'function') queueMicrotask(focusCell);
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focusCell);
+}

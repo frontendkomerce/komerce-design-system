@@ -180,6 +180,31 @@ describe('controller host (angular)', () => {
     const viewCode = withDefault.artifacts.find((x) => x.fileName === 'TooltipView.ts').code;
     assert.match(viewCode, /@Input\(\{ transform: \(value: TooltipProps\["open"\]\) => value \?\? defaultProps\["open"\] \}\) open/, 'undefined from the host must fall back to the view default');
   });
+
+  it('omits @internal props from Vue 2, Vue 3, and Angular host public inputs while Angular template still binds them', async () => {
+    const internalSource = SOURCE.replace(
+      '  text?: string;',
+      '  text?: string;\n  /** @internal */ internalFlag?: boolean;\n  /** @internal */ onInternalStep?: (delta: number) => void;'
+    ).replace('{props.text}', '{props.text}{props.internalFlag ? "!" : ""}');
+    const res = await compileMitosis({
+      componentName: 'Tooltip',
+      source: internalSource,
+      targets: ['vue2', 'vue3', 'angular'],
+      checks: { lint: false, types: false },
+    });
+    assert.equal(res.success, true, JSON.stringify(res.errors));
+    const vue2Host = res.artifacts.find((a) => a.target === 'vue2' && a.fileName === 'Tooltip.vue').code;
+    const vue3Host = res.artifacts.find((a) => a.target === 'vue3' && a.fileName === 'Tooltip.vue').code;
+    const ngHost = res.artifacts.find((a) => a.target === 'angular' && a.fileName === 'Tooltip.ts').code;
+
+    assert.match(vue2Host, /props:\s*\["open","text","onOpenChange"\]/);
+    assert.doesNotMatch(vue2Host, /internalFlag|onInternalStep/);
+    assert.match(vue3Host, /props:\s*\["open","text","onOpenChange"\]/);
+    assert.doesNotMatch(vue3Host, /internalFlag|onInternalStep/);
+    assert.doesNotMatch(ngHost, /@Input\(\)\s+internalFlag\b/);
+    assert.doesNotMatch(ngHost, /@Output\(\)\s+onInternalStep\b/);
+    assert.match(ngHost, /\[internalFlag\]="r\.internalFlag"/);
+  });
 });
 
 describe('controller spec convention', () => {

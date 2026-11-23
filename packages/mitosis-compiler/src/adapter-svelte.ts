@@ -33,7 +33,7 @@ function restoreTypeOnlyImports(code: string, typeOnlyNames: Set<string>): strin
   );
 }
 
-export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName: string; keys: string[] } | null {
+export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName: string; keys: string[]; publicKeys: string[] } | null {
   const sf = ts.createSourceFile('comp.tsx', codeOrSource, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TSX);
   let targetInterface: ts.InterfaceDeclaration | null = null;
   for (const stmt of sf.statements) {
@@ -43,14 +43,18 @@ export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName
   }
   if (!targetInterface) return null;
   const keys: string[] = [];
+  const publicKeys: string[] = [];
   for (const member of targetInterface.members) {
     if (ts.isPropertySignature(member) && (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))) {
       if (member.name.text !== 'children') {
         keys.push(member.name.text);
+        if (!ts.getJSDocTags(member).some((t) => t.tagName.text === 'internal')) {
+          publicKeys.push(member.name.text);
+        }
       }
     }
   }
-  return { interfaceName: targetInterface.name.text, keys };
+  return { interfaceName: targetInterface.name.text, keys, publicKeys };
 }
 
 /**

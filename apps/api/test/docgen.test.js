@@ -27,6 +27,7 @@ describe('AST-Driven Documentation Generator (@komerce-design/api)', () => {
         size?: 'sm' | 'md' | 'lg';
         disabled?: boolean;
         className?: string;
+        /** @internal */ internalSnapshot?: string;
         children?: any;
       }
 
@@ -55,6 +56,7 @@ describe('AST-Driven Documentation Generator (@komerce-design/api)', () => {
     assert.ok(!md.includes('2367:20856'));
     assert.ok(!md.includes('⮑'));
     assert.ok(!md.includes('instance_swap'));
+    assert.ok(!md.includes('internalSnapshot'));
   });
 
   it('documents derived compound parts on the parent page', () => {

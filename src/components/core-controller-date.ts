@@ -1,4 +1,5 @@
 import { formatHumanDate, MONTH_ABBR, MONTH_NAMES, parseDateInput, resolveToday, shiftYearMonth, toDateKey, type DatePickerViewMode } from './core-date.js';
+import { getDatePickerState } from './core-views.js';
 import { composeControllers, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
 
 type DateSel = { year: number; month: number; day: number };
@@ -107,7 +108,10 @@ function typeDate(ctx: ControllerContext, text: string): void {
 
 export const dateField: ControllerSpec = {
   keys: ['value', 'month', 'year', 'endValue', 'endMonth', 'endYear', 'viewMode', 'displayValue', 'inputText', 'selectedMonth', 'selectedYear', 'startMonth', 'startYear', 'hoverValue', 'hoverMonth', 'hoverYear'],
-  resolve: resetOnModeChange,
+  resolve: (ctx) => {
+    resetOnModeChange(ctx);
+    ctx.resolved.snapshot = getDatePickerState(ctx.resolved);
+  },
   handlers: (ctx) => ({
     onSelect: (val: number | DateSel) => {
       if (typeof val === 'number') {

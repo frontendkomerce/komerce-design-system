@@ -126,6 +126,23 @@ export default function DemoList(props: DemoListProps) {
     assert.strictEqual(timeState.selectedHour, 14);
   });
 
+  it('computes DatePicker snapshot once in datePickerController.resolve and omits getDatePickerState calls from compiled React DatePicker', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    let state = {};
+    const set = (fn) => { state = fn(state); };
+    const bound = bindControllerProps({ mode: 'single', today: '2026-11-23' }, state, set, datePickerController);
+    assert.ok(bound.snapshot && bound.snapshot.monthLabel.includes('2026'), `expected snapshot.monthLabel to contain 2026, got ${bound.snapshot?.monthLabel}`);
+
+    const dpPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../src/components/DatePicker.lite.tsx');
+    const dpSource = fs.readFileSync(dpPath, 'utf8');
+    const res = await compileMitosis({ componentName: 'DatePicker', source: dpSource, targets: ['react'], normalize: true });
+    assert.strictEqual(res.success, true, JSON.stringify(res.errors));
+    const reactCode = res.artifacts.find((a) => a.target === 'react').code;
+    assert.ok(!reactCode.includes('getDatePickerState('), 'compiled React DatePicker must not call getDatePickerState(');
+  });
+
   it('dismiss actions also report onOpenChange(false) so controlled dialogs close', () => {
     const events = [];
     const props = { open: true, onOpenChange: (o) => events.push(['open', o]), onCancel: () => events.push(['cancel']) };

@@ -1,20 +1,5 @@
 # DatePicker
 
-A date-selection component for choosing a single date, a date and time, a date range, a year, or a date expressed in natural language.
-
-## When to Use
-
-- Use Date Picker when users need a structured and validated way to enter date-related information. Choose the Type that matches the task and the State that reflects whether the picker surface is visible.
-
-## Usage Guidelines
-
-- Provide a persistent, specific field label; do not rely on placeholder text alone.
-- Use Date of Birth Picker for birth dates, Picker with Input for typed or calendar-based dates, Date and Time Picker when both values are required, Natural Language Picker for relative expressions, Range Picker for start/end dates, and Year Picker when month and day are unnecessary.
-- Apply reasonable minimum and maximum dates and clearly communicate unavailable dates.
-- Preserve the user's locale for date order, month names, time format, and the first day of the week.
-- Keep the entered value when switching between Closed and Open states.
-- Ensure keyboard navigation, visible focus, and an accessible label are available in implementation.
-
 ## Live Preview & Usage
 
 <ComponentPreview name="DatePicker" />
@@ -42,8 +27,8 @@ A date-selection component for choosing a single date, a date and time, a date r
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `id` | `string` | `'date-picker'` | - |
-| `name` | `string` | `'date'` | - |
+| `id` | `string` | `-` | - |
+| `name` | `string` | `-` | - |
 | `mode` | `'single' \| 'range' \| 'month' \| 'year'` | `'single'` | single, range, month, year |
 | `align` | `'left' \| 'right'` | `'left'` | left, right |
 | `rightIcon` | `Component \| ReactNode \| Slot` | `-` | - |
@@ -56,15 +41,15 @@ A date-selection component for choosing a single date, a date and time, a date r
 | `error` | `boolean` | `false` | - |
 | `errorMessage` | `string` | `''` | - |
 | `validating` | `boolean` | `false` | - |
-| `viewMode` | `string` | `''` | - |
 | `value` | `number \| string` | `0` | - |
-| `month` | `number` | `6` | - |
-| `year` | `number` | `2025` | - |
+| `month` | `number` | `0` | - |
+| `year` | `number` | `0` | - |
+| `today` | `string` | `''` | - |
 | `selectedMonth` | `number` | `0` | - |
 | `selectedYear` | `number` | `0` | - |
 | `startMonth` | `number` | `0` | - |
 | `startYear` | `number` | `0` | - |
-| `endValue` | `number` | `9` | - |
+| `endValue` | `number` | `0` | - |
 | `endMonth` | `number` | `0` | - |
 | `endYear` | `number` | `0` | - |
 | `hoverValue` | `number` | `0` | - |
@@ -79,13 +64,13 @@ A date-selection component for choosing a single date, a date and time, a date r
 | `hint` | `string \| ((date: DatePickerFormatArg) => string)` | `''` | - |
 | `displayValue` | `string \| ((date: DatePickerFormatArg) => string)` | `''` | - |
 | `className` | `string` | `''` | - |
+| `snapshot` | `DatePickerSnapshot` | `-` | - |
 | `onValueChange` | `(value: string) => void` | `-` | - |
 | `onBlur` | `(event?: unknown) => void` | `-` | - |
 | `onSelect` | `(val: number \| { year: number; month: number; day: number }) => void` | `-` | - |
 | `onHoverDate` | `(val: { year: number; month: number; day: number }) => void` | `-` | - |
 | `onOpenChange` | `(open: boolean) => void` | `-` | - |
 | `onMonthStep` | `(delta: number) => void` | `-` | - |
-| `onGridSelect` | `(value: number) => void` | `-` | - |
 | `onViewModeChange` | `(mode: 'days' \| 'months' \| 'years') => void` | `-` | (mode: 'days, months, years') => void |
 | `onInputChange` | `(text: string) => void` | `-` | - |
 

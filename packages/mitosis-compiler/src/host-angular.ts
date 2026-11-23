@@ -46,19 +46,22 @@ function hostTemplate(tag: string, shape: AngularViewShape): string {
   return `<${tag}-view ${[...inputs, ...outputs].join(' ')}><ng-content></ng-content>${named.join('')}</${tag}-view>`;
 }
 
-export function buildAngularHost(componentName: string, viewCode: string): string {
+export function buildAngularHost(componentName: string, viewCode: string, publicKeys?: string[]): string {
   const tag = `kd-${toKebab(componentName)}`;
   const shape = readAngularViewShape(viewCode);
+  const publicSet = publicKeys ? new Set(publicKeys) : null;
+  const publicInputs = publicSet ? shape.inputs.filter((k) => publicSet.has(k)) : shape.inputs;
+  const publicOutputs = publicSet ? shape.outputs.filter((k) => publicSet.has(k)) : shape.outputs;
   const selectorMatch = viewCode.match(new RegExp(`selector:\\s*"(${tag}(?:,\\s*[\\w-]+)?)"`));
-  const inputDecls = shape.inputs.map((k) => `  @Input() ${k}: any = undefined;`).join('\n');
-  const outputDecls = shape.outputs.map((k) => `  @Output() ${k} = new EventEmitter<any>();`).join('\n');
+  const inputDecls = publicInputs.map((k) => `  @Input() ${k}: any = undefined;`).join('\n');
+  const outputDecls = publicOutputs.map((k) => `  @Output() ${k} = new EventEmitter<any>();`).join('\n');
   return `import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, NgModule, OnDestroy, Output } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ${componentName}ViewModule } from "./${componentName}View";
 import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from "./utils";
 
-const INPUTS = ${JSON.stringify(shape.inputs)};
-const OUTPUTS = ${JSON.stringify(shape.outputs)};
+const INPUTS = ${JSON.stringify(publicInputs)};
+const OUTPUTS = ${JSON.stringify(publicOutputs)};
 
 @Component({
   standalone: false,

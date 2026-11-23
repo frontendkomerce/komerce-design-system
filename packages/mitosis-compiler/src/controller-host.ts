@@ -22,7 +22,7 @@ export function withControllerHost(
   source: string
 ): CompiledArtifact[] {
   if (!needsControllerHost(source)) return [art];
-  const propNames = extractPropsInterfaceInfo(source)?.keys ?? [];
+  const propNames = extractPropsInterfaceInfo(source)?.publicKeys ?? [];
   if (propNames.length === 0) return [art];
   const host = (fileName: string, code: string): CompiledArtifact => ({ target: art.target as TargetFramework, fileName, code });
   switch (art.target) {
@@ -41,7 +41,7 @@ export function withControllerHost(
     case 'angular':
       return [
         { ...art, fileName: `${componentName}View.ts`, code: renameAngularView(art.code, componentName) },
-        host(`${componentName}.ts`, buildAngularHost(componentName, art.code)),
+        host(`${componentName}.ts`, buildAngularHost(componentName, art.code, propNames)),
       ];
     default:
       return [art];

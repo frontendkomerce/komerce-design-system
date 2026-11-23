@@ -38,7 +38,7 @@ const LEAF_FORWARD_REF_SPECS: Record<string, LeafForwardRefSpec> = {
 
 const TYPE_ONLY_UTILS_EXPORTS = new Set([
   'A11yElement', 'A11yKeyboardEvent', 'FloatingPlacement', 'ParsedFloatingPlacement',
-  'SwipeDisplacement', 'DragTimerBag', 'DatePickerViewMode', 'DatePickerFormatArg',
+  'SwipeDisplacement', 'DragTimerBag', 'DatePickerViewMode', 'DatePickerFormatArg', 'DatePickerSnapshot',
   'TimePickerFormatArg', 'FormFieldState', 'FormControllerOptions', 'TableControllerOptions',
   'OverlayControllerOptions', 'OverlayDialogState', 'OverlayToastEntry',
   'ChartTooltipContext', 'ChartZoomRange',
@@ -107,9 +107,10 @@ function extractInterfaceKeys(code: string, interfaceName: string): string[] {
 }
 
 function applyReactForwardRefAndRest(code: string): string {
-  const fnMatch = code.match(/function\s+([A-Z][A-Za-z0-9_]*)\s*\(\s*props\s*:\s*\1Props\s*\)\s*\{/);
+  const fnMatch = code.match(/function\s+([A-Z][A-Za-z0-9_]*)\s*\(\s*(props|__rawProps)\s*:\s*\1Props\s*\)\s*\{/);
   if (!fnMatch) return code;
   const name = fnMatch[1]!;
+  const paramName = fnMatch[2]!;
   const spec = LEAF_FORWARD_REF_SPECS[name];
   if (!spec) return code;
 
@@ -125,7 +126,7 @@ function applyReactForwardRefAndRest(code: string): string {
 
   out = out.replace(
     fnMatch[0],
-    `const ${name} = React.forwardRef<${spec.elementType}, ${propsName}>(function ${name}(props, ref) {`
+    `const ${name} = React.forwardRef<${spec.elementType}, ${propsName}>(function ${name}(${paramName}, ref) {`
   );
 
   const destructure = ownKeys.map((k) => `${k}: _${k}`).join(', ');
@@ -202,10 +203,18 @@ export function adaptReactOutput(code: string): string {
     if (compNameMatch) {
       const spec = controllerSpecName(compNameMatch[1]!);
       out = appendNamedImport(out, './utils', [spec, 'disposeController']);
-      out = out.replace(
-        /(\n(\s*)props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/,
-        `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2props = bindControllerProps(props, __ctrlState, __setCtrlState, ${spec});\n$2React.useEffect(() => () => disposeController(__ctrlState, ${spec}), []);$1`
-      );
+      const defaultBlockRe = /(\n(\s*)props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/;
+      if (defaultBlockRe.test(out)) {
+        out = out
+          .replace(
+            /function\s+([A-Z][A-Za-z0-9_]*)\s*\(\s*props\s*:\s*([A-Z][A-Za-z0-9_]*Props)\s*\)\s*\{/,
+            'function $1(__rawProps: $2) {'
+          )
+          .replace(
+            defaultBlockRe,
+            `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2let props = bindControllerProps(__rawProps, __ctrlState, __setCtrlState, ${spec});\n$2React.useEffect(() => () => disposeController(__ctrlState, ${spec}), []);$1`
+          );
+      }
     }
   }
 

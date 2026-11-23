@@ -461,6 +461,8 @@ export function getDatePickerState(props: DatePickerStateInput) {
   };
 }
 
+export type DatePickerSnapshot = ReturnType<typeof getDatePickerState>;
+
 export interface TimePickerStateInput {
   id?: string;
   name?: string;

@@ -74,12 +74,15 @@ function warnControlledSwitch(rawProps: Record<string, any>, state: ControllerSt
   }
 }
 
+/** Specs may precompute a per-render view model under the `snapshot` key (filled in `resolve`); the view can rely on it being present. */
+export type ResolvedControllerProps<P> = P & { [K in keyof P & 'snapshot']-?: NonNullable<P[K]> };
+
 export function bindControllerProps<P extends Record<string, any>>(
   props: P,
   state: ControllerState,
   setState: ControllerSetState,
   spec: ControllerSpec
-): P {
+): ResolvedControllerProps<P> {
   const raw = applyStoreSnapshot(props, state, setState);
   warnControlledSwitch(raw, state, spec.keys);
   const resolved: Record<string, any> = { ...raw };
@@ -90,7 +93,7 @@ export function bindControllerProps<P extends Record<string, any>>(
   }
   const ctx: ControllerContext = { raw, resolved, state, update: (patch) => setState((prev) => ({ ...prev, ...patch })) };
   spec.resolve?.(ctx);
-  return { ...resolved, ...spec.handlers(ctx) } as unknown as P;
+  return { ...resolved, ...spec.handlers(ctx) } as unknown as ResolvedControllerProps<P>;
 }
 
 export function disposeController(state: ControllerState, spec: ControllerSpec): void {

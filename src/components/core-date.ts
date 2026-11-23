@@ -30,8 +30,30 @@ export interface DatePickerValueContext {
 
 export type DatePickerFormatArg = Date & DatePickerValueContext;
 
+export function getToday(now?: Date): { year: number; month: number; day: number } {
+  const d = now ?? new Date();
+  return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+}
+
+export function resolveToday(today?: string, now?: Date): { year: number; month: number; day: number } {
+  if (typeof today === 'string') {
+    const m = today.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) {
+      const year = parseInt(m[1]!, 10);
+      const month = parseInt(m[2]!, 10);
+      const day = parseInt(m[3]!, 10);
+      const maxDay = month >= 1 && month <= 12 ? new Date(Date.UTC(year, month, 0)).getUTCDate() : 0;
+      if (year > 0 && month >= 1 && month <= 12 && day >= 1 && day <= maxDay) {
+        return { year, month, day };
+      }
+    }
+  }
+  return getToday(now);
+}
+
 export function createDatePickerFormatArg(ctx: DatePickerValueContext): DatePickerFormatArg {
-  const d = new Date(Date.UTC(ctx.year || 2025, Math.min(11, Math.max(0, (ctx.month || 6) - 1)), Math.max(1, ctx.day || 1)));
+  const today = getToday();
+  const d = new Date(ctx.year || today.year, Math.min(11, Math.max(0, (ctx.month || today.month) - 1)), Math.max(1, ctx.day || 1));
   return Object.assign(d, ctx, {
     toString() {
       return ctx.mode === 'range' ? ctx.range : ctx.formatted;
@@ -155,13 +177,14 @@ export function shiftYearMonth(
   month: number,
   delta: number
 ): { year: number; month: number } {
-  const d = new Date(Date.UTC(year || 2025, (month || 1) - 1 + delta, 1));
+  const d = new Date(Date.UTC(year || getToday().year, (month || 1) - 1 + delta, 1));
   return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1 };
 }
 
-export function getCalendarDays(year = 2025, month = 1) {
-  const safeYear = year && year > 0 ? Math.max(1904, year) : 2025;
-  const safeMonth = Math.min(12, Math.max(1, month || 1));
+export function getCalendarDays(year = getToday().year, month = getToday().month) {
+  const today = getToday();
+  const safeYear = year && year > 0 ? Math.max(1904, year) : today.year;
+  const safeMonth = Math.min(12, Math.max(1, month || today.month));
   const daysInMonth = new Date(Date.UTC(safeYear, safeMonth, 0)).getUTCDate();
   const prevMonthDays = new Date(Date.UTC(safeYear, safeMonth - 1, 0)).getUTCDate();
   const firstWeekday = new Date(Date.UTC(safeYear, safeMonth - 1, 1)).getUTCDay();
@@ -193,7 +216,7 @@ export function buildCalendarPanel(
     selectedKey?: number;
     rangeStartKey?: number;
     rangeEndKey?: number;
-    todayDay?: number;
+    todayKey?: number;
     showPrev?: boolean;
     showNext?: boolean;
   } = {}
@@ -203,6 +226,8 @@ export function buildCalendarPanel(
   const nextYM = shiftYearMonth(cal.year, cal.month, 1);
   const rStart = opts.rangeStartKey && opts.rangeEndKey ? Math.min(opts.rangeStartKey, opts.rangeEndKey) : (opts.rangeStartKey || 0);
   const rEnd = opts.rangeStartKey && opts.rangeEndKey ? Math.max(opts.rangeStartKey, opts.rangeEndKey) : 0;
+  const today = getToday();
+  const effTodayKey = opts.todayKey !== undefined ? opts.todayKey : toDateKey(today.year, today.month, today.day);
 
   const makeCell = (prefix: string, y: number, m: number, d: number, isOutside: boolean): CalendarCell => {
     const k = toDateKey(y, m, d);
@@ -210,7 +235,7 @@ export function buildCalendarPanel(
     const isRangeEnd = rEnd > 0 && k === rEnd;
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
     const isSelected = (!isOutside && opts.selectedKey === k) || isRangeStart || isRangeEnd;
-    const isToday = !isOutside && !isSelected && d === (opts.todayDay ?? 25);
+    const isToday = !isOutside && !isSelected && effTodayKey > 0 && k === effTodayKey;
     return {
       key: `${prefix}-${y}-${m}-${d}`,
       day: d,
@@ -259,8 +284,9 @@ export function getMonthGridEntries(selectedMonth = 1): MonthGridEntry[] {
   });
 }
 
-export function getYearGridEntries(selectedYear = 2026, baseYear?: number): YearGridEntry[] {
-  const target = baseYear && baseYear > 0 ? Math.max(1904, baseYear) : (selectedYear > 0 ? Math.max(1904, selectedYear) : 2026);
+export function getYearGridEntries(selectedYear = getToday().year, baseYear?: number): YearGridEntry[] {
+  const todayYear = getToday().year;
+  const target = baseYear && baseYear > 0 ? Math.max(1904, baseYear) : (selectedYear > 0 ? Math.max(1904, selectedYear) : todayYear);
   const startYear = Math.max(1904, Math.floor((target - 2021) / 9) * 9 + 2021);
   return Array.from({ length: 9 }, (_, i) => {
     const year = startYear + i;
@@ -274,7 +300,7 @@ export function getYearGridEntries(selectedYear = 2026, baseYear?: number): Year
 }
 
 export function formatDateDisplay(
-  year = 2025,
+  year = getToday().year,
   month = 1,
   day = 0,
   displayValue = ''
@@ -283,14 +309,15 @@ export function formatDateDisplay(
   if (!day || day <= 0) return '';
   const m = String(Math.min(12, Math.max(1, month || 1))).padStart(2, '0');
   const d = String(day).padStart(2, '0');
-  return `${year || 2025}-${m}-${d}`;
+  return `${year || getToday().year}-${m}-${d}`;
 }
 
-export function formatHumanDate(year = 2025, month = 6, day = 1): string {
+export function formatHumanDate(year = getToday().year, month = getToday().month, day = 1): string {
   if (!day || day <= 0) return '';
-  const mName = MONTH_NAMES[Math.min(12, Math.max(1, month || 1)) - 1] || 'June';
+  const today = getToday();
+  const mName = MONTH_NAMES[Math.min(12, Math.max(1, month || today.month)) - 1] || MONTH_NAMES[today.month - 1] || 'January';
   const dStr = String(day).padStart(2, '0');
-  return `${mName} ${dStr}, ${year || 2025}`;
+  return `${mName} ${dStr}, ${year || today.year}`;
 }
 
 const ID_MONTH_MAP: Record<string, number> = {
@@ -310,13 +337,14 @@ const WEEKDAY_NAME_MAP: Record<string, number> = {
 
 export function parseDateInput(
   raw: string,
-  fallbackYear = 2025,
-  fallbackMonth = 6
+  fallbackYear = getToday().year,
+  fallbackMonth = getToday().month
 ): { year: number; month: number; day: number } | null {
   const text = (raw || '').trim();
   if (!text) return null;
   const lower = text.toLowerCase();
-  const baseDate = new Date(Date.UTC(fallbackYear || 2025, (fallbackMonth || 6) - 1, 1));
+  const today = getToday();
+  const baseDate = new Date(Date.UTC(fallbackYear || today.year, (fallbackMonth || today.month) - 1, 1));
   const addDays = (days: number) => {
     const d = new Date(baseDate.getTime() + days * 86400000);
     return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };

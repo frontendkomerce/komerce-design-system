@@ -9,7 +9,7 @@ export interface DatePickerProps {
   editable?: boolean; open?: boolean;
   showLabel?: boolean; showHint?: boolean; required?: boolean; disabled?: boolean;
   error?: boolean; errorMessage?: string; validating?: boolean;
-  viewMode?: string; value?: number | string; month?: number; year?: number; selectedMonth?: number; selectedYear?: number; startMonth?: number; startYear?: number; endValue?: number; endMonth?: number; endYear?: number; hoverValue?: number; hoverMonth?: number; hoverYear?: number; minYear?: number; maxYear?: number;
+  viewMode?: string; value?: number | string; month?: number; year?: number; today?: string; selectedMonth?: number; selectedYear?: number; startMonth?: number; startYear?: number; endValue?: number; endMonth?: number; endYear?: number; hoverValue?: number; hoverMonth?: number; hoverYear?: number; minYear?: number; maxYear?: number;
   yearGridTitle?: string; inputText?: string; label?: string; placeholder?: string; hint?: string | ((date: DatePickerFormatArg) => string); displayValue?: string | ((date: DatePickerFormatArg) => string); className?: string;
   onValueChange?: (value: string) => void; onBlur?: (event?: unknown) => void;
   onSelect?: (val: number | { year: number; month: number; day: number }) => void; onHoverDate?: (val: { year: number; month: number; day: number }) => void; onOpenChange?: (open: boolean) => void; onMonthStep?: (delta: number) => void;
@@ -18,7 +18,7 @@ export interface DatePickerProps {
 
 export default function DatePicker(props: DatePickerProps) {
   useDefaultProps({ mode: 'single', align: 'left', editable: false, open: false, showLabel: true, showHint: false, required: false, disabled: false, error: false, errorMessage: '', validating: false,
-    viewMode: '', value: 0, month: 6, year: 2025, selectedMonth: 0, selectedYear: 0, startMonth: 0, startYear: 0, endValue: 9, endMonth: 0, endYear: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, minYear: 1904, maxYear: 0,
+    viewMode: '', value: 0, month: 0, year: 0, today: '', selectedMonth: 0, selectedYear: 0, startMonth: 0, startYear: 0, endValue: 0, endMonth: 0, endYear: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, minYear: 1904, maxYear: 0,
     yearGridTitle: 'Select Year', inputText: '', label: '', placeholder: 'Select a date', hint: '', displayValue: '', className: '',
   });
   return (

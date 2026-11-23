@@ -11,6 +11,8 @@ import {
   getMonthGridEntries,
   getYearGridEntries,
   getDatePickerState,
+  getToday,
+  MONTH_NAMES,
   bindControllerProps,
   datePickerController,
   toastController,
@@ -140,21 +142,35 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     // Viewport navigation (< / >) does NOT shift selected date or range
     let navCtrl = {};
     const setNavCtrl = (fn) => { navCtrl = fn(navCtrl); };
-    let navBound = bindControllerProps({ mode: 'single', open: true, value: 15 }, navCtrl, setNavCtrl, datePickerController);
+    let navBound = bindControllerProps({ mode: 'single', open: true, value: 15, today: '2025-06-25' }, navCtrl, setNavCtrl, datePickerController);
     navBound.onMonthStep(1);
-    navBound = bindControllerProps({ mode: 'single', open: true, value: 15 }, navCtrl, setNavCtrl, datePickerController);
+    navBound = bindControllerProps({ mode: 'single', open: true, value: 15, today: '2025-06-25' }, navCtrl, setNavCtrl, datePickerController);
     const navState = getDatePickerState(navBound);
     assert.strictEqual(navState.monthLabel, 'July 2025');
     assert.ok(!navState.panels[0].cells.some((c) => !c.isOutside && c.isSelected));
     assert.strictEqual(navState.displayText, '2025-06-15');
 
-    // Empty state (value: 0) highlights todayDay with isToday, NOT isSelected, and hasValue is false
-    const emptySingle = getDatePickerState({ mode: 'single', open: true, year: 2025, month: 6, value: 0 });
+    // Empty state (value: 0) highlights todayKey with isToday, NOT isSelected, and hasValue is false
+    const emptySingle = getDatePickerState({ mode: 'single', open: true, year: 2025, month: 6, value: 0, today: '2025-06-25' });
     assert.strictEqual(emptySingle.hasValue, false);
     assert.strictEqual(emptySingle.resolvedLabel, 'Date');
     assert.strictEqual(emptySingle.displayText, 'Select a date');
     assert.ok(!emptySingle.panels[0].cells.some((c) => c.isSelected));
     assert.ok(emptySingle.panels[0].cells.some((c) => c.day === 25 && !c.isOutside && c.isToday));
+
+    const nov2026 = getDatePickerState({ mode: 'single', open: true, today: '2026-11-23', month: 11, year: 2026 });
+    const novTodayCells = nov2026.panels[0].cells.filter((c) => c.isToday);
+    assert.strictEqual(novTodayCells.length, 1);
+    assert.strictEqual(novTodayCells[0].day, 23);
+    assert.strictEqual(novTodayCells[0].isOutside, false);
+
+    const oct2026 = getDatePickerState({ mode: 'single', open: true, today: '2026-11-23', month: 10, year: 2026 });
+    assert.ok(!oct2026.panels[0].cells.some((c) => c.isToday));
+
+    const defaultTodayPanel = getDatePickerState({ mode: 'single', open: true, today: '2026-11-23' });
+    assert.ok(defaultTodayPanel.monthLabel.includes('2026') && defaultTodayPanel.monthLabel.includes(MONTH_NAMES[10]));
+
+    assert.deepStrictEqual(getToday(new Date(2026, 10, 23, 15, 30, 0)), { year: 2026, month: 11, day: 23 });
 
     let ctrlState = {};
     const setCtrlState = (fn) => { ctrlState = fn(ctrlState); };
@@ -242,7 +258,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
       month: 6,
       value: 15,
       hint: (date) => `date ${date.formatted} (${date.iso})`,
-      displayValue: (date) => `Tgl: ${date.getUTCDate()}/${date.getUTCMonth() + 1}/${date.getUTCFullYear()}`,
+      displayValue: (date) => `Tgl: ${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`,
     });
     assert.strictEqual(cbDateState.showHintText, true);
     assert.strictEqual(cbDateState.resolvedHint, 'date June 15, 2025 (2025-06-15)');

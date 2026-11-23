@@ -1,4 +1,4 @@
-import { formatHumanDate, MONTH_ABBR, MONTH_NAMES, parseDateInput, shiftYearMonth, toDateKey, type DatePickerViewMode } from './core-date.js';
+import { formatHumanDate, MONTH_ABBR, MONTH_NAMES, parseDateInput, resolveToday, shiftYearMonth, toDateKey, type DatePickerViewMode } from './core-date.js';
 import { composeControllers, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
 
 type DateSel = { year: number; month: number; day: number };
@@ -50,24 +50,26 @@ function selectDay(ctx: ControllerContext, sel: DateSel): void {
 
 function commitMonth(ctx: ControllerContext, month: number): void {
   const safeM = Math.min(12, Math.max(1, month));
-  const y = ctx.resolved.year || 2025;
+  const today = resolveToday(ctx.resolved.today);
+  const y = ctx.resolved.year || today.year;
   if (pickerMode(ctx) === 'month') {
     ctx.update({ month: safeM, selectedMonth: safeM, selectedYear: y, displayValue: `${MONTH_NAMES[safeM - 1]} ${y}`, open: false });
     ctx.raw.onValueChange?.(`${y}-${pad2(safeM)}`);
     ctx.raw.onBlur?.();
   } else {
-    ctx.update({ month: safeM, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || y, selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || 6) });
+    ctx.update({ month: safeM, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || y, selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
   }
   ctx.raw.onMonthChange?.(safeM);
 }
 
 function commitYear(ctx: ControllerContext, year: number): void {
+  const today = resolveToday(ctx.resolved.today);
   if (pickerMode(ctx) === 'year') {
     ctx.update({ year, selectedYear: year, displayValue: String(year), open: false });
     ctx.raw.onValueChange?.(String(year));
     ctx.raw.onBlur?.();
   } else {
-    ctx.update({ year, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || (ctx.resolved.year || 2025), selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || 6) });
+    ctx.update({ year, viewMode: 'days', selectedYear: ctx.resolved.selectedYear || (ctx.resolved.year || today.year), selectedMonth: ctx.resolved.selectedMonth || (ctx.resolved.month || today.month) });
   }
   ctx.raw.onYearChange?.(year);
 }
@@ -75,8 +77,9 @@ function commitYear(ctx: ControllerContext, year: number): void {
 function stepMonth(ctx: ControllerContext, delta: number): void {
   const { resolved, update } = ctx;
   const mode = pickerMode(ctx);
-  const curY = resolved.year || (mode === 'year' ? 2026 : 2025);
-  const curM = resolved.month || 6;
+  const today = resolveToday(resolved.today);
+  const curY = resolved.year || today.year;
+  const curM = resolved.month || today.month;
   const selY = resolved.selectedYear || curY;
   const selM = resolved.selectedMonth || curM;
   const minY = resolved.minYear > 0 ? resolved.minYear : 1904;
@@ -95,7 +98,8 @@ function stepMonth(ctx: ControllerContext, delta: number): void {
 
 function typeDate(ctx: ControllerContext, text: string): void {
   if (text === '') { ctx.update({ inputText: '', value: -1, displayValue: '' }); ctx.raw.onValueChange?.(''); return; }
-  const parsed = parseDateInput(text, ctx.resolved.year || 2025, ctx.resolved.month || 6);
+  const today = resolveToday(ctx.resolved.today);
+  const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month);
   if (!parsed) { ctx.update({ inputText: text }); return; }
   ctx.update({ inputText: text, year: parsed.year, month: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day) });
   ctx.raw.onValueChange?.(isoDate(parsed.year, parsed.month, parsed.day));
@@ -106,8 +110,10 @@ export const dateField: ControllerSpec = {
   resolve: resetOnModeChange,
   handlers: (ctx) => ({
     onSelect: (val: number | DateSel) => {
-      if (typeof val === 'number') selectDay(ctx, { year: ctx.resolved.year || 2025, month: ctx.resolved.month || 6, day: val });
-      else if (val && typeof val === 'object' && typeof val.day === 'number') selectDay(ctx, val);
+      if (typeof val === 'number') {
+        const today = resolveToday(ctx.resolved.today);
+        selectDay(ctx, { year: ctx.resolved.year || today.year, month: ctx.resolved.month || today.month, day: val });
+      } else if (val && typeof val === 'object' && typeof val.day === 'number') selectDay(ctx, val);
       ctx.raw.onSelect?.(val);
     },
     onRangeSelect: (sel: DateSel) => { selectDay(ctx, sel); ctx.raw.onRangeSelect?.(sel); ctx.raw.onSelect?.(sel.day); },

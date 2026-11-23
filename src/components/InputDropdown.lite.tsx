@@ -35,8 +35,8 @@ export default function InputDropdown(props: InputDropdownProps) {
       <div class="relative w-full">
         <button
           data-floating-anchor
-          type="button" aria-haspopup="listbox" disabled={props.disabled || props.state === 'disabled'}
-          aria-expanded={getDropdownState(props).isOpen} aria-invalid={getDropdownState(props).hasError} aria-busy={getDropdownState(props).isValidating || undefined}
+          type="button" role={props.showSearch ? undefined : 'combobox'} aria-haspopup="listbox" disabled={props.disabled || props.state === 'disabled'}
+          aria-expanded={getDropdownState(props).isOpen} aria-controls={getDropdownState(props).isOpen ? props.id + '-listbox' : undefined} aria-invalid={getDropdownState(props).hasError} aria-busy={getDropdownState(props).isValidating || undefined}
           aria-describedby={(props.showHint || getDropdownState(props).hasError) && getDropdownState(props).helpText !== '' ? props.id + '-hint' : undefined}
           class={cn('flex h-9 w-full flex-row items-center justify-between gap-1.5 rounded-lg border px-3 py-2 text-left shadow-sm transition-colors motion-reduce:transition-none focus:outline-none disabled:cursor-not-allowed disabled:opacity-50', props.disabled || props.state === 'disabled' ? 'cursor-not-allowed opacity-50 bg-background-muted border-border-default' : cn('cursor-pointer bg-background-default hover:bg-background-subtle', getDropdownState(props).hasError ? 'border-destructive-border ring-2 ring-focus-ring-error' : getDropdownState(props).isOpen ? 'border-primary-border-emphasis ring-2 ring-focus-ring-primary' : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'))}
           onClick={() => !(props.disabled || props.state === 'disabled') && props.onOpenChange && props.onOpenChange(!props.open)}
@@ -61,10 +61,10 @@ export default function InputDropdown(props: InputDropdownProps) {
           <Show when={props.showSearch}>
             <div class="flex w-full flex-row items-center justify-start gap-2 border-b border-border-default px-3 py-2">
               <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.search} stroke-linecap="round" stroke-linejoin="round" /></svg>
-              <input type="search" value={props.searchQuery} placeholder={props.searchPlaceholder} aria-label="Search options" class="w-full bg-transparent text-sm text-foreground-default outline-none placeholder:text-foreground-subtle" onInput={(event) => props.onSearchChange && props.onSearchChange(event.target.value)} onKeyDown={(event) => event.key === 'Escape' && props.onOpenChange && props.onOpenChange(false)} />
+              <input type="search" role="combobox" aria-autocomplete="list" aria-expanded={getDropdownState(props).isOpen} aria-controls={getDropdownState(props).isOpen ? props.id + '-listbox' : undefined} value={props.searchQuery} placeholder={props.searchPlaceholder} aria-label="Search options" class="w-full bg-transparent text-sm text-foreground-default outline-none placeholder:text-foreground-subtle" onInput={(event) => props.onSearchChange && props.onSearchChange(event.target.value)} onKeyDown={(event) => event.key === 'Escape' && props.onOpenChange && props.onOpenChange(false)} />
             </div>
           </Show>
-          <div role="listbox" aria-label={props.label || 'Options'} class="flex max-h-60 w-full flex-col items-start justify-start overflow-y-auto px-1 py-1">
+          <div id={props.id + '-listbox'} role="listbox" aria-label={props.label || 'Options'} class="flex max-h-60 w-full flex-col items-start justify-start overflow-y-auto px-1 py-1">
             {props.children}
           </div>
         </div>

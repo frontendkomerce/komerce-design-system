@@ -194,9 +194,10 @@
       "rules": [
         "InputDropdown anchors its floating listbox popup (<div class=\"absolute left-0 top-full z-50 mt-1.5 ...\">) inside a dedicated <div class=\"relative w-full\"> wrapper around the trigger button and popup so the menu floats directly beneath the trigger button and overlays any hint/error text below it without shifting layout.",
         "InputDropdownExample must use useStore and getDropdownOptions(options, searchQuery, value) with <For> to filter and select InputDropdownItem options interactively without handler boilerplate while forwarding state, error, errorMessage, and disabled props.",
-        "InputDropdown in error state applies border-destructive-border ring-2 ring-focus-ring-error, colors leading/trailing icons and helper/error text with text-destructive-foreground, and always renders non-empty errorMessage even when showHint is false."
+        "InputDropdown in error state applies border-destructive-border ring-2 ring-focus-ring-error, colors leading/trailing icons and helper/error text with text-destructive-foreground, and always renders non-empty errorMessage even when showHint is false.",
+        "InputDropdown follows the WAI-ARIA combobox pattern: in select-only mode (!showSearch) the trigger button has role=\"combobox\", aria-controls pointing at props.id + '-listbox' only while open, and aria-expanded; when showSearch is true the search input is the editable combobox (role=\"combobox\", aria-autocomplete=\"list\", aria-controls, aria-expanded) and the trigger stays a button with aria-haspopup=\"listbox\"; InputDropdownItem options keep role=\"option\", aria-selected, and a stable id."
       ],
-      "updatedAt": "2026-11-10T15:52:00.000Z"
+      "updatedAt": "2026-11-23T13:25:00.000Z"
     },
     "InputMultipleFileUpload": {
       "rules": [

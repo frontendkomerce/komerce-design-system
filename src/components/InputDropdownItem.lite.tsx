@@ -2,6 +2,7 @@ import { useDefaultProps } from '@builder.io/mitosis';
 import { cn } from './utils';
 
 export interface InputDropdownItemProps {
+  id?: string;
   value?: string;
   selected?: boolean;
   disabled?: boolean;
@@ -20,6 +21,7 @@ export default function InputDropdownItem(props: InputDropdownItemProps) {
 
   return (
     <button
+      id={props.id}
       type="button"
       role="option"
       aria-selected={props.selected}

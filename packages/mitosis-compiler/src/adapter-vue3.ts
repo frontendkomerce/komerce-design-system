@@ -45,7 +45,7 @@ function injectVue3UseId(code: string): string {
   if (scriptIdx === -1) return out;
   const templatePart = out.slice(0, scriptIdx)
     .replace(/:(id|for)="id"/g, ':$1="__resolvedId"')
-    .replace(/\bid\s*\+\s*'-hint'/g, "__resolvedId + '-hint'")
+    .replace(/\bid\s*\+\s*'-(hint|listbox)'/g, "__resolvedId + '-$1'")
     .replace(/\bid:\s*id\s*\|\|\s*['"][^'"]+['"]/g, 'id: __resolvedId')
     .replace(/\bid:\s*id(?=\s*[,}])/g, 'id: __resolvedId');
 

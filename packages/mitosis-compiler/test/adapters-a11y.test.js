@@ -8,6 +8,7 @@ import {
   createFocusTrap,
   registerClickOutside,
   handleDropdownKeyDown,
+  findTypeaheadMatch,
 } from '../dist/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -21,6 +22,7 @@ function createMockElement(attrs = {}) {
   let focused = false;
   const el = {
     attrs,
+    textContent: attrs.textContent ?? '',
     children: [],
     parent: null,
     focus() {
@@ -60,6 +62,7 @@ function createMockElement(attrs = {}) {
     querySelector(selector) {
       if (selector === '[role="listbox"]') return el.children.find((c) => c.attrs.role === 'listbox') ?? null;
       if (selector === '[aria-haspopup="listbox"]') return el.children.find((c) => c.attrs['aria-haspopup'] === 'listbox') ?? null;
+      if (selector === '[role="combobox"]') return el.children.find((c) => c.attrs.role === 'combobox') ?? null;
       return null;
     },
   };
@@ -523,6 +526,112 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       assert.strictEqual(globalThis.document.activeElement, trigger);
     } finally {
       globalThis.document = prevDoc;
+    }
+  });
+
+  it('findTypeaheadMatch supports case-insensitive matching, wrap-around, and repeated same letter cycles', () => {
+    const labels = ['Cherry', 'Coconut', 'Cranberry', 'Date', 'Elderberry'];
+    assert.strictEqual(typeof findTypeaheadMatch, 'function');
+
+    // Case-insensitive initial prefix match
+    assert.strictEqual(findTypeaheadMatch(labels, 'DA', -1), 3);
+    assert.strictEqual(findTypeaheadMatch(labels, 'cran', -1), 2);
+
+    // Wrap-around from the end of the list
+    assert.strictEqual(findTypeaheadMatch(labels, 'ch', 3), 0);
+    assert.strictEqual(findTypeaheadMatch(labels, 'co', 4), 1);
+
+    // Repeated same letter cycles through matching options and wraps around
+    assert.strictEqual(findTypeaheadMatch(labels, 'c', -1), 0);
+    assert.strictEqual(findTypeaheadMatch(labels, 'c', 0), 1);
+    assert.strictEqual(findTypeaheadMatch(labels, 'c', 1), 2);
+    assert.strictEqual(findTypeaheadMatch(labels, 'c', 2), 0);
+    assert.strictEqual(findTypeaheadMatch(labels, 'cc', 0), 1);
+    assert.strictEqual(findTypeaheadMatch(labels, 'ccc', 1), 2);
+    assert.strictEqual(findTypeaheadMatch(labels, 'cccc', 2), 0);
+
+    // Empty / unmatched queries return -1
+    assert.strictEqual(findTypeaheadMatch(labels, 'z', 0), -1);
+    assert.strictEqual(findTypeaheadMatch(labels, '', 0), -1);
+    assert.strictEqual(findTypeaheadMatch([], 'c', 0), -1);
+  });
+
+  it('handleDropdownKeyDown moves focus via typeahead prefix buffer and resets after 500 ms', async () => {
+    const prevDoc = globalThis.document;
+    const root = createMockElement();
+    const trigger = createMockElement({ role: 'combobox', 'aria-haspopup': 'listbox' });
+    const listbox = createMockElement({ role: 'listbox' });
+    const optEng = createMockElement({ role: 'option', textContent: 'Engineering' });
+    const optProd = createMockElement({ role: 'option', textContent: 'Product' });
+    const optProc = createMockElement({ role: 'option', textContent: 'Procurement' });
+    const optDes = createMockElement({ role: 'option', textContent: 'Design' });
+    listbox.children.push(optEng, optProd, optProc, optDes);
+    root.children.push(trigger, listbox);
+
+    globalThis.document = { activeElement: trigger };
+    try {
+      // Printable character while trigger has focus moves focus to matching option
+      let prevented = false;
+      handleDropdownKeyDown({ key: 'p', preventDefault() { prevented = true; } }, root, true);
+      assert.strictEqual(prevented, true);
+      assert.strictEqual(globalThis.document.activeElement, optProd);
+
+      // Typing 'r', 'o', 'c' within 500 ms extends prefix buffer 'proc' -> Procurement
+      handleDropdownKeyDown({ key: 'r', preventDefault() {} }, root, true);
+      handleDropdownKeyDown({ key: 'o', preventDefault() {} }, root, true);
+      handleDropdownKeyDown({ key: 'c', preventDefault() {} }, root, true);
+      assert.strictEqual(globalThis.document.activeElement, optProc);
+
+      // Wait >500 ms for buffer reset, then repeated 'p' cycles Product -> Procurement -> Product
+      await new Promise((r) => setTimeout(r, 540));
+      handleDropdownKeyDown({ key: 'p', preventDefault() {} }, root, true);
+      assert.strictEqual(globalThis.document.activeElement, optProd);
+      handleDropdownKeyDown({ key: 'p', preventDefault() {} }, root, true);
+      assert.strictEqual(globalThis.document.activeElement, optProc);
+      handleDropdownKeyDown({ key: 'p', preventDefault() {} }, root, true);
+      assert.strictEqual(globalThis.document.activeElement, optProd);
+
+      // Typing inside an editable search input does not hijack focus
+      const searchInput = createMockElement({ role: 'combobox', 'aria-autocomplete': 'list', type: 'search' });
+      root.children.push(searchInput);
+      searchInput.focus();
+      let searchPrevented = false;
+      handleDropdownKeyDown({ key: 'd', target: searchInput, preventDefault() { searchPrevented = true; } }, root, true);
+      assert.strictEqual(searchPrevented, false);
+      assert.strictEqual(globalThis.document.activeElement, searchInput);
+    } finally {
+      globalThis.document = prevDoc;
+    }
+  });
+
+  it('InputDropdown and InputDropdownItem follow WAI-ARIA combobox and option patterns across all 5 targets', async () => {
+    const dropdownSrc = readComp('InputDropdown');
+    const itemSrc = readComp('InputDropdownItem');
+
+    // Select-only trigger role="combobox", aria-controls only while open, stable listbox id
+    assert.match(dropdownSrc, /role=\{props\.showSearch \? undefined : 'combobox'\}/);
+    assert.match(dropdownSrc, /aria-controls=\{getDropdownState\(props\)\.isOpen \? props\.id \+ '-listbox' : undefined\}/);
+    assert.match(dropdownSrc, /id=\{props\.id \+ '-listbox'\}\s+role="listbox"/);
+
+    // Editable search input gets role="combobox", aria-autocomplete="list", aria-controls, aria-expanded
+    assert.match(dropdownSrc, /<input[^>]*role="combobox"/);
+    assert.match(dropdownSrc, /<input[^>]*aria-autocomplete="list"/);
+    assert.match(dropdownSrc, /<input[^>]*aria-expanded=\{getDropdownState\(props\)\.isOpen\}/);
+
+    // InputDropdownItem keeps role="option", aria-selected, and stable id
+    assert.match(itemSrc, /role="option"/);
+    assert.match(itemSrc, /aria-selected=\{props\.selected\}/);
+    assert.match(itemSrc, /\bid=\{/);
+
+    for (const [name, source] of [['InputDropdown', dropdownSrc], ['InputDropdownItem', itemSrc]]) {
+      const res = await compileMitosis({
+        componentName: name,
+        source,
+        targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+        checks: { lint: true, types: true, targets: true },
+        normalize: true,
+      });
+      assert.strictEqual(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
     }
   });
 });

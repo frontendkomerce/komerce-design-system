@@ -90,7 +90,7 @@ export class InProcessAuthor implements MitosisAuthor {
 }
 
 function buildMockMitosisSource(compName: string): string {
-  return `import { useStore, useDefaultProps } from '@builder.io/mitosis';
+  return `import { useDefaultProps } from '@builder.io/mitosis';
 import { cn } from './utils';
 
 export interface ${compName}Props {
@@ -107,14 +107,8 @@ export default function ${compName}(props: ${compName}Props) {
     className: '',
   });
 
-  const state = useStore({
-    get rootClasses() {
-      return props.variant === 'secondary' ? 'opacity-90' : 'opacity-100';
-    },
-  });
-
   return (
-    <div class={cn('inline-flex items-center gap-2', state.rootClasses, props.className)}>
+    <div class={cn('inline-flex items-center gap-2', props.variant === 'secondary' ? 'opacity-90' : 'opacity-100', props.className)}>
       {props.children}
     </div>
   );

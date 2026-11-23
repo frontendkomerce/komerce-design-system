@@ -172,3 +172,15 @@ describe('GitHubPublisher (@komerce-design/api)', () => {
     });
   });
 });
+
+describe('DevMockAuthor follows the component contract', () => {
+  it('scaffolds stateless components without useStore so they pass the Tier 3 lint', async () => {
+    const { compileMitosis } = await import('@komerce-design/mitosis-compiler');
+    const res = await new DevMockAuthor().authorDesignSystem({ componentName: 'MockBadge', components: [] });
+    const source = res.components.MockBadge;
+    assert.doesNotMatch(source, /useStore/);
+    const compiled = await compileMitosis({ componentName: 'MockBadge', source, targets: ['react'], checks: { lint: true, types: false, targets: false } });
+    assert.equal(compiled.success, true, JSON.stringify(compiled.errors));
+  });
+});
+

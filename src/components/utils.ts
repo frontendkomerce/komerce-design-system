@@ -5267,6 +5267,7 @@ export function bindControllerProps<P extends Record<string, any>>(
     return cache.prevResolved as unknown as ResolvedControllerProps<P>;
   }
   warnControlledSwitch(raw, state, spec.keys);
+  const ownedRaw: Record<string, any> = { ...raw };
   const resolved: Record<string, any> = { ...raw };
   for (const key of spec.keys) {
     if (raw[key] !== undefined) continue;
@@ -5274,7 +5275,7 @@ export function bindControllerProps<P extends Record<string, any>>(
     else if (DEFAULT_PREFIXED_KEYS[key] && raw[DEFAULT_PREFIXED_KEYS[key]] !== undefined) resolved[key] = raw[DEFAULT_PREFIXED_KEYS[key]];
   }
   const ctx: ControllerContext = {
-    raw,
+    raw: ownedRaw,
     resolved,
     state,
     update: (patch) =>
@@ -5299,7 +5300,7 @@ export function bindControllerProps<P extends Record<string, any>>(
     }
   }
   const out = { ...resolved, ...rawHandlers };
-  cache.prevRaw = raw;
+  cache.prevRaw = ownedRaw;
   cache.prevState = state;
   cache.prevStateSnap = { ...state };
   cache.prevResolved = out;

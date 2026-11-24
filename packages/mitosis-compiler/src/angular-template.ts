@@ -50,11 +50,34 @@ export function promoteListItemHost(code: string): string {
 }
 
 const EVENT_BINDING_RE = /(\([\w.:-]+\)=")([^"]*)(")/g;
+const INNER_TPL_LITERAL_RE = /\\`((?:[^\\`]|\\(?!`))*?)\\`/g;
+
+function formatAngularStringConcat(rawBody: string): string {
+  const parts: string[] = [];
+  let lastIdx = 0;
+  for (const m of rawBody.matchAll(/\\\$\{([^}]+)\}/g)) {
+    const idx = m.index ?? 0;
+    const lit = rawBody.slice(lastIdx, idx);
+    if (lit.length > 0) parts.push(`'${lit.replace(/'/g, "\\\\'")}'`);
+    parts.push(`(${m[1]})`);
+    lastIdx = idx + m[0].length;
+  }
+  const tail = rawBody.slice(lastIdx);
+  if (tail.length > 0) parts.push(`'${tail.replace(/'/g, "\\\\'")}'`);
+  if (parts.length === 0) return "''";
+  if (parts.length === 1 && !parts[0]!.startsWith("'")) return `'' + ${parts[0]}`;
+  return parts.join(' + ');
+}
 
 export function neverReturnFalseFromEvents(code: string): string {
-  return code.replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
-    full.replace(tpl, tpl.replace(EVENT_BINDING_RE, (m, open: string, body: string, close: string) =>
-      /&&|\|\|/.test(body) && !/;\s*true\s*$/.test(body) ? `${open}${body.trimEnd()}; true${close}` : m
-    ))
+  return code.replace(/template:\s*`((?:[^`\\]|\\.)*)`/, (full, tpl: string) =>
+    full.replace(
+      tpl,
+      tpl
+        .replace(INNER_TPL_LITERAL_RE, (_m, body: string) => formatAngularStringConcat(body))
+        .replace(EVENT_BINDING_RE, (m, open: string, body: string, close: string) =>
+          /&&|\|\|/.test(body) && !/;\s*true\s*$/.test(body) ? `${open}${body.trimEnd()}; true${close}` : m
+        )
+    )
   );
 }

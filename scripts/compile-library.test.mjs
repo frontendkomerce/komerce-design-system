@@ -114,6 +114,173 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     const stat = await fs.stat(path.join(libraryDir, 'tokens/dist', tokenFile));
     assert.ok(stat.isFile(), `expected library/tokens/dist/${tokenFile} to exist`);
   }
+
+  const parseSemver = (v) => v.split('.').map((n) => Number(n));
+  const isAtMost14 = (v) => {
+    const [maj = 0, min = 0, pat = 0] = parseSemver(v);
+    if (maj !== 14) return maj < 14;
+    if (min !== 0) return min < 0;
+    return pat <= 0;
+  };
+  const angularDistJs = (await fs.readdir(path.join(libraryDir, 'angular/dist'))).filter((f) => f.endsWith('.js')).sort();
+  assert.ok(angularDistJs.length > 40, `expected >40 compiled Angular .js files, got ${angularDistJs.length}`);
+  let totalPartialVersions = 0;
+  for (const file of angularDistJs) {
+    const content = await fs.readFile(path.join(libraryDir, 'angular/dist', file), 'utf-8');
+    const minVersions = [...content.matchAll(/minVersion:\s*"([^"]+)"/g)].map((m) => m[1]);
+    for (const ver of minVersions) {
+      assert.ok(isAtMost14(ver), `library/angular/dist/${file} has minVersion "${ver}" > "14.0.0"`);
+    }
+    const declVersions = [...content.matchAll(/ɵɵngDeclare\w+\(\{\s*minVersion:\s*"[^"]+",\s*version:\s*"([^"]+)"/g)].map((m) => m[1]);
+    for (const ver of declVersions) {
+      assert.ok(ver.startsWith('14.'), `library/angular/dist/${file} partial declaration version "${ver}" must start with "14."`);
+      totalPartialVersions++;
+    }
+  }
+  assert.ok(totalPartialVersions > 200, `expected >200 partial declarations with version "14.x", got ${totalPartialVersions}`);
+
+  const angularPkg = JSON.parse(await fs.readFile(path.join(libraryDir, 'angular/package.json'), 'utf-8'));
+  assert.equal(angularPkg.peerDependencies?.['@angular/core'], '>=14.0.0', 'library/angular peerDependencies.@angular/core must be >=14.0.0');
+  assert.equal(angularPkg.peerDependencies?.['@angular/common'], '>=14.0.0', 'library/angular peerDependencies.@angular/common must be >=14.0.0');
+});
+
+test('S4a: Angular 14 + TypeScript 4.7 consumer strictTemplates type-check and Angular 14 linker check over library/angular/dist', async () => {
+  const { createRequire } = await import('node:module');
+  const { pathToFileURL } = await import('node:url');
+  const os = await import('node:os');
+  const ng14Require = createRequire(path.join(rootDir, 'tools/angular14/package.json'));
+  const ngTs = ng14Require('typescript');
+  assert.ok(ngTs.version.startsWith('4.7.'), `expected tools/angular14 TypeScript 4.7.x, got ${ngTs.version}`);
+  const ngc = await import(pathToFileURL(ng14Require.resolve('@angular/compiler-cli')).href);
+  assert.ok(ngc.VERSION.full.startsWith('14.'), `expected tools/angular14 @angular/compiler-cli 14.x, got ${ngc.VERSION.full}`);
+
+  const ngCore = path.dirname(ng14Require.resolve('@angular/core/package.json'));
+  const ngCommon = path.dirname(ng14Require.resolve('@angular/common/package.json'));
+  const rxjsDir = path.dirname(ng14Require.resolve('rxjs/package.json'));
+  const tslibDir = path.dirname(ng14Require.resolve('tslib/package.json'));
+  const clsxDir = path.join(rootDir, 'node_modules/clsx');
+  const twMergeDir = path.join(rootDir, 'node_modules/tailwind-merge');
+
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'kd-ng14-consumer-'));
+  try {
+    const pkgDistDir = path.join(tmpDir, 'pkg/dist');
+    await fs.mkdir(pkgDistDir, { recursive: true });
+    for (const f of await fs.readdir(path.join(libraryDir, 'angular/dist'))) {
+      if (f.endsWith('.d.ts') || f.endsWith('.js')) {
+        await fs.copyFile(path.join(libraryDir, 'angular/dist', f), path.join(pkgDistDir, f));
+      }
+    }
+
+    const buildConsumerSource = (extraTemplate = '') => `import { Component, NgModule } from "@angular/core";
+import {
+  Button,
+  ButtonModule,
+  DatePicker,
+  DatePickerModule,
+  InputDropdown,
+  InputDropdownModule,
+  Toast,
+  ToastModule,
+  type ButtonProps,
+  type DatePickerProps,
+  type InputDropdownProps,
+  type ToastProps,
+} from "@komerce-design/angular";
+
+@Component({
+  selector: "kd-ng14-consumer",
+  template: \`
+    <kd-button [variant]="btnVariant" [disabled]="false">Save</kd-button>
+    <kd-date-picker [mode]="dpMode" [editable]="true" (onValueChange)="onDate($event)"></kd-date-picker>
+    <kd-input-dropdown [placeholder]="ddPlaceholder" [open]="false"></kd-input-dropdown>
+    <kd-toast [type]="toastType" [open]="true" [title]="'Saved'"></kd-toast>
+    ${extraTemplate}
+  \`,
+})
+export class Ng14ConsumerComponent {
+  btnVariant: ButtonProps["variant"] = "primary";
+  dpMode: DatePickerProps["mode"] = "range";
+  ddPlaceholder: InputDropdownProps["placeholder"] = "Pick one";
+  toastType: ToastProps["type"] = "success";
+  refs = [Button, DatePicker, InputDropdown, Toast];
+  onDate(_val: string): void {}
+}
+
+@NgModule({
+  declarations: [Ng14ConsumerComponent],
+  imports: [ButtonModule, DatePickerModule, InputDropdownModule, ToastModule],
+})
+export class Ng14ConsumerModule {}
+`;
+
+    const runNgcConsumer = async (sourceText) => {
+      const consumerFile = path.join(tmpDir, 'consumer.ts');
+      await fs.writeFile(consumerFile, sourceText, 'utf-8');
+      const res = ngc.performCompilation({
+        rootNames: [consumerFile],
+        options: {
+          target: ngTs.ScriptTarget.ES2020,
+          module: ngTs.ModuleKind.ES2020,
+          moduleResolution: ngTs.ModuleResolutionKind.NodeJs,
+          experimentalDecorators: true,
+          allowSyntheticDefaultImports: true,
+          strict: true,
+          noEmit: true,
+          skipLibCheck: false,
+          strictTemplates: true,
+          strictInputTypes: true,
+          fullTemplateTypeCheck: true,
+          rootDir: tmpDir,
+          outDir: path.join(tmpDir, 'out'),
+          paths: {
+            '@komerce-design/angular': [path.join(pkgDistDir, 'index.d.ts')],
+            '@angular/core': [ngCore],
+            '@angular/common': [ngCommon],
+            rxjs: [rxjsDir],
+            tslib: [tslibDir],
+            clsx: [clsxDir],
+            'tailwind-merge': [twMergeDir],
+          },
+        },
+      });
+      return (res.diagnostics || [])
+        .filter((d) => d.category === ngTs.DiagnosticCategory.Error)
+        .map((d) => ngTs.flattenDiagnosticMessageText(d.messageText, ' '));
+    };
+
+    const validDiags = await runNgcConsumer(buildConsumerSource());
+    assert.deepEqual(validDiags, [], `Angular 14 + TS 4.7 strictTemplates consumer must compile with 0 errors, got: ${JSON.stringify(validDiags)}`);
+
+    const invalidDiags = await runNgcConsumer(buildConsumerSource(`<kd-date-picker [mode]="'week'"></kd-date-picker>`));
+    assert.ok(
+      invalidDiags.some((m) => m.includes('"week"')),
+      `Angular 14 strictTemplates must reject invalid [mode]="'week'", got: ${JSON.stringify(invalidDiags)}`
+    );
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+
+  const compilerCliRequire = createRequire(ng14Require.resolve('@angular/compiler-cli/package.json'));
+  const babel = compilerCliRequire('@babel/core');
+  const linkerMod = await import(pathToFileURL(ng14Require.resolve('@angular/compiler-cli/linker/babel')).href);
+  const angularDistDir = path.join(libraryDir, 'angular/dist');
+  const jsFiles = (await fs.readdir(angularDistDir)).filter((f) => f.endsWith('.js')).sort();
+  assert.ok(jsFiles.length > 40, `expected >40 .js files in library/angular/dist, got ${jsFiles.length}`);
+  let linkedCount = 0;
+  for (const file of jsFiles) {
+    const filePath = path.join(angularDistDir, file);
+    const code = await fs.readFile(filePath, 'utf-8');
+    const res = babel.transformSync(code, {
+      filename: filePath,
+      plugins: [[linkerMod.default, {}]],
+      compact: false,
+    });
+    assert.ok(!res.code.includes('ɵɵngDeclare'), `Angular 14 linker must link all partial declarations in ${file}`);
+    if (res.code.includes('ɵɵdefineComponent') || res.code.includes('ɵɵdefineDirective') || res.code.includes('ɵɵdefineNgModule')) {
+      linkedCount++;
+    }
+  }
+  assert.ok(linkedCount > 100, `expected >100 Angular files linked to ɵɵdefine*, got ${linkedCount}`);
 });
 
 test('library components keep safe defaults, native input attributes and reduced-motion variants', async () => {

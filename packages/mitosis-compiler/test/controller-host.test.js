@@ -182,7 +182,85 @@ describe('controller host (angular)', () => {
     assert.match(host, /this\.cdr\.markForCheck\(\)/);
     const withDefault = await compileMitosis({ componentName: 'Tooltip', source: SOURCE, targets: ['angular'], checks: { lint: false, types: false } });
     const viewCode = withDefault.artifacts.find((x) => x.fileName === 'TooltipView.ts').code;
-    assert.match(viewCode, /@Input\(\{ transform: \(value: TooltipProps\["open"\]\) => value \?\? defaultProps\["open"\] \}\) open/, 'undefined from the host must fall back to the view default');
+    assert.doesNotMatch(viewCode, /@Input\([^)]*transform\s*:/, 'Angular View must not emit Angular 16.1+ @Input({ transform })');
+    assert.match(viewCode, /@Input\(\)\s+set\s+open\(value:\s*TooltipProps\["open"\]\)/, 'undefined from the host must fall back to the view default via setter/getter');
+  });
+
+  it('S4a: compiled Angular Views for DatePicker, InputDropdown, Checkbox, Toast contain no transform: in @Input and apply default fallback on undefined', async () => {
+    const { readFileSync } = await import('node:fs');
+    const lib = await import('../dist/index.js');
+    const noopDec = () => () => {};
+    class MockEmitter { emit() {} }
+    const cases = [
+      {
+        name: 'DatePicker',
+        checks: [
+          { prop: 'mode', defaultVal: 'single', customVal: 'range' },
+          { prop: 'placeholder', defaultVal: 'Select a date', customVal: 'Pick date' },
+          { prop: 'showLabel', defaultVal: true, customVal: false },
+        ],
+      },
+      {
+        name: 'InputDropdown',
+        checks: [
+          { prop: 'placeholder', defaultVal: 'Select option', customVal: 'Choose one' },
+          { prop: 'showLabel', defaultVal: true, customVal: false },
+        ],
+      },
+      {
+        name: 'Checkbox',
+        checks: [
+          { prop: 'size', defaultVal: 'medium', customVal: 'small' },
+          { prop: 'checked', defaultVal: false, customVal: true },
+        ],
+      },
+      {
+        name: 'Toast',
+        checks: [
+          { prop: 'type', defaultVal: 'default', customVal: 'success' },
+          { prop: 'actionText', defaultVal: 'Undo', customVal: 'Retry' },
+        ],
+      },
+    ];
+
+    for (const { name, checks } of cases) {
+      const source = readFileSync(resolve(__dirname, `../../../src/components/${name}.lite.tsx`), 'utf8');
+      const res = await compileMitosis({ componentName: name, source, targets: ['angular'], normalize: true, checks: { lint: false, types: false } });
+      assert.equal(res.success, true, `${name}: ${JSON.stringify(res.errors)}`);
+      const viewCode = res.artifacts.find((a) => a.fileName === `${name}View.ts`).code;
+      assert.doesNotMatch(viewCode, /@Input\([^)]*transform\s*:/, `${name}View.ts must not contain transform: in @Input(...)`);
+
+      const stripped = viewCode
+        .replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];\s*/g, '')
+        .replace(/@NgModule\([\s\S]*$/, '');
+      const viewJs = ts.transpileModule(stripped, {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true },
+      }).outputText;
+      const scope = {
+        ...lib,
+        Component: noopDec,
+        Directive: noopDec,
+        ContentChild: noopDec,
+        ElementRef: class {},
+        Input: noopDec,
+        Output: noopDec,
+        Optional: noopDec,
+        EventEmitter: MockEmitter,
+      };
+      const names = Object.keys(scope).filter((k) => /^[A-Za-z_$][\w$]*$/.test(k));
+      const viewExp = {};
+      new Function('exports', ...names, viewJs)(viewExp, ...names.map((k) => scope[k]));
+      const ViewCls = viewExp.default;
+      const inst = new ViewCls();
+
+      for (const { prop, defaultVal, customVal } of checks) {
+        assert.strictEqual(inst[prop], defaultVal, `${name}View.${prop} initial value must equal defaultProps["${prop}"]`);
+        inst[prop] = customVal;
+        assert.strictEqual(inst[prop], customVal, `${name}View.${prop} explicit value must win`);
+        inst[prop] = undefined;
+        assert.strictEqual(inst[prop], defaultVal, `${name}View.${prop} set to undefined must fall back to defaultProps["${prop}"]`);
+      }
+    }
   });
 
   it('omits @internal props (also several on one line) from Vue 2, Vue 3, and Angular host public inputs while Angular template still binds them', async () => {

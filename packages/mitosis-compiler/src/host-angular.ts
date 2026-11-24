@@ -19,7 +19,7 @@ function toKebab(name: string): string {
 export function readAngularViewShape(viewCode: string): AngularViewShape {
   const names = (re: RegExp) => [...new Set([...viewCode.matchAll(re)].map((m) => m[1]!))];
   return {
-    inputs: names(/@Input\(\)\s+(\w+)/g),
+    inputs: names(/@Input\(\)\s+(?:set\s+)?(\w+)/g),
     outputs: names(/@Output\(\)\s+(\w+)/g),
     projections: names(/<ng-content\s+select="([^"]+)"/g),
     iconSlots: names(/__hasSlot_(\w+)\s*=\s*false;/g),
@@ -30,7 +30,8 @@ export function readAngularViewShape(viewCode: string): AngularViewShape {
 function keepInputDefaults(code: string): string {
   return code.replace(
     /@Input\(\)\s+(\w+):\s*([^=;\n]+?)\s*=\s*defaultProps\["(\w+)"\];/g,
-    (_m, name: string, type: string, key: string) => `@Input({ transform: (value: ${type}) => value ?? defaultProps["${key}"] }) ${name}: ${type} = defaultProps["${key}"];`
+    (_m, name: string, type: string, key: string) =>
+      `private _${name}: ${type} = defaultProps["${key}"];\n  @Input() set ${name}(value: ${type}) {\n    this._${name} = value ?? defaultProps["${key}"];\n  }\n  get ${name}(): ${type} {\n    return this._${name};\n  }`
   );
 }
 

@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
 function formatTsDiagnostics(diagnostics) {
@@ -153,42 +155,40 @@ export async function emitSfcWrapperPackage(rootDir, distDir, ext) {
 }
 
 export async function emitAngularPackage(rootDir, distDir) {
-  const ngcPath = await firstExisting(rootDir, [
-    'node_modules/@angular/compiler-cli/bundles/index.js',
-    'apps/docs/node_modules/@angular/compiler-cli/bundles/index.js',
-  ]);
+  const ng14Pkg = await firstExisting(rootDir, ['tools/angular14/package.json']);
+  if (!ng14Pkg) {
+    throw new Error('Cannot emit @komerce-design/angular: tools/angular14/package.json not found in workspace.');
+  }
+  const ng14Require = createRequire(ng14Pkg);
+  const ngTs = ng14Require('typescript');
+  const ngc = await import(pathToFileURL(ng14Require.resolve('@angular/compiler-cli')).href);
   const tsFiles = (await fs.readdir(distDir))
-    .filter((f) => f.endsWith('.ts'))
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'))
     .map((f) => path.join(distDir, f));
 
-  const ngCore = await firstExisting(rootDir, [
-    'node_modules/@angular/core',
-    'apps/docs/node_modules/@angular/core',
-  ]);
-  const ngCommon = await firstExisting(rootDir, [
-    'node_modules/@angular/common',
-    'apps/docs/node_modules/@angular/common',
-  ]);
+  const ngCore = path.dirname(ng14Require.resolve('@angular/core/package.json'));
+  const ngCommon = path.dirname(ng14Require.resolve('@angular/common/package.json'));
+  const rxjsDir = path.dirname(ng14Require.resolve('rxjs/package.json'));
+  const tslibDir = path.dirname(ng14Require.resolve('tslib/package.json'));
   const clsxDir = await firstExisting(rootDir, ['node_modules/clsx']);
   const twMergeDir = await firstExisting(rootDir, ['node_modules/tailwind-merge']);
 
-  const paths = {};
-  if (ngCore) paths['@angular/core'] = [ngCore];
-  if (ngCommon) paths['@angular/common'] = [ngCommon];
+  const paths = {
+    '@angular/core': [ngCore],
+    '@angular/common': [ngCommon],
+    rxjs: [rxjsDir],
+    tslib: [tslibDir],
+  };
   if (clsxDir) paths['clsx'] = [clsxDir];
   if (twMergeDir) paths['tailwind-merge'] = [twMergeDir];
 
-  if (!ngcPath) {
-    throw new Error('Cannot emit @komerce-design/angular: @angular/compiler-cli not found in workspace.');
-  }
-
-  const ngc = await import(ngcPath);
   const res = ngc.performCompilation({
     rootNames: tsFiles,
     options: {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.ESNext,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      target: ngTs.ScriptTarget.ES2022,
+      module: ngTs.ModuleKind.ESNext,
+      moduleResolution: ngTs.ModuleResolutionKind.NodeJs,
+      allowSyntheticDefaultImports: true,
       experimentalDecorators: true,
       strict: false,
       noImplicitAny: false,
@@ -202,7 +202,7 @@ export async function emitAngularPackage(rootDir, distDir) {
     },
   });
 
-  const errors = (res.diagnostics || []).filter((d) => d.category === ts.DiagnosticCategory.Error);
+  const errors = (res.diagnostics || []).filter((d) => d.category === ngTs.DiagnosticCategory.Error);
   if (errors.length > 0) {
     throw new Error(`Angular partial compilation failed:\n${formatTsDiagnostics(errors)}`);
   }

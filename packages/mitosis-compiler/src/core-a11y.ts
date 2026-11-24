@@ -249,7 +249,7 @@ export function findTypeaheadMatch(
  */
 /** ARIA state for Vue 2 templates: `false` stays the string "false" (Vue 2 drops false-bound attributes). */
 export function ariaState<T>(value: T): T | 'false' {
-  return value === false ? 'false' : value;
+  return (value as unknown) === false ? 'false' : value;
 }
 
 function findTriggerInContainer(container: A11yElement | null | undefined): A11yElement | null {
@@ -388,7 +388,7 @@ export function handleDropdownKeyDown(
       const focusedEl = doc?.activeElement ?? active;
       const currentIdx = focusedEl ? options.indexOf(focusedEl) : -1;
       const isRepeatedSameChar =
-        state.buffer.length > 1 && state.buffer.split('').every((ch) => ch === state.buffer[0]);
+        state.buffer.length > 1 && state.buffer.split('').every((ch) => ch === currentState.buffer[0]);
       const searchFromIdx =
         state.buffer.length > 1 && !isRepeatedSameChar
           ? (currentIdx >= 0 ? currentIdx - 1 : -1)

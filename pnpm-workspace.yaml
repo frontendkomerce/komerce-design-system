@@ -2,6 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
   - "library/*"
+  - "tools/*"
 allowBuilds:
   esbuild: true
   svelte-preprocess: false

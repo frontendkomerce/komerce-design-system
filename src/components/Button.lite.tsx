@@ -34,11 +34,11 @@ export default function Button(props: ButtonProps) {
         'inline-flex items-center justify-center font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
         props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.97]',
         cva(props.variant, {
-          primary: cn('bg-primary-default text-primary-foreground shadow-xs', !props.disabled && 'hover:bg-primary-hover active:bg-primary-pressed'),
-          secondary: cn('bg-secondary-default text-secondary-foreground shadow-xs focus-visible:bg-secondary-hover', !props.disabled && 'hover:bg-secondary-hover active:bg-background-interactive'),
+          primary: cn('bg-primary-default text-kd-primary-foreground shadow-xs', !props.disabled && 'hover:bg-primary-hover active:bg-primary-pressed'),
+          secondary: cn('bg-secondary-default text-kd-secondary-foreground shadow-xs focus-visible:bg-secondary-hover', !props.disabled && 'hover:bg-secondary-hover active:bg-background-interactive'),
           outline: cn('border border-border-default bg-background-default text-foreground-default shadow-xs focus-visible:border-primary-border-emphasis', !props.disabled && 'hover:bg-background-muted active:bg-background-interactive'),
           ghost: cn('bg-ghost-default text-foreground-default', !props.disabled && 'hover:bg-ghost-hover active:bg-background-interactive'),
-          destructive: cn('bg-destructive-background text-primary-foreground shadow-xs focus-visible:ring-focus-ring-error', !props.disabled && 'hover:bg-destructive-hover active:bg-destructive-pressed'),
+          destructive: cn('bg-destructive-background text-kd-primary-foreground shadow-xs focus-visible:ring-focus-ring-error', !props.disabled && 'hover:bg-destructive-hover active:bg-destructive-pressed'),
           link: cn('bg-ghost-default text-primary-muted underline-offset-4', !props.disabled && 'hover:underline hover:text-primary-on-surface active:text-primary-pressed'),
         }, 'primary'),
         cva(props.size, {
@@ -47,7 +47,7 @@ export default function Button(props: ButtonProps) {
           small: 'h-8 px-3 text-sm gap-1.5',
           mini: 'h-6 px-2 text-xs gap-1.5',
         }, 'regular'),
-        props.roundness === 'round' ? 'rounded-full' : 'rounded-lg',
+        props.roundness === 'round' ? 'rounded-full' : 'rounded-kd-lg',
         props.className
       )}
       onClick={() => !props.disabled && props.onClick && props.onClick()}

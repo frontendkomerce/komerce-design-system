@@ -50,7 +50,7 @@ export interface InvoiceFieldBinding {
 
 function UploadSuiteHeader(props: { countLabel: string; onAddSimulated: () => void; onResetUploads: () => void }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border-default bg-background-subtle px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-kd-xl border border-border-default bg-background-subtle px-5 py-4">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-foreground-default">Dokumen Legal, Manifest &amp; Bukti Paket</h3>
@@ -73,7 +73,7 @@ function UploadSuiteHeader(props: { countLabel: string; onAddSimulated: () => vo
 }
 
 function UploadCard(props: { children: React.ReactNode }) {
-  return <div className="rounded-xl border border-border-default bg-background-default p-5">{props.children}</div>;
+  return <div className="rounded-kd-xl border border-border-default bg-background-default p-5">{props.children}</div>;
 }
 
 function UploadGridCards(props: {

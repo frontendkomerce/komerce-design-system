@@ -154,8 +154,8 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | `bg-background-subtle` | `--color-background-subtle` | Background / Surface fill |
 | `bg-destructive-default` | `--color-destructive-default` | Background / Surface fill |
 | `bg-info-default` | `--color-info-default` | Background / Surface fill |
+| `bg-kd-primary-foreground` | `--color-kd-primary-foreground` | Background / Surface fill |
 | `bg-primary-default` | `--color-primary-default` | Background / Surface fill |
-| `bg-primary-foreground` | `--color-primary-foreground` | Background / Surface fill |
 | `bg-primary-hover` | `--color-primary-hover` | Background / Surface fill |
 | `bg-primary-pressed` | `--color-primary-pressed` | Background / Surface fill |
 | `bg-primary-subtle` | `--color-primary-subtle` | Background / Surface fill |
@@ -168,12 +168,12 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
 | `text-foreground-subtle` | `--color-foreground-subtle` | Text / Foreground color |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
 | `text-primary-subtle-foreground` | `--color-primary-subtle-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<Table className="bg-brand-kompack-primary text-primary-foreground" />
+<Table className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Table className="[--color-primary-default:var(--color-brand-komship-primary)]" />

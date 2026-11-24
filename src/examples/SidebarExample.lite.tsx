@@ -13,14 +13,14 @@ export default function SidebarExample() {
     <div class="flex flex-col items-start gap-3">
       <button
         type="button"
-        class="rounded-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+        class="rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
         onClick={() => { state.expanded = !state.expanded; }}
       >
         {state.expanded ? 'Collapse Sidebar' : 'Expand Sidebar'}
       </button>
       <Sidebar expanded={state.expanded}>
         <SidebarBrand expanded={state.expanded}>
-          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary-default text-xs font-semibold text-primary-foreground" aria-hidden="true">K</span>
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-kd-md bg-primary-default text-xs font-semibold text-kd-primary-foreground" aria-hidden="true">K</span>
           <Show when={state.expanded}>
             <span class="truncate text-sm font-semibold text-foreground-default">Komerce</span>
           </Show>

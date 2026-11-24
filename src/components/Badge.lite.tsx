@@ -18,8 +18,8 @@ export default function Badge(props: BadgeProps) {
       class={cn(
         'inline-flex max-w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium leading-4',
         cva(props.variant, {
-          secondary: 'bg-secondary-default text-secondary-foreground',
-          destructive: 'bg-destructive-subtle text-destructive-foreground',
+          secondary: 'bg-secondary-default text-kd-secondary-foreground',
+          destructive: 'bg-destructive-subtle text-kd-destructive-foreground',
           success: 'bg-success-subtle text-success-foreground',
           warning: 'bg-warning-subtle text-warning-foreground',
           info: 'bg-info-subtle text-info-foreground',

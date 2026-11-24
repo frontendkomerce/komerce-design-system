@@ -25,7 +25,7 @@ export default function TableEmpty(props: TableEmptyProps) {
   return (
     <tr>
       <td colSpan={props.colSpan} class="p-0">
-        <div class={cn('flex flex-col items-center justify-center gap-4 rounded-lg px-8 py-10', props.className)}>
+        <div class={cn('flex flex-col items-center justify-center gap-4 rounded-kd-lg px-8 py-10', props.className)}>
           <Show when={props.showIcon || Boolean(props.icon)}>
             <div class="flex h-16 w-16 flex-col items-center justify-center rounded-full bg-background-muted text-foreground-muted">
               {props.icon}
@@ -49,7 +49,7 @@ export default function TableEmpty(props: TableEmptyProps) {
             <button
               type="button"
               onClick={() => props.onCtaClick?.()}
-              class="flex cursor-pointer flex-row items-center justify-center gap-2 rounded-lg bg-primary-default px-4 py-2 text-center text-sm font-medium text-primary-foreground select-none transition-all motion-reduce:transition-none duration-150 hover:bg-primary-hover active:bg-primary-pressed active:scale-[0.97]"
+              class="flex cursor-pointer flex-row items-center justify-center gap-2 rounded-kd-lg bg-primary-default px-4 py-2 text-center text-sm font-medium text-kd-primary-foreground select-none transition-all motion-reduce:transition-none duration-150 hover:bg-primary-hover active:bg-primary-pressed active:scale-[0.97]"
             >
               {props.ctaLabel}
             </button>

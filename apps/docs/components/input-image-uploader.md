@@ -74,16 +74,16 @@ An image-specific uploader for selecting or dropping an image and communicating 
 | `border-destructive-border` | `--color-destructive-border` | Border / Divider stroke |
 | `ring-focus-ring-error` | `--color-focus-ring-error` | Focus ring highlight |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
-| `text-destructive-foreground` | `--color-destructive-foreground` | Text / Foreground color |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
 | `text-foreground-subtle` | `--color-foreground-subtle` | Text / Foreground color |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
-| `text-secondary-foreground` | `--color-secondary-foreground` | Text / Foreground color |
+| `text-kd-destructive-foreground` | `--color-kd-destructive-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
+| `text-kd-secondary-foreground` | `--color-kd-secondary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<InputImageUploader className="bg-brand-kompack-primary text-primary-foreground" />
+<InputImageUploader className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <InputImageUploader className="[--color-primary-default:var(--color-brand-komship-primary)]" />

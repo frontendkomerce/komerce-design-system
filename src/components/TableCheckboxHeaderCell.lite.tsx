@@ -28,18 +28,18 @@ export default function TableCheckboxHeaderCell(props: TableCheckboxHeaderCellPr
           aria-checked={props.indeterminate ? 'mixed' : props.checked ? 'true' : 'false'}
           aria-label={props.ariaLabel}
           class={cn(
-            'absolute inset-0 h-3.5 w-3.5 cursor-pointer rounded-xs border border-border-default bg-background-default aria-checked:border-primary-default aria-checked:bg-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-background-muted',
+            'absolute inset-0 h-3.5 w-3.5 cursor-pointer rounded-kd-xs border border-border-default bg-background-default aria-checked:border-primary-default aria-checked:bg-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-background-muted',
             props.indeterminate && 'border-primary-default bg-primary-default'
           )}
           onClick={() => !props.disabled && props.onCheckedChange && props.onCheckedChange(!props.checked)}
         />
         <span
-          class={cn('pointer-events-none absolute h-0.5 w-2 rounded-full bg-primary-foreground', props.indeterminate ? 'opacity-100' : 'opacity-0')}
+          class={cn('pointer-events-none absolute h-0.5 w-2 rounded-full bg-kd-primary-foreground', props.indeterminate ? 'opacity-100' : 'opacity-0')}
           aria-hidden="true"
         />
         <svg
           aria-hidden="true"
-          class={cn('pointer-events-none relative h-3 w-3 text-primary-foreground', props.checked && !props.indeterminate ? 'opacity-100' : 'opacity-0')}
+          class={cn('pointer-events-none relative h-3 w-3 text-kd-primary-foreground', props.checked && !props.indeterminate ? 'opacity-100' : 'opacity-0')}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

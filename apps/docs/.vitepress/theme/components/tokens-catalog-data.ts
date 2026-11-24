@@ -61,39 +61,50 @@ function rgbToHex(rgb: string): string {
   return `#${r}${g}${b}`.toUpperCase();
 }
 
+const SHADCN_RESERVED_COLOR_NAMES = new Set([
+  'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
+  'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
+  'accent', 'accent-foreground', 'destructive', 'destructive-foreground', 'border', 'input', 'ring',
+  'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
+  'sidebar', 'sidebar-foreground', 'sidebar-primary', 'sidebar-primary-foreground',
+  'sidebar-accent', 'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring',
+]);
+
 function resolveColorGroup(slug: string): string {
-  if (slug.startsWith('primary-') || slug.startsWith('secondary-') || slug.startsWith('accent-') || slug.startsWith('ghost-')) {
+  const bare = slug.replace(/^kd-/, '');
+  if (bare.startsWith('primary-') || bare.startsWith('secondary-') || bare.startsWith('accent-') || bare.startsWith('ghost-')) {
     return 'Primary, Secondary & Interactive';
   }
-  if (slug.startsWith('background-') || slug.startsWith('overlay-')) {
+  if (bare.startsWith('background-') || bare.startsWith('overlay-')) {
     return 'Background & Surface';
   }
-  if (slug.startsWith('foreground-')) {
+  if (bare.startsWith('foreground-')) {
     return 'Foreground & Typography';
   }
-  if (slug.startsWith('border-') || slug.startsWith('focus-ring-')) {
+  if (bare.startsWith('border-') || bare.startsWith('focus-ring-')) {
     return 'Border & Focus Ring';
   }
-  if (slug.startsWith('success-') || slug.startsWith('warning-') || slug.startsWith('destructive-') || slug.startsWith('info-')) {
+  if (bare.startsWith('success-') || bare.startsWith('warning-') || bare.startsWith('destructive-') || bare.startsWith('info-')) {
     return 'Status & Feedback (Success, Warning, Destructive, Info)';
   }
-  if (slug.startsWith('chart-')) {
+  if (bare.startsWith('chart-')) {
     return 'Chart Visualization Series';
   }
-  if (slug.startsWith('brand-')) {
+  if (bare.startsWith('brand-')) {
     return 'Komerce Sub-Brand Palette';
   }
   return 'Other Semantic Colors';
 }
 
 function cleanColorSlug(name: string): string {
-  return name
+  const cleaned = name
     .replace(/^🌱\s*Semantic\/colors\//i, '')
     .replace(/^colors\//i, '')
     .replace(/\//g, '-')
     .replace(/^focus-ring-/, 'focus-ring-')
     .replace(/^brand-monochrome-default$/, 'brand-monochrome')
     .toLowerCase();
+  return SHADCN_RESERVED_COLOR_NAMES.has(cleaned) ? `kd-${cleaned}` : cleaned;
 }
 
 export const COLOR_GROUP_ORDER = [
@@ -150,14 +161,12 @@ export const typographySpecimens: TypographySpecimen[] = [
 ];
 
 export const radiusTokens: RadiusTokenCard[] = [
-  { slug: 'none', twClass: 'rounded-none', cssVar: '--radius-none', value: '0px' },
-  { slug: 'xs', twClass: 'rounded-xs', cssVar: '--radius-xs', value: '2px' },
-  { slug: 'sm', twClass: 'rounded-sm', cssVar: '--radius-sm', value: '4px' },
-  { slug: 'md', twClass: 'rounded-md', cssVar: '--radius-md', value: '6px' },
-  { slug: 'lg', twClass: 'rounded-lg', cssVar: '--radius-lg', value: '8px' },
-  { slug: 'xl', twClass: 'rounded-xl', cssVar: '--radius-xl', value: '12px' },
-  { slug: '2xl', twClass: 'rounded-2xl', cssVar: '--radius-2xl', value: '16px' },
-  { slug: 'full', twClass: 'rounded-full', cssVar: '--radius-full', value: '9999px' },
+  { slug: 'kd-xs', twClass: 'rounded-kd-xs', cssVar: '--radius-kd-xs', value: '2px' },
+  { slug: 'kd-sm', twClass: 'rounded-kd-sm', cssVar: '--radius-kd-sm', value: '4px' },
+  { slug: 'kd-md', twClass: 'rounded-kd-md', cssVar: '--radius-kd-md', value: '6px' },
+  { slug: 'kd-lg', twClass: 'rounded-kd-lg', cssVar: '--radius-kd-lg', value: '8px' },
+  { slug: 'kd-xl', twClass: 'rounded-kd-xl', cssVar: '--radius-kd-xl', value: '12px' },
+  { slug: 'kd-2xl', twClass: 'rounded-kd-2xl', cssVar: '--radius-kd-2xl', value: '16px' },
 ];
 
 export const shadowTokens: ShadowTokenCard[] = (rawTokens as any[])

@@ -24,7 +24,7 @@ export function CodeShowcaseCard(props: CodeShowcaseCardProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-border-default bg-background-subtle p-5 flex flex-col gap-4">
+    <div className="rounded-kd-2xl border border-border-default bg-background-subtle p-5 flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -34,7 +34,7 @@ export function CodeShowcaseCard(props: CodeShowcaseCardProps) {
           <p className="text-xs text-foreground-muted">{props.description}</p>
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             {props.helpers.map((h) => (
-              <span key={h} className="rounded-md border border-border-default bg-background-default px-2 py-0.5 font-mono text-[11px] text-foreground-default">
+              <span key={h} className="rounded-kd-md border border-border-default bg-background-default px-2 py-0.5 font-mono text-[11px] text-foreground-default">
                 {h}
               </span>
             ))}
@@ -51,7 +51,7 @@ export function CodeShowcaseCard(props: CodeShowcaseCardProps) {
       </div>
 
       {expanded && (
-        <pre className="max-h-[460px] overflow-auto rounded-xl border border-border-default bg-background-default p-4 font-mono text-xs leading-relaxed text-foreground-default">
+        <pre className="max-h-[460px] overflow-auto rounded-kd-xl border border-border-default bg-background-default p-4 font-mono text-xs leading-relaxed text-foreground-default">
           <code>{props.code}</code>
         </pre>
       )}

@@ -40,7 +40,7 @@ export default function StepperItem(props: StepperItemProps) {
         onClick={() => props.onClick && props.onClick()}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && props.onClick && props.onClick()}
         class={cn(
-          'relative z-10 flex cursor-pointer items-center gap-2 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
+          'relative z-10 flex cursor-pointer items-center gap-2 rounded-kd-md focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
           props.orientation === 'vertical' && 'flex-row',
           props.orientation === 'horizontal' && 'flex-col',
           props.orientation === 'responsive' && 'flex-row md:flex-col'

@@ -59,7 +59,7 @@ export default function InputOTP(props: InputOTPProps) {
               aria-required={props.required || undefined}
               aria-describedby={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== '' ? props.id + '-hint' : undefined}
               class={cn(
-                'h-9 w-9 shrink-0 rounded-md border bg-background-default text-center text-base font-medium text-foreground-default shadow-sm outline-none transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:text-sm',
+                'h-9 w-9 shrink-0 rounded-kd-md border bg-background-default text-center text-base font-medium text-foreground-default shadow-sm outline-none transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:text-sm',
                 props.snapshot.hasError
                   ? 'border-destructive-border ring-2 ring-focus-ring-error'
                   : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'
@@ -73,7 +73,7 @@ export default function InputOTP(props: InputOTPProps) {
       </div>
       <Show when={props.name}><input type="hidden" name={props.name} value={props.value || ''} /></Show>
       <Show when={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== ''}>
-        <span id={props.id + '-hint'} class={cn('text-sm font-normal', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>
+        <span id={props.id + '-hint'} class={cn('text-sm font-normal', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>
           {props.snapshot.helpText}
         </span>
       </Show>

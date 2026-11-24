@@ -28,7 +28,7 @@ export default function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
         <button
           type="button"
           aria-label={props.ariaLabel}
-          class="flex h-5 w-5 cursor-pointer flex-row items-center justify-center rounded-xs text-foreground-muted hover:text-foreground-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary"
+          class="flex h-5 w-5 cursor-pointer flex-row items-center justify-center rounded-kd-xs text-foreground-muted hover:text-foreground-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary"
           onClick={() => props.onClick && props.onClick()}
         >
           <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5">

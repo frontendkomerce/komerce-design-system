@@ -55,13 +55,13 @@ A one-time password input for entering short verification or authentication code
 | `ring-focus-ring-error` | `--color-focus-ring-error` | Focus ring highlight |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-destructive-default` | `--color-destructive-default` | Text / Foreground color |
-| `text-destructive-foreground` | `--color-destructive-foreground` | Text / Foreground color |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
+| `text-kd-destructive-foreground` | `--color-kd-destructive-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<InputOTP className="bg-brand-kompack-primary text-primary-foreground" />
+<InputOTP className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <InputOTP className="[--color-primary-default:var(--color-brand-komship-primary)]" />

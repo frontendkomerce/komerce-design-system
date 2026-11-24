@@ -74,7 +74,7 @@ function AppSidebar(props: {
     <Sidebar expanded={sidebarExpanded} ariaLabel="Main Sidebar Navigation" className="shrink-0">
       <SidebarBrand expanded={sidebarExpanded}>
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-default text-primary-foreground font-bold">K</div>
+          <div className="flex h-8 w-8 items-center justify-center rounded-kd-lg bg-primary-default text-kd-primary-foreground font-bold">K</div>
           {sidebarExpanded && (
             <div className="flex flex-col">
               <span className="text-sm font-bold leading-tight text-foreground-default">Komerce Design</span>

@@ -72,7 +72,7 @@ Bubble Chat displays a message inside a conversation thread. It supports incomin
 
 ```tsx
 // 1. Direct token override via className
-<BubbleChat className="bg-brand-kompack-primary text-primary-foreground" />
+<BubbleChat className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <BubbleChat className="[--color-primary-default:var(--color-brand-komship-primary)]" />

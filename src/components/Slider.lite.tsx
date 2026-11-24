@@ -72,7 +72,7 @@ export default function Slider(props: SliderProps) {
         />
       </div>
       <Show when={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== ''}>
-        <span id={props.id + '-hint'} class={cn('text-sm', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.helpText}</span>
+        <span id={props.id + '-hint'} class={cn('text-sm', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.helpText}</span>
       </Show>
     </div>
   );

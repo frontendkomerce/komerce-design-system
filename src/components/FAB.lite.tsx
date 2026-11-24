@@ -31,8 +31,8 @@ export default function FAB(props: FABProps) {
         'inline-flex shrink-0 items-center justify-center rounded-full select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
         props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer shadow-md active:scale-[0.97]',
         cva(props.variant, {
-          primary: cn('bg-primary-default text-primary-foreground', !props.disabled && 'hover:bg-primary-hover active:bg-primary-pressed'),
-          secondary: cn('bg-secondary-default text-secondary-foreground', !props.disabled && 'hover:bg-secondary-hover active:bg-background-interactive'),
+          primary: cn('bg-primary-default text-kd-primary-foreground', !props.disabled && 'hover:bg-primary-hover active:bg-primary-pressed'),
+          secondary: cn('bg-secondary-default text-kd-secondary-foreground', !props.disabled && 'hover:bg-secondary-hover active:bg-background-interactive'),
           outline: cn('border border-border-default bg-background-default text-foreground-default', !props.disabled && 'hover:bg-background-muted active:bg-background-interactive'),
         }, 'primary'),
         cva(props.size, { small: 'h-10 w-10', regular: 'h-14 w-14', large: 'h-24 w-24', extended: 'h-10 w-auto gap-3 px-4 py-2' }, 'small'),

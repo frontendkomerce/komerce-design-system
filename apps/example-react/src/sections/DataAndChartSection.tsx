@@ -106,7 +106,7 @@ interface StudioControlsProps {
 
 function ChartStudioControlsBar(props: StudioControlsProps) {
   return (
-    <div className="rounded-xl border border-border-default bg-background-subtle p-4 flex flex-wrap items-center justify-between gap-4">
+    <div className="rounded-kd-xl border border-border-default bg-background-subtle p-4 flex flex-wrap items-center justify-between gap-4">
       <div className="flex flex-wrap items-center gap-5">
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-semibold text-foreground-muted">Tooltip:</span>
@@ -175,7 +175,7 @@ function GeometryReadoutPanel(props: { mutedSeries: number[] }) {
   const bezier = getSmoothBezierPath([{ x: 0, y: 80 }, { x: 50, y: 30 }, { x: 100, y: 45 }]);
 
   return (
-    <pre className="max-h-60 overflow-auto rounded-xl border border-border-default bg-background-default p-4 font-mono text-xs leading-relaxed">
+    <pre className="max-h-60 overflow-auto rounded-kd-xl border border-border-default bg-background-default p-4 font-mono text-xs leading-relaxed">
       {JSON.stringify({
         computeNiceTicks: nice, 'scaleLinear(90)': Number(linearScale(90).toFixed(2)),
         'scaleBand.bandwidth': Number(bandScale.bandwidth.toFixed(2)), getSmoothBezierPath: bezier,
@@ -216,7 +216,7 @@ export function DataAndChartSection() {
   return (
     <section className="flex flex-col gap-8">
       <KpiMetricsRow />
-      <div className="rounded-2xl border border-border-default bg-background-default p-6 lg:p-7 shadow-xs flex flex-col gap-6">
+      <div className="rounded-kd-2xl border border-border-default bg-background-default p-6 lg:p-7 shadow-xs flex flex-col gap-6">
         <StudioHeaderBar showGeometry={studio.showGeometry} onToggleGeometry={() => setStudio((s) => ({ ...s, showGeometry: !s.showGeometry }))} />
         <div className="flex flex-wrap gap-2">
           {CHART_MODES.map((m) => <Button key={m.id} size="small" variant={studio.chartMode === m.id ? 'primary' : 'outline'} onClick={() => setStudio((s) => ({ ...s, chartMode: m.id }))}>{m.label}</Button>)}

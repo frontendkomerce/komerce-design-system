@@ -21,7 +21,7 @@ export default function ListItem(props: ListItemProps) {
     <div class={cn('flex w-full flex-row items-center justify-between gap-2', props.className)}>
       <div class="flex min-w-0 flex-row items-center justify-start gap-2">
         <Show when={props.badge}>
-          <span class="flex h-5 items-center justify-center rounded-sm bg-background-muted px-1 py-0.5 text-xs font-semibold text-foreground-default">
+          <span class="flex h-5 items-center justify-center rounded-kd-sm bg-background-muted px-1 py-0.5 text-xs font-semibold text-foreground-default">
             {props.badge}
           </span>
         </Show>

@@ -100,13 +100,13 @@ A brief, non-intrusive notification that communicates the status of an action or
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
 | `text-foreground-on-accent` | `--color-foreground-on-accent` | Text / Foreground color |
 | `text-info-default` | `--color-info-default` | Text / Foreground color |
-| `text-secondary-foreground` | `--color-secondary-foreground` | Text / Foreground color |
+| `text-kd-secondary-foreground` | `--color-kd-secondary-foreground` | Text / Foreground color |
 | `text-success-default` | `--color-success-default` | Text / Foreground color |
 | `text-warning-default` | `--color-warning-default` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<Toast className="bg-brand-kompack-primary text-primary-foreground" />
+<Toast className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Toast className="[--color-primary-default:var(--color-brand-komship-primary)]" />

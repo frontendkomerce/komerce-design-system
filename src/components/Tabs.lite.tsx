@@ -19,7 +19,7 @@ export default function Tabs(props: TabsProps) {
       aria-label={props.ariaLabel}
       onKeyDown={(event) => handleGroupKeyDown(event)}
       class={cn(
-        'inline-flex h-9 flex-row items-center justify-center rounded-xl bg-background-muted p-0.5',
+        'inline-flex h-9 flex-row items-center justify-center rounded-kd-xl bg-background-muted p-0.5',
         props.className
       )}
     >

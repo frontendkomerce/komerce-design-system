@@ -31,7 +31,7 @@ export default function ChartExample() {
           {(t) => (
             <button
               key={t.id} type="button" onClick={() => { state.activeType = t.id; }}
-              class={cn('cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors', state.activeType === t.id ? 'border-primary-default bg-primary-default text-primary-foreground' : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default')}
+              class={cn('cursor-pointer rounded-kd-md border px-2.5 py-1 text-xs font-medium transition-colors', state.activeType === t.id ? 'border-primary-default bg-primary-default text-kd-primary-foreground' : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default')}
             >{t.label}</button>
           )}
         </For>

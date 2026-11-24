@@ -65,12 +65,12 @@ Alert dialog asks users to explicitly confirm an important, risky, or difficult-
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
-| `text-secondary-foreground` | `--color-secondary-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
+| `text-kd-secondary-foreground` | `--color-kd-secondary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<AlertDialog className="bg-brand-kompack-primary text-primary-foreground" />
+<AlertDialog className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <AlertDialog className="[--color-primary-default:var(--color-brand-komship-primary)]" />

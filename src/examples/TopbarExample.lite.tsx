@@ -27,7 +27,7 @@ export default function TopbarExample() {
       <TopbarContent>
         <button
           type="button"
-          class="inline-flex h-8 items-center justify-center rounded-md border border-border-default bg-background-default px-3 text-sm font-medium text-foreground-default transition-colors hover:bg-background-muted"
+          class="inline-flex h-8 items-center justify-center rounded-kd-md border border-border-default bg-background-default px-3 text-sm font-medium text-foreground-default transition-colors hover:bg-background-muted"
         >
           Feedback
         </button>

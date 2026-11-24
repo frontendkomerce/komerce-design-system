@@ -27,20 +27,20 @@ export default function InputImageUploader(props: InputImageUploaderProps) {
         <label for={props.id} class="flex items-center gap-1 text-sm font-medium text-foreground-default">
           <span>{props.labelText || props.label}</span>
           <Show when={props.showRequired !== false && (props.required || props.showRequired)}>
-            <span aria-hidden="true" class="text-destructive-foreground">*</span>
+            <span aria-hidden="true" class="text-kd-destructive-foreground">*</span>
           </Show>
         </label>
       </Show>
       <div
         class={cn(
-          'flex items-center gap-4 rounded-lg border bg-background-default p-3 shadow-sm transition-colors motion-reduce:transition-none',
+          'flex items-center gap-4 rounded-kd-lg border bg-background-default p-3 shadow-sm transition-colors motion-reduce:transition-none',
           (props.state === 'error' || getFileState(props).hasError)
             ? 'border-destructive-border ring-2 ring-focus-ring-error'
             : 'border-border-default',
           (props.disabled || props.state === 'disabled') && 'pointer-events-none cursor-not-allowed opacity-50'
         )}
       >
-        <span aria-hidden="true" class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-background-muted">
+        <span aria-hidden="true" class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-kd-lg bg-background-muted">
           <Show when={props.imageSrc !== ''}><img src={props.imageSrc} alt="" class="h-full w-full object-cover" /></Show>
           <Show when={props.imageSrc === ''}>
             {props.icon}
@@ -59,18 +59,18 @@ export default function InputImageUploader(props: InputImageUploaderProps) {
             {Boolean(props.fileName || props.imageSrc || getFileState(props).hasFile) ? (props.fileMetadata || props.supportingText) : props.supportingText}
           </span>
           <span class="flex items-center gap-2">
-            <label for={props.id} class={cn('inline-flex items-center justify-center gap-1.5 rounded-lg bg-secondary-default px-2 py-0.5 text-sm font-medium text-secondary-foreground hover:bg-secondary-hover focus-within:ring-2 focus-within:ring-focus-ring-primary', (props.disabled || props.state === 'disabled') ? 'pointer-events-none cursor-not-allowed opacity-50' : 'cursor-pointer')}>
+            <label for={props.id} class={cn('inline-flex items-center justify-center gap-1.5 rounded-kd-lg bg-secondary-default px-2 py-0.5 text-sm font-medium text-kd-secondary-foreground hover:bg-secondary-hover focus-within:ring-2 focus-within:ring-focus-ring-primary', (props.disabled || props.state === 'disabled') ? 'pointer-events-none cursor-not-allowed opacity-50' : 'cursor-pointer')}>
               {Boolean(props.fileName || props.imageSrc || getFileState(props).hasFile) ? props.replaceText : props.chooseText}
               <input id={props.id} name={props.name} type="file" accept={props.accept} disabled={props.disabled || props.state === 'disabled'} required={props.required} aria-invalid={props.state === 'error' || getFileState(props).hasError} aria-describedby={(props.showHint || props.state === 'error' || getFileState(props).hasError) ? props.id + '-hint' : undefined} class="sr-only" onChange={(event) => !(props.disabled || props.state === 'disabled') && handleFileSelectEvent(event, props.onFileNameChange, props.onFilesChange, props.onPreviewChange)} onBlur={(event) => !(props.disabled || props.state === 'disabled') && props.onBlur && props.onBlur(event)} />
             </label>
             <Show when={Boolean(props.fileName || props.imageSrc || getFileState(props).hasFile)}>
-              <button type="button" disabled={props.disabled || props.state === 'disabled'} class={cn('inline-flex items-center justify-center gap-1.5 rounded-lg bg-destructive-background px-2 py-0.5 text-sm font-medium text-primary-foreground hover:bg-destructive-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-error', (props.disabled || props.state === 'disabled') && 'pointer-events-none cursor-not-allowed opacity-50')} onClick={(event) => !(props.disabled || props.state === 'disabled') && clearFileInputEvent(event, props.onFileNameChange, props.onFilesChange, props.onRemove, props.onPreviewChange, props.onValueChange)}>{props.removeText}</button>
+              <button type="button" disabled={props.disabled || props.state === 'disabled'} class={cn('inline-flex items-center justify-center gap-1.5 rounded-kd-lg bg-destructive-background px-2 py-0.5 text-sm font-medium text-kd-primary-foreground hover:bg-destructive-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-error', (props.disabled || props.state === 'disabled') && 'pointer-events-none cursor-not-allowed opacity-50')} onClick={(event) => !(props.disabled || props.state === 'disabled') && clearFileInputEvent(event, props.onFileNameChange, props.onFilesChange, props.onRemove, props.onPreviewChange, props.onValueChange)}>{props.removeText}</button>
             </Show>
           </span>
         </span>
       </div>
       <Show when={props.showHint || props.state === 'error' || getFileState(props).hasError}>
-        <span id={props.id + '-hint'} class={cn('text-sm font-normal', (props.state === 'error' || getFileState(props).hasError) ? 'text-destructive-foreground' : 'text-foreground-muted')}>
+        <span id={props.id + '-hint'} class={cn('text-sm font-normal', (props.state === 'error' || getFileState(props).hasError) ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>
           {props.errorMessage && props.errorMessage !== '' ? props.errorMessage : (props.hintErrorText || getFileState(props).helpText || 'For best results, use a 1:1 image.')}
         </span>
       </Show>

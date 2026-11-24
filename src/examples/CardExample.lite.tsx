@@ -24,7 +24,7 @@ export default function CardExample() {
       </Card>
       <Card>
         <CardHeader title="Quarterly Goal" subtitle="Target $50,000">
-          <button type="button" class="cursor-pointer rounded-md border border-border-default bg-background-default px-2 py-0.5 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => { state.goalProgress = state.goalProgress >= 100 ? 60 : state.goalProgress + 12; }}>
+          <button type="button" class="cursor-pointer rounded-kd-md border border-border-default bg-background-default px-2 py-0.5 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => { state.goalProgress = state.goalProgress >= 100 ? 60 : state.goalProgress + 12; }}>
             +{state.goalProgress}%
           </button>
         </CardHeader>

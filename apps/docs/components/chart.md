@@ -327,7 +327,7 @@ const waterfallState = getChartWaterfallState([
 | `formatTooltip` | `(ctx: ChartTooltipContext) => string` | `-` | - |
 | `formatValue` | `(value: number) => string` | `-` | - |
 | `barColorClass` | `string` | `'bg-chart-series-1'` | - |
-| `barClassName` | `string` | `'h-5 rounded-sm'` | - |
+| `barClassName` | `string` | `'h-5 rounded-kd-sm'` | - |
 | `ariaLabel` | `string` | `'Horizontal bar chart'` | - |
 | `className` | `string` | `''` | - |
 
@@ -496,11 +496,11 @@ const waterfallState = getChartWaterfallState([
 | `stroke-chart-series-5` | `--color-chart-series-5` | SVG / Vector stroke color |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<Chart className="bg-brand-kompack-primary text-primary-foreground" />
+<Chart className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Chart className="[--color-primary-default:var(--color-brand-komship-primary)]" />

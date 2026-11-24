@@ -72,16 +72,16 @@ A large upload target for adding a file by drag and drop or by opening the devic
 | `ring-focus-ring-error` | `--color-focus-ring-error` | Focus ring highlight |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-destructive-default` | `--color-destructive-default` | Text / Foreground color |
-| `text-destructive-foreground` | `--color-destructive-foreground` | Text / Foreground color |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
+| `text-kd-destructive-foreground` | `--color-kd-destructive-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
+| `text-kd-secondary-foreground` | `--color-kd-secondary-foreground` | Text / Foreground color |
 | `text-primary-default` | `--color-primary-default` | Text / Foreground color |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
-| `text-secondary-foreground` | `--color-secondary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<InputFileDropZone className="bg-brand-kompack-primary text-primary-foreground" />
+<InputFileDropZone className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <InputFileDropZone className="[--color-primary-default:var(--color-brand-komship-primary)]" />

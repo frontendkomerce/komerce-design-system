@@ -46,9 +46,9 @@ function DatePickerField(props: { form: ShipmentFormInstance }) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-foreground-muted">Mode Kalender:</span>
-        <div className="inline-flex rounded-lg border border-border-default bg-background-subtle p-0.5">
+        <div className="inline-flex rounded-kd-lg border border-border-default bg-background-subtle p-0.5">
           {(['single', 'range', 'month', 'year'] as const).map((m) => (
-            <button key={m} type="button" onClick={() => setDateMode(m)} className={`cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors ${dateMode === m ? 'bg-primary-default text-primary-foreground' : 'text-foreground-muted hover:text-foreground-default'}`}>
+            <button key={m} type="button" onClick={() => setDateMode(m)} className={`cursor-pointer rounded-kd-md px-2 py-0.5 text-[11px] font-medium transition-colors ${dateMode === m ? 'bg-primary-default text-kd-primary-foreground' : 'text-foreground-muted hover:text-foreground-default'}`}>
               {m}
             </button>
           ))}
@@ -105,14 +105,14 @@ function AgreeTermsField(props: { form: ShipmentFormInstance }) {
     <div className="flex flex-col gap-2">
       <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">Konfirmasi SLA</span>
       <Checkbox id="f-checkbox" {...bind}>Setuju Syarat &amp; SLA Pengiriman</Checkbox>
-      {bind.error && <span className="text-xs text-destructive-foreground">{bind.errorMessage}</span>}
+      {bind.error && <span className="text-xs text-kd-destructive-foreground">{bind.errorMessage}</span>}
     </div>
   );
 }
 
 function FormChoiceGroup(props: { form: ShipmentFormInstance }) {
   return (
-    <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-5 rounded-xl border border-border-default bg-background-subtle p-5">
+    <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-5 rounded-kd-xl border border-border-default bg-background-subtle p-5">
       <PaymentMethodField form={props.form} />
       <InstantDispatchField form={props.form} />
       <AgreeTermsField form={props.form} />
@@ -184,13 +184,13 @@ function FormTelemetryDrawer(props: { form: ShipmentFormInstance; logs: NetworkL
   const renders = useRenderCount('panel:telemetry', 'field');
   useEffect(() => props.form.subscribe(() => setTick((t) => t + 1)), [props.form]);
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 rounded-xl border border-border-default bg-background-subtle p-5">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 rounded-kd-xl border border-border-default bg-background-subtle p-5">
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-bold uppercase tracking-wider text-foreground-muted">Async Network &amp; AbortSignal Log</h3>
           <Badge variant="secondary">{props.logs.length} request</Badge>
         </div>
-        <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto rounded-lg border border-border-default bg-background-default p-3 font-mono text-[11px]">
+        <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto rounded-kd-lg border border-border-default bg-background-default p-3 font-mono text-[11px]">
           {props.logs.length === 0 ? (
             <span className="py-6 text-center text-foreground-muted">Ketik pada Username atau klik Simulasi Bentrok untuk memicu async request...</span>
           ) : (
@@ -208,7 +208,7 @@ function FormTelemetryDrawer(props: { form: ShipmentFormInstance; logs: NetworkL
           <h3 className="text-xs font-bold uppercase tracking-wider text-foreground-muted">Live Controller Snapshot</h3>
           <Badge variant="outline">Drawer commits: {renders}x</Badge>
         </div>
-        <pre className="max-h-48 overflow-auto rounded-lg border border-border-default bg-background-default p-3 font-mono text-[11px] leading-relaxed">
+        <pre className="max-h-48 overflow-auto rounded-kd-lg border border-border-default bg-background-default p-3 font-mono text-[11px] leading-relaxed">
           {JSON.stringify(props.form.getValues(), null, 2)}
         </pre>
       </div>
@@ -233,7 +233,7 @@ export function HeadlessFormSection(props: {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="rounded-2xl border border-border-default bg-background-default p-6 lg:p-7 shadow-xs flex flex-col gap-6">
+      <section className="rounded-kd-2xl border border-border-default bg-background-default p-6 lg:p-7 shadow-xs flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-5">
           <Tabs ariaLabel="Sub-halaman Formulir Pengiriman">
             <TabItem id="shipment-tab-details" controls="shipment-panel" active={activeTab === 'details'} state={activeTab === 'details' ? 'active' : 'default'} showNum num="9" onClick={() => setActiveTab('details')}>Detail Pengiriman Merchant</TabItem>

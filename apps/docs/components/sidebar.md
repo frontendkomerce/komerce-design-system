@@ -75,7 +75,7 @@ A persistent vertical navigation shell that organizes brand, primary navigation,
 
 ```tsx
 // 1. Direct token override via className
-<Sidebar className="bg-brand-kompack-primary text-primary-foreground" />
+<Sidebar className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Sidebar className="[--color-primary-default:var(--color-brand-komship-primary)]" />

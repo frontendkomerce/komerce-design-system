@@ -29,7 +29,7 @@ export default function InputTextArea(props: InputTextAreaProps) {
       </Show>
       <div
         class={cn(
-          'flex items-start gap-3 rounded-lg border px-3 py-1 shadow-sm transition-colors motion-reduce:transition-none',
+          'flex items-start gap-3 rounded-kd-lg border px-3 py-1 shadow-sm transition-colors motion-reduce:transition-none',
           props.disabled
             ? 'border-border-default bg-background-muted cursor-not-allowed opacity-50'
             : props.snapshot.hasError
@@ -38,10 +38,10 @@ export default function InputTextArea(props: InputTextAreaProps) {
         )}
       >
         <Show when={props.leftIcon}>
-          <span class={cn('mt-2 inline-flex shrink-0', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>{props.leftIcon}</span>
+          <span class={cn('mt-2 inline-flex shrink-0', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>{props.leftIcon}</span>
         </Show>
         <Show when={props.showLeftIcon && !props.leftIcon}>
-          <svg aria-hidden="true" class={cn('mt-2 h-4 w-4 shrink-0', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.file} stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg aria-hidden="true" class={cn('mt-2 h-4 w-4 shrink-0', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.file} stroke-linecap="round" stroke-linejoin="round" /></svg>
         </Show>
         <textarea
           id={props.id} name={props.name} rows={props.rows} value={props.value}
@@ -53,19 +53,19 @@ export default function InputTextArea(props: InputTextAreaProps) {
           onFocus={(event) => !props.disabled && props.onFocus && props.onFocus(event)}
         ></textarea>
         <Show when={props.rightIcon}>
-          <span class={cn('mt-2 inline-flex shrink-0', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>{props.rightIcon}</span>
+          <span class={cn('mt-2 inline-flex shrink-0', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>{props.rightIcon}</span>
         </Show>
         <Show when={props.showRightIcon && !props.rightIcon}>
-          <svg aria-hidden="true" class={cn('mt-2 h-4 w-4 shrink-0', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.checkCircle} stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg aria-hidden="true" class={cn('mt-2 h-4 w-4 shrink-0', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.checkCircle} stroke-linecap="round" stroke-linejoin="round" /></svg>
         </Show>
       </div>
       <Show when={((props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== '') || props.showCharacterCount}>
         <div class="flex items-center justify-between gap-2.5">
           <Show when={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== ''}>
-            <span id={props.id + '-hint'} class={cn('text-sm', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.helpText}</span>
+            <span id={props.id + '-hint'} class={cn('text-sm', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.helpText}</span>
           </Show>
           <Show when={props.showCharacterCount}>
-            <span class={cn('ml-auto shrink-0 text-sm', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.countText}</span>
+            <span class={cn('ml-auto shrink-0 text-sm', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.countText}</span>
           </Show>
         </div>
       </Show>

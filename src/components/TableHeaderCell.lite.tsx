@@ -37,7 +37,7 @@ export default function TableHeaderCell(props: TableHeaderCellProps) {
         <button
           type="button"
           class={cn(
-            'inline-flex cursor-pointer items-center gap-1.5 rounded-xs font-medium text-foreground-default select-none hover:text-foreground-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
+            'inline-flex cursor-pointer items-center gap-1.5 rounded-kd-xs font-medium text-foreground-default select-none hover:text-foreground-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
             props.align === 'right' && 'ml-auto flex-row-reverse'
           )}
           onClick={() => props.onSort && props.onSort()}

@@ -1,5 +1,5 @@
 <template>
-  <div class="my-2 flex flex-col gap-5 rounded-2xl border border-border-default bg-background-default p-6 text-foreground-default shadow-xs">
+  <div class="my-2 flex flex-col gap-5 rounded-kd-2xl border border-border-default bg-background-default p-6 text-foreground-default shadow-xs">
     <!-- Header & Controls -->
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-4">
       <div>
@@ -19,9 +19,9 @@
           v-for="tab in tabs"
           :key="tab.id"
           type="button"
-          class="cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
+          class="cursor-pointer rounded-kd-lg border px-3 py-1.5 text-xs font-medium transition-colors"
           :class="activeTab === tab.id
-            ? 'border-primary-default bg-primary-default text-primary-foreground'
+            ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
             : 'border-border-default bg-background-subtle text-foreground-default hover:bg-background-muted'"
           @click="activeTab = tab.id"
         >
@@ -29,7 +29,7 @@
         </button>
         <button
           type="button"
-          class="cursor-pointer rounded-lg border border-border-default bg-background-subtle px-3 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted"
+          class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-3 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted"
           @click="randomizeData"
         >
           Acak Data
@@ -48,7 +48,7 @@
                 v-for="(name, idx) in SERIES_NAMES"
                 :key="name"
                 type="button"
-                class="flex cursor-pointer items-center gap-1.5 rounded-md border border-border-default px-2.5 py-1 text-xs font-medium transition-opacity"
+                class="flex cursor-pointer items-center gap-1.5 rounded-kd-md border border-border-default px-2.5 py-1 text-xs font-medium transition-opacity"
                 :class="mutedSeries.includes(idx) ? 'opacity-40 line-through' : 'bg-background-subtle'"
                 @click="toggleSeries(idx)"
               >
@@ -76,7 +76,7 @@
 
           <div
             ref="barChartRef"
-            class="relative flex h-56 items-end gap-4 rounded-xl border border-border-subtle bg-background-subtle/50 p-4 pt-8"
+            class="relative flex h-56 items-end gap-4 rounded-kd-xl border border-border-subtle bg-background-subtle/50 p-4 pt-8"
             @wheel.prevent="onWheelZoom($event)"
             @mouseleave="barTooltip = { open: false, text: '', x: 0, y: 0, left: '0px', top: '0px' }"
           >
@@ -84,7 +84,7 @@
             <div
               v-if="barTooltip.open"
               role="tooltip"
-              class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg bg-primary-default px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-primary-foreground shadow-md transition-all duration-100"
+              class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-kd-lg bg-primary-default px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-kd-primary-foreground shadow-md transition-all duration-100"
               :style="{ left: barTooltip.left, top: barTooltip.top }"
             >
               {{ barTooltip.text }}
@@ -105,7 +105,7 @@
                 <span class="text-[11px] font-medium text-foreground-muted">{{ row.displayValue }}</span>
                 <div
                   v-if="stacked"
-                  class="flex w-full max-w-[40px] flex-col-reverse overflow-hidden rounded-t-md"
+                  class="flex w-full max-w-[40px] flex-col-reverse overflow-hidden rounded-t-kd-md"
                   :style="{ height: row.height }"
                 >
                   <div
@@ -121,7 +121,7 @@
                   <div
                     v-for="(bar, bi) in row.bars"
                     :key="bi"
-                    class="w-2.5 cursor-pointer rounded-t-sm transition-all duration-150 hover:brightness-110"
+                    class="w-2.5 cursor-pointer rounded-t-kd-sm transition-all duration-150 hover:brightness-110"
                     :class="bar.colorClass"
                     :style="{ height: bar.height }"
                     @mouseenter="showBarTooltip(bar.tooltipText, $event)"
@@ -148,7 +148,7 @@
           </div>
 
           <div
-            class="relative rounded-xl border border-border-subtle bg-background-subtle/50 p-4"
+            class="relative rounded-kd-xl border border-border-subtle bg-background-subtle/50 p-4"
             @wheel.prevent="onWheelZoom($event)"
             @mouseleave="activeSvgIdx = -1"
           >
@@ -162,7 +162,7 @@
               <div
                 v-if="svgTooltip.open"
                 role="tooltip"
-                class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg bg-primary-default px-2.5 py-1 text-xs font-medium whitespace-nowrap text-primary-foreground shadow-md transition-all duration-100"
+                class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-kd-lg bg-primary-default px-2.5 py-1 text-xs font-medium whitespace-nowrap text-kd-primary-foreground shadow-md transition-all duration-100"
                 :style="{ left: svgTooltip.left, top: svgTooltip.top }"
               >
                 {{ svgTooltip.text }}
@@ -233,11 +233,11 @@
 
         <!-- TAB 3: Headless Donut SVG -->
         <template v-else>
-          <div class="relative flex flex-wrap items-center justify-center gap-8 rounded-xl border border-border-subtle bg-background-subtle/50 p-6">
+          <div class="relative flex flex-wrap items-center justify-center gap-8 rounded-kd-xl border border-border-subtle bg-background-subtle/50 p-6">
             <div class="relative flex items-center justify-center" @mouseleave="hoveredPieSlice = null">
               <div
                 v-if="hoveredPieSlice"
-                class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg bg-primary-default px-2.5 py-1 text-xs font-medium whitespace-nowrap text-primary-foreground shadow-md transition-all duration-100"
+                class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-kd-lg bg-primary-default px-2.5 py-1 text-xs font-medium whitespace-nowrap text-kd-primary-foreground shadow-md transition-all duration-100"
                 :style="{ left: hoveredPieSlice.left, top: `calc(${hoveredPieSlice.top} - 8px)` }"
               >
                 {{ hoveredPieSlice.tooltipText }}
@@ -277,12 +277,12 @@
       </div>
 
       <!-- Right: Live Headless State Inspector -->
-      <div class="flex flex-col gap-2 rounded-xl border border-border-default bg-background-subtle p-4 lg:col-span-5">
+      <div class="flex flex-col gap-2 rounded-kd-xl border border-border-default bg-background-subtle p-4 lg:col-span-5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-foreground-default">Live Headless Engine Output</span>
           <span class="rounded bg-background-muted px-2 py-0.5 font-mono text-[10px] text-foreground-muted">0% DOM / CSS</span>
         </div>
-        <pre class="max-h-56 overflow-auto rounded-lg bg-background-default p-3 font-mono text-[11px] leading-relaxed text-foreground-subtle">{{ inspectorJson }}</pre>
+        <pre class="max-h-56 overflow-auto rounded-kd-lg bg-background-default p-3 font-mono text-[11px] leading-relaxed text-foreground-subtle">{{ inspectorJson }}</pre>
       </div>
     </div>
   </div>

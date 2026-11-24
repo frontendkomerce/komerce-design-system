@@ -109,7 +109,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   TableCheckboxBodyCell: { checked: true },
   TableNoHeaderCell: { label: 'No.' },
   TableNoBodyCell: { no: 1 },
-  Sidebar: { expanded: true, brand: 'Komerce', accountLabel: 'Lionel Messi', accountMeta: 'messi@gmail.com', accountInitials: 'LM', brandInitials: 'K', className: 'min-h-[260px] rounded-xl border border-border-default' },
+  Sidebar: { expanded: true, brand: 'Komerce', accountLabel: 'Lionel Messi', accountMeta: 'messi@gmail.com', accountInitials: 'LM', brandInitials: 'K', className: 'min-h-[260px] rounded-kd-xl border border-border-default' },
   Topbar: { showSearch: true, searchPlaceholder: 'Search components...', showSidebarToggle: true },
   MainMenu: { children: 'Dashboard', active: true, showLabel: true, showLeadingIcon: true, showTrailingIcon: true, showBadge: true, badgeLabel: 'New' },
   MenuItem: { label: 'Products', children: 'Inventory & Variants', active: true, expanded: true, showLabel: true, showLeadingIcon: true, showTrailingIcon: true, showBadge: true, badgeLabel: '4' },

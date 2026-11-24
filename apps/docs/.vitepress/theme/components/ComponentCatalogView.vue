@@ -1,7 +1,7 @@
 <template>
   <div class="my-2 flex flex-col gap-9 text-foreground-default">
     <!-- Header Banner & Search -->
-    <div class="rounded-2xl border border-border-default bg-background-subtle p-6 md:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.06),inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col gap-6">
+    <div class="rounded-kd-2xl border border-border-default bg-background-subtle p-6 md:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.06),inset_0_1px_0_0_rgba(255,255,255,0.06)] flex flex-col gap-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-2.5 mb-2">
@@ -21,23 +21,23 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 self-start md:self-auto shrink-0">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-kd-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
             <FrameworkIcon name="react" :size="14" />
             <span>React</span>
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-kd-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
             <FrameworkIcon name="vue3" :size="14" />
             <span>Vue 3</span>
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-kd-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
             <FrameworkIcon name="svelte" :size="14" />
             <span>Svelte</span>
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-kd-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
             <FrameworkIcon name="vue2" :size="14" />
             <span>Vue 2</span>
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-kd-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default whitespace-nowrap shadow-2xs">
             <FrameworkIcon name="angular" :size="14" />
             <span>Angular</span>
           </span>
@@ -58,7 +58,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="Search components..."
-            class="w-full min-h-[36px] pl-10 pr-4 py-1.5 rounded-xl border border-border-default bg-background-default text-sm text-foreground-default placeholder:text-foreground-muted focus:outline-none focus:ring-2 focus:ring-primary-default transition-all"
+            class="w-full min-h-[36px] pl-10 pr-4 py-1.5 rounded-kd-xl border border-border-default bg-background-default text-sm text-foreground-default placeholder:text-foreground-muted focus:outline-none focus:ring-2 focus:ring-primary-default transition-all"
           />
         </div>
 
@@ -68,7 +68,7 @@
             :key="cat.id"
             type="button"
             :class="[
-              'inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap active:scale-[0.98]',
+              'inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-kd-lg text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap active:scale-[0.98]',
               selectedCategory === cat.id
                 ? 'bg-primary-default text-white font-semibold shadow-xs'
                 : 'bg-background-interactive text-foreground-muted hover:text-foreground-default'
@@ -84,12 +84,12 @@
 
     <div
       v-if="filteredComponents.length === 0"
-      class="text-center py-12 rounded-2xl border border-dashed border-border-default text-foreground-muted"
+      class="text-center py-12 rounded-kd-2xl border border-dashed border-border-default text-foreground-muted"
     >
       <p class="text-base font-semibold">No components match your search "{{ searchQuery }}"</p>
       <button
         type="button"
-        class="mt-3 px-4 py-1.5 rounded-lg bg-background-interactive text-xs font-medium text-foreground-default cursor-pointer active:scale-[0.98]"
+        class="mt-3 px-4 py-1.5 rounded-kd-lg bg-background-interactive text-xs font-medium text-foreground-default cursor-pointer active:scale-[0.98]"
         @click="resetFilters"
       >
         Clear filters
@@ -104,7 +104,7 @@
       >
         <div class="flex items-center justify-between gap-4 pb-3 border-b border-border-default">
           <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-background-interactive text-primary-default">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-kd-lg bg-background-interactive text-primary-default">
               <FrameworkIcon :name="cat.id" :size="15" />
             </span>
             <h2 class="text-lg md:text-xl font-bold text-foreground-default tracking-tight">
@@ -124,10 +124,10 @@
             v-for="comp in getComponentsForCategory(cat.id)"
             :key="comp.slug"
             :href="resolveHref(`/components/${comp.slug}`)"
-            class="group p-4 rounded-2xl border border-border-default bg-background-subtle hover:bg-background-default hover:border-primary-default shadow-[0_1px_2px_rgba(0,0,0,0.06),inset_0_1px_0_0_rgba(255,255,255,0.05)] hover:shadow-md transition-all duration-150 flex flex-col justify-between no-underline active:scale-[0.99]"
+            class="group p-4 rounded-kd-2xl border border-border-default bg-background-subtle hover:bg-background-default hover:border-primary-default shadow-[0_1px_2px_rgba(0,0,0,0.06),inset_0_1px_0_0_rgba(255,255,255,0.05)] hover:shadow-md transition-all duration-150 flex flex-col justify-between no-underline active:scale-[0.99]"
           >
             <div>
-              <!-- Concentric Visual Component Stage (16px outer - 4px inset = 12px inner rounded-xl) -->
+              <!-- Concentric Visual Component Stage (16px outer - 4px inset = 12px inner rounded-kd-xl) -->
               <CatalogCardArtwork
                 :name="comp.name"
                 :slug="comp.slug"
@@ -140,7 +140,7 @@
                   <span class="text-base font-bold text-foreground-default group-hover:text-primary-default transition-colors truncate">
                     {{ comp.name }}
                   </span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-background-interactive text-foreground-muted font-mono shrink-0">
+                  <span class="text-[11px] px-2 py-0.5 rounded-kd-md bg-background-interactive text-foreground-muted font-mono shrink-0">
                     {{ comp.slug }}
                   </span>
                 </div>

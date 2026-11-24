@@ -44,7 +44,7 @@ A horizontal progress bar that communicates how much of an ongoing process has b
 
 ```tsx
 // 1. Direct token override via indicatorClassName
-<Progressbar indicatorClassName="bg-brand-kompack-primary text-primary-foreground" />
+<Progressbar indicatorClassName="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Progressbar indicatorClassName="[--color-primary-default:var(--color-brand-komship-primary)]" />

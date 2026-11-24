@@ -16,9 +16,9 @@ export default function StepperExample() {
         <button
           type="button"
           class={cn(
-            'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+            'cursor-pointer rounded-kd-md border px-2.5 py-1 text-xs font-medium transition-colors',
             state.orientation === 'responsive'
-              ? 'border-primary-default bg-primary-default text-primary-foreground'
+              ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
               : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default'
           )}
           onClick={() => {
@@ -30,9 +30,9 @@ export default function StepperExample() {
         <button
           type="button"
           class={cn(
-            'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+            'cursor-pointer rounded-kd-md border px-2.5 py-1 text-xs font-medium transition-colors',
             state.orientation === 'horizontal'
-              ? 'border-primary-default bg-primary-default text-primary-foreground'
+              ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
               : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default'
           )}
           onClick={() => {
@@ -44,9 +44,9 @@ export default function StepperExample() {
         <button
           type="button"
           class={cn(
-            'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+            'cursor-pointer rounded-kd-md border px-2.5 py-1 text-xs font-medium transition-colors',
             state.orientation === 'vertical'
-              ? 'border-primary-default bg-primary-default text-primary-foreground'
+              ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
               : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default'
           )}
           onClick={() => {

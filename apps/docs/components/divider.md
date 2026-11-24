@@ -21,7 +21,7 @@
 
 ```tsx
 // 1. Direct token override via className
-<Divider className="bg-brand-kompack-primary text-primary-foreground" />
+<Divider className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Divider className="[--color-primary-default:var(--color-brand-komship-primary)]" />

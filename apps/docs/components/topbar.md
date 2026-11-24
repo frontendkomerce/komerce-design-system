@@ -71,7 +71,7 @@ A horizontal application header that provides a consistent area for page-level o
 
 ```tsx
 // 1. Direct token override via className
-<Topbar className="bg-brand-kompack-primary text-primary-foreground" />
+<Topbar className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Topbar className="[--color-primary-default:var(--color-brand-komship-primary)]" />

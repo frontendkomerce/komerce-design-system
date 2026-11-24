@@ -1,5 +1,5 @@
 <template>
-  <div class="my-2 flex flex-col gap-5 rounded-2xl border border-border-default bg-background-default p-6 text-foreground-default shadow-xs">
+  <div class="my-2 flex flex-col gap-5 rounded-kd-2xl border border-border-default bg-background-default p-6 text-foreground-default shadow-xs">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-4">
       <div>
         <div class="flex items-center gap-2">
@@ -13,13 +13,13 @@
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="cursor-pointer rounded-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="simulateTakenUsername">
+        <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="simulateTakenUsername">
           Uji Username Terpakai ("admin")
         </button>
-        <button type="button" class="cursor-pointer rounded-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="simulateRapidTyping">
+        <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="simulateRapidTyping">
           Simulasi Rapid Typing (Uji AbortSignal)
         </button>
-        <button type="button" class="cursor-pointer rounded-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="resetForm">
+        <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="resetForm">
           Reset
         </button>
       </div>
@@ -69,23 +69,23 @@
 
         <div class="flex items-center gap-3 pt-1">
           <Button variant="primary" htmlType="submit">Submit &amp; Validasi Semua Field</Button>
-          <span v-if="submitBanner" :class="['text-xs font-medium', submitBanner.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive-foreground']">{{ submitBanner.text }}</span>
+          <span v-if="submitBanner" :class="['text-xs font-medium', submitBanner.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-kd-destructive-foreground']">{{ submitBanner.text }}</span>
         </div>
       </form>
 
-      <div class="flex flex-col gap-4 rounded-xl border border-border-default bg-background-subtle p-4 lg:col-span-5">
+      <div class="flex flex-col gap-4 rounded-kd-xl border border-border-default bg-background-subtle p-4 lg:col-span-5">
         <div>
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold uppercase tracking-wider text-foreground-muted">1. Live Async Fetch &amp; AbortSignal Log</h4>
             <button type="button" class="cursor-pointer text-[11px] text-foreground-muted hover:text-foreground-default" @click="networkLogs = []">Clear</button>
           </div>
-          <div class="mt-2 flex max-h-48 min-h-28 flex-col gap-1.5 overflow-y-auto rounded-lg border border-border-default bg-background-default p-2.5 font-mono text-[11px]">
+          <div class="mt-2 flex max-h-48 min-h-28 flex-col gap-1.5 overflow-y-auto rounded-kd-lg border border-border-default bg-background-default p-2.5 font-mono text-[11px]">
             <div v-if="networkLogs.length === 0" class="py-6 text-center text-foreground-subtle">
               Ketik di field Username atau Promo Code untuk melihat log fetch &amp; pembatalan AbortController...
             </div>
             <div v-for="item in networkLogs" :key="item.id" class="flex items-center justify-between gap-2 rounded bg-background-subtle px-2 py-1">
               <span class="truncate text-foreground-default">{{ item.endpoint }}</span>
-              <span :class="['shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold', item.status === 'PENDING' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : item.status === 'ABORTED' ? 'bg-slate-500/15 text-foreground-muted line-through' : item.status === 'VALID' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-destructive-foreground']">
+              <span :class="['shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold', item.status === 'PENDING' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : item.status === 'ABORTED' ? 'bg-slate-500/15 text-foreground-muted line-through' : item.status === 'VALID' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-kd-destructive-foreground']">
                 {{ item.badge }}
               </span>
             </div>
@@ -94,7 +94,7 @@
 
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-foreground-muted">2. Live Field State Snapshot (`getFieldState`)</h4>
-          <pre class="mt-2 max-h-56 overflow-x-auto rounded-lg border border-border-default bg-background-default p-3 font-mono text-[11px] leading-relaxed text-foreground-default">{{ liveStateJson }}</pre>
+          <pre class="mt-2 max-h-56 overflow-x-auto rounded-kd-lg border border-border-default bg-background-default p-3 font-mono text-[11px] leading-relaxed text-foreground-default">{{ liveStateJson }}</pre>
         </div>
       </div>
     </div>

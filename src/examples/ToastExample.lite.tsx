@@ -39,10 +39,10 @@ export default function ToastExample() {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-medium text-foreground-muted">Aktif: {state.items.length} toast (scroll &amp; drag mouse untuk dismiss)</span>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" class="cursor-pointer rounded-md bg-primary-default px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary-hover" onClick={() => state.addTimed()}>+ Timed (3.5s)</button>
-          <button type="button" class="cursor-pointer rounded-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => state.burstScrollable()}>+ Burst 4 Toast</button>
+          <button type="button" class="cursor-pointer rounded-kd-md bg-primary-default px-2.5 py-1 text-xs font-medium text-kd-primary-foreground hover:bg-primary-hover" onClick={() => state.addTimed()}>+ Timed (3.5s)</button>
+          <button type="button" class="cursor-pointer rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => state.burstScrollable()}>+ Burst 4 Toast</button>
           <Show when={state.items.length > 0}>
-            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-foreground-muted hover:bg-background-muted hover:text-foreground-default" onClick={() => { state.items = []; }}>Clear</button>
+            <button type="button" class="cursor-pointer rounded-kd-md px-2 py-1 text-xs font-medium text-foreground-muted hover:bg-background-muted hover:text-foreground-default" onClick={() => { state.items = []; }}>Clear</button>
           </Show>
         </div>
       </div>

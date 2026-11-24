@@ -54,7 +54,7 @@ A secondary or expandable navigation item used within a menu hierarchy. It suppo
 
 ```tsx
 // 1. Direct token override via className
-<MenuItem className="bg-brand-kompack-primary text-primary-foreground" />
+<MenuItem className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <MenuItem className="[--color-primary-default:var(--color-brand-komship-primary)]" />

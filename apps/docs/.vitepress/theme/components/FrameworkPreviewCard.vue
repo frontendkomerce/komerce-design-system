@@ -1,7 +1,7 @@
 <template>
-  <div class="flex flex-col rounded-2xl border border-border-default bg-background-default shadow-[0_1px_2px_rgba(0,0,0,0.06),inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+  <div class="flex flex-col rounded-kd-2xl border border-border-default bg-background-default shadow-[0_1px_2px_rgba(0,0,0,0.06),inset_0_1px_0_0_rgba(255,255,255,0.05)]">
     <!-- Top bar with component name and Framework tabs -->
-    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-border-default bg-background-subtle rounded-t-2xl">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-border-default bg-background-subtle rounded-t-kd-2xl">
       <div class="flex items-center gap-2">
         <span class="inline-block w-2 h-2 rounded-full bg-primary-default"></span>
         <span class="text-xs font-semibold uppercase tracking-wider text-foreground-muted">
@@ -16,14 +16,14 @@
         </span>
       </div>
 
-      <!-- Concentric radius: outer rounded-xl (12px) - p-1 (4px) = inner rounded-lg (8px) -->
-      <div class="flex items-center gap-1 bg-background-interactive p-1 rounded-xl text-xs font-medium">
+      <!-- Concentric radius: outer rounded-kd-xl (12px) - p-1 (4px) = inner rounded-kd-lg (8px) -->
+      <div class="flex items-center gap-1 bg-background-interactive p-1 rounded-kd-xl text-xs font-medium">
         <button
           v-for="fw in frameworks"
           :key="fw.id"
           type="button"
           :class="[
-            'inline-flex items-center gap-1.5 min-h-[28px] px-3 py-1 rounded-lg transition-all duration-150 cursor-pointer font-medium active:scale-[0.98]',
+            'inline-flex items-center gap-1.5 min-h-[28px] px-3 py-1 rounded-kd-lg transition-all duration-150 cursor-pointer font-medium active:scale-[0.98]',
             activeFramework === fw.id
               ? 'bg-background-default text-foreground-default shadow-xs font-semibold'
               : 'text-foreground-muted hover:text-foreground-default'
@@ -49,7 +49,7 @@
         <span class="text-foreground-muted font-medium">{{ opt.group }}:</span>
         <select
           :value="interactiveProps[opt.propKey] ?? ''"
-          class="bg-background-default border border-border-default rounded-lg px-2.5 py-1 text-xs text-foreground-default font-medium focus:outline-none focus:ring-1 focus:ring-primary-default cursor-pointer"
+          class="bg-background-default border border-border-default rounded-kd-lg px-2.5 py-1 text-xs text-foreground-default font-medium focus:outline-none focus:ring-1 focus:ring-primary-default cursor-pointer"
           @change="(e: any) => setProp(opt.propKey, e.target.value)"
         >
           <option
@@ -67,7 +67,7 @@
         :key="bKey"
         type="button"
         :class="[
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer active:scale-[0.98]',
+          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-kd-lg border text-xs font-medium transition-all cursor-pointer active:scale-[0.98]',
           interactiveProps[bKey]
             ? 'border-primary-default/50 bg-primary-default/15 text-primary-default font-semibold'
             : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default'
@@ -87,7 +87,7 @@
           type="text"
           :value="formatInputPropValue(interactiveProps.label)"
           placeholder="Custom label..."
-          class="w-32 bg-background-default border border-border-default rounded-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
+          class="w-32 bg-background-default border border-border-default rounded-kd-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
           @input="(e: any) => setProp('label', e.target.value)"
         />
       </div>
@@ -101,7 +101,7 @@
           type="text"
           :value="interactiveProps.timeLabel ?? 'Time'"
           placeholder="Time"
-          class="w-24 bg-background-default border border-border-default rounded-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
+          class="w-24 bg-background-default border border-border-default rounded-kd-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
           @input="(e: any) => setProp('timeLabel', e.target.value)"
         />
       </div>
@@ -115,7 +115,7 @@
           type="text"
           :value="interactiveProps.placeholder ?? ''"
           placeholder="Custom placeholder..."
-          class="w-36 bg-background-default border border-border-default rounded-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
+          class="w-36 bg-background-default border border-border-default rounded-kd-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
           @input="(e: any) => setProp('placeholder', e.target.value)"
         />
       </div>
@@ -129,7 +129,7 @@
           type="text"
           :value="formatInputPropValue(interactiveProps.hint)"
           :placeholder="normalizedComponentName === 'DatePicker' ? 'e.g. date => `date ${date.formatted}`' : 'e.g. val => `Hint: ${val}`'"
-          class="w-48 bg-background-default border border-border-default rounded-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
+          class="w-48 bg-background-default border border-border-default rounded-kd-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
           @input="(e: any) => setProp('hint', e.target.value)"
         />
       </div>
@@ -142,7 +142,7 @@
         <span class="text-foreground-muted font-medium">Restriction:</span>
         <select
           :value="activeRestrictionPreset"
-          class="bg-background-default border border-border-default rounded-lg px-2.5 py-1 text-xs text-foreground-default font-medium focus:outline-none focus:ring-1 focus:ring-primary-default cursor-pointer"
+          class="bg-background-default border border-border-default rounded-kd-lg px-2.5 py-1 text-xs text-foreground-default font-medium focus:outline-none focus:ring-1 focus:ring-primary-default cursor-pointer"
           @change="(e: any) => onRestrictionPresetChange(e.target.value)"
         >
           <option value="none">Default (Up to 10 MB)</option>
@@ -163,7 +163,7 @@
           type="text"
           :value="interactiveProps.accept ?? ''"
           placeholder="e.g. .pdf, .png"
-          class="w-32 bg-background-default border border-border-default rounded-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
+          class="w-32 bg-background-default border border-border-default rounded-kd-lg px-2 py-1 text-xs text-foreground-default focus:outline-none focus:ring-1 focus:ring-primary-default"
           @input="(e: any) => onCustomAcceptInput(e.target.value)"
         />
       </div>

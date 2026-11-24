@@ -26,7 +26,7 @@ export default function TableExample() {
   return (
     <div class="flex w-full flex-col gap-3">
       <div class="flex items-center justify-end">
-        <button type="button" class="rounded-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => { state.showEmpty = !state.showEmpty; }}>
+        <button type="button" class="rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => { state.showEmpty = !state.showEmpty; }}>
           {state.showEmpty ? 'Show Populated Rows' : 'Preview Empty State'}
         </button>
       </div>

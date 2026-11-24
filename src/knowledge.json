@@ -36,14 +36,14 @@
       "rules": [
         "Support customizable leftIcon?: any and rightIcon?: any alongside showLeftIcon and showRightIcon so consumers can pass custom icon components while preserving built-in fallback SVG icons.",
         "InputText defaults required: false and showRightIcon: false (as well as showLeftIcon: false); custom leftIcon and rightIcon render directly when provided without requiring showLeftIcon or showRightIcon.",
-        "InputText in error state (error={true} or non-empty errorMessage) uses border-destructive-border and active ring-2 ring-focus-ring-error, colors left/right icons and helper/error text with text-destructive-foreground, always renders non-empty errorMessage even when showHint is false, renders a spinning loader icon when validating={true}, and supports centralized form binding via value, defaultValue, onValueChange, onChange, onBlur, and onFocus."
+        "InputText in error state (error={true} or non-empty errorMessage) uses border-destructive-border and active ring-2 ring-focus-ring-error, colors left/right icons and helper/error text with text-kd-destructive-foreground, always renders non-empty errorMessage even when showHint is false, renders a spinning loader icon when validating={true}, and supports centralized form binding via value, defaultValue, onValueChange, onChange, onBlur, and onFocus."
       ],
       "updatedAt": "2026-11-13T09:01:00.000Z"
     },
     "InputTextArea": {
       "rules": [
         "Support customizable leftIcon?: any and rightIcon?: any alongside showLeftIcon and showRightIcon so consumers can pass custom icon components while preserving built-in fallback SVG icons.",
-        "InputTextArea in error state uses border-destructive-border and active ring-2 ring-focus-ring-error, colors icons and helper/error text with text-destructive-foreground, always renders non-empty errorMessage even when showHint is false, and supports value, defaultValue, onValueChange, onChange, onBlur, and onFocus."
+        "InputTextArea in error state uses border-destructive-border and active ring-2 ring-focus-ring-error, colors icons and helper/error text with text-kd-destructive-foreground, always renders non-empty errorMessage even when showHint is false, and supports value, defaultValue, onValueChange, onChange, onBlur, and onFocus."
       ],
       "updatedAt": "2026-11-12T09:35:00.000Z"
     },
@@ -51,7 +51,7 @@
       "rules": [
         "Tooltip wraps {props.children} as the interactive trigger element and renders {props.text} inside the floating role=\"tooltip\" bubble. The trigger wrapper span must NEVER apply visual button styles (no border, background, or padding) so {props.children} renders unmodified.",
         "Support trigger?: 'hover' | 'click' (default 'hover'), focusable?: boolean (default false), open?: boolean, and onOpenChange?: (open: boolean) => void. Hover/focus opening in hover mode is pure CSS (group-hover / group-focus-within) unless open === false; handleTooltipFocus and handleTooltipBlur sync aria-describedby onto the focused interactive child trigger on focusin/focus and remove it on focusout/blur across all 5 targets, while focusable={true} remains available for non-interactive triggers.",
-        "Strictly follow the Figma extraction blueprint for Tooltip Container: inline-flex items-center justify-center gap-0.5 with flex-col (top), flex-col-reverse (bottom), flex-row (left), flex-row-reverse (right), rendering the rounded-lg bg-primary-default px-3 py-2 text-primary-foreground bubble and the circular dot indicator (Vector 1: h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default)."
+        "Strictly follow the Figma extraction blueprint for Tooltip Container: inline-flex items-center justify-center gap-0.5 with flex-col (top), flex-col-reverse (bottom), flex-row (left), flex-row-reverse (right), rendering the rounded-kd-lg bg-primary-default px-3 py-2 text-kd-primary-foreground bubble and the circular dot indicator (Vector 1: h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default)."
       ],
       "updatedAt": "2026-11-23T18:30:00.000Z"
     },
@@ -83,7 +83,7 @@
       "rules": [
         "Stepper supports orientation: 'horizontal' | 'vertical' | 'responsive'. On 'responsive' mode, it automatically switches to vertical on mobile (< md) and horizontal on desktop (>= md).",
         "Stepper in horizontal mode wraps in overflow-x-auto with min-w-max on mobile to preserve layout, and StepperIndicator uses shrink-0 to prevent circular shape squashing.",
-        "StepperIndicator must use bg-success-subtle text-success-foreground for completed status, bg-primary-default text-primary-foreground (white text) for active status, and bg-background-muted text-foreground-muted for upcoming status.",
+        "StepperIndicator must use bg-success-subtle text-success-foreground for completed status, bg-primary-default text-kd-primary-foreground (white text) for active status, and bg-background-muted text-foreground-muted for upcoming status.",
         "StepperItem connector line must use bg-success-foreground for completed steps and bg-border-default otherwise. In horizontal orientation, the connector line must seamlessly join between circles using an absolute top-4 left-1/2 -translate-y-1/2 w-full h-0.5 line behind z-10 indicators, ensuring zero gap."
       ],
       "updatedAt": "2026-11-12T06:42:59.395Z"
@@ -92,14 +92,14 @@
       "rules": [
         "Toast must match all 5 Figma type variants ('default' | 'success' | 'error' | 'warning' | 'info') with a 28px circular icon container (h-7 w-7 rounded-full p-1.5 text-foreground-on-accent) using solid semantic backgrounds (bg-foreground-subtle, bg-success-default, bg-destructive-default, bg-warning-default, bg-info-default) and matching semantic title colors.",
         "Toast supports id?: string, placement?: 'inline' | 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' (default 'inline'), duration?: number (default 0, standalone auto-dismiss timer), pauseOnHover?: boolean (default true), draggable?: boolean (default true, mouse/pointer drag-to-dismiss via computeSwipeDisplacement/mergeDragStyle/startBagDrag/moveBagDrag/endBagDrag with dragX/dragY state and touch-none select-none), swipeThreshold?: number (default 88), inlineStyle?: Record<string, string>, and non-clipped {props.children} rendering alongside props.title.",
-        "ToastViewport is an open, composable floating region container (role=\"region\" aria-live=\"polite\") rendering {props.children} across all 6 FloatingPlacement positions ('top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right', default 'top-right'), supporting id, inline, expanded, scrollable (default true), ariaLabel, inlineStyle, onMouseEnter, and onMouseLeave, automatically presenting a container card (rounded-2xl border border-border-default bg-background-default/95 p-3 shadow-xl backdrop-blur-md) when entering mode list toast (expanded=true).",
+        "ToastViewport is an open, composable floating region container (role=\"region\" aria-live=\"polite\") rendering {props.children} across all 6 FloatingPlacement positions ('top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right', default 'top-right'), supporting id, inline, expanded, scrollable (default true), ariaLabel, inlineStyle, onMouseEnter, and onMouseLeave, automatically presenting a container card (rounded-kd-2xl border border-border-default bg-background-default/95 p-3 shadow-xl backdrop-blur-md) when entering mode list toast (expanded=true).",
         "ToastExample must use useStore with ToastViewport (inline, expanded, scrollable) and <For> over Toast items to demonstrate scrollable active toast lists, mouse/pointer drag-to-dismiss, and independent auto-dismiss timers live across all 5 frameworks."
       ],
       "updatedAt": "2026-11-12T10:40:00.000Z"
     },
     "Checkbox": {
       "rules": [
-        "Support size ('small' | 'medium' | 'large' with rounded, rounded-md, rounded-lg), labelPosition ('left' | 'right'), checked, indeterminate, disabled, and {props.children} label.",
+        "Support size ('small' | 'medium' | 'large' with rounded, rounded-kd-md, rounded-kd-lg), labelPosition ('left' | 'right'), checked, indeterminate, disabled, and {props.children} label.",
         "Use <button type=\"button\" role=\"checkbox\"> with aria-checked={props.indeterminate ? 'mixed' : props.checked ? 'true' : 'false'}, aria-required={props.required || undefined}, onKeyDown Enter preventDefault, and conditional hidden input (<Show when={props.name && props.checked && !props.disabled}><input type=\"hidden\" name={props.name} value={props.value || 'on'} /></Show>) instead of native <input type=\"checkbox\"> so mixed state satisfies ARIA in HTML."
       ],
       "updatedAt": "2026-11-23T08:40:00.000Z"
@@ -133,7 +133,7 @@
     "MainMenu": {
       "rules": [
         "Support active, disabled, showLabel, showLeadingIcon, leadingIcon?: any, showTrailingIcon, trailingIcon?: any, showBadge, badgeLabel, and active/disabled visual feedback.",
-        "MainMenu State=Default/Hover uses text-foreground-default, hover:bg-background-interactive, and badge bg-primary-default text-foreground-inverse; State=Active/Active-Hover uses bg-primary-default text-primary-foreground (without darkening to hover:bg-primary-hover), transition-colors, icons text-foreground-inverse ([&>svg]:text-current on button), and inverted badge bg-primary-foreground text-foreground-default.",
+        "MainMenu State=Default/Hover uses text-foreground-default, hover:bg-background-interactive, and badge bg-primary-default text-foreground-inverse; State=Active/Active-Hover uses bg-primary-default text-kd-primary-foreground (without darkening to hover:bg-primary-hover), transition-colors, icons text-foreground-inverse ([&>svg]:text-current on button), and inverted badge bg-kd-primary-foreground text-foreground-default.",
         "MainMenu button uses justify-center so collapsed icon-only items (showLabel=false) stay horizontally centered."
       ],
       "updatedAt": "2026-11-11T08:26:00.000Z"
@@ -164,30 +164,30 @@
     },
     "InputOTP": {
       "rules": [
-        "InputOTP in error state applies border-destructive-border ring-2 ring-focus-ring-error on digit boxes and text-destructive-foreground on helper/error text, always renders non-empty errorMessage even when showHint is false, and supports onValueChange, onChange, and onBlur.",
+        "InputOTP in error state applies border-destructive-border ring-2 ring-focus-ring-error on digit boxes and text-kd-destructive-foreground on helper/error text, always renders non-empty errorMessage even when showHint is false, and supports onValueChange, onChange, and onBlur.",
         "InputOTP digit container uses flex-wrap max-w-full gap-2 sm:gap-2.5 with shrink-0 h-9 w-9 sm:h-10 sm:w-10 and text-base sm:text-sm to prevent horizontal overflow and iOS Safari auto-zoom while maintaining clean responsive scaling."
       ],
       "updatedAt": "2026-11-12T06:55:16.550Z"
     },
     "InputFileInput": {
       "rules": [
-        "InputFileInput in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-destructive-foreground, and always renders non-empty errorMessage even when showHint is false.",
+        "InputFileInput in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-kd-destructive-foreground, and always renders non-empty errorMessage even when showHint is false.",
         "InputFileInput reset lifecycle: clicking clear/remove button resets fileName to empty string, clears native input.value, calls onFileNameChange(''), onValueChange(''), onFilesChange([]), and onRemove?.(); getFileState strictly requires string fileName/value so removing a file hides the 'x' button and cleanly restores the placeholder."
       ],
       "updatedAt": "2026-11-12T07:38:00.000Z"
     },
     "InputFileDropZone": {
       "rules": [
-        "InputFileDropZone supports state?: 'default' | 'focus' | 'filled' | 'error' | 'disabled', keeps border-dashed across all 5 states, uses border-primary-default ring-2 ring-focus-ring-primary in focus state, styles the Remove button in filled state with bg-destructive-background text-primary-foreground hover:bg-destructive-hover, and applies opacity-50 cursor-not-allowed on the root container when disabled.",
-        "InputFileDropZone in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-destructive-foreground (never border-destructive-default or text-destructive-default), and always renders non-empty errorMessage even when showHint is false.",
+        "InputFileDropZone supports state?: 'default' | 'focus' | 'filled' | 'error' | 'disabled', keeps border-dashed across all 5 states, uses border-primary-default ring-2 ring-focus-ring-primary in focus state, styles the Remove button in filled state with bg-destructive-background text-kd-primary-foreground hover:bg-destructive-hover, and applies opacity-50 cursor-not-allowed on the root container when disabled.",
+        "InputFileDropZone in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-kd-destructive-foreground (never border-destructive-default or text-destructive-default), and always renders non-empty errorMessage even when showHint is false.",
         "InputFileDropZone provides interactive drag & drop visual feedback (border-primary-default, bg-primary-subtle, ring-2 ring-focus-ring-primary on the dropzone and text-primary-default on the upload icon) driven by data-[dragging=true] via handleFileDragEnter, handleFileDragOver, handleFileDragLeave, and handleFileDropEvent helpers, and exposes isDragging and onDragStateChange props."
       ],
       "updatedAt": "2026-11-12T08:00:00.000Z"
     },
     "InputImageUploader": {
       "rules": [
-        "InputImageUploader supports state?: 'default' | 'focus' | 'filled' | 'error' | 'disabled', keeps container border as border-border-default during focus/click (does not change card border color on focus-within/active button clicks), styles the Remove button in filled state with bg-destructive-background text-primary-foreground hover:bg-destructive-hover and Replace button with bg-secondary-default text-secondary-foreground, and renders Hugeicons imageUpload icon in empty preview.",
-        "InputImageUploader in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-destructive-foreground, and always renders non-empty errorMessage even when showHint is false."
+        "InputImageUploader supports state?: 'default' | 'focus' | 'filled' | 'error' | 'disabled', keeps container border as border-border-default during focus/click (does not change card border color on focus-within/active button clicks), styles the Remove button in filled state with bg-destructive-background text-kd-primary-foreground hover:bg-destructive-hover and Replace button with bg-secondary-default text-kd-secondary-foreground, and renders Hugeicons imageUpload icon in empty preview.",
+        "InputImageUploader in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-kd-destructive-foreground, and always renders non-empty errorMessage even when showHint is false."
       ],
       "updatedAt": "2026-11-12T13:01:00.000Z"
     },
@@ -195,7 +195,7 @@
       "rules": [
         "InputDropdown anchors its floating listbox popup (<div class=\"absolute left-0 top-full z-50 mt-1.5 ...\">) inside a dedicated <div class=\"relative w-full\"> wrapper around the trigger button and popup so the menu floats directly beneath the trigger button and overlays any hint/error text below it without shifting layout.",
         "InputDropdownExample must use useStore and getDropdownOptions(options, searchQuery, value) with <For> to filter and select InputDropdownItem options interactively without handler boilerplate while forwarding state, error, errorMessage, and disabled props.",
-        "InputDropdown in error state applies border-destructive-border ring-2 ring-focus-ring-error, colors leading/trailing icons and helper/error text with text-destructive-foreground, and always renders non-empty errorMessage even when showHint is false.",
+        "InputDropdown in error state applies border-destructive-border ring-2 ring-focus-ring-error, colors leading/trailing icons and helper/error text with text-kd-destructive-foreground, and always renders non-empty errorMessage even when showHint is false.",
         "InputDropdown follows the WAI-ARIA combobox pattern: in select-only mode (!showSearch) the trigger button has role=\"combobox\", aria-controls pointing at props.id + '-listbox' only while open, and aria-expanded; when showSearch is true the search input is the editable combobox (role=\"combobox\", aria-autocomplete=\"list\", aria-controls, aria-expanded) and the trigger stays a button with aria-haspopup=\"listbox\"; InputDropdownItem options keep role=\"option\", aria-selected, and a stable id."
       ],
       "updatedAt": "2026-11-23T13:25:00.000Z"
@@ -203,7 +203,7 @@
     "InputMultipleFileUpload": {
       "rules": [
         "InputMultipleFileUploadExample must use useStore and demonstrate completed, uploading, and error item states with interactive removal while forwarding state, error, errorMessage, and disabled props.",
-        "InputMultipleFileUpload in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-destructive-foreground (never border-destructive-default or text-destructive-default), and always renders non-empty errorMessage even when showHint is false."
+        "InputMultipleFileUpload in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-kd-destructive-foreground (never border-destructive-default or text-destructive-default), and always renders non-empty errorMessage even when showHint is false."
       ],
       "updatedAt": "2026-11-10T15:12:00.000Z"
     },
@@ -223,11 +223,11 @@
       "rules": [
         "Expose a general, composable DatePicker API via mode?: 'single' | 'range' | 'month' | 'year' (default 'single'), editable?: boolean (default false, renders text input supporting formatted dates and English/Indonesian natural-language expressions), customizable label?: string, and full createFormController (bindField) integration via id, name, value?: number | string, required, disabled, error, errorMessage, validating, onValueChange, and onBlur.",
         "Declare selectedMonth?: number, selectedYear?: number, startMonth?: number, startYear?: number, endMonth?: number, endYear?: number, endValue?: number, hoverMonth?: number, hoverYear?: number, and hoverValue?: number in DatePickerProps and useDefaultProps so range selection, hover range preview, and viewport navigation work across all 5 frameworks.",
-        "Use semantic tokens (bg-input-default on trigger inputs/buttons, bg-background-default on calendar dialog, border-destructive-border ring-2 ring-focus-ring-error and text-destructive-foreground in error state) and clean widths: trigger width via props.editable ? 'w-60' : cva(props.mode, { single: 'w-48', range: 'w-60', month: 'w-48', year: 'w-48' }, 'w-48'), dialog widths (w-[250px] for single calendar, w-[287px] for year/month grid, w-max for dual-month range mode).",
+        "Use semantic tokens (bg-input-default on trigger inputs/buttons, bg-background-default on calendar dialog, border-destructive-border ring-2 ring-focus-ring-error and text-kd-destructive-foreground in error state) and clean widths: trigger width via props.editable ? 'w-60' : cva(props.mode, { single: 'w-48', range: 'w-60', month: 'w-48', year: 'w-48' }, 'w-48'), dialog widths (w-[250px] for single calendar, w-[287px] for year/month grid, w-max for dual-month range mode).",
         "Decouple calendar viewport navigation (< / > month/year step and header dropdowns) from committed date/range selection (selectedYear, selectedMonth, startYear, startMonth, value, endYear, endMonth, endValue) so navigating months does not overwrite or shift the selected date/range; when value is 0 or '' in single-date mode, render placeholder text with text-foreground-muted and only highlight todayDay with isToday (not isSelected).",
-        "Anchor the floating calendar dialog (<div role=\"dialog\" class=\"absolute left-0 top-full z-50 mt-2 ... shadow-md\">) inside a <div class=\"relative inline-flex flex-col items-start\"> wrapper around the trigger row, and render the hint/error text directly below that relative wrapper so the floating calendar popup overlays any hint/description/error text without shifting layout. Always show non-empty errorMessage in text-destructive-foreground even when showHint is false; otherwise make resolvedHint and displayText customizable via callback functions or strings (`hint?: string | ((date: DatePickerFormatArg) => string)` and `displayValue?: string | ((date: DatePickerFormatArg) => string)`).",
-        "Support interactive month selection ('months' 3x4 grid) and year selection ('years' 3x3 grid 'Pilih Tahun' 2021-2029 inside a bordered rounded-lg inner card) triggered either by the Month/Year dropdown buttons in the calendar header or via mode='month' / mode='year'.",
-        "In mode='range', render two consecutive month panels side-by-side (e.g. June 2025 & July 2025), highlight range start/end cells with bg-primary-default text-primary-foreground and in-between range cells with bg-primary-subtle, and preview the candidate range live on hover (hoverYear, hoverMonth, hoverValue via onHoverDate) after the start date is clicked.",
+        "Anchor the floating calendar dialog (<div role=\"dialog\" class=\"absolute left-0 top-full z-50 mt-2 ... shadow-md\">) inside a <div class=\"relative inline-flex flex-col items-start\"> wrapper around the trigger row, and render the hint/error text directly below that relative wrapper so the floating calendar popup overlays any hint/description/error text without shifting layout. Always show non-empty errorMessage in text-kd-destructive-foreground even when showHint is false; otherwise make resolvedHint and displayText customizable via callback functions or strings (`hint?: string | ((date: DatePickerFormatArg) => string)` and `displayValue?: string | ((date: DatePickerFormatArg) => string)`).",
+        "Support interactive month selection ('months' 3x4 grid) and year selection ('years' 3x3 grid 'Pilih Tahun' 2021-2029 inside a bordered rounded-kd-lg inner card) triggered either by the Month/Year dropdown buttons in the calendar header or via mode='month' / mode='year'.",
+        "In mode='range', render two consecutive month panels side-by-side (e.g. June 2025 & July 2025), highlight range start/end cells with bg-primary-default text-kd-primary-foreground and in-between range cells with bg-primary-subtle, and preview the candidate range live on hover (hoverYear, hoverMonth, hoverValue via onHoverDate) after the start date is clicked.",
         "All calendar panels, outside-month leading/trailing days (text-foreground-muted), month/year grids, and natural-language inputs must be computed via getDatePickerState in ./utils and wired in bindControllerProps."
       ],
       "updatedAt": "2026-11-12T15:40:00.000Z"
@@ -235,7 +235,7 @@
     "TimePicker": {
       "rules": [
         "Expose a dedicated, composable TimePicker API via format?: 'HH:mm' | 'HH:mm:ss' (default 'HH:mm'), editable?: boolean (default false, renders manual text input supporting 24h and 12h AM/PM typing alongside toggle button), use12Hours?: boolean (default false for 24h mode, true for 12h AM/PM mode), hourStep?: number (default 1), minuteStep?: number (default 1, generating pure 60 options 00..59 like Ant Design/Element Plus), secondStep?: number (default 1, generating pure 60 options 00..59 when format='HH:mm:ss'), customizable label?: string and hint?: string | ((time: TimePickerFormatArg) => string), and full createFormController (bindField) integration via id, name, value?: string, required, disabled, error, errorMessage, validating, onValueChange, and onBlur.",
-        "Use semantic tokens (bg-input-default, border-border-default, rounded-lg, text-foreground-default, ring-focus-ring-primary, and border-destructive-border ring-2 ring-focus-ring-error in error state) and a trigger width of props.editable ? 'w-48' : 'w-44'.",
+        "Use semantic tokens (bg-input-default, border-border-default, rounded-kd-lg, text-foreground-default, ring-focus-ring-primary, and border-destructive-border ring-2 ring-focus-ring-error in error state) and a trigger width of props.editable ? 'w-48' : 'w-44'.",
         "Render the popup time selector dialog (<div role=\"dialog\" class=\"absolute left-0 top-full z-50 mt-2 ...\">) with scrollable columns for Hour, Minute, optional Second, and optional AM/PM, styled with divide-x divide-border-subtle and accessible buttons.",
         "Support keyboard Escape key to close the popup dialog, and close popup on minute selection while emitting onValueChange and onBlur.",
         "Support bidirectional sync between manual text typing (onInputChange) and column clicking, validating and updating selectedHour/Minute/Second/Period and formatted value.",

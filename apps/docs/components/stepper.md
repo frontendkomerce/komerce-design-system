@@ -77,12 +77,12 @@ A progress indicator that communicates a user’s position within a four-step pr
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
 | `text-success-foreground` | `--color-success-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<Stepper className="bg-brand-kompack-primary text-primary-foreground" />
+<Stepper className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Stepper className="[--color-primary-default:var(--color-brand-komship-primary)]" />

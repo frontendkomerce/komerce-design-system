@@ -23,7 +23,7 @@ export default function SidebarAccount(props: SidebarAccountProps) {
     >
       <div
         class={cn(
-          'flex flex-row items-center gap-2 rounded-xl bg-background-muted px-2 py-2',
+          'flex flex-row items-center gap-2 rounded-kd-xl bg-background-muted px-2 py-2',
           props.expanded ? 'w-full justify-start' : 'justify-center'
         )}
       >

@@ -20,7 +20,7 @@ export default function StepperIndicator(props: StepperIndicatorProps) {
       class={cn(
         'flex h-8 w-8 shrink-0 flex-row items-center justify-center rounded-full font-body text-xs font-semibold leading-4',
         props.status === 'completed' && 'bg-success-subtle text-success-foreground',
-        props.status === 'active' && 'bg-primary-default text-primary-foreground',
+        props.status === 'active' && 'bg-primary-default text-kd-primary-foreground',
         (props.status === 'upcoming' || !props.status) &&
           'bg-background-muted text-foreground-muted',
         props.className

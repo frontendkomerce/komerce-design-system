@@ -32,13 +32,13 @@ const DATE_PRESETS = ['besok', '3 hari lagi', 'minggu depan', '17 agu 2026'] as 
 function FabPlacementStudio(props: { fabPlacement: FloatingPlacement; onFabPlacementChange: (p: FloatingPlacement) => void }) {
   const parsed = parseFloatingPlacement(props.fabPlacement);
   return (
-    <div className="rounded-xl border border-border-default bg-background-default p-4 flex flex-col gap-3.5">
+    <div className="rounded-kd-xl border border-border-default bg-background-default p-4 flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-primary-default">Shared FloatingPlacement Engine</span>
           <h4 className="text-sm font-bold text-foreground-default">Live Viewport `&lt;FAB placement=&quot;{props.fabPlacement}&quot;&gt;` &amp; Inline Matrix</h4>
         </div>
-        <code className="rounded-md border border-border-default bg-background-subtle px-2.5 py-1 font-mono text-xs text-foreground-default">
+        <code className="rounded-kd-md border border-border-default bg-background-subtle px-2.5 py-1 font-mono text-xs text-foreground-default">
           parseFloatingPlacement(&apos;{props.fabPlacement}&apos;) → vertical: &apos;{parsed.vertical}&apos;, horizontal: &apos;{parsed.horizontal}&apos;
         </code>
       </div>
@@ -70,7 +70,7 @@ function ButtonsAndTogglesCard(props: {
   const [activeFilter, setActiveFilter] = useState<'all' | 'cod' | 'non-cod'>('all');
   const [pinned, setPinned] = useState(true);
   return (
-    <div className="rounded-2xl border border-border-default bg-background-subtle p-6 flex flex-col gap-5">
+    <div className="rounded-kd-2xl border border-border-default bg-background-subtle p-6 flex flex-col gap-5">
       <FabPlacementStudio fabPlacement={props.fabPlacement} onFabPlacementChange={props.onFabPlacementChange} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -100,7 +100,7 @@ function StepperStudioCard(props: {
   currentStep: number; onStepChange: (step: number) => void;
 }) {
   return (
-    <div className="rounded-2xl border border-border-default bg-background-subtle p-6 flex flex-col justify-between gap-5">
+    <div className="rounded-kd-2xl border border-border-default bg-background-subtle p-6 flex flex-col justify-between gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-foreground-default">Interactive `Stepper` (`horizontal` | `vertical`)</h3>
@@ -110,7 +110,7 @@ function StepperStudioCard(props: {
           {(['horizontal', 'vertical'] as const).map((ori) => <Button key={ori} size="mini" variant={props.orientation === ori ? 'primary' : 'outline'} onClick={() => props.onOrientationChange(ori)}>{ori}</Button>)}
         </div>
       </div>
-      <div className="rounded-xl border border-border-default bg-background-default p-4 flex flex-col gap-3">
+      <div className="rounded-kd-xl border border-border-default bg-background-default p-4 flex flex-col gap-3">
         <Stepper orientation={props.orientation} ariaLabel="Shipment Tracking Stepper">
           {SHIPMENT_STEPS.map((step, i) => {
             const idx = i + 1;
@@ -147,12 +147,12 @@ function BubbleChatThreadCard() {
     setDraft('');
   };
   return (
-    <div className="rounded-2xl border border-border-default bg-background-subtle p-6 flex flex-col justify-between gap-4">
+    <div className="rounded-kd-2xl border border-border-default bg-background-subtle p-6 flex flex-col justify-between gap-4">
       <div>
         <h3 className="text-sm font-bold text-foreground-default">Live `BubbleChat` Thread (`Media`, `File`, `Footer`)</h3>
         <p className="text-xs text-foreground-muted mt-0.5">Kirim balasan CS secara real-time di bawah.</p>
       </div>
-      <div className="flex flex-col gap-3 max-h-60 overflow-y-auto rounded-xl border border-border-default bg-background-default p-4">
+      <div className="flex flex-col gap-3 max-h-60 overflow-y-auto rounded-kd-xl border border-border-default bg-background-default p-4">
         {messages.map((msg) => (
           <BubbleChat key={msg.id} direction={msg.direction}>
             <div className="flex flex-col gap-1.5">
@@ -180,7 +180,7 @@ function DateAndAriaPrimitivesCard() {
   const tabsAria = createTabsState({ tabs: [{ id: 't1' }, { id: 't2' }], activeId: 't1' });
   const tooltipAria = createTooltipState({ id: 'demo-tip' });
   return (
-    <div className="rounded-2xl border border-border-default bg-background-subtle p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+    <div className="rounded-kd-2xl border border-border-default bg-background-subtle p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
       <div className="lg:col-span-5 flex flex-col gap-3">
         <h3 className="text-sm font-bold text-foreground-default">Headless Natural-Language Date &amp; ARIA Primitives</h3>
         <InputText id="nl-date-tester" label="Uji `parseDateInput(query, 2026, 11)`" placeholder="Ketik tanggal natural..." hint="Mendukung ekspresi bahasa Indonesia & Inggris" value={nlDateQuery} onValueChange={setNlDateQuery} />
@@ -190,7 +190,7 @@ function DateAndAriaPrimitivesCard() {
           ))}
         </div>
       </div>
-      <pre className="lg:col-span-7 max-h-48 overflow-auto rounded-xl border border-border-default bg-background-default p-4 font-mono text-[11px] leading-relaxed">
+      <pre className="lg:col-span-7 max-h-48 overflow-auto rounded-kd-xl border border-border-default bg-background-default p-4 font-mono text-[11px] leading-relaxed">
         {JSON.stringify({ parsedDate, calendarPanel: { monthLabel: calendarSample.monthLabel, totalCells: calendarSample.cells.length }, dialogAria: dialogAria.getContentProps(), tabsTrigger: tabsAria.getTabTriggerProps('t1'), tooltipContent: tooltipAria.getContentProps() }, null, 2)}
       </pre>
     </div>

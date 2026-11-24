@@ -27,7 +27,7 @@ export default function BreadcrumbItem(props: BreadcrumbItemProps) {
       <Show when={sanitizeHref(props.href) && !props.current}>
         <a
           href={sanitizeHref(props.href)}
-          class="flex flex-row justify-center items-center gap-2.5 text-sm font-normal text-foreground-muted hover:text-foreground-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary rounded-xs transition-colors motion-reduce:transition-none"
+          class="flex flex-row justify-center items-center gap-2.5 text-sm font-normal text-foreground-muted hover:text-foreground-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary rounded-kd-xs transition-colors motion-reduce:transition-none"
         >
           {props.children}
         </a>

@@ -40,7 +40,7 @@ export default function ChartScatter(props: ChartScatterProps) {
             {(pt) => (
               <div key={pt.key} class="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: pt.left, top: pt.top }}>
                 <Show when={props.showDataLabels && pt.showDataLabel}>
-                  <span class={cn('pointer-events-none absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 whitespace-nowrap text-xs font-medium', props.dataLabelBadge ? cn('rounded-full px-1.5 py-0.5 text-primary-foreground shadow-xs', pt.colorClass) : 'text-foreground-muted')} style={props.dataLabelBadge && pt.colorStyle ? { backgroundColor: pt.colorStyle } : undefined}>{pt.label}</span>
+                  <span class={cn('pointer-events-none absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 whitespace-nowrap text-xs font-medium', props.dataLabelBadge ? cn('rounded-full px-1.5 py-0.5 text-kd-primary-foreground shadow-xs', pt.colorClass) : 'text-foreground-muted')} style={props.dataLabelBadge && pt.colorStyle ? { backgroundColor: pt.colorStyle } : undefined}>{pt.label}</span>
                 </Show>
                 <Tooltip focusable={false} text={pt.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
                   <span class="flex h-5 w-5 items-center justify-center">

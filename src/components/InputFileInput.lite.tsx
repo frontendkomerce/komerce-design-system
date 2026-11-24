@@ -28,7 +28,7 @@ export default function InputFileInput(props: InputFileInputProps) {
       </Show>
       <div
         class={cn(
-          'flex items-center gap-3 rounded-lg border bg-background-default px-3 py-1 shadow-xs transition-colors motion-reduce:transition-none',
+          'flex items-center gap-3 rounded-kd-lg border bg-background-default px-3 py-1 shadow-xs transition-colors motion-reduce:transition-none',
           props.snapshot.hasError
             ? 'border-destructive-border ring-2 ring-focus-ring-error'
             : 'border-border-default focus-within:border-primary-border-emphasis focus-within:ring-2 focus-within:ring-focus-ring-primary',
@@ -36,7 +36,7 @@ export default function InputFileInput(props: InputFileInputProps) {
         )}
       >
         <label for={props.id} class={cn('flex min-w-0 flex-1 items-center gap-3', props.disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>
-          <span class="inline-flex h-7 shrink-0 items-center rounded-sm bg-secondary-default px-3 text-sm font-medium text-secondary-foreground">
+          <span class="inline-flex h-7 shrink-0 items-center rounded-kd-sm bg-secondary-default px-3 text-sm font-medium text-kd-secondary-foreground">
             {props.buttonText}
           </span>
           <span class={cn('truncate py-1 text-sm', props.snapshot.hasFile ? 'text-foreground-default' : 'text-foreground-subtle')}>
@@ -60,7 +60,7 @@ export default function InputFileInput(props: InputFileInputProps) {
         </Show>
       </div>
       <Show when={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== ''}>
-        <span id={props.id + '-hint'} class={cn('text-sm', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.helpText}</span>
+        <span id={props.id + '-hint'} class={cn('text-sm', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.helpText}</span>
       </Show>
     </div>
   );

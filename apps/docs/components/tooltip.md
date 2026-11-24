@@ -49,11 +49,11 @@ Tooltip provides brief contextual information about a UI element without interru
 | :--- | :--- | :--- |
 | `bg-primary-default` | `--color-primary-default` | Background / Surface fill |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via contentClassName
-<Tooltip contentClassName="bg-brand-kompack-primary text-primary-foreground" />
+<Tooltip contentClassName="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Tooltip contentClassName="[--color-primary-default:var(--color-brand-komship-primary)]" />

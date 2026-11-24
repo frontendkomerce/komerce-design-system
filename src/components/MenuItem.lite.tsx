@@ -34,7 +34,7 @@ export default function MenuItem(props: MenuItemProps) {
         aria-current={props.active ? 'page' : undefined}
         aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
         class={cn(
-          'flex w-full items-center gap-2 rounded-lg px-2 py-3 text-sm select-none transition-colors motion-reduce:transition-none duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
+          'flex w-full items-center gap-2 rounded-kd-lg px-2 py-3 text-sm select-none transition-colors motion-reduce:transition-none duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
           props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
           props.active
             ? 'bg-background-muted font-medium text-foreground-default'
@@ -55,7 +55,7 @@ export default function MenuItem(props: MenuItemProps) {
           <span class="flex-1 truncate text-left text-foreground-default">{props.label}</span>
         </Show>
         <Show when={props.showBadge}>
-          <span class="inline-flex shrink-0 items-center rounded-xl bg-primary-default px-2 py-0.5 text-xs font-medium leading-none text-foreground-inverse">
+          <span class="inline-flex shrink-0 items-center rounded-kd-xl bg-primary-default px-2 py-0.5 text-xs font-medium leading-none text-foreground-inverse">
             {props.badgeLabel}
           </span>
         </Show>

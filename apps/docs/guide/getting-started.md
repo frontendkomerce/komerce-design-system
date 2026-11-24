@@ -58,6 +58,23 @@ Cukup tambahkan class `dark` pada elemen `<html>` atau container root aplikasi A
 document.documentElement.classList.toggle('dark');
 ```
 
+### C. Pakai bersama shadcn/ui
+
+Token Komerce Design System yang berpotensi bentrok dengan variabel bawaan **shadcn/ui** maupun skala radius **Tailwind CSS v4** telah di-*namespace* menggunakan prefiks `kd-`:
+
+- **Border Radius**: Skala radius Figma (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`) diekspor sebagai `--radius-kd-<step>` dengan utility class `rounded-kd-xs` hingga `rounded-kd-2xl` (`rounded-none` dan `rounded-full` memakai bawaan Tailwind secara langsung).
+- **Warna Semantik**: Nama token yang termasuk dalam set *reserved* shadcn/ui (seperti `primary-foreground`, `secondary-foreground`, `destructive-foreground`, `background`, `foreground`, `card`, `popover`, `muted`, `accent`, `border`, `input`, `ring`, `chart-1..5`, `sidebar-*`) diekspor sebagai `--color-kd-<name>` dengan utility class `*-kd-*` (misal `text-kd-primary-foreground`, `text-kd-secondary-foreground`, `text-kd-destructive-foreground`).
+
+Dengan pemisahan namespace ini, stylesheet `@komerce-design/tokens` dan tema `shadcn/ui` dapat di-import bersamaan dalam **urutan apa pun** tanpa saling menimpa:
+
+```css
+/* Urutan import bebas — tidak ada bentrokan variabel CSS */
+@import "tailwindcss";
+@import "./shadcn-theme.css";
+@import "@komerce-design/tokens/tokens.css";
+@import "@komerce-design/tokens/theme.css";
+```
+
 ---
 
 ## 3. Memilih Cara Penggunaan (3 Level Progresif)

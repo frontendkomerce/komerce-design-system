@@ -28,13 +28,13 @@ function PlacementScreenGrid(props: { placement: FloatingPlacement; onSelect: (p
           <Badge variant="outline">horizontal: {parsed.horizontal}</Badge>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-3 rounded-xl border border-border-default bg-background-subtle p-4">
+      <div className="grid grid-cols-3 gap-3 rounded-kd-xl border border-border-default bg-background-subtle p-4">
         {FLOATING_PLACEMENTS.map((pos) => {
           const active = props.placement === pos;
           return (
             <button
               key={pos} type="button" onClick={() => props.onSelect(pos)}
-              className={`flex h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border px-3 text-xs font-semibold transition-all ${
+              className={`flex h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-kd-lg border px-3 text-xs font-semibold transition-all ${
                 active ? 'border-primary-default bg-primary-subtle text-primary-subtle-foreground shadow-xs'
                   : 'border-border-default bg-background-default text-foreground-muted hover:border-primary-default/50 hover:text-foreground-default'
               }`}
@@ -70,7 +70,7 @@ function StudioControlsGrid(props: {
           </div>
         </div>
       </div>
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-border-default bg-background-subtle p-4">
+      <div className="flex flex-col justify-between gap-4 rounded-kd-xl border border-border-default bg-background-subtle p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <span className="text-sm font-semibold text-foreground-default">Stack Layout Mode</span>
@@ -135,7 +135,7 @@ function ImperativeDialogCard(props: { overlay: OverlayInstance }) {
     setConfirmResult(ok ? 'confirmed' : 'cancelled');
   };
   return (
-    <div className="flex flex-col justify-between gap-5 rounded-2xl border border-border-default bg-background-default p-6 shadow-xs lg:p-7">
+    <div className="flex flex-col justify-between gap-5 rounded-kd-2xl border border-border-default bg-background-default p-6 shadow-xs lg:p-7">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-foreground-default">Imperative AlertDialog</h2>
@@ -162,7 +162,7 @@ function ImperativeDialogCard(props: { overlay: OverlayInstance }) {
 function TooltipShowcaseCard() {
   const [trigger, setTrigger] = useState<'hover' | 'click'>('hover');
   return (
-    <div className="flex flex-col justify-between gap-5 rounded-2xl border border-border-default bg-background-default p-6 shadow-xs lg:p-7">
+    <div className="flex flex-col justify-between gap-5 rounded-kd-2xl border border-border-default bg-background-default p-6 shadow-xs lg:p-7">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-bold text-foreground-default">Tooltip 4-Arah & Trigger</h2>
@@ -170,7 +170,7 @@ function TooltipShowcaseCard() {
         </div>
         <SwitchButton checked={trigger === 'click'} onCheckedChange={(c) => setTrigger(c ? 'click' : 'hover')}>Click Mode</SwitchButton>
       </div>
-      <div className="grid grid-cols-2 place-items-center gap-6 rounded-xl border border-dashed border-border-default bg-background-subtle px-6 py-10">
+      <div className="grid grid-cols-2 place-items-center gap-6 rounded-kd-xl border border-dashed border-border-default bg-background-subtle px-6 py-10">
         {TOOLTIP_POSITIONS.map((pos) => (
           <Tooltip key={pos} id={`tt-${pos}`} position={pos} trigger={trigger} text={`Tooltip ${pos} (${trigger})`}>
             <Button variant="outline" size="small">{pos.toUpperCase()}</Button>
@@ -194,7 +194,7 @@ export function ToastAndOverlaySection(props: {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-6 rounded-2xl border border-border-default bg-background-default p-6 shadow-xs lg:p-7">
+      <section className="flex flex-col gap-6 rounded-kd-2xl border border-border-default bg-background-default p-6 shadow-xs lg:p-7">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-bold text-foreground-default">Interactive Toast Placement & Stack Studio</h2>
           <p className="text-sm text-foreground-muted">Klik titik layar untuk memindahkan toast aktif secara real-time, lalu uji 3D deck vs expanded stack.</p>
@@ -204,7 +204,7 @@ export function ToastAndOverlaySection(props: {
         <StudioActionBar cfg={cfg} overlay={props.overlay} />
         <div className="flex flex-col gap-2">
           <span className="text-xs font-semibold text-foreground-muted">Live Inline Anatomy Preview ({cfg.placement})</span>
-          <ToastViewport inline placement={cfg.placement} className="max-w-none rounded-xl border border-dashed border-border-default bg-background-subtle p-4">
+          <ToastViewport inline placement={cfg.placement} className="max-w-none rounded-kd-xl border border-dashed border-border-default bg-background-subtle p-4">
             <Toast open type={cfg.toastType} title={`Preview Anatomi Toast (${cfg.toastType})`} description="Komponen terbuka mendukung kustomisasi ikon, aksi, dan children." showDescription={cfg.showDescription} showAction={cfg.showAction} actionText="Undo" showClose={cfg.showClose} timestamp="Baru saja" showTimestamp={cfg.showTimestamp} icon={IconTruckDelivery}>
               <div className="mt-1.5 w-full"><Progressbar value={76} showLabel label="Upload Manifest Gudang" /></div>
             </Toast>

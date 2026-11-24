@@ -7,7 +7,7 @@ interface ExtractedComponentToken {
 }
 
 const TOKEN_CLASS_RE =
-  /\b((?:bg|text|border|stroke|fill|ring)-(?:primary|secondary|accent|background|foreground|border|destructive|success|warning|info|ghost|overlay|focus-ring|chart-series|brand)-[a-z0-9-]+)\b/g;
+  /\b((?:bg|text|border|stroke|fill|ring)-(?:kd-)?(?:primary|secondary|accent|background|foreground|border|destructive|success|warning|info|ghost|overlay|focus-ring|chart-series|brand)(?:-[a-z0-9-]+)?)\b/g;
 
 function describeTokenRole(twClass: string): { cssVar: string; role: string } {
   const m = twClass.match(/^(bg|text|border|stroke|fill|ring)-(.+)$/);
@@ -70,7 +70,7 @@ export function generateComponentTokensSection(
     '',
     '```tsx',
     `// 1. Direct token override via ${customTargetProp}`,
-    `<${compName} ${customTargetProp}="bg-brand-kompack-primary text-primary-foreground" />`,
+    `<${compName} ${customTargetProp}="bg-brand-kompack-primary text-kd-primary-foreground" />`,
     '',
     '// 2. Scoped CSS variable token rebinding (updates all internal elements using that token)',
     `<${compName} ${customTargetProp}="[--color-primary-default:var(--color-brand-komship-primary)]" />`,
@@ -99,12 +99,12 @@ export function generateVisualTokensPage(_tokens: FigmaToken[]): string {
     '',
     '```tsx',
     '// Button & Badge dengan token warna sub-brand Komerce',
-    '<Button className="bg-brand-kompack-primary hover:bg-brand-kompack-secondary text-primary-foreground">',
+    '<Button className="bg-brand-kompack-primary hover:bg-brand-kompack-secondary text-kd-primary-foreground">',
     '  Kirim Paket',
     '</Button>',
     '',
     '// Tooltip dengan warna bubble & dot kustom (tanpa mempengaruhi elemen trigger)',
-    '<Tooltip text="Tersimpan otomatis" contentClassName="bg-brand-komtim-primary text-primary-foreground">',
+    '<Tooltip text="Tersimpan otomatis" contentClassName="bg-brand-komtim-primary text-kd-primary-foreground">',
     '  <span>Status</span>',
     '</Tooltip>',
     '',

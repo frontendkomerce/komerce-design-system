@@ -44,18 +44,18 @@ An indeterminate loading indicator that communicates an ongoing process when pro
 
 | Tailwind Token Class | CSS Variable | UI Role |
 | :--- | :--- | :--- |
-| `text-destructive-foreground` | `--color-destructive-foreground` | Text / Foreground color |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
 | `text-info-foreground` | `--color-info-foreground` | Text / Foreground color |
+| `text-kd-destructive-foreground` | `--color-kd-destructive-foreground` | Text / Foreground color |
+| `text-kd-secondary-foreground` | `--color-kd-secondary-foreground` | Text / Foreground color |
 | `text-primary-default` | `--color-primary-default` | Text / Foreground color |
-| `text-secondary-foreground` | `--color-secondary-foreground` | Text / Foreground color |
 | `text-success-foreground` | `--color-success-foreground` | Text / Foreground color |
 | `text-warning-foreground` | `--color-warning-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<Spinner className="bg-brand-kompack-primary text-primary-foreground" />
+<Spinner className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Spinner className="[--color-primary-default:var(--color-brand-komship-primary)]" />

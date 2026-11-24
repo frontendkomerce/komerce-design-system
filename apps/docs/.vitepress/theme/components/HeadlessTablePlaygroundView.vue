@@ -1,5 +1,5 @@
 <template>
-  <div class="my-2 flex flex-col gap-5 rounded-2xl border border-border-default bg-background-default p-6 text-foreground-default shadow-xs">
+  <div class="my-2 flex flex-col gap-5 rounded-kd-2xl border border-border-default bg-background-default p-6 text-foreground-default shadow-xs">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-4">
       <div>
         <div class="flex items-center gap-2">
@@ -13,13 +13,13 @@
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="cursor-pointer rounded-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.toggleAllVisible(true)">
+        <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.toggleAllVisible(true)">
           Pilih Halaman Ini
         </button>
-        <button type="button" class="cursor-pointer rounded-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.clearSelection()">
+        <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.clearSelection()">
           Clear Selection ({{ state.selectedIds.length }})
         </button>
-        <button type="button" class="cursor-pointer rounded-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.reset()">
+        <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.reset()">
           Reset Table
         </button>
       </div>
@@ -45,8 +45,8 @@
               :key="sz"
               type="button"
               :class="[
-                'cursor-pointer rounded-md border px-2 py-1 font-mono text-xs font-semibold transition-colors',
-                state.pageSize === sz ? 'border-primary-default bg-primary-default text-primary-foreground' : 'border-border-default bg-background-subtle text-foreground-default hover:bg-background-muted'
+                'cursor-pointer rounded-kd-md border px-2 py-1 font-mono text-xs font-semibold transition-colors',
+                state.pageSize === sz ? 'border-primary-default bg-primary-default text-kd-primary-foreground' : 'border-border-default bg-background-subtle text-foreground-default hover:bg-background-muted'
               ]"
               @click="table.setPageSize(sz)"
             >
@@ -101,12 +101,12 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-3 rounded-xl border border-border-default bg-background-subtle p-4 lg:col-span-4">
+      <div class="flex flex-col gap-3 rounded-kd-xl border border-border-default bg-background-subtle p-4 lg:col-span-4">
         <div class="flex items-center justify-between">
           <h4 class="text-xs font-bold uppercase tracking-wider text-foreground-muted">Live Controller Snapshot (`getState()`)</h4>
           <span class="rounded-full bg-primary-default/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-default">updates: {{ updateCount }}</span>
         </div>
-        <pre class="max-h-80 overflow-x-auto rounded-lg border border-border-default bg-background-default p-3 font-mono text-[11px] leading-relaxed text-foreground-default">{{ snapshotJson }}</pre>
+        <pre class="max-h-80 overflow-x-auto rounded-kd-lg border border-border-default bg-background-default p-3 font-mono text-[11px] leading-relaxed text-foreground-default">{{ snapshotJson }}</pre>
       </div>
     </div>
   </div>

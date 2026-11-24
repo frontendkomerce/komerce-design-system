@@ -35,7 +35,7 @@ export default function Toast(props: ToastProps) {
           'flex w-full max-w-md items-center gap-1.5 bg-background-default px-3 py-2 shadow-md transition-shadow motion-reduce:transition-none hover:shadow-lg active:shadow-sm',
           props.draggable !== false && 'touch-none select-none',
           props.draggable !== false && (props.isDragging ? 'cursor-grabbing' : 'cursor-grab'),
-          props.showDescription ? 'rounded-xl' : 'rounded-full',
+          props.showDescription ? 'rounded-kd-xl' : 'rounded-full',
           cva(props.placement, { inline: '', 'top-left': 'fixed top-4 left-4 z-50', 'top-center': 'fixed top-4 left-1/2 z-50 -translate-x-1/2', 'top-right': 'fixed top-4 right-4 z-50', 'bottom-left': 'fixed bottom-4 left-4 z-50', 'bottom-center': 'fixed bottom-4 left-1/2 z-50 -translate-x-1/2', 'bottom-right': 'fixed bottom-4 right-4 z-50' }, 'inline'),
           props.className
         )}
@@ -50,7 +50,7 @@ export default function Toast(props: ToastProps) {
           <Show when={props.showDescription}><span class="text-xs text-foreground-muted">{props.description}</span></Show>
         </span>
         <Show when={props.showTimestamp && props.timestamp !== ''}><span class="shrink-0 text-xs text-foreground-muted">{props.timestamp}</span></Show>
-        <Show when={props.showAction}><button type="button" class="shrink-0 cursor-pointer rounded-md bg-secondary-default px-2 py-1 text-xs font-medium text-secondary-foreground select-none transition-all motion-reduce:transition-none duration-150 hover:bg-secondary-hover active:bg-background-interactive active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onAction && props.onAction()}>{props.actionText}</button></Show>
+        <Show when={props.showAction}><button type="button" class="shrink-0 cursor-pointer rounded-kd-md bg-secondary-default px-2 py-1 text-xs font-medium text-kd-secondary-foreground select-none transition-all motion-reduce:transition-none duration-150 hover:bg-secondary-hover active:bg-background-interactive active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onAction && props.onAction()}>{props.actionText}</button></Show>
         <Show when={props.showClose}>
           <button type="button" aria-label={props.closeLabel} class="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-muted select-none transition-all motion-reduce:transition-none duration-150 hover:bg-background-muted hover:text-foreground-default active:bg-background-interactive active:scale-[0.95] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onClose && props.onClose()}>
             {props.closeIcon}

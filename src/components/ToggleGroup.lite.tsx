@@ -22,7 +22,7 @@ export default function ToggleGroup(props: ToggleGroupProps) {
       aria-label={props.ariaLabel}
       onKeyDown={(event) => handleGroupKeyDown(event)}
       class={cn(
-        'inline-flex flex-row justify-start items-start overflow-hidden rounded-lg border border-border-default bg-background-default shadow-sm [&_button]:rounded-none [&_button]:shadow-none [&>button:not(:last-child)]:border-r [&>button:not(:last-child)]:border-border-default [&>*:not(:last-child)>button]:border-r [&>*:not(:last-child)>button]:border-border-default',
+        'inline-flex flex-row justify-start items-start overflow-hidden rounded-kd-lg border border-border-default bg-background-default shadow-sm [&_button]:rounded-none [&_button]:shadow-none [&>button:not(:last-child)]:border-r [&>button:not(:last-child)]:border-border-default [&>*:not(:last-child)>button]:border-r [&>*:not(:last-child)>button]:border-border-default',
         cva(
           props.size,
           {

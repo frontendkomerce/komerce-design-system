@@ -21,7 +21,7 @@ export default function Chart(props: ChartProps) {
   return (
     <figure
       class={cn(
-        'flex w-full flex-col items-start justify-start gap-4 rounded-lg border border-border-default bg-background-default px-5 py-5 shadow-sm',
+        'flex w-full flex-col items-start justify-start gap-4 rounded-kd-lg border border-border-default bg-background-default px-5 py-5 shadow-sm',
         props.className
       )}
     >

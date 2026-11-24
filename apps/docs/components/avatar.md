@@ -53,7 +53,7 @@ A circular identity component used to represent a person, account, or entity. It
 
 ```tsx
 // 1. Direct token override via className
-<Avatar className="bg-brand-kompack-primary text-primary-foreground" />
+<Avatar className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Avatar className="[--color-primary-default:var(--color-brand-komship-primary)]" />

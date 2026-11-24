@@ -63,7 +63,7 @@ A radio button lets users select exactly one option from a set of mutually exclu
 
 ```tsx
 // 1. Direct token override via className
-<RadioButton className="bg-brand-kompack-primary text-primary-foreground" />
+<RadioButton className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <RadioButton className="[--color-primary-default:var(--color-brand-komship-primary)]" />

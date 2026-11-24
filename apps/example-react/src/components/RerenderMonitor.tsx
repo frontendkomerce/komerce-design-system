@@ -95,7 +95,7 @@ export function RerenderMonitorBar() {
   );
 
   return (
-    <div className="rounded-xl border border-border-default bg-background-subtle p-4 shadow-xs flex flex-col gap-3">
+    <div className="rounded-kd-xl border border-border-default bg-background-subtle p-4 shadow-xs flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -128,7 +128,7 @@ export function RerenderMonitorBar() {
               {sections.map((sec) => (
                 <div
                   key={sec.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-background-default px-2.5 py-1 font-mono text-[11px]"
+                  className="inline-flex items-center gap-1.5 rounded-kd-lg border border-border-default bg-background-default px-2.5 py-1 font-mono text-[11px]"
                 >
                   <span className="font-semibold text-foreground-default">{sec.id}:</span>
                   <span className="text-primary-default font-bold">{sec.commits}x</span>
@@ -146,7 +146,7 @@ export function RerenderMonitorBar() {
               {fields.map((f) => (
                 <div
                   key={f.id}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-kd-lg border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                     latest?.id === f.id
                       ? 'border-primary-default bg-primary-default/10 text-foreground-default'
                       : 'border-border-default bg-background-default text-foreground-muted'

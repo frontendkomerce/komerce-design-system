@@ -24,7 +24,7 @@
 
 ```tsx
 // 1. Direct token override via className
-<TabPanel className="bg-brand-kompack-primary text-primary-foreground" />
+<TabPanel className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <TabPanel className="[--color-primary-default:var(--color-brand-komship-primary)]" />

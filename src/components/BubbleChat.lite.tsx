@@ -25,7 +25,7 @@ export default function BubbleChat(props: BubbleChatProps) {
     >
       <div
         class={cn(
-          'flex max-w-xs flex-col justify-start gap-1 rounded-2xl text-sm font-normal',
+          'flex max-w-xs flex-col justify-start gap-1 rounded-kd-2xl text-sm font-normal',
           props.direction === 'outgoing' ? 'items-end px-4 py-4' : 'items-start px-3 py-3',
           props.state === 'error'
             ? 'border border-destructive-border bg-destructive-subtle text-foreground-default'

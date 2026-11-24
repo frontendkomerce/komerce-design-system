@@ -37,7 +37,7 @@ export default function TabItem(props: TabItemProps) {
       aria-selected={props.active || props.state === 'active'}
       tabIndex={props.active || props.state === 'active' || props.active === undefined ? 0 : -1}
       class={cn(
-        'inline-flex h-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-sm font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex h-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-kd-lg px-2 py-1 text-sm font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
         props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.98]',
         props.active || props.state === 'active'
           ? 'border border-border-default bg-background-default text-foreground-default shadow-sm'

@@ -12,6 +12,53 @@ const RESERVED_TAILWIND_CONTAINER_SIZES = new Set([
   'none', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl',
 ]);
 
+/**
+ * Color token names reserved by shadcn/ui's default theme (`--color-<name>`).
+ * Any Komerce color token whose canonical kebab name is in this set is emitted
+ * with a `kd-` prefix (`--color-kd-<name>`, utility e.g. `text-kd-primary-foreground`)
+ * so both theme stylesheets can be imported together in any order without collision.
+ */
+export const SHADCN_RESERVED_COLOR_NAMES = new Set([
+  'background',
+  'foreground',
+  'card',
+  'card-foreground',
+  'popover',
+  'popover-foreground',
+  'primary',
+  'primary-foreground',
+  'secondary',
+  'secondary-foreground',
+  'muted',
+  'muted-foreground',
+  'accent',
+  'accent-foreground',
+  'destructive',
+  'destructive-foreground',
+  'border',
+  'input',
+  'ring',
+  'chart-1',
+  'chart-2',
+  'chart-3',
+  'chart-4',
+  'chart-5',
+  'sidebar',
+  'sidebar-foreground',
+  'sidebar-primary',
+  'sidebar-primary-foreground',
+  'sidebar-accent',
+  'sidebar-accent-foreground',
+  'sidebar-border',
+  'sidebar-ring',
+]);
+
+/** Radius scale steps emitted under the `kd-` namespace (`--radius-kd-<step>`, utility `rounded-kd-<step>`). */
+export const KD_RADIUS_SCALE = new Set(['xs', 'sm', 'md', 'lg', 'xl', '2xl']);
+
+/** Radius steps omitted because Tailwind's built-in `rounded-none` and `rounded-full` are identical. */
+const OMITTED_RADIUS_STEPS = new Set(['none', 'full']);
+
 const NOISE_PREFIXES: Record<string, string[]> = {
   color: ['semantic-colors', 'semantic-color', 'colors', 'color', 'primitives', 'primitive'],
   radius: ['border-radius', 'corner-radius', 'radii', 'radius'],
@@ -74,8 +121,14 @@ function tokenKebabName(token: FigmaToken, cat: string): string {
     segments = segments.slice(1);
   }
   let joined = cleanKebab(segments.join('/'));
-  if (cat === 'radius') joined = joined.replace(/^(rounded|radius)-/, '') || joined;
-  if (cat === 'color' && joined === 'brand-monochrome-default') joined = 'brand-monochrome';
+  if (cat === 'radius') {
+    joined = joined.replace(/^(rounded|radius)-/, '') || joined;
+    if (KD_RADIUS_SCALE.has(joined)) joined = `kd-${joined}`;
+  }
+  if (cat === 'color') {
+    if (joined === 'brand-monochrome-default') joined = 'brand-monochrome';
+    if (SHADCN_RESERVED_COLOR_NAMES.has(joined)) joined = `kd-${joined}`;
+  }
   return cat === 'custom' ? sanitizeTokenSlug(joined) : joined;
 }
 
@@ -129,7 +182,11 @@ export function resolveTokens(tokens: FigmaToken[]): FigmaToken[] {
     t.value = formatTokenValue(t.value, cat, t.name || t.id);
   }
   const hasSemanticLayer = result.some((t) => (t.name || '').startsWith('🌱 Semantic/'));
-  return result.filter((t) => !isDuplicateOrNoiseToken(t.name || t.id, hasSemanticLayer));
+  return result.filter((t) => {
+    if (isDuplicateOrNoiseToken(t.name || t.id, hasSemanticLayer)) return false;
+    const cat = detectTokenCategory(t);
+    return !(cat === 'radius' && OMITTED_RADIUS_STEPS.has(tokenKebabName(t, cat)));
+  });
 }
 
 function extractDarkModeValue(t: FigmaToken, cat: string, kebab: string, lightVal: string): string | undefined {

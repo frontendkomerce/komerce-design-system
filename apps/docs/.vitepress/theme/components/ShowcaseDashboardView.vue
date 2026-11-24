@@ -1,7 +1,7 @@
 <template>
   <div class="my-2 flex flex-col gap-8 text-foreground-default">
     <!-- Header Controls -->
-    <div class="rounded-2xl border border-border-default bg-background-subtle p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="rounded-kd-2xl border border-border-default bg-background-subtle p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div>
         <h2 class="text-xl font-bold text-foreground-default tracking-tight">
           Multi-Framework Live Showcase
@@ -13,11 +13,11 @@
 
       <div class="flex flex-wrap items-center gap-3">
         <!-- Mode Switcher -->
-        <div class="flex items-center rounded-lg bg-background-interactive p-1 text-xs font-medium">
+        <div class="flex items-center rounded-kd-lg bg-background-interactive p-1 text-xs font-medium">
           <button
             type="button"
             :class="[
-              'px-3 py-1.5 rounded-md cursor-pointer transition-all',
+              'px-3 py-1.5 rounded-kd-md cursor-pointer transition-all',
               viewMode === 'single'
                 ? 'bg-background-default text-foreground-default font-semibold shadow-xs'
                 : 'text-foreground-muted hover:text-foreground-default'
@@ -29,7 +29,7 @@
           <button
             type="button"
             :class="[
-              'px-3 py-1.5 rounded-md cursor-pointer transition-all',
+              'px-3 py-1.5 rounded-kd-md cursor-pointer transition-all',
               viewMode === 'split'
                 ? 'bg-background-default text-foreground-default font-semibold shadow-xs'
                 : 'text-foreground-muted hover:text-foreground-default'
@@ -41,13 +41,13 @@
         </div>
 
         <!-- Framework Picker (when in single view) -->
-        <div v-if="viewMode === 'single'" class="flex items-center rounded-lg bg-background-interactive p-1 text-xs font-medium">
+        <div v-if="viewMode === 'single'" class="flex items-center rounded-kd-lg bg-background-interactive p-1 text-xs font-medium">
           <button
             v-for="fw in frameworks"
             :key="fw.id"
             type="button"
             :class="[
-              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md cursor-pointer transition-all',
+              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-kd-md cursor-pointer transition-all',
               activeFramework === fw.id
                 ? 'bg-background-default text-foreground-default font-semibold shadow-xs'
                 : 'text-foreground-muted hover:text-foreground-default'

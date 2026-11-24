@@ -59,7 +59,7 @@ A horizontal tab bar composed of Tab Item instances. It provides up to eight tab
 
 ```tsx
 // 1. Direct token override via className
-<Tabs className="bg-brand-kompack-primary text-primary-foreground" />
+<Tabs className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Tabs className="[--color-primary-default:var(--color-brand-komship-primary)]" />

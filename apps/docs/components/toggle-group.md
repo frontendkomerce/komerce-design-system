@@ -62,7 +62,7 @@ A toggle group organizes several related switch controls into one scannable sett
 
 ```tsx
 // 1. Direct token override via className
-<ToggleGroup className="bg-brand-kompack-primary text-primary-foreground" />
+<ToggleGroup className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <ToggleGroup className="[--color-primary-default:var(--color-brand-komship-primary)]" />

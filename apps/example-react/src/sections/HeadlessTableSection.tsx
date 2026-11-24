@@ -47,7 +47,7 @@ function OrderTableToolbar(props: {
   onPageSizeChange: (size: number) => void; onAddSimulated: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-border-default bg-background-subtle p-4">
+    <div className="flex flex-col gap-4 rounded-kd-xl border border-border-default bg-background-subtle p-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="w-full md:max-w-md flex-1">
           <InputText id="tbl-search" label="Cari Order / Merchant / Ekspedisi" placeholder="Ketik ID order, nama merchant, email, atau ekspedisi..." showHint={false} showLeftIcon {...props.searchProps} />
@@ -56,7 +56,7 @@ function OrderTableToolbar(props: {
           <Button size="small" variant={props.minAmount > 0 ? 'primary' : 'outline'} onClick={props.onToggleHighValue}>
             {props.minAmount > 0 ? '✓ COD >= Rp 1.000.000' : 'Filter COD >= Rp 1.000.000'}
           </Button>
-          <div className="flex items-center gap-1 rounded-lg border border-border-default bg-background-default px-2.5 py-1 text-xs text-foreground-muted">
+          <div className="flex items-center gap-1 rounded-kd-lg border border-border-default bg-background-default px-2.5 py-1 text-xs text-foreground-muted">
             <span className="mr-1 font-medium">Baris:</span>
             {[4, 6, 10].map((sz) => (
               <Button key={sz} size="mini" variant={props.pageSize === sz ? 'primary' : 'ghost'} onClick={() => props.onPageSizeChange(sz)}>{String(sz)}</Button>
@@ -83,7 +83,7 @@ function BulkActionBar(props: {
 }) {
   if (props.selectedIds.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-default/40 bg-primary-subtle/30 px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-kd-xl border border-primary-default/40 bg-primary-subtle/30 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2.5 text-sm">
         <Badge variant="primary">{props.selectedIds.length} Order Dipilih</Badge>
         <span className="font-medium text-foreground-default">Total Nilai COD: <strong>Rp {props.selectedTotal.toLocaleString('id-ID')}</strong></span>
@@ -191,7 +191,7 @@ export function HeadlessTableSection(props: {
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      <section className="rounded-2xl border border-border-default bg-background-default p-6 shadow-xs flex flex-col gap-6 w-full">
+      <section className="rounded-kd-2xl border border-border-default bg-background-default p-6 shadow-xs flex flex-col gap-6 w-full">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-default pb-4">
           <div className="flex flex-wrap items-center gap-2">
             <Button size="small" variant={viewMode === 'orders' ? 'primary' : 'outline'} onClick={() => setViewMode('orders')}>1. Interactive Order Table (`createTableController`)</Button>

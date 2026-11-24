@@ -44,16 +44,16 @@ A primary navigation item used for top-level destinations in the sidebar. It sup
 | :--- | :--- | :--- |
 | `bg-background-interactive` | `--color-background-interactive` | Background / Surface fill |
 | `bg-background-muted` | `--color-background-muted` | Background / Surface fill |
+| `bg-kd-primary-foreground` | `--color-kd-primary-foreground` | Background / Surface fill |
 | `bg-primary-default` | `--color-primary-default` | Background / Surface fill |
-| `bg-primary-foreground` | `--color-primary-foreground` | Background / Surface fill |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-inverse` | `--color-foreground-inverse` | Text / Foreground color |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<MainMenu className="bg-brand-kompack-primary text-primary-foreground" />
+<MainMenu className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <MainMenu className="[--color-primary-default:var(--color-brand-komship-primary)]" />

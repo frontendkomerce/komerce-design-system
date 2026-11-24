@@ -73,7 +73,7 @@ export function CustomHeadlessCharts() {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       {/* Custom HTML Bar Chart dari barState */}
-      <div className="rounded-xl border border-border-default p-4">
+      <div className="rounded-kd-xl border border-border-default p-4">
         <div className="mb-3 text-sm font-semibold">Custom Headless Bar (Max: {barState.max.toLocaleString('id-ID')})</div>
         <div className="flex h-40 items-end gap-4">
           {barState.rows.map((row) => (
@@ -81,7 +81,7 @@ export function CustomHeadlessCharts() {
               <span className="text-xs text-foreground-muted">{row.displayValue}</span>
               <div
                 title={row.tooltipText}
-                className={`w-full rounded-t-md transition-all ${row.bars[0]?.colorClass}`}
+                className={`w-full rounded-t-kd-md transition-all ${row.bars[0]?.colorClass}`}
                 style={{ height: row.height }}
               />
               <span className="text-xs font-medium">{row.label}</span>
@@ -91,7 +91,7 @@ export function CustomHeadlessCharts() {
       </div>
 
       {/* Custom SVG Donut Chart dari pieState */}
-      <div className="flex items-center gap-6 rounded-xl border border-border-default p-4">
+      <div className="flex items-center gap-6 rounded-kd-xl border border-border-default p-4">
         <svg viewBox="0 0 100 100" className="h-32 w-32 -rotate-90">
           {pieState.slices.map((slice) => (
             <circle
@@ -153,7 +153,7 @@ const barState = computed(() =>
 </script>
 
 <template>
-  <div class="rounded-xl border border-border-default p-4">
+  <div class="rounded-kd-xl border border-border-default p-4">
     <div class="flex h-40 items-end gap-4">
       <div
         v-for="row in barState.rows"
@@ -163,7 +163,7 @@ const barState = computed(() =>
         <span class="text-xs text-foreground-muted">{{ row.displayValue }}</span>
         <div
           :title="row.tooltipText"
-          :class="['w-full rounded-t-md transition-all', row.bars[0]?.colorClass]"
+          :class="['w-full rounded-t-kd-md transition-all', row.bars[0]?.colorClass]"
           :style="{ height: row.height }"
         />
         <span class="text-xs font-medium">{{ row.label }}</span>
@@ -199,14 +199,14 @@ const barState = computed(() =>
   );
 </script>
 
-<div class="rounded-xl border border-border-default p-4">
+<div class="rounded-kd-xl border border-border-default p-4">
   <div class="flex h-40 items-end gap-4">
     {#each barState.rows as row (row.label)}
       <div class="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
         <span class="text-xs text-foreground-muted">{row.displayValue}</span>
         <div
           title={row.tooltipText}
-          class="w-full rounded-t-md transition-all {row.bars[0]?.colorClass}"
+          class="w-full rounded-t-kd-md transition-all {row.bars[0]?.colorClass}"
           style="height: {row.height}"
         />
         <span class="text-xs font-medium">{row.label}</span>
@@ -246,7 +246,7 @@ export default {
 </script>
 
 <template>
-  <div class="rounded-xl border border-border-default p-4">
+  <div class="rounded-kd-xl border border-border-default p-4">
     <div class="flex h-40 items-end gap-4">
       <div
         v-for="row in barState.rows"
@@ -256,7 +256,7 @@ export default {
         <span class="text-xs text-foreground-muted">{{ row.displayValue }}</span>
         <div
           :title="row.tooltipText"
-          :class="['w-full rounded-t-md transition-all', row.bars[0] && row.bars[0].colorClass]"
+          :class="['w-full rounded-t-kd-md transition-all', row.bars[0] && row.bars[0].colorClass]"
           :style="{ height: row.height }"
         />
         <span class="text-xs font-medium">{{ row.label }}</span>
@@ -273,7 +273,7 @@ import { getChartBarState, type ChartTooltipContext } from '@komerce-design/angu
 @Component({
   selector: 'app-headless-bar',
   template: `
-    <div class="rounded-xl border border-border-default p-4">
+    <div class="rounded-kd-xl border border-border-default p-4">
       <div class="flex h-40 items-end gap-4">
         <div
           *ngFor="let row of barState.rows"
@@ -282,7 +282,7 @@ import { getChartBarState, type ChartTooltipContext } from '@komerce-design/angu
           <span class="text-xs text-foreground-muted">{{ row.displayValue }}</span>
           <div
             [title]="row.tooltipText"
-            [class]="'w-full rounded-t-md transition-all ' + (row.bars[0]?.colorClass || '')"
+            [class]="'w-full rounded-t-kd-md transition-all ' + (row.bars[0]?.colorClass || '')"
             [style.height]="row.height"
           ></div>
           <span class="text-xs font-medium">{{ row.label }}</span>
@@ -357,7 +357,7 @@ export function InteractiveHeadlessMultiBar() {
               key={name}
               type="button"
               onClick={() => setMutedSeries((prev) => toggleListItem(prev, idx))}
-              className={`rounded-md border px-2.5 py-1 text-xs ${isMuted ? 'opacity-40 line-through' : ''}`}
+              className={`rounded-kd-md border px-2.5 py-1 text-xs ${isMuted ? 'opacity-40 line-through' : ''}`}
             >
               {name}
             </button>

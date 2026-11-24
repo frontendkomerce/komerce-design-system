@@ -30,14 +30,14 @@ export default function InputDropdownExample() {
       <div class="flex items-center justify-end gap-1.5">
         <button
           type="button"
-          class="rounded-md border border-border-default bg-background-default px-2 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+          class="rounded-kd-md border border-border-default bg-background-default px-2 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
           onClick={() => { state.hasError = !state.hasError; state.isDisabled = false; state.open = false; }}
         >
           {state.hasError ? 'Clear Error' : 'Simulate Error'}
         </button>
         <button
           type="button"
-          class="rounded-md border border-border-default bg-background-default px-2 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+          class="rounded-kd-md border border-border-default bg-background-default px-2 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
           onClick={() => { state.isDisabled = !state.isDisabled; state.hasError = false; state.open = false; }}
         >
           {state.isDisabled ? 'Enable' : 'Disable'}

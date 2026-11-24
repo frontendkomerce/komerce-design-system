@@ -21,7 +21,7 @@ export default function InputMultipleFileUploadItem(props: InputMultipleFileUplo
   });
 
   return (
-    <li class={cn('flex w-full flex-row items-center justify-start gap-2 rounded-lg border border-border-default bg-background-default px-3 py-3', props.className)}>
+    <li class={cn('flex w-full flex-row items-center justify-start gap-2 rounded-kd-lg border border-border-default bg-background-default px-3 py-3', props.className)}>
       <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d={ICON_PATHS.file} stroke-linecap="round" stroke-linejoin="round" />
       </svg>
@@ -55,7 +55,7 @@ export default function InputMultipleFileUploadItem(props: InputMultipleFileUplo
       <button
         type="button"
         disabled={props.disabled}
-        class="inline-flex shrink-0 flex-row items-center justify-center gap-1.5 rounded-lg px-2 py-0.5 text-center text-sm font-medium text-foreground-muted hover:bg-background-subtle hover:text-foreground-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:pointer-events-none disabled:opacity-50"
+        class="inline-flex shrink-0 flex-row items-center justify-center gap-1.5 rounded-kd-lg px-2 py-0.5 text-center text-sm font-medium text-foreground-muted hover:bg-background-subtle hover:text-foreground-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:pointer-events-none disabled:opacity-50"
         onClick={() => !props.disabled && props.onRemove && props.onRemove()}
       >
         {props.removeText}

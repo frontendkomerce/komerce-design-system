@@ -28,7 +28,7 @@ export default function InputDropdownItem(props: InputDropdownItemProps) {
       aria-selected={props.selected}
       disabled={props.disabled}
       class={cn(
-        'flex w-full flex-row items-center justify-start gap-2.5 rounded-sm px-2 py-2 text-left text-sm transition-colors motion-reduce:transition-none focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'flex w-full flex-row items-center justify-start gap-2.5 rounded-kd-sm px-2 py-2 text-left text-sm transition-colors motion-reduce:transition-none focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
         props.selected
           ? 'bg-background-muted font-medium text-foreground-default'
           : 'text-foreground-default hover:bg-background-muted',

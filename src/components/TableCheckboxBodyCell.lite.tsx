@@ -22,12 +22,12 @@ export default function TableCheckboxBodyCell(props: TableCheckboxBodyCellProps)
           type="checkbox"
           checked={props.checked}
           aria-label={props.ariaLabel}
-          class="peer absolute inset-0 h-3.5 w-3.5 cursor-pointer appearance-none rounded-sm border border-border-default bg-background-default checked:border-primary-default checked:bg-primary-default peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary"
+          class="peer absolute inset-0 h-3.5 w-3.5 cursor-pointer appearance-none rounded-kd-sm border border-border-default bg-background-default checked:border-primary-default checked:bg-primary-default peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary"
           onChange={() => props.onCheckedChange && props.onCheckedChange(!props.checked)}
         />
         <svg
           aria-hidden="true"
-          class={cn('pointer-events-none relative h-2.5 w-2.5 text-primary-foreground', props.checked ? 'opacity-100' : 'opacity-0')}
+          class={cn('pointer-events-none relative h-2.5 w-2.5 text-kd-primary-foreground', props.checked ? 'opacity-100' : 'opacity-0')}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

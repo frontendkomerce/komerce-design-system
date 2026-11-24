@@ -1,7 +1,7 @@
 <template>
-  <div class="relative w-full h-28 rounded-xl border border-border-default/70 bg-background-default/90 flex items-center justify-center overflow-hidden select-none pointer-events-none px-4" style="background-image: radial-gradient(rgba(156, 163, 175, 0.16) 1px, transparent 1px); background-size: 14px 14px;">
+  <div class="relative w-full h-28 rounded-kd-xl border border-border-default/70 bg-background-default/90 flex items-center justify-center overflow-hidden select-none pointer-events-none px-4" style="background-image: radial-gradient(rgba(156, 163, 175, 0.16) 1px, transparent 1px); background-size: 14px 14px;">
     <!-- Button -->
-    <div v-if="slug === 'button'" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-default text-white text-xs font-semibold shadow-sm">
+    <div v-if="slug === 'button'" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-kd-lg bg-primary-default text-white text-xs font-semibold shadow-sm">
       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
       <span>Primary Action</span>
     </div>
@@ -12,7 +12,7 @@
     </div>
 
     <!-- IconPlaceholder -->
-    <div v-else-if="slug === 'icon-placeholder'" class="w-12 h-12 rounded-xl border border-dashed border-border-default bg-background-subtle flex items-center justify-center text-foreground-default">
+    <div v-else-if="slug === 'icon-placeholder'" class="w-12 h-12 rounded-kd-xl border border-dashed border-border-default bg-background-subtle flex items-center justify-center text-foreground-default">
       <svg class="w-6 h-6 text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
         <rect x="3" y="3" width="18" height="18" rx="2" />
         <path d="M7 17 17 7" stroke-linecap="round" />
@@ -20,7 +20,7 @@
     </div>
 
     <!-- IconTruckDelivery -->
-    <div v-else-if="slug === 'icon-truck-delivery'" class="w-12 h-12 rounded-xl border border-border-default bg-background-subtle flex items-center justify-center text-foreground-default">
+    <div v-else-if="slug === 'icon-truck-delivery'" class="w-12 h-12 rounded-kd-xl border border-border-default bg-background-subtle flex items-center justify-center text-foreground-default">
       <svg class="w-7 h-7 text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
         <path d="M15 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
@@ -67,8 +67,8 @@
     </div>
 
     <!-- ToggleGroup -->
-    <div v-else-if="slug === 'toggle-group'" class="inline-flex rounded-lg border border-border-default bg-background-subtle p-0.5 text-[11px] font-medium">
-      <span class="px-2.5 py-1 rounded-md bg-background-default text-foreground-default shadow-2xs font-semibold">Day</span>
+    <div v-else-if="slug === 'toggle-group'" class="inline-flex rounded-kd-lg border border-border-default bg-background-subtle p-0.5 text-[11px] font-medium">
+      <span class="px-2.5 py-1 rounded-kd-md bg-background-default text-foreground-default shadow-2xs font-semibold">Day</span>
       <span class="px-2.5 py-1 text-foreground-muted">Week</span>
       <span class="px-2.5 py-1 text-foreground-muted">Month</span>
     </div>
@@ -83,23 +83,23 @@
 
     <!-- InputOTP -->
     <div v-else-if="slug === 'input-otp'" class="flex items-center gap-1.5">
-      <span v-for="(d, i) in ['4', '8', '2', '•']" :key="i" :class="['w-8 h-9 rounded-lg border flex items-center justify-center text-xs font-bold', i === 3 ? 'border-primary-default bg-background-default text-primary-default' : 'border-border-default bg-background-subtle text-foreground-default']">{{ d }}</span>
+      <span v-for="(d, i) in ['4', '8', '2', '•']" :key="i" :class="['w-8 h-9 rounded-kd-lg border flex items-center justify-center text-xs font-bold', i === 3 ? 'border-primary-default bg-background-default text-primary-default' : 'border-border-default bg-background-subtle text-foreground-default']">{{ d }}</span>
     </div>
 
     <!-- Uploaders -->
-    <div v-else-if="slug.includes('file') || slug.includes('image')" class="w-44 py-2.5 px-3 rounded-lg border border-dashed border-border-default bg-background-subtle/70 flex flex-col items-center gap-1 text-foreground-muted">
+    <div v-else-if="slug.includes('file') || slug.includes('image')" class="w-44 py-2.5 px-3 rounded-kd-lg border border-dashed border-border-default bg-background-subtle/70 flex flex-col items-center gap-1 text-foreground-muted">
       <svg class="w-5 h-5 text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="text-[10px] font-medium">Drop file or browse</span>
     </div>
 
     <!-- Inputs / DatePicker -->
-    <div v-else-if="category === 'inputs'" class="w-48 px-3 py-1.5 rounded-lg border border-border-default bg-background-subtle flex items-center justify-between text-xs text-foreground-muted">
+    <div v-else-if="category === 'inputs'" class="w-48 px-3 py-1.5 rounded-kd-lg border border-border-default bg-background-subtle flex items-center justify-between text-xs text-foreground-muted">
       <span class="truncate">{{ slug === 'date-picker' ? '2026-10-26' : slug === 'input-dropdown' ? 'Select option...' : 'name@komerce.id' }}</span>
       <svg class="w-3.5 h-3.5 shrink-0 text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
 
     <!-- Card -->
-    <div v-else-if="slug === 'card'" class="w-44 p-2.5 rounded-lg border border-border-default bg-background-subtle flex flex-col gap-1">
+    <div v-else-if="slug === 'card'" class="w-44 p-2.5 rounded-kd-lg border border-border-default bg-background-subtle flex flex-col gap-1">
       <div class="flex items-center justify-between text-[10px] text-foreground-muted">
         <span>Revenue</span>
         <span class="text-emerald-500 font-semibold">+18.4%</span>
@@ -172,21 +172,21 @@
     </div>
 
     <!-- Table -->
-    <div v-else-if="slug === 'table'" class="w-44 rounded-lg border border-border-default bg-background-subtle overflow-hidden text-[10px]">
+    <div v-else-if="slug === 'table'" class="w-44 rounded-kd-lg border border-border-default bg-background-subtle overflow-hidden text-[10px]">
       <div class="grid grid-cols-3 px-2 py-1 bg-background-interactive font-semibold text-foreground-muted"><span>ID</span><span>Status</span><span class="text-right">Total</span></div>
       <div class="grid grid-cols-3 px-2 py-1 border-t border-border-default text-foreground-default"><span>#901</span><span class="text-emerald-500">Paid</span><span class="text-right">245k</span></div>
       <div class="grid grid-cols-3 px-2 py-1 border-t border-border-default text-foreground-default"><span>#902</span><span class="text-amber-500">Ship</span><span class="text-right">510k</span></div>
     </div>
 
     <!-- Navigation -->
-    <div v-else-if="category === 'navigation'" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-default bg-background-subtle text-xs">
+    <div v-else-if="category === 'navigation'" class="flex items-center gap-1.5 px-3 py-1.5 rounded-kd-lg border border-border-default bg-background-subtle text-xs">
       <span class="px-2 py-0.5 rounded bg-primary-default text-white font-semibold text-[11px]">Overview</span>
       <span class="px-2 py-0.5 text-foreground-muted text-[11px]">Tokens</span>
       <span class="px-2 py-0.5 text-foreground-muted text-[11px]">Specs</span>
     </div>
 
     <!-- Feedback -->
-    <div v-else class="flex items-center gap-2 px-3 py-2 rounded-lg border border-border-default bg-background-subtle text-xs shadow-xs">
+    <div v-else class="flex items-center gap-2 px-3 py-2 rounded-kd-lg border border-border-default bg-background-subtle text-xs shadow-xs">
       <span class="w-2 h-2 rounded-full bg-primary-default shrink-0"></span>
       <span class="font-medium text-foreground-default truncate">{{ name }}</span>
     </div>

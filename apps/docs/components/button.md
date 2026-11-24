@@ -66,15 +66,15 @@ A versatile interactive component for user actions and link-styled navigation. I
 | `ring-focus-ring-error` | `--color-focus-ring-error` | Focus ring highlight |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
-| `text-primary-foreground` | `--color-primary-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
+| `text-kd-secondary-foreground` | `--color-kd-secondary-foreground` | Text / Foreground color |
 | `text-primary-muted` | `--color-primary-muted` | Text / Foreground color |
 | `text-primary-on-surface` | `--color-primary-on-surface` | Text / Foreground color |
 | `text-primary-pressed` | `--color-primary-pressed` | Text / Foreground color |
-| `text-secondary-foreground` | `--color-secondary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<Button className="bg-brand-kompack-primary text-primary-foreground" />
+<Button className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Button className="[--color-primary-default:var(--color-brand-komship-primary)]" />

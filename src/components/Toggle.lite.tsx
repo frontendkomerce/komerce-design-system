@@ -34,7 +34,7 @@ export default function Toggle(props: ToggleProps) {
       aria-label={props.ariaLabel || undefined}
       disabled={props.disabled}
       class={cn(
-        'inline-flex flex-row items-center justify-center rounded-lg font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex flex-row items-center justify-center rounded-kd-lg font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
         props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.97]',
         props.pressed
           ? 'bg-background-muted text-foreground-default shadow-sm'

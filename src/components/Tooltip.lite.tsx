@@ -32,7 +32,7 @@ export default function Tooltip(props: TooltipProps) {
       onBlur={(event) => handleTooltipBlur(event) && props.dismissed && props.onDismissChange && props.onDismissChange(false)}
       onClick={() => props.trigger === 'click' && props.onOpenChange && props.onOpenChange(!props.open)}
       onKeyDown={(event) => event.key === 'Escape' && (props.trigger === 'click' ? props.onOpenChange && props.onOpenChange(false) : props.onDismissChange && props.onDismissChange(true))}
-      class={cn('group relative inline-flex items-center justify-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary', props.trigger === 'click' && 'cursor-pointer', props.className)}
+      class={cn('group relative inline-flex items-center justify-center rounded-kd-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary', props.trigger === 'click' && 'cursor-pointer', props.className)}
     >
       {props.children}
       <span
@@ -49,7 +49,7 @@ export default function Tooltip(props: TooltipProps) {
           getTooltipPositionClasses(props.position, props.align)
         )}
       >
-        <span class={cn('inline-flex items-center justify-center rounded-lg bg-primary-default px-3 py-2 font-body text-sm font-normal leading-5 text-primary-foreground w-max max-w-[220px] break-words text-center shadow-md', props.contentClassName)}>
+        <span class={cn('inline-flex items-center justify-center rounded-kd-lg bg-primary-default px-3 py-2 font-body text-sm font-normal leading-5 text-kd-primary-foreground w-max max-w-[220px] break-words text-center shadow-md', props.contentClassName)}>
           {props.text}
         </span>
         <span

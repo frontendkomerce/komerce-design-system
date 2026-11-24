@@ -61,7 +61,7 @@ A switch lets users turn one setting on or off. It communicates a binary state a
 
 ```tsx
 // 1. Direct token override via className
-<SwitchButton className="bg-brand-kompack-primary text-primary-foreground" />
+<SwitchButton className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <SwitchButton className="[--color-primary-default:var(--color-brand-komship-primary)]" />

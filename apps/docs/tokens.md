@@ -14,12 +14,12 @@ Setiap komponen menggabungkan prop class menggunakan `cn()` (`tailwind-merge`), 
 
 ```tsx
 // Button & Badge dengan token warna sub-brand Komerce
-<Button className="bg-brand-kompack-primary hover:bg-brand-kompack-secondary text-primary-foreground">
+<Button className="bg-brand-kompack-primary hover:bg-brand-kompack-secondary text-kd-primary-foreground">
   Kirim Paket
 </Button>
 
 // Tooltip dengan warna bubble & dot kustom (tanpa mempengaruhi elemen trigger)
-<Tooltip text="Tersimpan otomatis" contentClassName="bg-brand-komtim-primary text-primary-foreground">
+<Tooltip text="Tersimpan otomatis" contentClassName="bg-brand-komtim-primary text-kd-primary-foreground">
   <span>Status</span>
 </Tooltip>
 
@@ -83,7 +83,7 @@ Untuk mengubah seluruh bagian internal komponen yang terikat ke suatu token Figm
 | `🌱 Semantic/colors/destructive/background` | `--color-destructive-background` | `rgb(220, 38, 38)` |
 | `🌱 Semantic/colors/destructive/border` | `--color-destructive-border` | `rgb(251, 113, 133)` |
 | `🌱 Semantic/colors/destructive/default` | `--color-destructive-default` | `rgb(225, 29, 72)` |
-| `🌱 Semantic/colors/destructive/foreground` | `--color-destructive-foreground` | `rgb(190, 18, 60)` |
+| `🌱 Semantic/colors/destructive/foreground` | `--color-kd-destructive-foreground` | `rgb(190, 18, 60)` |
 | `🌱 Semantic/colors/destructive/hover` | `--color-destructive-hover` | `rgb(190, 18, 60)` |
 | `🌱 Semantic/colors/destructive/pressed` | `--color-destructive-pressed` | `rgb(159, 18, 57)` |
 | `🌱 Semantic/colors/destructive/subtle` | `--color-destructive-subtle` | `rgb(255, 241, 242)` |
@@ -102,7 +102,7 @@ Untuk mengubah seluruh bagian internal komponen yang terikat ke suatu token Figm
 | `🌱 Semantic/colors/overlay/backdrop` | `--color-overlay-backdrop` | `rgba(0, 0, 0, 0.6)` |
 | `🌱 Semantic/colors/primary/border-emphasis` | `--color-primary-border-emphasis` | `rgb(255, 138, 76)` |
 | `🌱 Semantic/colors/primary/default` | `--color-primary-default` | `rgb(229, 85, 20)` |
-| `🌱 Semantic/colors/primary/foreground` | `--color-primary-foreground` | `rgb(255, 255, 255)` |
+| `🌱 Semantic/colors/primary/foreground` | `--color-kd-primary-foreground` | `rgb(255, 255, 255)` |
 | `🌱 Semantic/colors/primary/hover` | `--color-primary-hover` | `rgb(168, 62, 16)` |
 | `🌱 Semantic/colors/primary/muted` | `--color-primary-muted` | `rgb(204, 75, 18)` |
 | `🌱 Semantic/colors/primary/on-surface` | `--color-primary-on-surface` | `rgb(77, 29, 8)` |
@@ -110,7 +110,7 @@ Untuk mengubah seluruh bagian internal komponen yang terikat ke suatu token Figm
 | `🌱 Semantic/colors/primary/subtle` | `--color-primary-subtle` | `rgb(255, 232, 217)` |
 | `🌱 Semantic/colors/primary/subtle-foreground` | `--color-primary-subtle-foreground` | `rgb(122, 46, 12)` |
 | `🌱 Semantic/colors/secondary/default` | `--color-secondary-default` | `rgb(245, 245, 245)` |
-| `🌱 Semantic/colors/secondary/foreground` | `--color-secondary-foreground` | `rgb(23, 23, 23)` |
+| `🌱 Semantic/colors/secondary/foreground` | `--color-kd-secondary-foreground` | `rgb(23, 23, 23)` |
 | `🌱 Semantic/colors/secondary/hover` | `--color-secondary-hover` | `rgb(250, 250, 250)` |
 | `🌱 Semantic/colors/success/default` | `--color-success-default` | `rgb(34, 197, 94)` |
 | `🌱 Semantic/colors/success/foreground` | `--color-success-foreground` | `rgb(21, 128, 61)` |
@@ -140,14 +140,12 @@ Untuk mengubah seluruh bagian internal komponen yang terikat ke suatu token Figm
 | :--- | :--- | :--- |
 | `🌱 Semantic/opacity/disabled` | `--opacity-disabled` | `0.5` |
 | `🌱 Semantic/opacity/visible` | `--opacity-visible` | `1` |
-| `🌱 Semantic/radius/rounded-2xl` | `--radius-2xl` | `16px` |
-| `🌱 Semantic/radius/rounded-full` | `--radius-full` | `9999px` |
-| `🌱 Semantic/radius/rounded-lg` | `--radius-lg` | `8px` |
-| `🌱 Semantic/radius/rounded-md` | `--radius-md` | `6px` |
-| `🌱 Semantic/radius/rounded-none` | `--radius-none` | `0` |
-| `🌱 Semantic/radius/rounded-sm` | `--radius-sm` | `4px` |
-| `🌱 Semantic/radius/rounded-xl` | `--radius-xl` | `12px` |
-| `🌱 Semantic/radius/rounded-xs` | `--radius-xs` | `2px` |
+| `🌱 Semantic/radius/rounded-2xl` | `--radius-kd-2xl` | `16px` |
+| `🌱 Semantic/radius/rounded-lg` | `--radius-kd-lg` | `8px` |
+| `🌱 Semantic/radius/rounded-md` | `--radius-kd-md` | `6px` |
+| `🌱 Semantic/radius/rounded-sm` | `--radius-kd-sm` | `4px` |
+| `🌱 Semantic/radius/rounded-xl` | `--radius-kd-xl` | `12px` |
+| `🌱 Semantic/radius/rounded-xs` | `--radius-kd-xs` | `2px` |
 | `🌱 Semantic/sizing/border-width/default` | `--sizing-border-width-default` | `1` |
 | `🌱 Semantic/sizing/border-width/focus` | `--sizing-border-width-focus` | `2` |
 | `🌱 Semantic/sizing/control-height/2x-large` | `--sizing-control-height-2x-large` | `96px` |

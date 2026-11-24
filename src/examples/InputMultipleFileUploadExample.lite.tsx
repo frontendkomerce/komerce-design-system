@@ -16,7 +16,7 @@ export default function InputMultipleFileUploadExample() {
         <Show when={!state.showInvoice || !state.showCatalog || !state.showArchive}>
           <button
             type="button"
-            class="rounded-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+            class="rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
             onClick={() => { state.showInvoice = true; state.showCatalog = true; state.showArchive = true; }}
           >
             Restore All Files
@@ -24,7 +24,7 @@ export default function InputMultipleFileUploadExample() {
         </Show>
         <button
           type="button"
-          class="rounded-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+          class="rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
           onClick={() => { state.hasError = !state.hasError; }}
         >
           {state.hasError ? 'Clear Error State' : 'Simulate Error State'}

@@ -65,7 +65,7 @@ A breadcrumb navigation component that communicates the user's current location 
 
 ```tsx
 // 1. Direct token override via className
-<Breadcrumb className="bg-brand-kompack-primary text-primary-foreground" />
+<Breadcrumb className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Breadcrumb className="[--color-primary-default:var(--color-brand-komship-primary)]" />

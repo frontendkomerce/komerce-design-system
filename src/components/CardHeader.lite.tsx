@@ -32,7 +32,7 @@ export default function CardHeader(props: CardHeaderProps) {
         <div class="flex shrink-0 items-center gap-2">{props.children}</div>
       </Show>
       <Show when={props.icon}>
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-background-muted p-1 text-foreground-default" aria-hidden="true">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-kd-md bg-background-muted p-1 text-foreground-default" aria-hidden="true">
           {props.icon}
         </span>
       </Show>

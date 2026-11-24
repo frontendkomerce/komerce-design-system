@@ -42,17 +42,17 @@ A compact label used to communicate status, category, or supporting metadata wit
 | `bg-success-subtle` | `--color-success-subtle` | Background / Surface fill |
 | `bg-warning-subtle` | `--color-warning-subtle` | Background / Surface fill |
 | `border-border-default` | `--color-border-default` | Border / Divider stroke |
-| `text-destructive-foreground` | `--color-destructive-foreground` | Text / Foreground color |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-info-foreground` | `--color-info-foreground` | Text / Foreground color |
+| `text-kd-destructive-foreground` | `--color-kd-destructive-foreground` | Text / Foreground color |
+| `text-kd-secondary-foreground` | `--color-kd-secondary-foreground` | Text / Foreground color |
 | `text-primary-subtle-foreground` | `--color-primary-subtle-foreground` | Text / Foreground color |
-| `text-secondary-foreground` | `--color-secondary-foreground` | Text / Foreground color |
 | `text-success-foreground` | `--color-success-foreground` | Text / Foreground color |
 | `text-warning-foreground` | `--color-warning-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className
-<Badge className="bg-brand-kompack-primary text-primary-foreground" />
+<Badge className="bg-brand-kompack-primary text-kd-primary-foreground" />
 
 // 2. Scoped CSS variable token rebinding (updates all internal elements using that token)
 <Badge className="[--color-primary-default:var(--color-brand-komship-primary)]" />

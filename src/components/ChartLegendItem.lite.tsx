@@ -32,7 +32,7 @@ export default function ChartLegendItem(props: ChartLegendItemProps) {
       onKeyDown={(event) => props.interactive && !props.disabled && (event.key === 'Enter' || event.key === ' ') && props.onClick && props.onClick()}
       class={cn(
         'flex flex-row items-center justify-start gap-2',
-        props.interactive && 'rounded-md px-1.5 py-0.5 select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
+        props.interactive && 'rounded-kd-md px-1.5 py-0.5 select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
         props.interactive && (props.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-background-muted active:scale-[0.98]'),
         !props.active && 'opacity-50',
         props.className

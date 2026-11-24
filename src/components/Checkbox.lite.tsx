@@ -58,9 +58,9 @@ export default function Checkbox(props: CheckboxProps) {
           aria-hidden="true"
           class={cn(
             'inline-flex items-center justify-center border shadow-xs transition-colors motion-reduce:transition-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary',
-            cva(props.size, { small: 'h-3.5 w-3.5 rounded', medium: 'h-4 w-4 rounded-md', large: 'h-5 w-5 rounded-lg' }, 'medium'),
+            cva(props.size, { small: 'h-3.5 w-3.5 rounded', medium: 'h-4 w-4 rounded-kd-md', large: 'h-5 w-5 rounded-kd-lg' }, 'medium'),
             props.checked || props.indeterminate
-              ? 'border-primary-default bg-primary-default text-primary-foreground'
+              ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
               : 'border-border-default bg-background-default'
           )}
         >

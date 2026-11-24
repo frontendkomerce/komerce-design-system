@@ -34,7 +34,7 @@ export default function ToastViewport(props: ToastViewportProps) {
       class={cn(
         'flex w-full max-w-md gap-2.5 transition-all motion-reduce:transition-none duration-200 ease-out',
         props.expanded
-          ? 'rounded-2xl border border-border-default bg-background-default/95 p-3 shadow-xl backdrop-blur-md pointer-events-auto'
+          ? 'rounded-kd-2xl border border-border-default bg-background-default/95 p-3 shadow-xl backdrop-blur-md pointer-events-auto'
           : 'border-transparent bg-transparent p-0 shadow-none pointer-events-none [&>*]:pointer-events-auto',
         props.expanded && props.scrollable
           ? 'max-h-[calc(100vh-2.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain'

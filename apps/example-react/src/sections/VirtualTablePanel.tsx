@@ -18,7 +18,7 @@ function VirtualStreamToolbar(props: {
   onRowHeightChange: (next: 36 | 48) => void; onJumpToRow: (rowIndex: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border-default bg-background-subtle p-4">
+    <div className="flex flex-col gap-3 rounded-kd-xl border border-border-default bg-background-subtle p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="primary">O(1) Window Slicing</Badge>
@@ -87,7 +87,7 @@ export function VirtualTablePanel() {
   return (
     <div className="flex flex-col gap-4 w-full">
       <VirtualStreamToolbar rowHeight={rowHeight} scrollTop={scrollTop} activeJump={activeJump} renderedCount={win.virtualItems.length} startIndex={win.startIndex} endIndex={win.endIndex} onRowHeightChange={handleHeightChange} onJumpToRow={(idx) => jumpToRow(idx)} />
-      <div className="overflow-hidden rounded-xl border border-border-default bg-background-default">
+      <div className="overflow-hidden rounded-kd-xl border border-border-default bg-background-default">
         <div className="grid grid-cols-12 gap-3 border-b border-border-default bg-background-subtle px-5 py-3 text-xs font-semibold uppercase tracking-wider text-foreground-muted">
           <span className="col-span-2">Baris / Resi</span><span className="col-span-4">Tujuan Pengiriman</span><span className="col-span-2">Ekspedisi &amp; Hub</span><span className="col-span-2">Status</span><span className="col-span-2 text-right">Nilai COD</span>
         </div>

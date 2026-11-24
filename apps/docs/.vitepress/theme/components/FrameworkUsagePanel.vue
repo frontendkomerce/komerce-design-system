@@ -1,5 +1,5 @@
 <template>
-  <div class="border-t border-border-default bg-background-subtle/50 rounded-b-2xl overflow-hidden">
+  <div class="border-t border-border-default bg-background-subtle/50 rounded-b-kd-2xl overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-border-default/60">
       <div class="flex items-center gap-2">
         <button
@@ -27,13 +27,13 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="flex items-center gap-0.5 bg-background-interactive p-0.5 rounded-lg text-[11px] font-medium">
+        <div class="flex items-center gap-0.5 bg-background-interactive p-0.5 rounded-kd-lg text-[11px] font-medium">
           <button
             v-for="fw in allFrameworks"
             :key="fw.id"
             type="button"
             :class="[
-              'inline-flex items-center gap-1 px-2 py-0.5 rounded-md transition-all cursor-pointer',
+              'inline-flex items-center gap-1 px-2 py-0.5 rounded-kd-md transition-all cursor-pointer',
               selectedCodeFramework === fw.id
                 ? 'bg-background-default text-foreground-default shadow-2xs font-semibold'
                 : 'text-foreground-muted hover:text-foreground-default'
@@ -47,7 +47,7 @@
 
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default hover:bg-background-subtle transition-colors cursor-pointer active:scale-[0.98]"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-kd-lg border border-border-default bg-background-default text-xs font-medium text-foreground-default hover:bg-background-subtle transition-colors cursor-pointer active:scale-[0.98]"
           @click="copyCode"
         >
           <svg v-if="copied" class="w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">

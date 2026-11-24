@@ -39,7 +39,9 @@ const LEAF_FORWARD_REF_SPECS: Record<string, LeafForwardRefSpec> = {
 const TYPE_ONLY_UTILS_EXPORTS = new Set([
   'A11yElement', 'A11yKeyboardEvent', 'GridDateTarget', 'CalendarRow', 'FloatingPlacement', 'ParsedFloatingPlacement',
   'SwipeDisplacement', 'DragTimerBag', 'DatePickerViewMode', 'DatePickerFormatArg', 'DatePickerSnapshot',
-  'TimePickerFormatArg', 'FormFieldState', 'FormControllerOptions', 'TableControllerOptions',
+  'TimePickerFormatArg', 'TimePickerSnapshot', 'SliderSnapshot', 'InputSnapshot',
+  'OtpSnapshot', 'DropdownSnapshot', 'FileSnapshot',
+  'FormFieldState', 'FormControllerOptions', 'TableControllerOptions',
   'OverlayControllerOptions', 'OverlayDialogState', 'OverlayToastEntry',
   'ChartTooltipContext', 'ChartZoomRange',
 ]);

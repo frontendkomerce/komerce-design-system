@@ -1,3 +1,4 @@
+import { getFileState } from './core-views.js';
 import { composeControllers, valueField, type ControllerSpec } from './core-controller.js';
 
 const FILE_COMPANION_KEYS = ['fileName', 'files', 'imageSrc'] as const;
@@ -53,7 +54,11 @@ export const multiFileField: ControllerSpec = {
   }),
 };
 
-export const inputFileInputController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
+export const inputFileInputController = /* @__PURE__ */ composeControllers(valueField, singleFileField, {
+  keys: [],
+  resolve: ({ resolved }) => { resolved.snapshot = getFileState(resolved); },
+  handlers: () => ({}),
+});
 export const inputFileDropZoneController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
 export const inputImageUploaderController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
 export const inputMultipleFileUploadController = /* @__PURE__ */ composeControllers(valueField, multiFileField);

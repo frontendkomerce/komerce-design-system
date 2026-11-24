@@ -1,5 +1,5 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, getOtpState, handleOtpInputEvent, handleOtpKeyDownEvent, handleOtpPasteEvent, bindControllerProps } from './utils';
+import { cn, handleOtpInputEvent, handleOtpKeyDownEvent, handleOtpPasteEvent, bindControllerProps, type OtpSnapshot } from './utils';
 
 export interface InputOTPProps {
   value?: string;
@@ -15,7 +15,7 @@ export interface InputOTPProps {
   required?: boolean;
   showLabel?: boolean;
   showHint?: boolean;
-  className?: string;
+  className?: string; /** @internal */ snapshot?: OtpSnapshot;
   onValueChange?: (value: string) => void;
   onChange?: (value: string) => void;
   onBlur?: (event: unknown) => void;
@@ -44,7 +44,7 @@ export default function InputOTP(props: InputOTPProps) {
         aria-label={props.label}
         onPaste={(event) => !props.disabled && handleOtpPasteEvent(event, props.length || 6, props.onValueChange || props.onChange)}
       >
-        <For each={getOtpState(props).digits}>
+        <For each={props.snapshot.digits}>
           {(digit) => (
             <input
               key={digit.index}
@@ -55,12 +55,12 @@ export default function InputOTP(props: InputOTPProps) {
               value={digit.char}
               disabled={props.disabled}
               aria-label={props.label + ' digit ' + (digit.index + 1)}
-              aria-invalid={getOtpState(props).hasError}
+              aria-invalid={props.snapshot.hasError}
               aria-required={props.required || undefined}
-              aria-describedby={(props.showHint || getOtpState(props).hasError) && getOtpState(props).helpText !== '' ? props.id + '-hint' : undefined}
+              aria-describedby={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== '' ? props.id + '-hint' : undefined}
               class={cn(
                 'h-9 w-9 shrink-0 rounded-md border bg-background-default text-center text-base font-medium text-foreground-default shadow-sm outline-none transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:text-sm',
-                getOtpState(props).hasError
+                props.snapshot.hasError
                   ? 'border-destructive-border ring-2 ring-focus-ring-error'
                   : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'
               )}
@@ -72,9 +72,9 @@ export default function InputOTP(props: InputOTPProps) {
         </For>
       </div>
       <Show when={props.name}><input type="hidden" name={props.name} value={props.value || ''} /></Show>
-      <Show when={(props.showHint || getOtpState(props).hasError) && getOtpState(props).helpText !== ''}>
-        <span id={props.id + '-hint'} class={cn('text-sm font-normal', getOtpState(props).hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>
-          {getOtpState(props).helpText}
+      <Show when={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== ''}>
+        <span id={props.id + '-hint'} class={cn('text-sm font-normal', props.snapshot.hasError ? 'text-destructive-foreground' : 'text-foreground-muted')}>
+          {props.snapshot.helpText}
         </span>
       </Show>
     </div>

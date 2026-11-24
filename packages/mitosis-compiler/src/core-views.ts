@@ -66,6 +66,8 @@ export function getSliderState(props: {
   };
 }
 
+export type SliderSnapshot = ReturnType<typeof getSliderState>;
+
 export function getInputState(props: { value?: string; defaultValue?: string; error?: boolean; errorMessage?: string; hint?: string | ((value: string) => string); maxLength?: number; validating?: boolean; state?: string }) {
   const hasErrorText = Boolean(props.errorMessage && props.errorMessage !== '');
   const hasError = Boolean(props.error || props.state === 'error' || hasErrorText);
@@ -79,6 +81,8 @@ export function getInputState(props: { value?: string; defaultValue?: string; er
   };
 }
 
+export type InputSnapshot = ReturnType<typeof getInputState>;
+
 export function getOtpState(props: { value?: string; length?: number; error?: boolean; errorMessage?: string; hint?: string | ((value: string) => string); validating?: boolean; state?: string }) {
   const hasErrorText = Boolean(props.errorMessage && props.errorMessage !== '');
   const hasError = Boolean(props.error || props.state === 'error' || hasErrorText);
@@ -87,6 +91,8 @@ export function getOtpState(props: { value?: string; length?: number; error?: bo
   const digits = computeOtpDigits(props.value, props.length ?? 6).map((char, index) => ({ index, char }));
   return { hasError, isValidating: Boolean(props.validating), digits, helpText: hasErrorText ? props.errorMessage! : resolvedHint };
 }
+
+export type OtpSnapshot = ReturnType<typeof getOtpState>;
 
 export function getDropdownState<T extends { label: string; value: string }>(props: {
   options?: T[];
@@ -127,6 +133,8 @@ export function getDropdownState<T extends { label: string; value: string }>(pro
     helpText: hasErrorText ? props.errorMessage! : resolvedHint,
   };
 }
+
+export type DropdownSnapshot = ReturnType<typeof getDropdownState>;
 
 const DEFAULT_LABEL_BY_MODE: Record<DatePickerMode, string> = {
   single: 'Date',
@@ -642,7 +650,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
     hasValue,
     isInputMode,
     inputText: props.inputText !== undefined ? props.inputText : (hasValue ? formattedValue : ''),
-    displayText: formattedValue || props.placeholder || (use12Hours ? '12:00 AM' : '00:00'),
+    displayText: formattedValue || (props.placeholder ?? 'Select time') || (use12Hours ? '12:00 AM' : '00:00'),
     iso,
     formValue,
     format,
@@ -660,6 +668,8 @@ export function getTimePickerState(props: TimePickerStateInput) {
     formatArg,
   };
 }
+
+export type TimePickerSnapshot = ReturnType<typeof getTimePickerState>;
 
 export function getFileState<T extends { id: string; name: string; status: string } = { id: string; name: string; status: string }>(props: {
   fileName?: string;
@@ -692,3 +702,5 @@ export function getFileState<T extends { id: string; name: string; status: strin
     files,
   };
 }
+
+export type FileSnapshot = ReturnType<typeof getFileState>;

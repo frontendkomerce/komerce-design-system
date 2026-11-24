@@ -619,13 +619,13 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
 
     // Select-only trigger role="combobox", aria-controls only while open, stable listbox id
     assert.match(dropdownSrc, /role=\{props\.showSearch \? undefined : 'combobox'\}/);
-    assert.match(dropdownSrc, /aria-controls=\{getDropdownState\(props\)\.isOpen \? props\.id \+ '-listbox' : undefined\}/);
+    assert.match(dropdownSrc, /aria-controls=\{props\.snapshot\.isOpen \? props\.id \+ '-listbox' : undefined\}/);
     assert.match(dropdownSrc, /id=\{props\.id \+ '-listbox'\}\s+role="listbox"/);
 
     // Editable search input gets role="combobox", aria-autocomplete="list", aria-controls, aria-expanded
     assert.match(dropdownSrc, /<input[^>]*role="combobox"/);
     assert.match(dropdownSrc, /<input[^>]*aria-autocomplete="list"/);
-    assert.match(dropdownSrc, /<input[^>]*aria-expanded=\{getDropdownState\(props\)\.isOpen\}/);
+    assert.match(dropdownSrc, /<input[^>]*aria-expanded=\{props\.snapshot\.isOpen\}/);
 
     // InputDropdownItem keeps role="option", aria-selected, and stable id
     assert.match(itemSrc, /role="option"/);

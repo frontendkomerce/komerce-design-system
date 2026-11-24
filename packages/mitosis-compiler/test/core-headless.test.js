@@ -1260,8 +1260,8 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(dp.snapshot.displayText, 'Select a date');
     assert.strictEqual(dp.snapshot.inputText, '');
     assert.strictEqual(dp.snapshot.hasValue, false);
-    assert.strictEqual(getTimePickerState(tp).inputText, '');
-    assert.strictEqual(getFileState(fi).displayName, 'No file chosen');
+    assert.strictEqual(tp.snapshot.inputText, '');
+    assert.strictEqual(fi.snapshot.displayName, 'No file chosen');
     assert.strictEqual(getFileState(dz).displayName, 'No file chosen');
     assert.strictEqual(getFileState(im).displayName, 'No file chosen');
     assert.strictEqual(im.imageSrc, undefined);

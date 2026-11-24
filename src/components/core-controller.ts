@@ -1,3 +1,5 @@
+import { getInputState, getOtpState, getSliderState } from './core-views.js';
+
 /**
  * Headless controller engine (Tier 1). A component is uncontrolled for a key while the
  * consumer leaves that prop `undefined`; passing the prop makes it controlled (Radix
@@ -235,10 +237,19 @@ export const dismissField: ControllerSpec = {
   }),
 };
 
-export const inputTextController = valueField;
-export const inputTextAreaController = valueField;
-export const inputOTPController = valueField;
-export const sliderController = valueField;
+export const inputTextController: ControllerSpec = {
+  ...valueField,
+  resolve: ({ resolved }) => { resolved.snapshot = getInputState(resolved); },
+};
+export const inputTextAreaController = inputTextController;
+export const inputOTPController: ControllerSpec = {
+  ...valueField,
+  resolve: ({ resolved }) => { resolved.snapshot = getOtpState(resolved); },
+};
+export const sliderController: ControllerSpec = {
+  ...valueField,
+  resolve: ({ resolved }) => { resolved.snapshot = getSliderState(resolved); },
+};
 export const checkboxController = /* @__PURE__ */ composeControllers(valueField, checkedField);
 export const switchButtonController = /* @__PURE__ */ composeControllers(valueField, checkedField);
 export const toggleController = /* @__PURE__ */ composeControllers(valueField, pressedField);

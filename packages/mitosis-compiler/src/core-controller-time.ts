@@ -1,4 +1,5 @@
 import { formatTimeDisplay, parseTimeInput } from './core-date.js';
+import { getTimePickerState } from './core-views.js';
 import { composeControllers, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
 
 type TimeParts = { hour: number; minute: number; second: number };
@@ -36,16 +37,20 @@ function typeTime(ctx: ControllerContext, text: string): void {
 export const timeField: ControllerSpec = {
   keys: ['value', 'inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'],
   resolve: ({ raw, resolved, state }) => {
-    if (raw.value === undefined) { delete state.__rawValue; return; }
-    const prevRaw = state.__rawValue;
-    state.__rawValue = raw.value;
-    if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.value !== undefined && raw.value !== state.value)) {
-      delete state.value;
-      for (const key of TIME_COMPANION_KEYS) {
-        delete state[key];
-        if (raw[key] === undefined) delete resolved[key];
+    if (raw.value === undefined) {
+      delete state.__rawValue;
+    } else {
+      const prevRaw = state.__rawValue;
+      state.__rawValue = raw.value;
+      if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.value !== undefined && raw.value !== state.value)) {
+        delete state.value;
+        for (const key of TIME_COMPANION_KEYS) {
+          delete state[key];
+          if (raw[key] === undefined) delete resolved[key];
+        }
       }
     }
+    resolved.snapshot = getTimePickerState(resolved);
   },
   handlers: (ctx) => ({
     onHourSelect: (hour: number) => {

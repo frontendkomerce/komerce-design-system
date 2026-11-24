@@ -10,7 +10,7 @@ export function placeInternalJsDoc(code: string, source?: string): string {
   const info = source ? extractPropsInterfaceInfo(source) : null;
   if (!info) return code;
   const internal = info.keys.filter((k) => !info.publicKeys.includes(k));
-  const head = new RegExp(`export\\s+interface\\s+${info.interfaceName}\\s*\\{`).exec(code);
+  const head = new RegExp(`export\\s+interface\\s+${info.interfaceName}\\b[^{]*\\{`).exec(code);
   if (!head) return code;
   const start = head.index + head[0].length;
   const end = code.indexOf('\n}', start);

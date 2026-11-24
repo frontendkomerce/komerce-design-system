@@ -110,6 +110,11 @@ function getDoc(): A11yDocument | undefined {
   return (globalThis as { document?: A11yDocument }).document;
 }
 
+/** The document that owns `node` (an iframe's own document), falling back to the global one. */
+function docOf(node: unknown): A11yDocument | undefined {
+  return (node as { ownerDocument?: A11yDocument } | null | undefined)?.ownerDocument ?? getDoc();
+}
+
 function getFocusableElements(container: A11yElement): A11yElement[] {
   if (typeof container.querySelectorAll !== 'function') return [];
   return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
@@ -122,7 +127,7 @@ function getFocusableElements(container: A11yElement): A11yElement[] {
  * previously active element when the returned cleanup function is called.
  */
 export function createFocusTrap(container: A11yElement | null | undefined): () => void {
-  const doc = getDoc();
+  const doc = docOf(container);
   if (!container || !doc) return () => {};
   const previouslyFocused = doc.activeElement ?? null;
   const initialFocusable = getFocusableElements(container);
@@ -171,7 +176,7 @@ export function registerClickOutside(
   element: A11yElement | null | undefined,
   onOutsideClick: () => void
 ): () => void {
-  const doc = (element as { ownerDocument?: A11yDocument } | null | undefined)?.ownerDocument ?? getDoc();
+  const doc = docOf(element);
   if (!element || !doc?.addEventListener) return () => {};
   const handleMouseDown = (event: { target?: unknown }) => {
     const target = event?.target ?? null;
@@ -323,7 +328,7 @@ export function handleDropdownKeyDown(
     return;
   }
   if (isOpen && (key === 'Enter' || (key === ' ' && !(typeaheadStates.get(container)?.buffer.length)))) {
-    const doc = (container as { ownerDocument?: A11yDocument }).ownerDocument ?? getDoc();
+    const doc = docOf(container);
     const rawActive = (event.target as (A11yElement & { closest?: (s: string) => A11yElement | null }) | null | undefined) ?? doc?.activeElement ?? null;
     const option = (rawActive?.closest?.('[role="option"]') ?? (rawActive?.getAttribute?.('role') === 'option' ? rawActive : null)) as
       | (A11yElement & { click?: () => void; disabled?: boolean })
@@ -345,7 +350,7 @@ export function handleDropdownKeyDown(
       !event.metaKey &&
       !event.altKey
     ) {
-      const doc = getDoc();
+      const doc = docOf(container);
       const active = (event.target as A11yElement | null | undefined) ?? doc?.activeElement ?? null;
       const isEditableInput =
         (active as { tagName?: string } | null)?.tagName?.toUpperCase() === 'INPUT' ||
@@ -410,7 +415,7 @@ export function handleDropdownKeyDown(
     listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"]), button:not([disabled])')
   );
   if (options.length === 0) return;
-  const doc = getDoc();
+  const doc = docOf(container);
   const active = doc?.activeElement ?? null;
   const currentIdx = active ? options.indexOf(active) : -1;
   const baseIdx = currentIdx >= 0 ? currentIdx : key === 'ArrowUp' || key === 'End' ? 0 : -1;
@@ -4357,6 +4362,8 @@ export function getSliderState(props: {
   };
 }
 
+export type SliderSnapshot = ReturnType<typeof getSliderState>;
+
 export function getInputState(props: { value?: string; defaultValue?: string; error?: boolean; errorMessage?: string; hint?: string | ((value: string) => string); maxLength?: number; validating?: boolean; state?: string }) {
   const hasErrorText = Boolean(props.errorMessage && props.errorMessage !== '');
   const hasError = Boolean(props.error || props.state === 'error' || hasErrorText);
@@ -4370,6 +4377,8 @@ export function getInputState(props: { value?: string; defaultValue?: string; er
   };
 }
 
+export type InputSnapshot = ReturnType<typeof getInputState>;
+
 export function getOtpState(props: { value?: string; length?: number; error?: boolean; errorMessage?: string; hint?: string | ((value: string) => string); validating?: boolean; state?: string }) {
   const hasErrorText = Boolean(props.errorMessage && props.errorMessage !== '');
   const hasError = Boolean(props.error || props.state === 'error' || hasErrorText);
@@ -4378,6 +4387,8 @@ export function getOtpState(props: { value?: string; length?: number; error?: bo
   const digits = computeOtpDigits(props.value, props.length ?? 6).map((char, index) => ({ index, char }));
   return { hasError, isValidating: Boolean(props.validating), digits, helpText: hasErrorText ? props.errorMessage! : resolvedHint };
 }
+
+export type OtpSnapshot = ReturnType<typeof getOtpState>;
 
 export function getDropdownState<T extends { label: string; value: string }>(props: {
   options?: T[];
@@ -4418,6 +4429,8 @@ export function getDropdownState<T extends { label: string; value: string }>(pro
     helpText: hasErrorText ? props.errorMessage! : resolvedHint,
   };
 }
+
+export type DropdownSnapshot = ReturnType<typeof getDropdownState>;
 
 const DEFAULT_LABEL_BY_MODE: Record<DatePickerMode, string> = {
   single: 'Date',
@@ -4933,7 +4946,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
     hasValue,
     isInputMode,
     inputText: props.inputText !== undefined ? props.inputText : (hasValue ? formattedValue : ''),
-    displayText: formattedValue || props.placeholder || (use12Hours ? '12:00 AM' : '00:00'),
+    displayText: formattedValue || (props.placeholder ?? 'Select time') || (use12Hours ? '12:00 AM' : '00:00'),
     iso,
     formValue,
     format,
@@ -4951,6 +4964,8 @@ export function getTimePickerState(props: TimePickerStateInput) {
     formatArg,
   };
 }
+
+export type TimePickerSnapshot = ReturnType<typeof getTimePickerState>;
 
 export function getFileState<T extends { id: string; name: string; status: string } = { id: string; name: string; status: string }>(props: {
   fileName?: string;
@@ -4983,6 +4998,8 @@ export function getFileState<T extends { id: string; name: string; status: strin
     files,
   };
 }
+
+export type FileSnapshot = ReturnType<typeof getFileState>;
 
 export interface CrumbItem { label: string; href?: string; }
 export interface CrumbEntry { key: string; label: string; href: string; isEllipsis: boolean; isCurrent: boolean; originalIndex: number; }
@@ -5347,10 +5364,19 @@ export const dismissField: ControllerSpec = {
   }),
 };
 
-export const inputTextController = valueField;
-export const inputTextAreaController = valueField;
-export const inputOTPController = valueField;
-export const sliderController = valueField;
+export const inputTextController: ControllerSpec = {
+  ...valueField,
+  resolve: ({ resolved }) => { resolved.snapshot = getInputState(resolved); },
+};
+export const inputTextAreaController = inputTextController;
+export const inputOTPController: ControllerSpec = {
+  ...valueField,
+  resolve: ({ resolved }) => { resolved.snapshot = getOtpState(resolved); },
+};
+export const sliderController: ControllerSpec = {
+  ...valueField,
+  resolve: ({ resolved }) => { resolved.snapshot = getSliderState(resolved); },
+};
 export const checkboxController = /* @__PURE__ */ composeControllers(valueField, checkedField);
 export const switchButtonController = /* @__PURE__ */ composeControllers(valueField, checkedField);
 export const toggleController = /* @__PURE__ */ composeControllers(valueField, pressedField);
@@ -5382,6 +5408,9 @@ export const radioField: ControllerSpec = {
 
 export const searchSelectField: ControllerSpec = {
   keys: ['searchQuery', 'searchValue'],
+  resolve: ({ resolved }) => {
+    resolved.snapshot = getDropdownState(resolved);
+  },
   handlers: ({ raw, update }) => ({
     onOpenChange: (open: boolean) => {
       update({ open, ...(!open ? { searchQuery: '', searchValue: '' } : {}) });
@@ -5497,7 +5526,11 @@ export const multiFileField: ControllerSpec = {
   }),
 };
 
-export const inputFileInputController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
+export const inputFileInputController = /* @__PURE__ */ composeControllers(valueField, singleFileField, {
+  keys: [],
+  resolve: ({ resolved }) => { resolved.snapshot = getFileState(resolved); },
+  handlers: () => ({}),
+});
 export const inputFileDropZoneController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
 export const inputImageUploaderController = /* @__PURE__ */ composeControllers(valueField, singleFileField);
 export const inputMultipleFileUploadController = /* @__PURE__ */ composeControllers(valueField, multiFileField);
@@ -5785,16 +5818,20 @@ function typeTime(ctx: ControllerContext, text: string): void {
 export const timeField: ControllerSpec = {
   keys: ['value', 'inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'],
   resolve: ({ raw, resolved, state }) => {
-    if (raw.value === undefined) { delete state.__rawValue; return; }
-    const prevRaw = state.__rawValue;
-    state.__rawValue = raw.value;
-    if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.value !== undefined && raw.value !== state.value)) {
-      delete state.value;
-      for (const key of TIME_COMPANION_KEYS) {
-        delete state[key];
-        if (raw[key] === undefined) delete resolved[key];
+    if (raw.value === undefined) {
+      delete state.__rawValue;
+    } else {
+      const prevRaw = state.__rawValue;
+      state.__rawValue = raw.value;
+      if ((prevRaw !== undefined && raw.value !== prevRaw) || (state.value !== undefined && raw.value !== state.value)) {
+        delete state.value;
+        for (const key of TIME_COMPANION_KEYS) {
+          delete state[key];
+          if (raw[key] === undefined) delete resolved[key];
+        }
       }
     }
+    resolved.snapshot = getTimePickerState(resolved);
   },
   handlers: (ctx) => ({
     onHourSelect: (hour: number) => {

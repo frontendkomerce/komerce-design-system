@@ -1,3 +1,4 @@
+import { getDropdownState } from './core-views.js';
 import { composeControllers, isDomEventLike, openField, valueField, checkedField, type ControllerSpec } from './core-controller.js';
 
 /** Selection, paging and sorting specs shared by dropdowns, radios, tables and charts. */
@@ -16,6 +17,9 @@ export const radioField: ControllerSpec = {
 
 export const searchSelectField: ControllerSpec = {
   keys: ['searchQuery', 'searchValue'],
+  resolve: ({ resolved }) => {
+    resolved.snapshot = getDropdownState(resolved);
+  },
   handlers: ({ raw, update }) => ({
     onOpenChange: (open: boolean) => {
       update({ open, ...(!open ? { searchQuery: '', searchValue: '' } : {}) });

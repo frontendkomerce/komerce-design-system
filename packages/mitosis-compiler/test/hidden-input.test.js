@@ -33,11 +33,11 @@ const VALUE_BINDING = {
     angular: '[attr.value]="snapshot.formValue"',
   },
   TimePicker: {
-    react: 'value={getTimePickerState(props).formValue}',
-    vue3: ':value="getTimePickerState(props).formValue"',
-    svelte: 'value={getTimePickerState(props).formValue}',
-    vue2: ':value="getTimePickerState(props).formValue"',
-    angular: '[attr.value]="getTimePickerState(props).formValue"',
+    react: 'value={props.snapshot.formValue}',
+    vue3: ':value="snapshot.formValue"',
+    svelte: 'value={snapshot.formValue}',
+    vue2: ':value="snapshot.formValue"',
+    angular: '[attr.value]="snapshot.formValue"',
   },
 };
 

@@ -144,4 +144,17 @@ describe('AST-Driven Documentation Generator (@komerce-design/api)', () => {
     assert.match(md, /<ComponentPreview name="Table" \/>/);
     assert.ok(!md.includes('\n## Usage\n'));
   });
+
+  it('omits @internal snapshot prop from docs props tables for all 7 F3 components', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+    for (const name of ['TimePicker', 'InputText', 'InputTextArea', 'InputDropdown', 'Slider', 'InputFileInput', 'InputOTP']) {
+      const source = fs.readFileSync(path.join(root, `src/components/${name}.lite.tsx`), 'utf8');
+      assert.match(source, /\/\*\*\s*@internal\s*\*\/\s*snapshot\?:/, `${name}.lite.tsx must declare @internal snapshot`);
+      const md = generateComponentDoc({ id: `f3-${name}`, name }, source);
+      assert.doesNotMatch(md, /\| `snapshot` \|/, `${name} docs props table must not list internal snapshot prop`);
+    }
+  });
 });

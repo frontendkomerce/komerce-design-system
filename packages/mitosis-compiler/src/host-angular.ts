@@ -1,11 +1,13 @@
 import { hasListItemRoot } from './angular-template.js';
 import { controllerSpecName } from './controller-spec.js';
+import { buildAngularIconSlots } from './icon-slots.js';
 
 /** Angular controller host: owns controller state and renders `<kd-x-view>` with resolved inputs. */
 interface AngularViewShape {
   inputs: string[];
   outputs: string[];
   projections: string[];
+  iconSlots: string[];
 }
 
 function toKebab(name: string): string {
@@ -18,6 +20,7 @@ export function readAngularViewShape(viewCode: string): AngularViewShape {
     inputs: names(/@Input\(\)\s+(\w+)/g),
     outputs: names(/@Output\(\)\s+(\w+)/g),
     projections: names(/<ng-content\s+select="([^"]+)"/g),
+    iconSlots: names(/__hasSlot_(\w+)\s*=\s*false;/g),
   };
 }
 
@@ -32,6 +35,7 @@ function keepInputDefaults(code: string): string {
 export function renameAngularView(code: string, componentName: string): string {
   const tag = `kd-${toKebab(componentName)}`;
   return keepInputDefaults(code)
+    .replace(/^(\s*)(__hasSlot_\w+\s*=\s*false;)/gm, '$1@Input() $2')
     .replace(new RegExp(`selector:\\s*"${tag}(?:,\\s*[\\w-]+)?"`), `selector: "${tag}-view"`)
     .replace(new RegExp(`\\b${componentName}Module\\b`, 'g'), `${componentName}ViewModule`)
     .replace(new RegExp(`\\b${componentName}\\b(?!Props|FormArg|State)`, 'g'), `${componentName}View`);
@@ -39,12 +43,13 @@ export function renameAngularView(code: string, componentName: string): string {
 
 function hostTemplate(tag: string, shape: AngularViewShape): string {
   const inputs = shape.inputs.map((k) => `[${k}]="r.${k}"`);
+  const slots = shape.iconSlots.map((s) => `[__hasSlot_${s}]="__hasSlot_${s}"`);
   const outputs = shape.outputs.map((k) => `(${k})="r.${k} && r.${k}($event)"`);
   const named = shape.projections.map((sel) => {
     const first = sel.split(',')[0]!;
     return `<ng-content select="${sel}" ngProjectAs="${first}"></ng-content>`;
   });
-  return `<${tag}-view ${[...inputs, ...outputs].join(' ')}><ng-content></ng-content>${named.join('')}</${tag}-view>`;
+  return `<${tag}-view ${[...inputs, ...slots, ...outputs].join(' ')}><ng-content></ng-content>${named.join('')}</${tag}-view>`;
 }
 
 export function buildAngularHost(componentName: string, viewCode: string, publicKeys?: string[]): string {
@@ -56,7 +61,20 @@ export function buildAngularHost(componentName: string, viewCode: string, public
   const selectorMatch = viewCode.match(new RegExp(`selector:\\s*"(${tag}(?:,\\s*[\\w-]+)?)"`));
   const inputDecls = publicInputs.map((k) => `  @Input() ${k}: any = undefined;`).join('\n');
   const outputDecls = publicOutputs.map((k) => `  @Output() ${k} = new EventEmitter<any>();`).join('\n');
-  return `import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, NgModule, OnDestroy, Output } from "@angular/core";
+  const { dirNames, directives, members } = buildAngularIconSlots(componentName, shape.iconSlots);
+  const coreImports = [
+    'ChangeDetectorRef',
+    'Component',
+    ...(dirNames.length ? ['ContentChild', 'Directive', 'ElementRef'] : []),
+    'DoCheck',
+    'EventEmitter',
+    'Input',
+    'NgModule',
+    'OnDestroy',
+    'Output',
+  ].join(', ');
+  const moduleMembers = [componentName, ...dirNames].join(', ');
+  return `import { ${coreImports} } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ${componentName}ViewModule } from "./${componentName}View";
 import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from "./utils";
@@ -64,7 +82,7 @@ import { bindControllerProps, createInstanceId, disposeController, ${controllerS
 const INPUTS = ${JSON.stringify(publicInputs)};
 const OUTPUTS = ${JSON.stringify(publicOutputs)};
 
-@Component({
+${directives ? `${directives}\n` : ''}@Component({
   standalone: false,
   selector: "${selectorMatch ? selectorMatch[1] : tag}",
   host: { style: "display: contents"${hasListItemRoot(viewCode) ? ', role: "listitem"' : ''} },
@@ -72,7 +90,7 @@ const OUTPUTS = ${JSON.stringify(publicOutputs)};
 })
 export default class ${componentName} implements DoCheck, OnDestroy {
 ${inputDecls}
-${outputDecls}
+${outputDecls}${members ? `\n${members}` : ''}
   r: Record<string, any> = {};
   private ctrlState: Record<string, any> = {};
   private autoId = createInstanceId("${tag}");
@@ -97,9 +115,9 @@ ${outputDecls}
 }
 
 @NgModule({
-  declarations: [${componentName}],
+  declarations: [${moduleMembers}],
   imports: [CommonModule, ${componentName}ViewModule],
-  exports: [${componentName}],
+  exports: [${moduleMembers}],
 })
 export class ${componentName}Module {}
 `;

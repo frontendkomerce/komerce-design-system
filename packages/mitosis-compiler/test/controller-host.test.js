@@ -430,11 +430,11 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
 
       const exportsObj = {};
       new Function(
-        'exports', 'Component', 'Input', 'Output', 'EventEmitter', 'ElementRef', 'inject',
+        'exports', 'Component', 'Directive', 'ContentChild', 'Input', 'Output', 'EventEmitter', 'ElementRef', 'inject',
         'cn', 'createDialogState', 'bindControllerProps', 'createFocusTrap', 'openModalLayer',
         ngJs
       )(
-        exportsObj, noopDec, noopDec, noopDec, MockEmitter, class {}, () => ({ nativeElement: dom.hostEl }),
+        exportsObj, noopDec, noopDec, noopDec, noopDec, noopDec, MockEmitter, class {}, () => ({ nativeElement: dom.hostEl }),
         () => '', () => ({ titleId: 't', descriptionId: 'd' }), (p) => p, spyCreateFocusTrap, spyOpenModalLayer
       );
       const AlertDialogViewCls = exportsObj.default;
@@ -480,14 +480,14 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
     const viewJs = ts.transpileModule(viewCode, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText;
     const hostExp = {};
     const viewExp = {};
-    new Function('exports', 'Component', 'Input', 'Output', 'EventEmitter', 'bindControllerProps', 'createInstanceId', 'disposeController', 'datePickerController', hostJs)(
-      hostExp, noopDec, noopDec, noopDec, MockEmitter, bindControllerProps, createInstanceId, disposeController, datePickerController
+    new Function('exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'bindControllerProps', 'createInstanceId', 'disposeController', 'datePickerController', hostJs)(
+      hostExp, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, bindControllerProps, createInstanceId, disposeController, datePickerController
     );
     let floatingCalls = 0;
     const attachFloatingSpy = () => { floatingCalls++; return () => {}; };
     // Scope = every library export (so new helpers need no test edit) + Angular decorator stubs.
     const lib = await import('../dist/index.js');
-    const scope = { ...lib, attachFloating: attachFloatingSpy, Component: noopDec, Input: noopDec, Output: noopDec, Optional: noopDec, EventEmitter: MockEmitter };
+    const scope = { ...lib, attachFloating: attachFloatingSpy, Component: noopDec, Directive: noopDec, ContentChild: noopDec, ElementRef: class {}, Input: noopDec, Output: noopDec, Optional: noopDec, EventEmitter: MockEmitter };
     const names = Object.keys(scope).filter((k) => /^[A-Za-z_$][\w$]*$/.test(k));
     new Function('exports', ...names, viewJs)(viewExp, ...names.map((k) => scope[k]));
     const Host = hostExp.default;

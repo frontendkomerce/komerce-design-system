@@ -1,4 +1,5 @@
 import { hoistRepeatedProjections, neverReturnFalseFromEvents, promoteListItemHost } from './angular-template.js';
+import { collectAngularIconSlots, countIconSlotsInConditions, wireAngularIconSlots } from './icon-slots.js';
 import ts from 'typescript';
 import { angularSelector } from './angular-selectors.js';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
@@ -153,10 +154,14 @@ function templateGlobalMembers(code: string): string {
 export function adaptAngularOutput(rawCode: string, source?: string): string {
   if (!rawCode) return rawCode;
 
-  let code = restoreSiblingOutputs(normalizeBooleanAttributes(normalizeTemplateEvents(normalizeAngularComponentMeta(rawCode))))
+  const iconSlots = collectAngularIconSlots(rawCode);
+  let code = countIconSlotsInConditions(
+    restoreSiblingOutputs(normalizeBooleanAttributes(normalizeTemplateEvents(normalizeAngularComponentMeta(rawCode)))),
+    'angular'
+  )
     .replace(
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
-      '<ng-container *ngIf="$1"><ng-container *ngComponentOutlet="$1"></ng-container></ng-container><ng-content select="[$1],[slot=$1]"></ng-content>'
+      '<ng-container *ngIf="$1"><ng-container *ngComponentOutlet="$1"></ng-container></ng-container><ng-container *ngIf="!$1"><ng-content select="[$1],[slot=$1]"></ng-content></ng-container>'
     )
     .replace(
       /(export\s+interface\s+\w+Props\s*\{)([\s\S]*?)(\})/m,
@@ -239,5 +244,9 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
     }
   }
 
-  return neverReturnFalseFromEvents(hoistRepeatedProjections(promoteListItemHost(wireAngularAlertDialogTrap(wireAngularClickOutside(code)))));
+  return wireAngularIconSlots(
+    neverReturnFalseFromEvents(hoistRepeatedProjections(promoteListItemHost(wireAngularAlertDialogTrap(wireAngularClickOutside(code))))),
+    iconSlots,
+    /\bbindControllerProps\b/.test(source || code)
+  );
 }

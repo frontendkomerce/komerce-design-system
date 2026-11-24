@@ -101,8 +101,8 @@ describe('Angular template structure', () => {
     const inputHost = inputRes.artifacts.find((a) => a.fileName === 'InputText.ts').code;
     assert.match(inputView, /\*ngIf="\(leftIcon \|\| __hasSlot_leftIcon\)"/);
     assert.match(inputView, /\*ngIf="showLeftIcon && !\(leftIcon \|\| __hasSlot_leftIcon\)"/);
-    assert.match(inputView, /\*ngIf="!getInputState\(props\)\.isValidating && \(rightIcon \|\| __hasSlot_rightIcon\)"/);
-    assert.match(inputView, /\*ngIf="!getInputState\(props\)\.isValidating && showRightIcon && !\(rightIcon \|\| __hasSlot_rightIcon\)"/);
+    assert.match(inputView, /\*ngIf="!snapshot\.isValidating && \(rightIcon \|\| __hasSlot_rightIcon\)"/);
+    assert.match(inputView, /\*ngIf="!snapshot\.isValidating && showRightIcon && !\(rightIcon \|\| __hasSlot_rightIcon\)"/);
     assert.match(inputView, /@Input\(\)\s+__hasSlot_leftIcon\s*=\s*false;/);
     assert.match(inputHost, /@Directive\(\{\s*standalone:\s*false,\s*selector:\s*"\[leftIcon\],\[slot=leftIcon\]"\s*\}\)\s*export class InputTextLeftIconSlot/);
     assert.match(inputHost, /\[__hasSlot_leftIcon\]="__hasSlot_leftIcon"/);

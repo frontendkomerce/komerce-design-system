@@ -73,7 +73,7 @@ import IconSlotConsumer from "./IconSlotConsumer.js";
   app.attachView(ref.hostView);
   ref.changeDetectorRef.detectChanges();
   window.__NG_READY__ = true;
-})();
+})().catch((err) => { window.__NG_ERROR__ = String(err && err.stack || err); });
 `;
 
 async function bundleAngularEntry(entryPath) {
@@ -130,16 +130,28 @@ async function evaluateInChrome(html, chromeProfile, expression) {
     const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(origin)}`, { method: 'PUT' })).json();
     const ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((r) => ws.addEventListener('open', r, { once: true }));
-    const res = await new Promise((r) => {
-      ws.addEventListener('message', (ev) => r(JSON.parse(ev.data)), { once: true });
-      ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
+    let seq = 0;
+    const send = (method, params) => new Promise((r) => {
+      const id = ++seq;
+      const onMessage = (ev) => { const m = JSON.parse(ev.data); if (m.id === id) { ws.removeEventListener('message', onMessage); r(m); } };
+      ws.addEventListener('message', onMessage);
+      ws.send(JSON.stringify({ id, method, params }));
     });
+    const evaluate = async (expr) => {
+      const res = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+      if (res.error) throw new Error(res.error.message);
+      if (res.result?.exceptionDetails) throw new Error(res.result.exceptionDetails.exception?.description || res.result.exceptionDetails.text);
+      return res.result?.result?.value;
+    };
+    const deadline = Date.now() + 20000;
+    while (await evaluate(`location.origin === ${JSON.stringify(origin)} && document.readyState === 'complete' && Boolean(window.__NG_READY__)`).catch(() => false) !== true) {
+      if (Date.now() > deadline) throw new Error(`Angular preview did not become ready within 20s: ${JSON.stringify(await evaluate('({ href: location.href, readyState: document.readyState, error: window.__NG_ERROR__ })').catch((e) => String(e)))}`);
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const value = await evaluate(expression);
     ws.close();
     await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`).catch(() => {});
-    if (res.result?.exceptionDetails) {
-      throw new Error(res.result.exceptionDetails.exception?.description || res.result.exceptionDetails.text);
-    }
-    return res.result?.result?.value;
+    return value;
   } finally {
     const exited = new Promise((r) => proc.once('exit', r));
     proc.kill('SIGKILL');
@@ -192,7 +204,6 @@ describe('Angular named icon slots in headless Chrome (R55)', () => {
       const html = `<!doctype html><html><head><meta charset="utf-8"></head><body><script type="module">${bundleJs}</script></body></html>`;
 
       const check = await evaluateInChrome(html, chromeProfile, `(async () => {
-        for (let i = 0; i < 50 && !window.__NG_READY__; i++) await new Promise((r) => setTimeout(r, 50));
         const inspect = (id, sel) => {
           const root = document.getElementById(id);
           const icons = [...root.querySelectorAll('svg, img, i')];

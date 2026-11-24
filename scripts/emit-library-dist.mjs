@@ -193,6 +193,7 @@ export async function emitAngularPackage(rootDir, distDir) {
       strict: false,
       noImplicitAny: false,
       declaration: true,
+      stripInternal: true,
       skipLibCheck: true,
       compilationMode: 'partial',
       outDir: distDir,

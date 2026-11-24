@@ -47,7 +47,10 @@ export const shallowRef = (value) => ({ value });
 export const h = (type, props, slots) => ({ type, props, slots });
 export const onBeforeUnmount = () => {};`;
 
-async function loadHost(hostCode, viewFile, script = (code) => parse({ source: code, filename: 'Tooltip.vue' }).script.content) {
+const transpileTs = (code) =>
+  ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+
+async function loadHost(hostCode, viewFile, script = (code) => transpileTs(parse({ source: code, filename: 'Tooltip.vue' }).script.content)) {
   const dir = mkdtempSync(join(tmpdir(), 'kd-host-'));
   const url = (name) => pathToFileURL(join(dir, name)).href;
   writeFileSync(join(dir, 'view.mjs'), `export default { name: 'kd-tooltip-view', render(h) { return h('div'); } };`);
@@ -60,8 +63,7 @@ async function loadHost(hostCode, viewFile, script = (code) => parse({ source: c
   return (await import(url('host.mjs'))).default;
 }
 
-const vue3Script = (code) =>
-  ts.transpileModule(parseVue3(code).descriptor.script.content, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const vue3Script = (code) => transpileTs(parseVue3(code).descriptor.script.content);
 
 describe('controller host (vue2)', () => {
   it('splits a controller-backed component into a View and a public host', async () => {
@@ -71,7 +73,9 @@ describe('controller host (vue2)', () => {
     const host = artifacts.find((a) => a.fileName === 'Tooltip.vue');
     assert.match(view.code, /name: "kd-tooltip-view"/);
     assert.match(host.code, /name: "kd-tooltip"/);
-    assert.match(host.code, /"open","text","onOpenChange"/);
+    for (const k of ['open', 'text', 'onOpenChange']) {
+      assert.match(host.code, new RegExp(`${k}:\\s*\\{\\s*type:\\s*null as unknown as PropType<TooltipProps\\['${k}'\\]>\\s*\\}`));
+    }
   });
 
   it('forwards normal slots so views that check $slots.default still render children', async () => {
@@ -197,9 +201,9 @@ describe('controller host (angular)', () => {
     const vue3Host = res.artifacts.find((a) => a.target === 'vue3' && a.fileName === 'Tooltip.vue').code;
     const ngHost = res.artifacts.find((a) => a.target === 'angular' && a.fileName === 'Tooltip.ts').code;
 
-    assert.match(vue2Host, /props:\s*\["open","text","onOpenChange"\]/);
+    assert.match(vue2Host, /open:\s*\{\s*type:\s*null as unknown as PropType<TooltipProps\['open'\]>\s*\}/);
     assert.doesNotMatch(vue2Host, /internalFlag|onInternalStep/);
-    assert.match(vue3Host, /props:\s*\["open","text","onOpenChange"\]/);
+    assert.match(vue3Host, /open:\s*\{\s*type:\s*null as unknown as PropType<TooltipProps\['open'\]>\s*\}/);
     assert.doesNotMatch(vue3Host, /internalFlag|onInternalStep/);
     assert.doesNotMatch(ngHost, /@Input\(\)\s+internalFlag\b/);
     assert.doesNotMatch(ngHost, /@Output\(\)\s+onInternalStep\b/);

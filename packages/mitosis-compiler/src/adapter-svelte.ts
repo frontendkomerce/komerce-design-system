@@ -51,18 +51,38 @@ function isFunctionTypeNode(node: ts.TypeNode | undefined): boolean {
   return false;
 }
 
-export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName: string; keys: string[]; publicKeys: string[]; outputKeys: string[] } | null {
+export interface PropsInterfaceInfo {
+  interfaceName: string;
+  keys: string[];
+  publicKeys: string[];
+  outputKeys: string[];
+  auxNames: string[];
+  utilsTypeImports: string[];
+  declarationBlock: string;
+}
+
+export function extractPropsInterfaceInfo(codeOrSource: string): PropsInterfaceInfo | null {
   const sf = ts.createSourceFile('comp.tsx', codeOrSource, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TSX);
   let targetInterface: ts.InterfaceDeclaration | null = null;
+  const auxDecls: { name: string; text: string }[] = [];
+  const utilsCandidates = new Set<string>();
   for (const stmt of sf.statements) {
     if (ts.isInterfaceDeclaration(stmt) && stmt.name.text.endsWith('Props')) {
       targetInterface = stmt;
+    } else if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)) {
+      const text = stmt.getText(sf).trim();
+      auxDecls.push({ name: stmt.name.text, text: text.startsWith('export ') ? text : `export ${text}` });
+    } else if (ts.isImportDeclaration(stmt) && stmt.importClause?.namedBindings && ts.isNamedImports(stmt.importClause.namedBindings)) {
+      if ((stmt.moduleSpecifier as ts.StringLiteral).text === './utils') {
+        for (const el of stmt.importClause.namedBindings.elements) utilsCandidates.add(el.name.text);
+      }
     }
   }
   if (!targetInterface) return null;
   const keys: string[] = [];
   const publicKeys: string[] = [];
   const outputKeys: string[] = [];
+  const memberLines: string[] = [];
   for (const member of targetInterface.members) {
     if (ts.isPropertySignature(member) && (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))) {
       const name = member.name.text;
@@ -70,6 +90,9 @@ export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName
         keys.push(name);
         if (!isInternalMember(member, sf)) {
           publicKeys.push(name);
+          const q = member.questionToken ? '?' : '';
+          const t = member.type ? member.type.getText(sf) : 'any';
+          memberLines.push(`  ${name}${q}: ${t};`);
         }
         if (/^on[A-Z]/.test(name) && isFunctionTypeNode(member.type)) {
           outputKeys.push(name);
@@ -77,7 +100,18 @@ export function extractPropsInterfaceInfo(codeOrSource: string): { interfaceName
       }
     }
   }
-  return { interfaceName: targetInterface.name.text, keys, publicKeys, outputKeys };
+  const propsText = `export interface ${targetInterface.name.text} {\n${memberLines.join('\n')}\n}`;
+  const declarationBlock = [...auxDecls.map((a) => a.text), propsText].join('\n\n');
+  const utilsTypeImports = [...utilsCandidates].filter((name) => new RegExp(`\\b${name}\\b`).test(declarationBlock));
+  return {
+    interfaceName: targetInterface.name.text,
+    keys,
+    publicKeys,
+    outputKeys,
+    auxNames: auxDecls.map((a) => a.name),
+    utilsTypeImports,
+    declarationBlock,
+  };
 }
 
 /**
@@ -91,6 +125,9 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
   let code = countIconSlotsInConditions(restoreTypeOnlyImports(rawCode, extractTypeOnlyImportNames(source)), 'svelte')
     .replace(/\bon:focus=\{/g, 'on:focusin={')
     .replace(/\bon:blur=\{/g, 'on:focusout={')
+    .replace(/<(?:input|textarea|select)\b(?:[^>=]|=>|=[^>])*?>/g, (tag) =>
+      tag.replace(/\b(e|event)\.target\.(value|files|checked)\b/g, '$1.currentTarget.$2')
+    )
     .replace(
       /(?<!=)\{(icon|[a-zA-Z0-9_]+Icon)\}/g,
       '{#if $1}<svelte:component this={$1} class="h-4 w-4 shrink-0" />{:else}<slot name="$1" />{/if}'

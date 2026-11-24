@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileLibrary, TARGETS } from './compile-library.mjs';
+import { compileLibrary, collectExportedTypeNames, TARGETS } from './compile-library.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -79,6 +79,29 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     }
     await fs.stat(path.join(libraryDir, target, 'dist/index.js'));
     await fs.stat(path.join(libraryDir, target, 'dist/index.d.ts'));
+    const indexDts = await fs.readFile(path.join(libraryDir, target, 'dist/index.d.ts'), 'utf-8');
+    const utilsDts = await fs.readFile(path.join(libraryDir, target, 'dist/utils.d.ts'), 'utf-8');
+    for (const sym of ['DatePickerProps', 'InputDropdownProps', 'CheckboxProps', 'ButtonProps', 'TimePickerProps']) {
+      assert.match(indexDts, new RegExp(`\\b${sym}\\b`), `expected library/${target}/dist/index.d.ts to export ${sym}`);
+    }
+    for (const sym of ['DatePickerFormatArg', 'TimePickerFormatArg']) {
+      assert.match(`${indexDts}\n${utilsDts}`, new RegExp(`\\b${sym}\\b`), `expected library/${target} entry types to export ${sym}`);
+    }
+    const utilsSource = await fs.readFile(path.join(libraryDir, target === 'react' ? 'vue3' : target, 'dist/utils.ts'), 'utf-8');
+    const utilsTypes = collectExportedTypeNames(utilsSource);
+    const paginationSource = await fs.readFile(path.join(rootDir, 'src/components/Pagination.lite.tsx'), 'utf-8');
+    for (const sharedType of collectExportedTypeNames(paginationSource)) {
+      if (!utilsTypes.has(sharedType)) continue;
+      const indexMatches = indexDts.match(new RegExp(`\\b(?:interface|type)\\s+${sharedType}\\b|\\btype\\s+${sharedType}\\b`, 'g')) || [];
+      const utilsMatches = utilsDts.match(new RegExp(`\\b(?:interface|type)\\s+${sharedType}\\b`, 'g')) || [];
+      assert.equal(indexMatches.length + utilsMatches.length, 1, `${target}: shared type ${sharedType} in both component and utils must be emitted once`);
+    }
+    assert.doesNotMatch(indexDts, /\bselectedMonth\b|\bonGridSelect\b/, `library/${target}/dist/index.d.ts must not expose @internal props`);
+    for (const file of (await fs.readdir(path.join(libraryDir, target, 'dist'))).filter((f) => f.endsWith('.d.ts') && !f.startsWith('utils') && !f.startsWith('runtime'))) {
+      const dts = await fs.readFile(path.join(libraryDir, target, 'dist', file), 'utf-8');
+      const propsIface = dts.match(/export interface \w+Props\s*\{[\s\S]*?\n\}/)?.[0] || '';
+      assert.doesNotMatch(propsIface, /\bselectedMonth\b|\bonGridSelect\b|\bsnapshot\?:/, `${target}/${file} Props interface must not expose @internal props`);
+    }
     await fs.stat(path.join(libraryDir, target, 'dist/utils.js'));
     await fs.stat(path.join(libraryDir, target, 'dist/utils.d.ts'));
     if (target === 'react' || target === 'vue3' || target === 'vue2') {

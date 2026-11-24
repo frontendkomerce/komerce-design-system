@@ -157,8 +157,7 @@ describe('Task F3 — compute view state once per render in controller.resolve',
 
         if (target === 'vue3' || target === 'vue2') {
           const hostArt = targetArts.find((a) => a.fileName === `${name}.vue`);
-          const hostProps = JSON.parse(hostArt.code.match(/props:\s*(\[[^\]]*\])/)[1]);
-          assert.ok(!hostProps.includes('snapshot'), `${name} [${target}] host props must not expose snapshot`);
+          assert.doesNotMatch(hostArt.code, /\bsnapshot\b/, `${name} [${target}] host props must not expose snapshot`);
         } else if (target === 'angular') {
           const hostArt = targetArts.find((a) => a.fileName === `${name}.ts`);
           const hostInputs = JSON.parse(hostArt.code.match(/const INPUTS = (\[[^\]]*\]);/)[1]);

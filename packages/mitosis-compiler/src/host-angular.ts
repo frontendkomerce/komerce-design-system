@@ -1,6 +1,8 @@
+import { extractPropsInterfaceInfo, type PropsInterfaceInfo } from './adapter-svelte.js';
 import { hasListItemRoot } from './angular-template.js';
 import { controllerSpecName } from './controller-spec.js';
 import { buildAngularIconSlots } from './icon-slots.js';
+import { placeInternalJsDoc } from './react-internal.js';
 
 /** Angular controller host: owns controller state and renders `<kd-x-view>` with resolved inputs. */
 interface AngularViewShape {
@@ -32,9 +34,17 @@ function keepInputDefaults(code: string): string {
   );
 }
 
-export function renameAngularView(code: string, componentName: string): string {
+export function renameAngularView(code: string, componentName: string, source?: string): string {
   const tag = `kd-${toKebab(componentName)}`;
-  return keepInputDefaults(code)
+  let out = placeInternalJsDoc(code, source);
+  const info = source ? extractPropsInterfaceInfo(source) : null;
+  if (info) {
+    const internal = info.keys.filter((k) => !info.publicKeys.includes(k));
+    for (const key of internal) {
+      out = out.replace(new RegExp(`\\b${info.interfaceName}\\["${key}"\\]`, 'g'), 'any');
+    }
+  }
+  return keepInputDefaults(out)
     .replace(/^(\s*)(__hasSlot_\w+\s*=\s*false;)/gm, '$1@Input() $2')
     .replace(new RegExp(`selector:\\s*"${tag}(?:,\\s*[\\w-]+)?"`), `selector: "${tag}-view"`)
     .replace(new RegExp(`\\b${componentName}Module\\b`, 'g'), `${componentName}ViewModule`)
@@ -52,14 +62,19 @@ function hostTemplate(tag: string, shape: AngularViewShape): string {
   return `<${tag}-view ${[...inputs, ...slots, ...outputs].join(' ')}><ng-content></ng-content>${named.join('')}</${tag}-view>`;
 }
 
-export function buildAngularHost(componentName: string, viewCode: string, publicKeys?: string[]): string {
+export function buildAngularHost(componentName: string, viewCode: string, publicKeys?: string[], info?: PropsInterfaceInfo): string {
   const tag = `kd-${toKebab(componentName)}`;
   const shape = readAngularViewShape(viewCode);
   const publicSet = publicKeys ? new Set(publicKeys) : null;
   const publicInputs = publicSet ? shape.inputs.filter((k) => publicSet.has(k)) : shape.inputs;
   const publicOutputs = publicSet ? shape.outputs.filter((k) => publicSet.has(k)) : shape.outputs;
+  const ifaceName = info?.interfaceName ?? `${componentName}Props`;
+  const typeImports = info?.utilsTypeImports ?? [];
+  const typeImportSpec = typeImports.length ? `, ${typeImports.map((t) => `type ${t}`).join(', ')}` : '';
+  const reexportLine = typeImports.length ? `export type { ${typeImports.join(', ')} };\n` : '';
+  const declBlock = info?.declarationBlock ?? `export interface ${ifaceName} {\n${publicInputs.map((k) => `  ${k}?: any;`).join('\n')}\n}`;
   const selectorMatch = viewCode.match(new RegExp(`selector:\\s*"(${tag}(?:,\\s*[\\w-]+)?)"`));
-  const inputDecls = publicInputs.map((k) => `  @Input() ${k}: any = undefined;`).join('\n');
+  const inputDecls = publicInputs.map((k) => `  @Input() ${k}: ${ifaceName}['${k}'] = undefined;`).join('\n');
   const outputDecls = publicOutputs.map((k) => `  @Output() ${k} = new EventEmitter<any>();`).join('\n');
   const { dirNames, directives, members } = buildAngularIconSlots(componentName, shape.iconSlots);
   const coreImports = [
@@ -77,7 +92,9 @@ export function buildAngularHost(componentName: string, viewCode: string, public
   return `import { ${coreImports} } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ${componentName}ViewModule } from "./${componentName}View";
-import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from "./utils";
+import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)}${typeImportSpec} } from "./utils";
+${reexportLine}
+${declBlock}
 
 const INPUTS = ${JSON.stringify(publicInputs)};
 const OUTPUTS = ${JSON.stringify(publicOutputs)};

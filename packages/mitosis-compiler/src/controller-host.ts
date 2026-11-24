@@ -22,26 +22,27 @@ export function withControllerHost(
   source: string
 ): CompiledArtifact[] {
   if (!needsControllerHost(source)) return [art];
-  const propNames = extractPropsInterfaceInfo(source)?.publicKeys ?? [];
-  if (propNames.length === 0) return [art];
+  const info = extractPropsInterfaceInfo(source);
+  const propNames = info?.publicKeys ?? [];
+  if (!info || propNames.length === 0) return [art];
   const host = (fileName: string, code: string): CompiledArtifact => ({ target: art.target as TargetFramework, fileName, code });
   switch (art.target) {
     case 'vue2':
       return [
         { ...art, fileName: `${componentName}View.vue`, code: renameVue2View(art.code, componentName) },
-        host(`${componentName}.vue`, buildVue2Host(componentName, propNames)),
+        host(`${componentName}.vue`, buildVue2Host(componentName, propNames, info)),
       ];
     case 'vue3':
-      return [{ ...art, fileName: `${componentName}View.vue` }, host(`${componentName}.vue`, buildVue3Host(componentName, propNames))];
+      return [{ ...art, fileName: `${componentName}View.vue` }, host(`${componentName}.vue`, buildVue3Host(componentName, propNames, info))];
     case 'svelte':
       return [
         { ...art, fileName: `${componentName}View.svelte` },
-        host(`${componentName}.svelte`, buildSvelteHost(componentName, collectNamedSlots(art.code), propNames.includes('id'))),
+        host(`${componentName}.svelte`, buildSvelteHost(componentName, collectNamedSlots(art.code), propNames.includes('id'), info)),
       ];
     case 'angular':
       return [
-        { ...art, fileName: `${componentName}View.ts`, code: renameAngularView(art.code, componentName) },
-        host(`${componentName}.ts`, buildAngularHost(componentName, art.code, propNames)),
+        { ...art, fileName: `${componentName}View.ts`, code: renameAngularView(art.code, componentName, source) },
+        host(`${componentName}.ts`, buildAngularHost(componentName, art.code, propNames, info)),
       ];
     default:
       return [art];

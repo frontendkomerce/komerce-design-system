@@ -1,0 +1,21 @@
+{
+  "name": "@komerce-design/docs-svelte",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@komerce-design/docs-content": "workspace:*",
+    "@komerce-design/svelte": "workspace:*",
+    "@komerce-design/tokens": "workspace:*",
+    "svelte": "5.57.3"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "vite": "8.3.8"
+  }
+}

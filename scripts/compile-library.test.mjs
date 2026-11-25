@@ -55,8 +55,12 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     }
   }
 
-  const angularBtn = await fs.readFile(path.join(libraryDir, 'angular/dist/Button.ts'), 'utf-8');
-  assert.ok(angularBtn.length > 0, 'expected non-empty library/angular/dist/Button.ts');
+  const angularBtn = await fs.readFile(path.join(libraryDir, 'angular/dist/Button.js'), 'utf-8');
+  assert.ok(angularBtn.length > 0, 'expected non-empty library/angular/dist/Button.js');
+  for (const target of [...TARGETS, 'tokens']) {
+    const rawSources = (await fs.readdir(path.join(libraryDir, target, 'dist'))).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts'));
+    assert.deepEqual(rawSources, [], `library/${target}/dist must not ship raw TypeScript sources (consumers resolve them before .d.ts)`);
+  }
 
   for (const target of TARGETS) {
     if (target === 'react') {
@@ -65,15 +69,15 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
       assert.ok(indexJs.includes("export * from './utils.js'"), 'expected library/react/dist/index.js to re-export ./utils.js');
       assert.ok(indexJs.includes("export * from './runtime.js'"), 'expected library/react/dist/index.js to re-export ./runtime.js');
     } else {
-      const indexContent = await fs.readFile(path.join(libraryDir, target, 'dist/index.ts'), 'utf-8');
-      assert.ok(indexContent.includes('Button'), `expected library/${target}/dist/index.ts to export Button`);
-      assert.ok(indexContent.includes("export * from './utils'"), `expected library/${target}/dist/index.ts to re-export utils`);
+      const indexContent = await fs.readFile(path.join(libraryDir, target, 'dist/index.js'), 'utf-8');
+      assert.ok(indexContent.includes('Button'), `expected library/${target}/dist/index.js to export Button`);
+      assert.ok(indexContent.includes("export * from './utils'"), `expected library/${target}/dist/index.js to re-export utils`);
       if (target === 'vue3' || target === 'vue2') {
-        assert.ok(indexContent.includes("export * from './runtime'"), `expected library/${target}/dist/index.ts to re-export runtime`);
-        const runtimeContent = await fs.readFile(path.join(libraryDir, target, 'dist/runtime.ts'), 'utf-8');
-        assert.ok(runtimeContent.includes('useFormField'), `expected library/${target}/dist/runtime.ts to define useFormField`);
+        assert.ok(indexContent.includes("export * from './runtime'"), `expected library/${target}/dist/index.js to re-export runtime`);
+        const runtimeContent = await fs.readFile(path.join(libraryDir, target, 'dist/runtime.js'), 'utf-8');
+        assert.ok(runtimeContent.includes('useFormField'), `expected library/${target}/dist/runtime.js to define useFormField`);
         if (target === 'vue2') {
-          assert.ok(!/mixin/i.test(runtimeContent), 'library/vue2/dist/runtime.ts must expose composition-style helpers only (no mixins)');
+          assert.ok(!/mixin/i.test(runtimeContent), 'library/vue2/dist/runtime.js must expose composition-style helpers only (no mixins)');
         }
       }
     }
@@ -87,8 +91,7 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     for (const sym of ['DatePickerFormatArg', 'TimePickerFormatArg']) {
       assert.match(`${indexDts}\n${utilsDts}`, new RegExp(`\\b${sym}\\b`), `expected library/${target} entry types to export ${sym}`);
     }
-    const utilsSource = await fs.readFile(path.join(libraryDir, target === 'react' ? 'vue3' : target, 'dist/utils.ts'), 'utf-8');
-    const utilsTypes = collectExportedTypeNames(utilsSource);
+    const utilsTypes = collectExportedTypeNames(utilsDts);
     const paginationSource = await fs.readFile(path.join(rootDir, 'src/components/Pagination.lite.tsx'), 'utf-8');
     for (const sharedType of collectExportedTypeNames(paginationSource)) {
       if (!utilsTypes.has(sharedType)) continue;
@@ -110,7 +113,7 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     }
   }
 
-  for (const tokenFile of ['tokens.json', 'theme.css', 'tokens.css', 'tokens.ts', 'tokens.js', 'tokens.d.ts']) {
+  for (const tokenFile of ['tokens.json', 'theme.css', 'tokens.css', 'tokens.js', 'tokens.d.ts']) {
     const stat = await fs.stat(path.join(libraryDir, 'tokens/dist', tokenFile));
     assert.ok(stat.isFile(), `expected library/tokens/dist/${tokenFile} to exist`);
   }
@@ -165,11 +168,7 @@ test('S4a: Angular 14 + TypeScript 4.7 consumer strictTemplates type-check and A
   try {
     const pkgDistDir = path.join(tmpDir, 'pkg/dist');
     await fs.mkdir(pkgDistDir, { recursive: true });
-    for (const f of await fs.readdir(path.join(libraryDir, 'angular/dist'))) {
-      if (f.endsWith('.d.ts') || f.endsWith('.js')) {
-        await fs.copyFile(path.join(libraryDir, 'angular/dist', f), path.join(pkgDistDir, f));
-      }
-    }
+    await fs.cp(path.join(libraryDir, 'angular/dist'), pkgDistDir, { recursive: true });
 
     const buildConsumerSource = (extraTemplate = '') => `import { Component, NgModule } from "@angular/core";
 import {
@@ -225,6 +224,9 @@ export class Ng14ConsumerModule {}
           experimentalDecorators: true,
           allowSyntheticDefaultImports: true,
           strict: true,
+          noPropertyAccessFromIndexSignature: true,
+          noImplicitOverride: true,
+          noImplicitReturns: true,
           noEmit: true,
           skipLibCheck: false,
           strictTemplates: true,

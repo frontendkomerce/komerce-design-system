@@ -61,6 +61,12 @@ function compileTsFiles(files, options, virtualFiles = new Map()) {
   }
 }
 
+// Sources are compiled in place; leaving them next to their .d.ts makes consumers type-check
+// library source under their own compiler flags, because TypeScript resolves .ts before .d.ts.
+async function removeCompiledSources(files) {
+  await Promise.all(files.map((f) => fs.unlink(f)));
+}
+
 export async function emitTokensPackage(rootDir, distDir) {
   const entry = path.join(distDir, 'tokens.ts');
   compileTsFiles([entry], {
@@ -72,6 +78,7 @@ export async function emitTokensPackage(rootDir, distDir) {
     outDir: distDir,
     rootDir: distDir,
   });
+  await removeCompiledSources([entry]);
 }
 
 export async function emitReactPackage(rootDir, srcDir, distDir = srcDir) {
@@ -152,6 +159,7 @@ export async function emitSfcWrapperPackage(rootDir, distDir, ext) {
     },
     new Map([[shimPath, shimContent]])
   );
+  await removeCompiledSources(tsFiles);
 }
 
 export async function emitAngularPackage(rootDir, distDir) {
@@ -206,4 +214,5 @@ export async function emitAngularPackage(rootDir, distDir) {
   if (errors.length > 0) {
     throw new Error(`Angular partial compilation failed:\n${formatTsDiagnostics(errors)}`);
   }
+  await removeCompiledSources(tsFiles);
 }

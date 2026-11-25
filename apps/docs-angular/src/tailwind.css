@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "@komerce-design/tokens/tokens.css";
+@import "@komerce-design/tokens/theme.css";
+@source "../../../library/angular/dist";
+@source "./";
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-background-default);
+  color: var(--color-foreground-default);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

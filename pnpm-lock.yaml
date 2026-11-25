@@ -217,6 +217,28 @@ importers:
 
   apps/docs-serve: {}
 
+  apps/docs-svelte:
+    dependencies:
+      '@komerce-design/docs-content':
+        specifier: workspace:*
+        version: link:../../packages/docs-content
+      '@komerce-design/svelte':
+        specifier: workspace:*
+        version: link:../../library/svelte
+      '@komerce-design/tokens':
+        specifier: workspace:*
+        version: link:../../library/tokens
+      svelte:
+        specifier: 5.57.3
+        version: 5.57.3
+    devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: 7.3.2
+        version: 7.3.2(svelte@5.57.3)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0)(less@4.1.3)(stylus@0.59.0(supports-color@10.2.2))(terser@5.51.4))
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(less@4.1.3)(stylus@0.59.0(supports-color@10.2.2))(terser@5.51.4)
+
   apps/docs-vue2:
     dependencies:
       '@komerce-design/docs-content':
@@ -2376,6 +2398,13 @@ packages:
     peerDependencies:
       acorn: ^8.9.0
 
+  '@sveltejs/vite-plugin-svelte@7.3.2':
+    resolution: {integrity: sha512-86J4nBLeTqYYIx/paBIRqYJMFYlpTS2sepUdQ6tUyU1jxqRV72ejOrIV2wsqlOsKlkM+h0G1SgwoHI30N+n9CA==}
+    engines: {node: ^20.19 || ^22.12 || >=24}
+    peerDependencies:
+      svelte: ^5.46.4
+      vite: ^8.0.0-beta.7 || ^8.0.0
+
   '@tailwindcss/node@4.3.3':
     resolution: {integrity: sha512-/T8IKEsf9VTU6tLjgC7+sv2mOPtQxzE2jMw7u4Tt40Tx+QSZxpzh95/H6cMKoja9XuW7iMdLJYBB0o9G1CaAgg==}
 
@@ -3362,6 +3391,10 @@ packages:
 
   decode-named-character-reference@1.3.0:
     resolution: {integrity: sha512-GtpQYB283KrPp6nRw50q3U9/VfOutZOe103qlN7BPP6Ad27xYnOIWv4lPzo8HCAL+mMZofJ9KEy30fq6MfaK6Q==}
+
+  deepmerge@4.3.1:
+    resolution: {integrity: sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==}
+    engines: {node: '>=0.10.0'}
 
   default-gateway@6.0.3:
     resolution: {integrity: sha512-fwSOJsbbNzZ/CUFpqFBqYfYNLj1NbMPm8MMCIzHjC83iSJRBEGmDUxU+WP661BaBQImeC2yHwXtz+P/O9o+XEg==}
@@ -6290,6 +6323,14 @@ packages:
       yaml:
         optional: true
 
+  vitefu@1.1.4:
+    resolution: {integrity: sha512-qbEIDswfXH3x3IYRMScl/bf1AVW0dn7Z8qkr7g7nohkusfuC7tcFa7t5EoTOz60AunosLM9sDrDjHxsX+Up+CQ==}
+    peerDependencies:
+      vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      vite:
+        optional: true
+
   vitepress@1.6.4:
     resolution: {integrity: sha512-+2ym1/+0VVrbhNyRoFFesVvBvHAVMZMK0rw60E3X/5349M1GuVdKeazuksqopEdvkKwKGs21Q729jX81/bkBJg==}
     hasBin: true
@@ -8569,6 +8610,14 @@ snapshots:
     dependencies:
       acorn: 8.19.0
 
+  '@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.57.3)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0)(less@4.1.3)(stylus@0.59.0(supports-color@10.2.2))(terser@5.51.4))':
+    dependencies:
+      deepmerge: 4.3.1
+      obug: 3.0.0
+      svelte: 5.57.3
+      vite: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(less@4.1.3)(stylus@0.59.0(supports-color@10.2.2))(terser@5.51.4)
+      vitefu: 1.1.4(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0)(less@4.1.3)(stylus@0.59.0(supports-color@10.2.2))(terser@5.51.4))
+
   '@tailwindcss/node@4.3.3':
     dependencies:
       '@jridgewell/remapping': 2.3.5
@@ -9678,6 +9727,8 @@ snapshots:
   decode-named-character-reference@1.3.0:
     dependencies:
       character-entities: 2.0.2
+
+  deepmerge@4.3.1: {}
 
   default-gateway@6.0.3:
     dependencies:
@@ -12693,6 +12744,10 @@ snapshots:
       less: 4.1.3
       stylus: 0.59.0(supports-color@10.2.2)
       terser: 5.51.4
+
+  vitefu@1.1.4(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0)(less@4.1.3)(stylus@0.59.0(supports-color@10.2.2))(terser@5.51.4)):
+    optionalDependencies:
+      vite: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(less@4.1.3)(stylus@0.59.0(supports-color@10.2.2))(terser@5.51.4)
 
   vitepress@1.6.4(@algolia/client-search@5.59.0)(@types/node@22.20.5)(@types/react@19.3.0)(change-case@5.4.4)(less@4.1.3)(lightningcss@1.32.0)(postcss@8.5.29)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.54.4)(search-insights@2.17.3)(terser@5.51.4)(typescript@6.0.3):
     dependencies:

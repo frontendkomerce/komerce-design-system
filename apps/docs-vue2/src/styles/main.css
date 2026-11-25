@@ -1,8 +1,4 @@
-@import "@komerce-design/vue2/styles.css";
-@import "@komerce-design/vue2/fonts.css";
-
-html,
-body {
+body:not([data-v0-probe]) {
   margin: 0;
   padding: 0;
   background-color: var(--kd-color-background-default, rgb(255, 255, 255));

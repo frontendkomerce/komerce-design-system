@@ -1,0 +1,199 @@
+<article
+  *ngIf="page"
+  [attr.data-testid]="'component-page-' + page.slug"
+  class="kd:space-y-6"
+>
+  <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
+    <kd-badge variant="secondary">{{ page.family }}</kd-badge>
+    <a
+      *ngIf="page.apg"
+      [href]="page.apg"
+      target="_blank"
+      rel="noreferrer"
+      data-testid="apg-link"
+      class="kd:text-xs kd:font-medium kd:text-primary-default kd:underline"
+    >
+      Spesifikasi WAI-ARIA APG
+    </a>
+  </div>
+
+  <ng-container *ngFor="let block of page.blocks">
+    <div
+      *ngIf="block.type === 'prose' && block.html"
+      data-testid="prose-block"
+      class="kd:my-4 kd:space-y-3"
+      [innerHTML]="block.html"
+    ></div>
+
+    <section
+      *ngIf="block.type === 'scenario' && block.id && getScenario(block.id) as meta"
+      [attr.data-testid]="'scenario-card-' + block.id"
+      class="kd:my-6 kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-5"
+    >
+      <div class="kd:mb-4 kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2">
+        <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
+          <h3 class="kd:m-0 kd:text-base kd:font-semibold kd:text-foreground-default">
+            {{ block.title || meta.title }}
+          </h3>
+          <kd-badge variant="secondary">
+            <span
+              [attr.data-testid]="'scenario-meta-' + block.id"
+              [attr.data-lines]="meta.lineCount"
+              [attr.data-props]="meta.propCount"
+            >
+              {{ meta.lineCount }} baris · {{ meta.propCount }} props
+            </span>
+          </kd-badge>
+        </div>
+
+        <a
+          [href]="'/angular/scenarios/' + block.id"
+          [attr.data-testid]="'fullscreen-link-' + block.id"
+          class="kd:text-xs kd:font-medium kd:text-primary-default kd:underline"
+          (click)="onNavigate('/angular/scenarios/' + block.id, $event)"
+        >
+          Buka layar penuh
+        </a>
+      </div>
+
+      <div
+        [attr.data-testid]="'demo-box-' + block.id"
+        class="kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-6"
+      >
+        <ng-container [ngSwitch]="block.id">
+          <scenario-button-basic *ngSwitchCase="'button/basic'"></scenario-button-basic>
+          <scenario-button-variants *ngSwitchCase="'button/variants'"></scenario-button-variants>
+          <scenario-button-disabled *ngSwitchCase="'button/disabled'"></scenario-button-disabled>
+          <scenario-toast-basic *ngSwitchCase="'toast/basic'"></scenario-toast-basic>
+          <scenario-alert-dialog-basic *ngSwitchCase="'alert-dialog/basic'"></scenario-alert-dialog-basic>
+        </ng-container>
+      </div>
+
+      <div class="kd:mt-4">
+        <div class="kd:mb-1 kd:text-xs kd:font-medium kd:text-foreground-muted">
+          Sumber: <code>{{ meta.relPath }}</code>
+        </div>
+        <pre
+          [attr.data-testid]="'code-block-' + block.id"
+          class="kd:overflow-x-auto kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-muted kd:p-4 kd:text-xs kd:text-foreground-default"
+        ><code>{{ meta.code }}</code></pre>
+      </div>
+    </section>
+
+    <section
+      *ngIf="block.type === 'api'"
+      [attr.data-testid]="'api-block-' + (block.component || page.slug)"
+      class="kd:my-6"
+    >
+      <h2 class="kd:mb-3 kd:text-xl kd:font-semibold kd:text-foreground-default">
+        Referensi API — <code>{{ block.component }}</code>
+      </h2>
+      <kd-card className="kd:p-0 kd:overflow-x-auto">
+        <table data-testid="api-table" class="kd:w-full kd:border-collapse kd:text-sm">
+          <thead>
+            <tr class="kd:border-b kd:border-border-default kd:bg-background-muted">
+              <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Prop</th>
+              <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Tipe</th>
+              <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Default</th>
+              <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Deskripsi</th>
+            </tr>
+          </thead>
+          <tbody [attr.data-testid]="'api-table-' + (block.component || page.slug)">
+            <tr
+              *ngFor="let row of block.rows || []"
+              [attr.data-testid]="'api-row-' + row.name"
+              class="kd:border-b kd:border-border-default"
+            >
+              <td class="kd:px-4 kd:py-3 kd:font-medium"><code>{{ row.name }}</code></td>
+              <td class="kd:px-4 kd:py-3 kd:text-xs"><code>{{ row.type }}</code></td>
+              <td class="kd:px-4 kd:py-3 kd:text-xs"><code>{{ row.default }}</code></td>
+              <td class="kd:px-4 kd:py-3">{{ row.description }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </kd-card>
+    </section>
+
+    <section
+      *ngIf="block.type === 'keyboard'"
+      [attr.data-testid]="'keyboard-block-' + (block.component || page.slug)"
+      class="kd:my-6"
+    >
+      <h2 class="kd:mb-3 kd:text-xl kd:font-semibold kd:text-foreground-default">
+        Interaksi Keyboard
+      </h2>
+      <kd-card className="kd:p-0 kd:overflow-x-auto">
+        <table data-testid="keyboard-table" class="kd:w-full kd:border-collapse kd:text-sm">
+          <thead>
+            <tr class="kd:border-b kd:border-border-default kd:bg-background-muted">
+              <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Tombol</th>
+              <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Perilaku</th>
+              <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Pengujian</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let row of block.rows || []; let rIdx = index"
+              [attr.data-testid]="'keyboard-row-' + rIdx"
+              class="kd:border-b kd:border-border-default"
+            >
+              <td class="kd:px-4 kd:py-3 kd:font-medium"><code>{{ row.keys }}</code></td>
+              <td class="kd:px-4 kd:py-3">{{ row.description }}</td>
+              <td class="kd:px-4 kd:py-3 kd:text-xs"><code>{{ row.test }}</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </kd-card>
+    </section>
+
+    <section
+      *ngIf="block.type === 'status'"
+      [attr.data-testid]="'status-block-' + (block.component || page.slug)"
+      class="kd:my-6"
+    >
+      <h2 class="kd:mb-3 kd:text-xl kd:font-semibold kd:text-foreground-default">
+        Status Verifikasi E2E (Angular 14)
+      </h2>
+      <kd-card className="kd:p-4">
+        <div data-testid="status-block">
+          <table
+            *ngIf="hasStatusEntries(block.status); else untestedTpl"
+            data-testid="status-table"
+            class="kd:w-full kd:border-collapse kd:text-sm"
+          >
+            <thead>
+              <tr class="kd:border-b kd:border-border-default kd:bg-background-muted">
+                <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Kasus Uji</th>
+                <th class="kd:px-4 kd:py-3 kd:text-left kd:font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let item of statusEntries(block.status)"
+                class="kd:border-b kd:border-border-default"
+              >
+                <td class="kd:px-4 kd:py-3">{{ item.title }}</td>
+                <td class="kd:px-4 kd:py-3">
+                  <kd-badge [variant]="item.result === 'passed' ? 'success' : 'destructive'">
+                    {{ item.result }}
+                  </kd-badge>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <ng-template #untestedTpl>
+            <div class="kd:flex kd:items-center kd:gap-2">
+              <kd-badge variant="outline">
+                <span data-testid="status-untested">belum diuji</span>
+              </kd-badge>
+              <span class="kd:text-xs kd:text-foreground-muted">
+                Laporan E2E Playwright untuk komponen ini belum tersedia di <code>dist/status/angular.json</code>.
+              </span>
+            </div>
+          </ng-template>
+        </div>
+      </kd-card>
+    </section>
+  </ng-container>
+</article>

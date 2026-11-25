@@ -1,0 +1,160 @@
+<div
+  *ngIf="route.mode === 'fullscreen'; else docView"
+  data-testid="fullscreen-scenario-root"
+  class="kd:p-8"
+>
+  <ng-container [ngSwitch]="route.scenarioId">
+    <scenario-button-basic *ngSwitchCase="'button/basic'"></scenario-button-basic>
+    <scenario-button-variants *ngSwitchCase="'button/variants'"></scenario-button-variants>
+    <scenario-button-disabled *ngSwitchCase="'button/disabled'"></scenario-button-disabled>
+    <scenario-toast-basic *ngSwitchCase="'toast/basic'"></scenario-toast-basic>
+    <scenario-alert-dialog-basic *ngSwitchCase="'alert-dialog/basic'"></scenario-alert-dialog-basic>
+    <p *ngSwitchDefault data-testid="scenario-not-found" class="kd:text-sm kd:text-foreground-muted">
+      Skenario tidak ditemukan: <code>{{ route.scenarioId }}</code>
+    </p>
+  </ng-container>
+</div>
+
+<ng-template #docView>
+  <div class="kd:min-h-screen kd:bg-background-default kd:text-foreground-default">
+    <header
+      data-testid="docs-header"
+      class="kd:sticky kd:top-0 kd:z-10 kd:border-b kd:border-border-default kd:bg-background-default kd:px-6 kd:py-3"
+    >
+      <div class="kd:mx-auto kd:flex kd:max-w-5xl kd:items-center kd:justify-between kd:gap-4">
+        <div class="kd:flex kd:items-center kd:gap-3">
+          <a
+            href="/angular/"
+            data-testid="docs-title"
+            class="kd:text-base kd:font-bold kd:text-foreground-default kd:no-underline"
+            (click)="handleNavigate('/angular/', $event)"
+          >Komerce Design System</a>
+          <kd-badge variant="secondary">
+            <span data-testid="active-framework-badge">{{ fw }}</span>
+          </kd-badge>
+        </div>
+
+        <nav aria-label="Pilih Framework" data-testid="fw-toggle" class="kd:flex kd:flex-wrap kd:items-center kd:gap-1.5">
+          <a
+            *ngFor="let item of frameworks"
+            [href]="'/' + item.id + '/' + (route.subpath || '')"
+            [attr.data-testid]="'fw-link-' + item.id"
+            [attr.data-framework]="item.id"
+            [attr.data-active]="item.id === fw ? 'true' : 'false'"
+            [attr.aria-current]="item.id === fw ? 'page' : null"
+            [class]="
+              item.id === fw
+                ? 'kd:rounded-kd-md kd:bg-primary-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline'
+                : 'kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-medium kd:text-foreground-default kd:no-underline kd:hover:bg-background-muted'
+            "
+          >{{ item.label }}</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="kd:mx-auto kd:flex kd:max-w-5xl">
+      <nav
+        data-testid="docs-sidebar"
+        aria-label="Navigasi Komponen"
+        class="kd:w-60 kd:shrink-0 kd:border-r kd:border-border-default kd:bg-background-default kd:p-4"
+      >
+        <div class="kd:mb-3">
+          <a
+            href="/angular/"
+            data-testid="sidebar-home-link"
+            [class]="
+              route.mode === 'home'
+                ? 'kd:block kd:rounded-kd-md kd:bg-secondary-default kd:px-3 kd:py-2 kd:text-xs kd:font-semibold kd:text-foreground-default kd:no-underline'
+                : 'kd:block kd:rounded-kd-md kd:px-3 kd:py-2 kd:text-xs kd:font-medium kd:text-foreground-muted kd:no-underline kd:hover:bg-background-muted'
+            "
+            (click)="handleNavigate('/angular/', $event)"
+          >Beranda</a>
+        </div>
+
+        <kd-divider orientation="horizontal"></kd-divider>
+
+        <div
+          *ngFor="let group of groupedSidebar"
+          [attr.data-testid]="'sidebar-family-' + group.familySlug"
+          class="kd:mt-4"
+        >
+          <div class="kd:mb-1 kd:px-3 kd:text-xs kd:font-semibold kd:text-foreground-muted">
+            {{ group.family }}
+          </div>
+          <div class="kd:flex kd:flex-col kd:gap-1">
+            <a
+              *ngFor="let item of group.entries"
+              [href]="'/angular/components/' + item.slug"
+              [attr.data-testid]="'sidebar-link-' + item.slug"
+              [attr.data-active]="route.slug === item.slug ? 'true' : 'false'"
+              [attr.aria-current]="route.slug === item.slug ? 'page' : null"
+              [class]="
+                route.slug === item.slug
+                  ? 'kd:block kd:rounded-kd-md kd:bg-primary-default kd:px-3 kd:py-2 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline'
+                  : 'kd:block kd:rounded-kd-md kd:px-3 kd:py-2 kd:text-xs kd:font-medium kd:text-foreground-default kd:no-underline kd:hover:bg-background-muted'
+              "
+              (click)="handleNavigate('/angular/components/' + item.slug, $event)"
+            >{{ item.title }}</a>
+          </div>
+        </div>
+      </nav>
+
+      <main data-testid="docs-main" class="kd:min-w-0 kd:flex-1 kd:px-6 kd:py-8">
+        <div *ngIf="route.mode === 'home'" data-testid="docs-home" class="kd:space-y-6">
+          <div>
+            <div class="kd:mb-2 kd:flex kd:items-center kd:gap-2">
+              <kd-badge variant="primary">Angular 14</kd-badge>
+              <kd-badge variant="outline">Kontrak CSS V0 (prefix kd:)</kd-badge>
+            </div>
+            <h1 class="kd:m-0 kd:text-2xl kd:font-bold kd:text-foreground-default">
+              Dokumentasi Komponen Komerce Design System (Angular 14)
+            </h1>
+            <p class="kd:mt-2 kd:text-sm kd:text-foreground-muted">
+              Aplikasi dokumentasi native untuk paket <code>@komerce-design/angular</code>. Seluruh skenario
+              dirender langsung di runtime Angular 14.2 tanpa <code>iframe</code>, memakai kode sumber asli dari
+              <code>src/scenarios/</code> dan paket hasil build <code>library/angular</code>.
+            </p>
+          </div>
+
+          <kd-divider orientation="horizontal"></kd-divider>
+
+          <section aria-label="Daftar Komponen">
+            <h2 class="kd:mb-4 kd:text-xl kd:font-semibold kd:text-foreground-default">
+              Daftar Komponen Terverifikasi
+            </h2>
+            <div class="kd:grid kd:grid-cols-1 kd:gap-4">
+              <kd-card *ngFor="let item of docsIndex" className="kd:p-4">
+                <div class="kd:flex kd:items-center kd:justify-between kd:gap-4">
+                  <kd-card-header [title]="item.title" [subtitle]="item.family"></kd-card-header>
+                  <a
+                    [href]="'/angular/components/' + item.slug"
+                    [attr.data-testid]="'home-component-link-' + item.slug"
+                    class="kd:rounded-kd-md kd:bg-primary-default kd:px-4 kd:py-2 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline"
+                    (click)="handleNavigate('/angular/components/' + item.slug, $event)"
+                  >Lihat Dokumentasi</a>
+                </div>
+              </kd-card>
+            </div>
+          </section>
+        </div>
+
+        <app-component-page
+          *ngIf="route.mode === 'component' && activePage as page"
+          [page]="page"
+          (navigate)="handleNavigate($event.href, $event.event)"
+        ></app-component-page>
+
+        <div
+          *ngIf="route.mode === 'component' && !activePage"
+          data-testid="page-not-found"
+          class="kd:py-12"
+        >
+          <h1 class="kd:text-xl kd:font-bold">Halaman Tidak Ditemukan</h1>
+          <p class="kd:mt-2 kd:text-sm kd:text-foreground-muted">
+            Komponen <code>{{ route.slug }}</code> belum dimigrasi ke dokumentasi baru.
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+</ng-template>

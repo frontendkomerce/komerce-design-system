@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { readTemporaryD1bButtonContent } from './d1b-legacy-content-reader';
 
 export interface ApiPropRow {
   name: string;
@@ -99,31 +98,30 @@ export function docsContentPlugin(docsContentPkgDir: string): Plugin {
       const compDir = path.join(distDir, 'components');
       const indexFile = path.join(distDir, 'index.json');
 
-      // Spec layout: dist/index.json + dist/components/<slug>.json
-      if (fs.existsSync(compDir) && fs.existsSync(indexFile)) {
-        const statusMap = loadStatusMap(distDir);
-        const pages: Record<string, any> = {};
-        const files = fs.readdirSync(compDir).filter((f) => f.endsWith('.json'));
-        for (const file of files) {
-          const page = readJsonFile(path.join(compDir, file));
-          const slug = page.slug || path.basename(file, '.json');
-          pages[slug] = {
-            slug,
-            title: page.title || slug,
-            family: page.family || 'Tindakan',
-            apg: page.apg || '',
-            order: page.order ?? 99,
-            blocks: enrichSpecBlocks(page.blocks || [], docsContentPkgDir, distDir, statusMap),
-          };
-        }
-        const rawIdx = readJsonFile(indexFile);
-        const indexList = Array.isArray(rawIdx) ? rawIdx : rawIdx.components || [];
-        return `export const DOCS_INDEX = ${JSON.stringify(indexList)};\nexport const DOCS_PAGES = ${JSON.stringify(pages)};\n`;
+      if (!fs.existsSync(compDir) || !fs.existsSync(indexFile)) {
+        throw new Error(
+          '[docs-react] Konten dokumentasi belum dibangun: packages/docs-content/dist/index.json atau dist/components/ tidak ditemukan.'
+        );
       }
 
-      // Temporary D1b layout fallback (isolated in ./d1b-legacy-content-reader.ts)
-      const fallback = readTemporaryD1bButtonContent(distDir);
-      return `export const DOCS_INDEX = ${JSON.stringify(fallback.indexList)};\nexport const DOCS_PAGES = ${JSON.stringify(fallback.pages)};\n`;
+      const statusMap = loadStatusMap(distDir);
+      const pages: Record<string, any> = {};
+      const files = fs.readdirSync(compDir).filter((f) => f.endsWith('.json'));
+      for (const file of files) {
+        const page = readJsonFile(path.join(compDir, file));
+        const slug = page.slug || path.basename(file, '.json');
+        pages[slug] = {
+          slug,
+          title: page.title || slug,
+          family: page.family || 'Tindakan',
+          apg: page.apg || '',
+          order: page.order ?? 99,
+          blocks: enrichSpecBlocks(page.blocks || [], docsContentPkgDir, distDir, statusMap),
+        };
+      }
+      const rawIdx = readJsonFile(indexFile);
+      const indexList = Array.isArray(rawIdx) ? rawIdx : rawIdx.components || [];
+      return `export const DOCS_INDEX = ${JSON.stringify(indexList)};\nexport const DOCS_PAGES = ${JSON.stringify(pages)};\n`;
     },
   };
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Badge } from '@komerce-design/react';
+import { InputDropdown, InputDropdownItem } from '@komerce-design/react';
 import { FRAMEWORKS } from '../lib/router';
 
 export interface DocsHeaderProps {
@@ -9,6 +9,18 @@ export interface DocsHeaderProps {
 
 export function DocsHeader({ subpath = '', onNavigate }: DocsHeaderProps) {
   const fw = 'react';
+  const currentLabel = FRAMEWORKS.find((item) => item.id === fw)?.label ?? fw;
+
+  const attachTestId = (node: HTMLDivElement | null) => {
+    const root = node?.querySelector('[data-kd]');
+    if (root) root.setAttribute('data-testid', 'fw-select');
+  };
+
+  const handleFrameworkChange = (targetFw: string) => {
+    if (!targetFw || targetFw === fw) return;
+    const targetHref = subpath ? `/${targetFw}/${subpath}` : `/${targetFw}/`;
+    window.location.assign(targetHref);
+  };
 
   return (
     <header
@@ -24,39 +36,30 @@ export function DocsHeader({ subpath = '', onNavigate }: DocsHeaderProps) {
           >
             Komerce Design System
           </a>
-          <Badge variant="secondary">
-            <span data-testid="active-framework-badge">{fw}</span>
-          </Badge>
+          <div ref={attachTestId} className="kd:w-40">
+            <InputDropdown
+              id="fw-select"
+              {...({ 'data-testid': 'fw-select' } as Record<string, string>)}
+              value={fw}
+              displayValue={currentLabel}
+              label="Pilih Framework"
+              showLabel={false}
+              showSearch={false}
+              className="kd:w-40"
+              onValueChange={handleFrameworkChange}
+            >
+              {FRAMEWORKS.map((item) => (
+                <InputDropdownItem
+                  key={item.id}
+                  value={item.id}
+                  selected={item.id === fw}
+                >
+                  {item.label}
+                </InputDropdownItem>
+              ))}
+            </InputDropdown>
+          </div>
         </div>
-
-        <nav
-          aria-label="Pilih Framework"
-          data-testid="fw-toggle"
-          className="kd:flex kd:flex-wrap kd:items-center kd:gap-1.5"
-        >
-          {FRAMEWORKS.map((item) => {
-            const isActive = item.id === fw;
-            const targetHref = `/${item.id}/${subpath}`;
-            return (
-              <a
-                key={item.id}
-                href={targetHref}
-                data-testid={`fw-link-${item.id}`}
-                data-framework={item.id}
-                data-active={isActive ? 'true' : 'false'}
-                aria-current={isActive ? 'page' : undefined}
-                onClick={(e) => isActive && onNavigate?.(targetHref, e)}
-                className={
-                  isActive
-                    ? 'kd:rounded-kd-md kd:bg-primary-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline'
-                    : 'kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-medium kd:text-foreground-default kd:no-underline kd:hover:bg-background-muted'
-                }
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
       </div>
     </header>
   );

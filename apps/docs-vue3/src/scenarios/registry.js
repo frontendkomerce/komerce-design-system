@@ -10,11 +10,11 @@ import AlertDialogBasicScenario from './alert-dialog/basic.vue';
 import alertDialogBasicRaw from './alert-dialog/basic.vue?raw';
 
 export const FRAMEWORKS = [
-  { id: 'react', label: 'React' },
+  { id: 'react', label: 'React 19' },
   { id: 'vue3', label: 'Vue 3' },
-  { id: 'vue2', label: 'Vue 2' },
-  { id: 'svelte', label: 'Svelte' },
-  { id: 'angular', label: 'Angular' },
+  { id: 'vue2', label: 'Vue 2.7' },
+  { id: 'svelte', label: 'Svelte 5' },
+  { id: 'angular', label: 'Angular 14' },
 ];
 
 function countLibraryProps(source, primaryTag) {

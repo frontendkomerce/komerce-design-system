@@ -18,5 +18,5 @@
       "react/jsx-dev-runtime": ["./node_modules/@types/react/jsx-dev-runtime"]
     }
   },
-  "include": ["src", "d1b-legacy-content-reader.ts", "vite-plugin-docs-content.ts", "vite.config.ts"]
+  "include": ["src", "vite-plugin-docs-content.ts", "vite.config.ts"]
 }

@@ -3,7 +3,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue2 from '@vitejs/plugin-vue2';
-import { readTempD1bContentFallback } from './scripts/temp-d1b-content-fallback.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const docsContentPkgDir = path.resolve(__dirname, '../../packages/docs-content');
@@ -61,9 +60,10 @@ function loadSpecDocsContent(pkgDir) {
   const compDir = path.join(distDir, 'components');
   const indexFile = path.join(distDir, 'index.json');
 
-  // Temporary fallback for pre-merge D1b branch when dist/components/ is not built yet
   if (!fs.existsSync(compDir) || !fs.existsSync(indexFile)) {
-    return readTempD1bContentFallback(pkgDir, 'vue2');
+    throw new Error(
+      '[docs-vue2] Konten dokumentasi belum dibangun: packages/docs-content/dist/index.json atau dist/components/ tidak ditemukan.'
+    );
   }
 
   const indexList = readJsonFile(indexFile);

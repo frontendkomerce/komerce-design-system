@@ -43,8 +43,9 @@ async function loadComponentDocs() {
   const statusFile = path.join(docsContentDist, 'status', 'vue3.json');
 
   if (!fs.existsSync(componentsDir) || !fs.existsSync(indexFile)) {
-    const { loadD1bFallbackContent } = await import('./d1b-fallback-content.js');
-    return loadD1bFallbackContent(docsContentRoot);
+    throw new Error(
+      '[docs-vue3] Konten dokumentasi belum dibangun: packages/docs-content/dist/index.json atau dist/components/ tidak ditemukan.'
+    );
   }
 
   const indexList = normalizeIndex(readJsonFile(indexFile));

@@ -21,9 +21,9 @@ export interface ParsedRoute {
 }
 
 export const FRAMEWORKS = [
-  { id: 'react', label: 'React' },
+  { id: 'react', label: 'React 19' },
   { id: 'vue3', label: 'Vue 3' },
-  { id: 'vue2', label: 'Vue 2' },
+  { id: 'vue2', label: 'Vue 2.7' },
   { id: 'svelte', label: 'Svelte 5' },
   { id: 'angular', label: 'Angular 14' },
 ];

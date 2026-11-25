@@ -6,7 +6,6 @@ import remarkParse from 'remark-parse';
 import remarkDirective from 'remark-directive';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
-import { emitTemporaryD1bLegacyBlockArray } from './d1b-legacy-compat.mjs';
 import { FRAMEWORKS, generateAllApis } from './generate-api.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -153,7 +152,10 @@ export function buildDocsContent(options = {}) {
 
     const pageDoc = { slug, title, family, apg, order, blocks };
     fs.writeFileSync(path.join(distComponentsDir, `${slug}.json`), JSON.stringify(pageDoc, null, 2) + '\n', 'utf-8');
-    emitTemporaryD1bLegacyBlockArray(distDir, slug, blocks);
+    const legacyFlatFile = path.join(distDir, `${slug}.json`);
+    if (fs.existsSync(legacyFlatFile)) {
+      fs.unlinkSync(legacyFlatFile);
+    }
     indexEntries.push({ slug, title, family, apg, order });
     if (!options.quiet) {
       console.log(`[docs-content] Built components/${slug}.json (${blocks.length} blocks)`);

@@ -1,5 +1,5 @@
 <script>
-import { Badge, Card, CardHeader, Divider } from '@komerce-design/vue2';
+import { Badge, Card, CardHeader, Divider, InputDropdown, InputDropdownItem } from '@komerce-design/vue2';
 import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
 import { FRAMEWORKS, SCENARIO_MAP, parseRoute, slugifyId } from './router';
 import ComponentPage from './components/ComponentPage.vue';
@@ -7,10 +7,13 @@ import ProbeHostileView from './probe-v0/ProbeHostileView.vue';
 
 export default {
   name: 'DocsVue2App',
-  components: { Badge, Card, CardHeader, Divider, ComponentPage, ProbeHostileView },
+  components: { Badge, Card, CardHeader, Divider, InputDropdown, InputDropdownItem, ComponentPage, ProbeHostileView },
   data() {
+    const fw = 'vue2';
+    const current = FRAMEWORKS.find((item) => item.id === fw);
     return {
-      fw: 'vue2',
+      fw,
+      currentFrameworkLabel: current ? current.label : fw,
       frameworks: FRAMEWORKS,
       docsIndex: DOCS_INDEX,
       docsPages: DOCS_PAGES,
@@ -53,6 +56,11 @@ export default {
     if (this.onPopState) window.removeEventListener('popstate', this.onPopState);
   },
   methods: {
+    handleFrameworkChange(targetFw) {
+      if (!targetFw || targetFw === this.fw) return;
+      const targetHref = this.route.subpath ? `/${targetFw}/${this.route.subpath}` : `/${targetFw}/`;
+      window.location.assign(targetHref);
+    },
     handleNavigate(href, event) {
       if (
         !event ||
@@ -99,27 +107,25 @@ export default {
             class="kd:text-base kd:font-bold kd:text-foreground-default kd:no-underline"
             @click="handleNavigate('/vue2/', $event)"
           >Komerce Design System</a>
-          <Badge variant="secondary">
-            <span data-testid="active-framework-badge">{{ fw }}</span>
-          </Badge>
+          <InputDropdown
+            id="fw-select"
+            data-testid="fw-select"
+            :value="fw"
+            :display-value="currentFrameworkLabel"
+            label="Pilih Framework"
+            :show-label="false"
+            :show-search="false"
+            class-name="kd:w-40"
+            @value-change="handleFrameworkChange"
+          >
+            <InputDropdownItem
+              v-for="item in frameworks"
+              :key="item.id"
+              :value="item.id"
+              :selected="item.id === fw"
+            >{{ item.label }}</InputDropdownItem>
+          </InputDropdown>
         </div>
-
-        <nav aria-label="Pilih Framework" data-testid="fw-toggle" class="kd:flex kd:flex-wrap kd:items-center kd:gap-1.5">
-          <a
-            v-for="item in frameworks"
-            :key="item.id"
-            :href="'/' + item.id + '/' + (route.subpath || '')"
-            :data-testid="'fw-link-' + item.id"
-            :data-framework="item.id"
-            :data-active="item.id === fw ? 'true' : 'false'"
-            :aria-current="item.id === fw ? 'page' : undefined"
-            :class="
-              item.id === fw
-                ? 'kd:rounded-kd-md kd:bg-primary-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline'
-                : 'kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-medium kd:text-foreground-default kd:no-underline kd:hover:bg-background-muted'
-            "
-          >{{ item.label }}</a>
-        </nav>
       </div>
     </header>
 

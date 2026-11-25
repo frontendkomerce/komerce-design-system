@@ -27,6 +27,7 @@ interface SidebarGroup {
 export class AppComponent implements OnInit, OnDestroy {
   fw = 'angular';
   frameworks = FRAMEWORKS;
+  currentFrameworkLabel = FRAMEWORKS.find((item) => item.id === this.fw)?.label || this.fw;
   docsIndex: DocsIndexEntry[] = DOCS_INDEX;
   docsPages: Record<string, DocsPageData> = DOCS_PAGES;
   route: ParsedRoute = parseRoute(window.location.pathname);
@@ -63,6 +64,12 @@ export class AppComponent implements OnInit, OnDestroy {
   statusEntries(statusObj?: Record<string, string> | null): Array<{ title: string; result: string }> {
     if (!statusObj || typeof statusObj !== 'object') return [];
     return Object.entries(statusObj).map(([title, result]) => ({ title, result }));
+  }
+
+  handleFrameworkChange(targetFw: string) {
+    if (!targetFw || targetFw === this.fw) return;
+    const targetHref = this.route.subpath ? `/${targetFw}/${this.route.subpath}` : `/${targetFw}/`;
+    window.location.assign(targetHref);
   }
 
   handleNavigate(href: string, event: MouseEvent) {

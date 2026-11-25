@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readTempD1bContentFallback } from '../../docs-vue2/scripts/temp-d1b-content-fallback.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const appDir = path.resolve(__dirname, '..');
@@ -58,9 +57,10 @@ function loadSpecDocsContent(pkgDir) {
   const compDir = path.join(distDir, 'components');
   const indexFile = path.join(distDir, 'index.json');
 
-  // Temporary fallback for pre-merge D1b branch when dist/components/ is not built yet
   if (!fs.existsSync(compDir) || !fs.existsSync(indexFile)) {
-    return readTempD1bContentFallback(pkgDir, 'angular');
+    throw new Error(
+      '[docs-angular] Konten dokumentasi belum dibangun: packages/docs-content/dist/index.json atau dist/components/ tidak ditemukan.'
+    );
   }
 
   const indexList = readJsonFile(indexFile);

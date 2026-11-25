@@ -5,6 +5,8 @@ import {
   CardHeaderModule,
   CardModule,
   DividerModule,
+  InputDropdownItemModule,
+  InputDropdownModule,
 } from '@komerce-design/angular';
 import { AppComponent } from './app.component';
 import { ComponentPageComponent } from './component-page.component';
@@ -22,6 +24,8 @@ import { AlertDialogBasicScenarioComponent } from '../scenarios/alert-dialog/bas
     CardModule,
     CardHeaderModule,
     DividerModule,
+    InputDropdownModule,
+    InputDropdownItemModule,
     ButtonBasicScenarioComponent,
     ButtonVariantsScenarioComponent,
     ButtonDisabledScenarioComponent,

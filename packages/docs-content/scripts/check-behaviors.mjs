@@ -111,9 +111,11 @@ export function verifyAllBehaviors(options = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const fwIdx = args.indexOf('--fw');
-  const frameworks = fwIdx !== -1 && args[fwIdx + 1] ? args[fwIdx + 1].split(',').map((s) => s.trim()) : undefined;
-  const requireStatus = args.includes('--require-status') || Boolean(frameworks);
-  const res = verifyAllBehaviors({ frameworks, requireStatus });
+  const frameworks =
+    fwIdx !== -1 && args[fwIdx + 1]
+      ? args[fwIdx + 1].split(',').map((s) => s.trim())
+      : ['react', 'vue3', 'vue2', 'svelte', 'angular'];
+  const res = verifyAllBehaviors({ frameworks, requireStatus: true });
   console.log(
     `[behavior-check] Verified ${res.length} behavior file(s) (${res.map((r) => `${r.slug}: ${r.count} rows, fw=[${r.frameworks.join(',')}]`).join('; ')})`
   );

@@ -53,15 +53,16 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Button (Tombol Tindakan)</h1>\n<p>Komponen <code>Button</code> digunakan untuk memicu tindakan utama maupun sekunder di dalam antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>button/basic</code>)</h2>\n<p>Klik tombol di bawah untuk memverifikasi bahwa komponen telah terpasang secara native dan menjalankan <em>event handler</em> secara langsung.</p>"
+        "html": "<h1>Button (Tombol Tindakan)</h1>\n<p>Komponen <code>Button</code> digunakan untuk memicu tindakan utama maupun sekunder di dalam antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>button/basic</code>)</h2>\n<p>Klik tombol di bawah atau tekan <code>Enter</code>/<code>Space</code> saat tombol fokus untuk memverifikasi bahwa komponen telah terpasang secara native dan menjalankan <em>event handler</em> secara langsung.</p>"
       },
       {
         "type": "scenario",
-        "id": "button/basic"
+        "id": "button/basic",
+        "title": "Pemakaian Dasar"
       },
       {
         "type": "prose",
-        "html": "<h2>2. Varian Visual (<code>button/variants</code>)</h2><p>Gunakan prop <code>variant</code> sesuai hierarki tindakan pada halaman.</p>"
+        "html": "<h2>2. Varian Visual (<code>button/variants</code>)</h2>\n<p>Gunakan prop <code>variant</code> (<code>primary</code>, <code>secondary</code>, <code>outline</code>, <code>ghost</code>, <code>destructive</code>, <code>link</code>) sesuai hierarki tindakan pada halaman.</p>"
       },
       {
         "type": "scenario",
@@ -70,7 +71,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>3. Status Nonaktif (<code>button/disabled</code>)</h2><p>Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak dapat menerima fokus klik maupun memicu <em>event handler</em>.</p>"
+        "html": "<h2>3. Status Nonaktif (<code>button/disabled</code>)</h2>\n<p>Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak dapat menerima fokus klik maupun memicu <em>event handler</em>.</p>"
       },
       {
         "type": "scenario",
@@ -79,19 +80,25 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Pemicu Notifikasi (<code>toast/basic</code>)</h2>\n<p>Tombol sering dipakai untuk memicu umpan balik melalui <code>createOverlayController</code> dan <code>ToastViewport</code>. Notifikasi muncul di sudut kanan atas <em>viewport</em> browser, bukan terkurung di dalam kotak demo.</p>"
+        "html": "<h2>4. Pemicu Notifikasi (<code>toast/basic</code>)</h2>\n<p>Tombol sering dipakai untuk memicu umpan balik melalui <code>createOverlayController</code> dan <code>ToastViewport</code>. Notifikasi muncul di sudut kanan atas <em>viewport</em> browser, bukan terkurung di dalam kotak demo.</p>"
       },
       {
         "type": "scenario",
-        "id": "toast/basic"
+        "id": "toast/basic",
+        "title": "Pemicu Notifikasi (Toast)"
       },
       {
         "type": "prose",
-        "html": "<h2>3. Pemicu Konfirmasi (<code>alert-dialog/basic</code>)</h2>\n<p>Untuk tindakan destruktif seperti menghapus produk, tombol membuka <code>AlertDialog</code>. Dialog menutupi seluruh layar, mengunci <em>scroll</em> halaman, menjebak fokus (<em>focus trap</em>), menutup saat tombol <code>Escape</code> ditekan, dan mengembalikan fokus ke tombol pemicu.</p>"
+        "html": "<h2>5. Pemicu Konfirmasi (<code>alert-dialog/basic</code>)</h2>\n<p>Untuk tindakan destruktif seperti menghapus produk, tombol membuka <code>AlertDialog</code>. Dialog menutupi seluruh layar, mengunci <em>scroll</em> halaman, menjebak fokus (<em>focus trap</em>), menutup saat tombol <code>Escape</code> ditekan, dan mengembalikan fokus ke tombol pemicu.</p>"
       },
       {
         "type": "scenario",
-        "id": "alert-dialog/basic"
+        "id": "alert-dialog/basic",
+        "title": "Pemicu Konfirmasi (AlertDialog)"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
       },
       {
         "type": "api",
@@ -99,25 +106,25 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         "rows": [
           {
             "name": "type",
-            "type": "'button' | 'submit' | 'reset'",
+            "type": "\"button\" | \"submit\" | \"reset\"",
             "default": "'button'",
             "description": "Jenis atribut HTML tombol ('button', 'submit', atau 'reset')."
           },
           {
             "name": "variant",
-            "type": "'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link'",
+            "type": "\"primary\" | \"secondary\" | \"outline\" | \"ghost\" | \"destructive\" | \"link\"",
             "default": "'primary'",
             "description": "Varian hierarki visual tombol ('primary', 'secondary', 'outline', 'ghost', 'destructive', atau 'link')."
           },
           {
             "name": "size",
-            "type": "'large' | 'regular' | 'small' | 'mini'",
+            "type": "\"large\" | \"regular\" | \"small\" | \"mini\"",
             "default": "'regular'",
             "description": "Ukuran dimensi tinggi dan jarak dalam tombol ('large', 'regular', 'small', atau 'mini')."
           },
           {
             "name": "roundness",
-            "type": "'default' | 'round'",
+            "type": "\"default\" | \"round\"",
             "default": "'default'",
             "description": "Bentuk lengkungan sudut tombol ('default' atau 'round' berbentuk pil penuh)."
           },
@@ -172,6 +179,10 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         ]
       },
       {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a> dan interaksi overlay terkait. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+      },
+      {
         "type": "keyboard",
         "component": "button",
         "rows": [
@@ -193,9 +204,21 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         ]
       },
       {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+      },
+      {
         "type": "status",
         "component": "button",
-        "status": null
+        "status": {
+          "Layout & Rute: menampilkan header, toggle 5 framework, sidebar, dan main tanpa iframe": "passed",
+          "Skenario & Blok Konten: merender 5 skenario dengan metadata, aturan CSS demo-box, serta blok API, keyboard, dan status": "passed",
+          "Button: klik serta tombol Enter dan Space memicu event handler": "passed",
+          "Toast: muncul di sudut kanan atas viewport di luar kotak demo": "passed",
+          "AlertDialog: menutupi viewport, mengunci scroll, dan menjebak fokus Tab": "passed",
+          "AlertDialog: tombol Escape menutup dialog dan mengembalikan fokus ke pemicu": "passed",
+          "Rute layar penuh: merender skenario tanpa chrome dokumentasi dan bebas error konsol": "passed"
+        }
       }
     ]
   }

@@ -1,9 +1,21 @@
 <script lang="ts">
-  import { Badge } from '@komerce-design/svelte';
+  import { InputDropdown, InputDropdownItem } from '@komerce-design/svelte';
   import { FRAMEWORKS } from '../lib/router';
 
   let { subpath = '', onNavigate }: { subpath?: string; onNavigate?: (href: string, e: MouseEvent) => void } = $props();
   const fw = 'svelte';
+  const currentLabel = FRAMEWORKS.find((item) => item.id === fw)?.label ?? fw;
+
+  function attachTestId(node: HTMLElement) {
+    const root = node.querySelector('[data-kd]');
+    if (root) root.setAttribute('data-testid', 'fw-select');
+  }
+
+  function handleFrameworkChange(targetFw: string) {
+    if (!targetFw || targetFw === fw) return;
+    const targetHref = subpath ? `/${targetFw}/${subpath}` : `/${targetFw}/`;
+    window.location.assign(targetHref);
+  }
 </script>
 
 <header
@@ -19,26 +31,25 @@
       >
         Komerce Design System
       </a>
-      <Badge variant="secondary">
-        <span data-testid="active-framework-badge">{fw}</span>
-      </Badge>
-    </div>
-
-    <nav aria-label="Pilih Framework" data-testid="fw-toggle" class="kd:flex kd:flex-wrap kd:items-center kd:gap-1.5">
-      {#each FRAMEWORKS as item (item.id)}
-        <a
-          href={'/' + item.id + '/' + (subpath || '')}
-          data-testid={'fw-link-' + item.id}
-          data-framework={item.id}
-          data-active={item.id === fw ? 'true' : 'false'}
-          aria-current={item.id === fw ? 'page' : undefined}
-          class={item.id === fw
-            ? 'kd:rounded-kd-md kd:bg-primary-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline'
-            : 'kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-medium kd:text-foreground-default kd:no-underline kd:hover:bg-background-muted'}
+      <div use:attachTestId class="kd:w-40">
+        <InputDropdown
+          id="fw-select"
+          {...({ 'data-testid': 'fw-select' } as Record<string, string>)}
+          value={fw}
+          displayValue={currentLabel}
+          label="Pilih Framework"
+          showLabel={false}
+          showSearch={false}
+          className="kd:w-40"
+          onValueChange={handleFrameworkChange}
         >
-          {item.label}
-        </a>
-      {/each}
-    </nav>
+          {#each FRAMEWORKS as item (item.id)}
+            <InputDropdownItem value={item.id} selected={item.id === fw}>
+              {item.label}
+            </InputDropdownItem>
+          {/each}
+        </InputDropdown>
+      </div>
+    </div>
   </div>
 </header>

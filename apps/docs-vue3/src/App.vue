@@ -4,6 +4,8 @@ import {
   Badge,
   Card,
   Divider,
+  InputDropdown,
+  InputDropdownItem,
   SidebarNav,
   SidebarSection,
   Table,
@@ -18,6 +20,7 @@ import { FRAMEWORKS, SCENARIO_MAP, parseRoute } from './scenarios/registry.js';
 
 const fw = 'vue3';
 const frameworks = FRAMEWORKS;
+const currentFrameworkLabel = FRAMEWORKS.find((item) => item.id === fw)?.label || fw;
 const route = ref(parseRoute(window.location.pathname));
 
 function onPopState() {
@@ -51,6 +54,11 @@ function getScenario(id) {
 
 function getFrameworkHref(targetFw) {
   return route.value.subpath ? `/${targetFw}/${route.value.subpath}` : `/${targetFw}/`;
+}
+
+function handleFrameworkChange(targetFw) {
+  if (!targetFw || targetFw === fw) return;
+  window.location.assign(getFrameworkHref(targetFw));
 }
 
 function getApiRows(componentName) {
@@ -101,27 +109,25 @@ function getStatusEntries(slug) {
           href="/vue3/"
           class="kd:text-base kd:font-bold kd:text-foreground-default kd:no-underline"
         >Komerce Design System</a>
-        <Badge variant="secondary" data-testid="active-framework-badge">{{ fw }}</Badge>
+        <InputDropdown
+          id="fw-select"
+          data-testid="fw-select"
+          :value="fw"
+          :display-value="currentFrameworkLabel"
+          label="Pilih Framework"
+          :show-label="false"
+          :show-search="false"
+          class-name="kd:w-40"
+          @value-change="handleFrameworkChange"
+        >
+          <InputDropdownItem
+            v-for="item in frameworks"
+            :key="item.id"
+            :value="item.id"
+            :selected="item.id === fw"
+          >{{ item.label }}</InputDropdownItem>
+        </InputDropdown>
       </div>
-      <nav
-        aria-label="Pilih Framework"
-        data-testid="fw-toggle"
-        class="kd:flex kd:items-center kd:gap-1.5"
-      >
-        <a
-          v-for="item in frameworks"
-          :key="item.id"
-          :href="getFrameworkHref(item.id)"
-          :data-testid="'fw-link-' + item.id"
-          :data-active="item.id === fw ? 'true' : 'false'"
-          :aria-current="item.id === fw ? 'page' : undefined"
-          :class="
-            item.id === fw
-              ? 'kd:rounded-kd-md kd:bg-primary-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline'
-              : 'kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-medium kd:text-foreground-default kd:no-underline kd:hover:bg-background-muted'
-          "
-        >{{ item.label }}</a>
-      </nav>
     </Topbar>
 
     <div class="kd:mx-auto kd:flex kd:max-w-5xl kd:gap-6 kd:px-6 kd:py-6">
@@ -311,37 +317,39 @@ function getStatusEntries(slug) {
               :data-testid="'status-block-' + (block.component || activeDoc.slug)"
               class="kd:my-6 kd:space-y-2"
             >
-              <Table
-                v-if="getStatusEntries(block.component)"
-                caption="Status Pengujian E2E"
-                data-testid="status-table"
-              >
-                <thead>
-                  <TableHeaderRow>
-                    <TableHeaderCell>Skenario Uji</TableHeaderCell>
-                    <TableHeaderCell>Status</TableHeaderCell>
-                  </TableHeaderRow>
-                </thead>
-                <tbody>
-                  <TableBodyRow
-                    v-for="entry in getStatusEntries(block.component)"
-                    :key="entry.title"
-                  >
-                    <TableBodyCell>{{ entry.title }}</TableBodyCell>
-                    <TableBodyCell>
-                      <Badge :variant="entry.status === 'passed' ? 'success' : 'destructive'">
-                        {{ entry.status }}
-                      </Badge>
-                    </TableBodyCell>
-                  </TableBodyRow>
-                </tbody>
-              </Table>
-              <Card v-else data-testid="status-untested">
-                <div class="kd:flex kd:items-center kd:justify-between kd:gap-2">
-                  <span class="kd:text-sm kd:text-foreground-muted">Status pengujian e2e (Vue 3)</span>
-                  <Badge variant="secondary">belum diuji</Badge>
-                </div>
-              </Card>
+              <div data-testid="status-block">
+                <Table
+                  v-if="getStatusEntries(block.component)"
+                  caption="Status Pengujian E2E"
+                  data-testid="status-table"
+                >
+                  <thead>
+                    <TableHeaderRow>
+                      <TableHeaderCell>Skenario Uji</TableHeaderCell>
+                      <TableHeaderCell>Status</TableHeaderCell>
+                    </TableHeaderRow>
+                  </thead>
+                  <tbody>
+                    <TableBodyRow
+                      v-for="entry in getStatusEntries(block.component)"
+                      :key="entry.title"
+                    >
+                      <TableBodyCell>{{ entry.title }}</TableBodyCell>
+                      <TableBodyCell>
+                        <Badge :variant="entry.status === 'passed' ? 'success' : 'destructive'">
+                          {{ entry.status }}
+                        </Badge>
+                      </TableBodyCell>
+                    </TableBodyRow>
+                  </tbody>
+                </Table>
+                <Card v-else data-testid="status-untested">
+                  <div class="kd:flex kd:items-center kd:justify-between kd:gap-2">
+                    <span class="kd:text-sm kd:text-foreground-muted">Status pengujian e2e (Vue 3)</span>
+                    <Badge variant="secondary">belum diuji</Badge>
+                  </div>
+                </Card>
+              </div>
             </section>
           </template>
         </div>

@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { ALL_FRAMEWORKS, BUTTON_SCENARIOS, ButtonDocsPage } from './pages/button.page.js';
+import {
+  ALL_FRAMEWORKS,
+  BUTTON_SCENARIOS,
+  ButtonDocsPage,
+  FRAMEWORK_LABELS,
+  type FrameworkId,
+} from './pages/button.page.js';
 
-const FRAMEWORK = (process.env.FRAMEWORK || 'vue2').trim();
+const FRAMEWORK = (process.env.FRAMEWORK || 'vue2').trim() as FrameworkId;
 
 test.describe(`Button docs (${FRAMEWORK})`, () => {
   test('Layout & Rute: menampilkan header, toggle 5 framework, sidebar, dan main tanpa iframe', async ({
@@ -10,21 +16,36 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
     const docs = new ButtonDocsPage(page, FRAMEWORK);
     await docs.gotoHome();
     await expect(docs.header, 'Missing header[data-testid="docs-header"] on home route').toBeVisible();
+    await expect(docs.fwSelect, 'Missing framework selector [data-testid="fw-select"] on home route').toBeVisible();
     await expect(docs.sidebar, 'Missing nav[data-testid="docs-sidebar"] on home route').toBeVisible();
 
     await docs.gotoButtonPage();
     await expect(page.locator('iframe'), 'Docs page must not use any iframe').toHaveCount(0);
     await expect(docs.header, 'Missing header[data-testid="docs-header"]').toBeVisible();
-    await expect(docs.fwToggle, 'Missing framework toggle [data-testid="fw-toggle"]').toBeVisible();
+    await expect(docs.fwSelect, 'Missing framework selector [data-testid="fw-select"]').toBeVisible();
+    await expect(docs.fwSelectTrigger, 'Missing framework selector trigger button').toBeVisible();
+    await expect(docs.fwSelectTrigger).toContainText(FRAMEWORK_LABELS[FRAMEWORK]);
+    await expect(
+      docs.header.locator('[data-testid="fw-toggle"]'),
+      'Legacy framework button group [data-testid="fw-toggle"] must be removed'
+    ).toHaveCount(0);
+    await expect(
+      docs.header.locator('[data-testid="active-framework-badge"]'),
+      'Separate active framework badge must be removed'
+    ).toHaveCount(0);
+    await expect(
+      docs.header.locator('select'),
+      'Framework selector must use InputDropdown, not native <select>'
+    ).toHaveCount(0);
     await expect(docs.sidebar, 'Missing sidebar nav[data-testid="docs-sidebar"]').toBeVisible();
     await expect(docs.main, 'Missing main container main[data-testid="docs-main"]').toBeVisible();
 
     for (const targetFw of ALL_FRAMEWORKS) {
-      const link = docs.fwToggleLink(targetFw);
+      const option = docs.fwSelectOption(targetFw);
       await expect(
-        link,
-        `Missing framework toggle link for "${targetFw}" inside [data-testid="fw-toggle"]`
-      ).toHaveAttribute('href', `/${targetFw}/components/button`);
+        option,
+        `Missing InputDropdownItem option for "${targetFw}" inside [data-testid="fw-select"]`
+      ).toHaveText(FRAMEWORK_LABELS[targetFw]);
     }
 
     await expect(docs.sidebar).toContainText('Tindakan');
@@ -35,6 +56,51 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
       return raw === 'auto' ? 0 : Number(raw);
     });
     expect(headerZ, 'Chrome header z-index must stay below library overlays (< 50)').toBeLessThan(50);
+
+    // Keyboard: Space opens, ArrowDown/ArrowUp moves focus across options, Escape closes and returns focus to trigger
+    await docs.fwSelectTrigger.focus();
+    await page.keyboard.press('Space');
+    await expect(docs.fwSelectListbox, 'Framework selector listbox should open on Space').toBeVisible();
+
+    await page.keyboard.press('ArrowDown');
+    const firstOptFocused = await docs.fwSelectOption(ALL_FRAMEWORKS[0]).evaluate(
+      (el) => document.activeElement === el
+    );
+    expect(firstOptFocused, 'ArrowDown should move focus to the first framework option').toBe(true);
+
+    await page.keyboard.press('ArrowDown');
+    const secondOptFocused = await docs.fwSelectOption(ALL_FRAMEWORKS[1]).evaluate(
+      (el) => document.activeElement === el
+    );
+    expect(secondOptFocused, 'Second ArrowDown should move focus to the second framework option').toBe(true);
+
+    await page.keyboard.press('ArrowUp');
+    const backToFirstFocused = await docs.fwSelectOption(ALL_FRAMEWORKS[0]).evaluate(
+      (el) => document.activeElement === el
+    );
+    expect(backToFirstFocused, 'ArrowUp should move focus back to the first framework option').toBe(true);
+
+    await page.keyboard.press('Escape');
+    await expect(docs.fwSelectListbox, 'Framework selector listbox should close on Escape').toBeHidden();
+    const triggerRefocused = await docs.fwSelectTrigger.evaluate(
+      (btn) => document.activeElement === btn || btn.contains(document.activeElement)
+    );
+    expect(triggerRefocused, 'Escape must return focus to the framework selector trigger button').toBe(true);
+
+    // Pointer navigation: click trigger, click another framework option -> lands on the same page in that framework
+    const currentIdx = ALL_FRAMEWORKS.indexOf(FRAMEWORK);
+    const pointerTargetFw = ALL_FRAMEWORKS[(currentIdx + 1) % ALL_FRAMEWORKS.length];
+    await docs.selectFrameworkByPointer(pointerTargetFw);
+    await expect(page).toHaveURL(new RegExp(`/${pointerTargetFw}/components/button$`));
+    await expect(docs.fwSelectTrigger).toContainText(FRAMEWORK_LABELS[pointerTargetFw]);
+
+    // Keyboard navigation: return to current framework page, open with Enter, move with arrows, choose with Enter
+    await docs.gotoButtonPage();
+    await expect(page).toHaveURL(new RegExp(`/${FRAMEWORK}/components/button$`));
+    const keyboardTargetFw = ALL_FRAMEWORKS[(currentIdx + 2) % ALL_FRAMEWORKS.length];
+    await docs.selectFrameworkByKeyboard(keyboardTargetFw, 'Enter');
+    await expect(page).toHaveURL(new RegExp(`/${keyboardTargetFw}/components/button$`));
+    await expect(docs.fwSelectTrigger).toContainText(FRAMEWORK_LABELS[keyboardTargetFw]);
   });
 
   test('Skenario & Blok Konten: merender 5 skenario dengan metadata, aturan CSS demo-box, serta blok API, keyboard, dan status', async ({

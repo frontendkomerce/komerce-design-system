@@ -21,7 +21,7 @@ export default {
 </script>
 
 <template>
-  <div data-testid="scenario-alert-dialog-basic" class="flex items-center gap-4">
+  <div data-testid="scenario-alert-dialog-basic" class="kd:flex kd:items-center kd:gap-4">
     <Button variant="destructive" :on-click="openDialog">
       Hapus Produk
     </Button>

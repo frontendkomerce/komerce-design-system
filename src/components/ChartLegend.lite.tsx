@@ -12,8 +12,8 @@ export default function ChartLegend(props: ChartLegendProps) {
   });
 
   return (
-    <div
-      class={cn('flex flex-row flex-wrap items-center justify-start gap-4', props.className)}
+    <div data-kd
+      class={cn('kd:flex kd:flex-row kd:flex-wrap kd:items-center kd:justify-start kd:gap-4', props.className)}
     >
       {props.children}
     </div>

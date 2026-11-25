@@ -14,10 +14,10 @@ export default function BubbleChatFooter(props: BubbleChatFooterProps) {
   });
 
   return (
-    <div
+    <div data-kd
       class={cn(
-        'flex w-full flex-row items-center gap-1 text-xs font-normal text-foreground-muted',
-        props.align === 'between' ? 'justify-between' : 'justify-end',
+        'kd:flex kd:w-full kd:flex-row kd:items-center kd:gap-1 kd:text-xs kd:font-normal kd:text-foreground-muted',
+        props.align === 'between' ? 'kd:justify-between' : 'kd:justify-end',
         props.className
       )}
     >

@@ -20,33 +20,33 @@ export default function ChartWaterfall(props: ChartWaterfallProps) {
   });
 
   return (
-    <div class={cn('flex w-full flex-col items-start justify-start gap-3', props.className)}>
-      <div class="flex w-full flex-row items-end justify-start gap-2">
+    <div data-kd class={cn('kd:flex kd:w-full kd:flex-col kd:items-start kd:justify-start kd:gap-3', props.className)}>
+      <div class="kd:flex kd:w-full kd:flex-row kd:items-end kd:justify-start kd:gap-2">
         <Show when={props.yTicks && props.yTicks.length > 0}>
-          <div class="flex h-40 w-7 flex-col items-end justify-between">
-            <For each={props.yTicks}>{(tick: number) => <span key={tick} class="text-right text-xs font-normal text-foreground-muted">{tick}</span>}</For>
+          <div class="kd:flex kd:h-40 kd:w-7 kd:flex-col kd:items-end kd:justify-between">
+            <For each={props.yTicks}>{(tick: number) => <span key={tick} class="kd:text-right kd:text-xs kd:font-normal kd:text-foreground-muted">{tick}</span>}</For>
           </div>
         </Show>
         <ChartDataTable caption={props.ariaLabel} data={props.data} />
-        <div role="img" aria-label={props.ariaLabel} class="relative flex h-40 flex-1 flex-row items-end justify-between gap-2 px-2">
+        <div role="img" aria-label={props.ariaLabel} class="kd:relative kd:flex kd:h-40 kd:flex-1 kd:flex-row kd:items-end kd:justify-between kd:gap-2 kd:px-2">
           <Show when={props.showGridLines}>
-            <div class="pointer-events-none absolute inset-0 flex flex-col justify-between">
-              <div class="h-px w-full bg-border-subtle" />
-              <div class="h-px w-full bg-border-subtle" />
-              <div class="h-px w-full bg-border-subtle" />
-              <div class="h-px w-full bg-border-subtle" />
-              <div class="h-px w-full bg-border-default" />
+            <div class="kd:pointer-events-none kd:absolute kd:inset-0 kd:flex kd:flex-col kd:justify-between">
+              <div class="kd:h-px kd:w-full kd:bg-border-subtle" />
+              <div class="kd:h-px kd:w-full kd:bg-border-subtle" />
+              <div class="kd:h-px kd:w-full kd:bg-border-subtle" />
+              <div class="kd:h-px kd:w-full kd:bg-border-subtle" />
+              <div class="kd:h-px kd:w-full kd:bg-border-default" />
             </div>
           </Show>
           <For each={getChartWaterfallState(sliceChartWindow(props.data, props.zoomRange), props.maxValue, props.formatTooltip, props.formatValue).bars}>
             {(bar) => (
-              <div key={bar.key} class="relative h-full flex-1">
-                <div class="absolute inset-x-1" style={{ bottom: bar.bottom, height: bar.height }}>
+              <div key={bar.key} class="kd:relative kd:h-full kd:flex-1">
+                <div class="kd:absolute kd:inset-x-1" style={{ bottom: bar.bottom, height: bar.height }}>
                   <Show when={props.showDataLabels}>
-                    <span class="pointer-events-none absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-xs font-medium whitespace-nowrap text-foreground-default">{bar.displayValue}</span>
+                    <span class="kd:pointer-events-none kd:absolute kd:bottom-full kd:left-1/2 kd:mb-0.5 kd:-translate-x-1/2 kd:text-xs kd:font-medium kd:whitespace-nowrap kd:text-foreground-default">{bar.displayValue}</span>
                   </Show>
-                  <Tooltip focusable={false} text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="h-full w-full">
-                    <div class={cn('h-full w-full rounded-kd-xs transition-all motion-reduce:transition-none duration-150', bar.colorClass)} />
+                  <Tooltip focusable={false} text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="kd:h-full kd:w-full">
+                    <div class={cn('kd:h-full kd:w-full kd:rounded-kd-xs kd:transition-all kd:motion-reduce:transition-none kd:duration-150', bar.colorClass)} />
                   </Tooltip>
                 </div>
               </div>
@@ -54,10 +54,10 @@ export default function ChartWaterfall(props: ChartWaterfallProps) {
           </For>
         </div>
       </div>
-      <div class="flex w-full flex-row items-start justify-start gap-2">
-        <Show when={props.yTicks && props.yTicks.length > 0}><div class="h-px w-7" /></Show>
-        <div class="flex flex-1 flex-row items-start justify-between px-2">
-          <For each={sliceChartWindow(props.data, props.zoomRange)}>{(item: ChartWaterfallPoint) => <span key={item.label} class="flex-1 text-center text-xs font-normal text-foreground-muted">{item.label}</span>}</For>
+      <div class="kd:flex kd:w-full kd:flex-row kd:items-start kd:justify-start kd:gap-2">
+        <Show when={props.yTicks && props.yTicks.length > 0}><div class="kd:h-px kd:w-7" /></Show>
+        <div class="kd:flex kd:flex-1 kd:flex-row kd:items-start kd:justify-between kd:px-2">
+          <For each={sliceChartWindow(props.data, props.zoomRange)}>{(item: ChartWaterfallPoint) => <span key={item.label} class="kd:flex-1 kd:text-center kd:text-xs kd:font-normal kd:text-foreground-muted">{item.label}</span>}</For>
         </div>
       </div>
     </div>

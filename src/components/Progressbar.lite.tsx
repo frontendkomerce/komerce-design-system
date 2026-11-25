@@ -17,9 +17,9 @@ export default function Progressbar(props: ProgressbarProps) {
   });
 
   return (
-    <div class={cn('flex w-full flex-col gap-2', props.className)}>
+    <div data-kd class={cn('kd:flex kd:w-full kd:flex-col kd:gap-2', props.className)}>
       <Show when={props.showLabel}>
-        <div class="flex items-center justify-between text-xs text-foreground-muted">
+        <div class="kd:flex kd:items-center kd:justify-between kd:text-xs kd:text-foreground-muted">
           <span>{getProgressState(props.value, props.label).resolvedLabel}</span>
           <Show when={props.showPercentage}>
             <span>{getProgressState(props.value, props.label).percentage}%</span>
@@ -32,10 +32,10 @@ export default function Progressbar(props: ProgressbarProps) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={getProgressState(props.value, props.label).resolvedLabel}
-        class={cn('h-2 w-full overflow-hidden rounded-full bg-background-muted', props.trackClassName)}
+        class={cn('kd:h-2 kd:w-full kd:overflow-hidden kd:rounded-full kd:bg-background-muted', props.trackClassName)}
       >
         <div
-          class={cn('h-2 rounded-full bg-primary-default transition-all motion-reduce:transition-none', props.indicatorClassName)}
+          class={cn('kd:h-2 kd:rounded-full kd:bg-primary-default kd:transition-all kd:motion-reduce:transition-none', props.indicatorClassName)}
           style={getProgressState(props.value, props.label).barStyle}
         />
       </div>

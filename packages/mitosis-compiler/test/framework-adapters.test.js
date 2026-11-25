@@ -544,20 +544,20 @@ export default function Button(props: ButtonProps) {
     assert.ok(reactArt.code.includes('React.createElement(props.rightIcon'));
 
     // Vue 3: dynamic <component :is="leftIcon"> + named <slot name="leftIcon" /> + defineSlots
-    assert.ok(vue3Art.code.includes('<component :is="leftIcon" v-if="leftIcon" class="h-4 w-4 shrink-0" /><slot v-else name="leftIcon" />'));
-    assert.ok(vue3Art.code.includes('<component :is="rightIcon" v-if="rightIcon" class="h-4 w-4 shrink-0" /><slot v-else name="rightIcon" />'));
+    assert.ok(vue3Art.code.includes('<component :is="leftIcon" v-if="leftIcon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="leftIcon" />'));
+    assert.ok(vue3Art.code.includes('<component :is="rightIcon" v-if="rightIcon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="rightIcon" />'));
     assert.ok(vue3Art.code.includes('leftIcon?: () => any'));
     assert.ok(vue3Art.code.includes('rightIcon?: () => any'));
 
     // Svelte: <svelte:component this={leftIcon}> + named <slot name="leftIcon" /> + $$Slots
-    assert.ok(svelteArt.code.includes('<svelte:component this={leftIcon} class="h-4 w-4 shrink-0" />'));
+    assert.ok(svelteArt.code.includes('<svelte:component this={leftIcon} class="kd:h-4 kd:w-4 kd:shrink-0" />'));
     assert.ok(svelteArt.code.includes('<slot name="leftIcon" />'));
     assert.ok(svelteArt.code.includes('leftIcon: Record<string, never>'));
     assert.ok(svelteArt.code.includes('rightIcon: Record<string, never>'));
 
     // Vue 2: dynamic <component :is="leftIcon"> + named <slot name="leftIcon" />
-    assert.ok(vue2Art.code.includes('<component :is="leftIcon" v-if="leftIcon" class="h-4 w-4 shrink-0" /><slot v-else name="leftIcon" />'));
-    assert.ok(vue2Art.code.includes('<component :is="rightIcon" v-if="rightIcon" class="h-4 w-4 shrink-0" /><slot v-else name="rightIcon" />'));
+    assert.ok(vue2Art.code.includes('<component :is="leftIcon" v-if="leftIcon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="leftIcon" />'));
+    assert.ok(vue2Art.code.includes('<component :is="rightIcon" v-if="rightIcon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="rightIcon" />'));
 
     // Angular: *ngComponentOutlet + content projection select="[leftIcon],[slot=leftIcon]"
     assert.ok(angularArt.code.includes('*ngComponentOutlet="leftIcon"'));
@@ -588,9 +588,9 @@ export default function FAB(props: FABProps) {
     });
     assert.strictEqual(fabRes.success, true, JSON.stringify(fabRes.errors));
     assert.ok(fabRes.artifacts.find((a) => a.target === 'react').code.includes('icon?: React.ReactNode | React.ComponentType<any>'));
-    assert.ok(fabRes.artifacts.find((a) => a.target === 'vue3').code.includes('<component :is="icon" v-if="icon" class="h-4 w-4 shrink-0" /><slot v-else name="icon" />'));
-    assert.ok(fabRes.artifacts.find((a) => a.target === 'svelte').code.includes('<svelte:component this={icon} class="h-4 w-4 shrink-0" />'));
-    assert.ok(fabRes.artifacts.find((a) => a.target === 'vue2').code.includes('<component :is="icon" v-if="icon" class="h-4 w-4 shrink-0" /><slot v-else name="icon" />'));
+    assert.ok(fabRes.artifacts.find((a) => a.target === 'vue3').code.includes('<component :is="icon" v-if="icon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="icon" />'));
+    assert.ok(fabRes.artifacts.find((a) => a.target === 'svelte').code.includes('<svelte:component this={icon} class="kd:h-4 kd:w-4 kd:shrink-0" />'));
+    assert.ok(fabRes.artifacts.find((a) => a.target === 'vue2').code.includes('<component :is="icon" v-if="icon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="icon" />'));
     assert.ok(fabRes.artifacts.find((a) => a.target === 'angular').code.includes('*ngComponentOutlet="icon"'));
   });
 

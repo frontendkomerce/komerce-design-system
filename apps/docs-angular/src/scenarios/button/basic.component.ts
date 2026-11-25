@@ -6,11 +6,11 @@ import { ButtonModule } from '@komerce-design/angular';
   standalone: true,
   imports: [ButtonModule],
   template: `
-    <div data-testid="scenario-button-basic" class="flex items-center gap-4">
+    <div data-testid="scenario-button-basic" class="kd:flex kd:items-center kd:gap-4">
       <kd-button variant="primary" (onClick)="increment()">
         Simpan Perubahan
       </kd-button>
-      <span data-testid="button-click-count" class="text-sm text-foreground-muted">
+      <span data-testid="button-click-count" class="kd:text-sm kd:text-foreground-muted">
         Klik: {{ count }}
       </span>
     </div>

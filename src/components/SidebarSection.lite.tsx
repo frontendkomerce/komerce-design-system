@@ -16,22 +16,22 @@ export default function SidebarSection(props: SidebarSectionProps) {
   });
 
   return (
-    <div
+    <div data-kd
       class={cn(
-        'flex w-full flex-col justify-start gap-1',
-        props.expanded ? 'items-start' : 'items-center',
+        'kd:flex kd:w-full kd:flex-col kd:justify-start kd:gap-1',
+        props.expanded ? 'kd:items-start' : 'kd:items-center',
         props.className
       )}
     >
       <Show when={props.expanded && props.label !== ''}>
-        <div class="flex flex-row items-center justify-start gap-2 px-2 py-1">
-          <span class="text-xs font-medium text-foreground-muted">{props.label}</span>
+        <div class="kd:flex kd:flex-row kd:items-center kd:justify-start kd:gap-2 kd:px-2 kd:py-1">
+          <span class="kd:text-xs kd:font-medium kd:text-foreground-muted">{props.label}</span>
         </div>
       </Show>
       <div
         class={cn(
-          'flex w-full flex-col justify-start gap-1',
-          props.expanded ? 'items-start' : 'items-center'
+          'kd:flex kd:w-full kd:flex-col kd:justify-start kd:gap-1',
+          props.expanded ? 'kd:items-start' : 'kd:items-center'
         )}
       >
         {props.children}

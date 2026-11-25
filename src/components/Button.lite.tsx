@@ -25,43 +25,43 @@ export default function Button(props: ButtonProps) {
   });
 
   return (
-    <button
+    <button data-kd
       type={props.type || 'button'}
       disabled={props.disabled}
       aria-disabled={props.disabled}
       aria-label={props.ariaLabel || undefined}
       class={cn(
-        'inline-flex items-center justify-center font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
-        props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.97]',
+        'kd:inline-flex kd:items-center kd:justify-center kd:font-medium kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:opacity-50 kd:disabled:cursor-not-allowed',
+        props.disabled ? 'kd:opacity-50 kd:cursor-not-allowed' : 'kd:cursor-pointer kd:active:scale-[0.97]',
         cva(props.variant, {
-          primary: cn('bg-primary-default text-kd-primary-foreground shadow-xs', !props.disabled && 'hover:bg-primary-hover active:bg-primary-pressed'),
-          secondary: cn('bg-secondary-default text-kd-secondary-foreground shadow-xs focus-visible:bg-secondary-hover', !props.disabled && 'hover:bg-secondary-hover active:bg-background-interactive'),
-          outline: cn('border border-border-default bg-background-default text-foreground-default shadow-xs focus-visible:border-primary-border-emphasis', !props.disabled && 'hover:bg-background-muted active:bg-background-interactive'),
-          ghost: cn('bg-ghost-default text-foreground-default', !props.disabled && 'hover:bg-ghost-hover active:bg-background-interactive'),
-          destructive: cn('bg-destructive-background text-kd-primary-foreground shadow-xs focus-visible:ring-focus-ring-error', !props.disabled && 'hover:bg-destructive-hover active:bg-destructive-pressed'),
-          link: cn('bg-ghost-default text-primary-muted underline-offset-4', !props.disabled && 'hover:underline hover:text-primary-on-surface active:text-primary-pressed'),
+          primary: cn('kd:bg-primary-default kd:text-kd-primary-foreground kd:shadow-xs', !props.disabled && 'kd:hover:bg-primary-hover kd:active:bg-primary-pressed'),
+          secondary: cn('kd:bg-secondary-default kd:text-kd-secondary-foreground kd:shadow-xs kd:focus-visible:bg-secondary-hover', !props.disabled && 'kd:hover:bg-secondary-hover kd:active:bg-background-interactive'),
+          outline: cn('kd:border kd:border-border-default kd:bg-background-default kd:text-foreground-default kd:shadow-xs kd:focus-visible:border-primary-border-emphasis', !props.disabled && 'kd:hover:bg-background-muted kd:active:bg-background-interactive'),
+          ghost: cn('kd:bg-ghost-default kd:text-foreground-default', !props.disabled && 'kd:hover:bg-ghost-hover kd:active:bg-background-interactive'),
+          destructive: cn('kd:bg-destructive-background kd:text-kd-primary-foreground kd:shadow-xs kd:focus-visible:ring-focus-ring-error', !props.disabled && 'kd:hover:bg-destructive-hover kd:active:bg-destructive-pressed'),
+          link: cn('kd:bg-ghost-default kd:text-primary-muted kd:underline-offset-4', !props.disabled && 'kd:hover:underline kd:hover:text-primary-on-surface kd:active:text-primary-pressed'),
         }, 'primary'),
         cva(props.size, {
-          large: 'h-10 px-6 text-base gap-2',
-          regular: 'h-9 px-4 text-sm gap-2',
-          small: 'h-8 px-3 text-sm gap-1.5',
-          mini: 'h-6 px-2 text-xs gap-1.5',
+          large: 'kd:h-10 kd:px-6 kd:text-base kd:gap-2',
+          regular: 'kd:h-9 kd:px-4 kd:text-sm kd:gap-2',
+          small: 'kd:h-8 kd:px-3 kd:text-sm kd:gap-1.5',
+          mini: 'kd:h-6 kd:px-2 kd:text-xs kd:gap-1.5',
         }, 'regular'),
-        props.roundness === 'round' ? 'rounded-full' : 'rounded-kd-lg',
+        props.roundness === 'round' ? 'kd:rounded-full' : 'kd:rounded-kd-lg',
         props.className
       )}
       onClick={() => !props.disabled && props.onClick && props.onClick()}
     >
       {props.leftIcon}
       <Show when={props.showLeftIcon && !props.leftIcon}>
-        <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg aria-hidden="true" class="kd:h-4 kd:w-4 kd:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d={ICON_PATHS.plus} stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </Show>
       {props.children}
       {props.rightIcon}
       <Show when={props.showRightIcon && !props.rightIcon}>
-        <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg aria-hidden="true" class="kd:h-4 kd:w-4 kd:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d={ICON_PATHS.arrowRight} stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </Show>

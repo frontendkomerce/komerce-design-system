@@ -18,24 +18,24 @@ export default function ListItem(props: ListItemProps) {
   });
 
   return (
-    <div class={cn('flex w-full flex-row items-center justify-between gap-2', props.className)}>
-      <div class="flex min-w-0 flex-row items-center justify-start gap-2">
+    <div data-kd class={cn('kd:flex kd:w-full kd:flex-row kd:items-center kd:justify-between kd:gap-2', props.className)}>
+      <div class="kd:flex kd:min-w-0 kd:flex-row kd:items-center kd:justify-start kd:gap-2">
         <Show when={props.badge}>
-          <span class="flex h-5 items-center justify-center rounded-kd-sm bg-background-muted px-1 py-0.5 text-xs font-semibold text-foreground-default">
+          <span class="kd:flex kd:h-5 kd:items-center kd:justify-center kd:rounded-kd-sm kd:bg-background-muted kd:px-1 kd:py-0.5 kd:text-xs kd:font-semibold kd:text-foreground-default">
             {props.badge}
           </span>
         </Show>
         <Show when={!props.badge && props.dotTone !== 'none'}>
           <span
             class={cn(
-              'h-1.5 w-1.5 shrink-0 rounded-full',
+              'kd:h-1.5 kd:w-1.5 kd:shrink-0 kd:rounded-full',
               cva(
                 props.dotTone,
                 {
-                  'series-1': 'bg-chart-series-1',
-                  'series-2': 'bg-chart-series-2',
-                  'series-3': 'bg-chart-series-3',
-                  muted: 'bg-foreground-muted',
+                  'series-1': 'kd:bg-chart-series-1',
+                  'series-2': 'kd:bg-chart-series-2',
+                  'series-3': 'kd:bg-chart-series-3',
+                  muted: 'kd:bg-foreground-muted',
                 },
                 'series-1'
               )
@@ -43,10 +43,10 @@ export default function ListItem(props: ListItemProps) {
             aria-hidden="true"
           />
         </Show>
-        <span class="truncate text-xs font-normal text-foreground-default">{props.children}</span>
+        <span class="kd:truncate kd:text-xs kd:font-normal kd:text-foreground-default">{props.children}</span>
       </div>
       <Show when={props.value}>
-        <span class="shrink-0 text-xs font-semibold text-foreground-default">{props.value}</span>
+        <span class="kd:shrink-0 kd:text-xs kd:font-semibold kd:text-foreground-default">{props.value}</span>
       </Show>
     </div>
   );

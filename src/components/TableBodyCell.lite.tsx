@@ -14,10 +14,10 @@ export default function TableBodyCell(props: TableBodyCellProps) {
   });
 
   return (
-    <td
+    <td data-kd
       class={cn(
-        'border-t border-border-default px-4 py-3 align-middle text-sm font-normal text-foreground-default',
-        cva(props.align, { left: 'text-left', center: 'text-center', right: 'text-right' }, 'left'),
+        'kd:border-t kd:border-border-default kd:px-4 kd:py-3 kd:align-middle kd:text-sm kd:font-normal kd:text-foreground-default',
+        cva(props.align, { left: 'kd:text-left', center: 'kd:text-center', right: 'kd:text-right' }, 'left'),
         props.className
       )}
     >

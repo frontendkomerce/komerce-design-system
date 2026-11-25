@@ -16,11 +16,11 @@ export default function TableCheckboxHeaderCell(props: TableCheckboxHeaderCellPr
   });
 
   return (
-    <th
+    <th data-kd
       scope="col"
-      class={cn('w-12 whitespace-nowrap bg-background-muted px-4 py-3 text-center', props.className)}
+      class={cn('kd:w-12 kd:whitespace-nowrap kd:bg-background-muted kd:px-4 kd:py-3 kd:text-center', props.className)}
     >
-      <span class="relative inline-flex h-3.5 w-3.5 items-center justify-center">
+      <span class="kd:relative kd:inline-flex kd:h-3.5 kd:w-3.5 kd:items-center kd:justify-center">
         <button
           type="button"
           role="checkbox"
@@ -28,18 +28,18 @@ export default function TableCheckboxHeaderCell(props: TableCheckboxHeaderCellPr
           aria-checked={props.indeterminate ? 'mixed' : props.checked ? 'true' : 'false'}
           aria-label={props.ariaLabel}
           class={cn(
-            'absolute inset-0 h-3.5 w-3.5 cursor-pointer rounded-kd-xs border border-border-default bg-background-default aria-checked:border-primary-default aria-checked:bg-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:border-border-subtle disabled:bg-background-muted',
-            props.indeterminate && 'border-primary-default bg-primary-default'
+            'kd:absolute kd:inset-0 kd:h-3.5 kd:w-3.5 kd:cursor-pointer kd:rounded-kd-xs kd:border kd:border-border-default kd:bg-background-default kd:aria-checked:border-primary-default kd:aria-checked:bg-primary-default kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:cursor-not-allowed kd:disabled:border-border-subtle kd:disabled:bg-background-muted',
+            props.indeterminate && 'kd:border-primary-default kd:bg-primary-default'
           )}
           onClick={() => !props.disabled && props.onCheckedChange && props.onCheckedChange(!props.checked)}
         />
         <span
-          class={cn('pointer-events-none absolute h-0.5 w-2 rounded-full bg-kd-primary-foreground', props.indeterminate ? 'opacity-100' : 'opacity-0')}
+          class={cn('kd:pointer-events-none kd:absolute kd:h-0.5 kd:w-2 kd:rounded-full kd:bg-kd-primary-foreground', props.indeterminate ? 'kd:opacity-100' : 'kd:opacity-0')}
           aria-hidden="true"
         />
         <svg
           aria-hidden="true"
-          class={cn('pointer-events-none relative h-3 w-3 text-kd-primary-foreground', props.checked && !props.indeterminate ? 'opacity-100' : 'opacity-0')}
+          class={cn('kd:pointer-events-none kd:relative kd:h-3 kd:w-3 kd:text-kd-primary-foreground', props.checked && !props.indeterminate ? 'kd:opacity-100' : 'kd:opacity-0')}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

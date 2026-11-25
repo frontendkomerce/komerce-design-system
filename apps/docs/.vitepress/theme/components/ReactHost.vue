@@ -28,7 +28,7 @@ function resolveReactProps(rawProps: Record<string, any> = {}, createElement: an
               'svg',
               {
                 'aria-hidden': 'true',
-                className: iconProps?.className || 'h-4 w-4 shrink-0',
+                className: iconProps?.className || 'kd:h-4 kd:w-4 kd:shrink-0',
                 viewBox: '0 0 24 24',
                 fill: 'none',
                 stroke: 'currentColor',

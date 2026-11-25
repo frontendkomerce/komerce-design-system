@@ -16,22 +16,22 @@ export default function BubbleChat(props: BubbleChatProps) {
   });
 
   return (
-    <div
+    <div data-kd
       class={cn(
-        'flex w-full',
-        props.direction === 'outgoing' ? 'justify-end' : 'justify-start',
+        'kd:flex kd:w-full',
+        props.direction === 'outgoing' ? 'kd:justify-end' : 'kd:justify-start',
         props.className
       )}
     >
       <div
         class={cn(
-          'flex max-w-xs flex-col justify-start gap-1 rounded-kd-2xl text-sm font-normal',
-          props.direction === 'outgoing' ? 'items-end px-4 py-4' : 'items-start px-3 py-3',
+          'kd:flex kd:max-w-xs kd:flex-col kd:justify-start kd:gap-1 kd:rounded-kd-2xl kd:text-sm kd:font-normal',
+          props.direction === 'outgoing' ? 'kd:items-end kd:px-4 kd:py-4' : 'kd:items-start kd:px-3 kd:py-3',
           props.state === 'error'
-            ? 'border border-destructive-border bg-destructive-subtle text-foreground-default'
+            ? 'kd:border kd:border-destructive-border kd:bg-destructive-subtle kd:text-foreground-default'
             : props.direction === 'outgoing'
-              ? 'border border-border-default bg-background-default text-foreground-default'
-              : 'bg-background-muted text-foreground-default'
+              ? 'kd:border kd:border-border-default kd:bg-background-default kd:text-foreground-default'
+              : 'kd:bg-background-muted kd:text-foreground-default'
         )}
       >
         {props.children}

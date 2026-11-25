@@ -34,17 +34,18 @@ import {
 
 describe('1. cn (class names merging)', () => {
   it('merges class names together', () => {
-    assert.strictEqual(cn('px-2', 'py-1', 'text-sm'), 'px-2 py-1 text-sm');
+    assert.strictEqual(cn('kd:px-2', 'kd:py-1', 'kd:text-sm'), 'kd:px-2 kd:py-1 kd:text-sm');
   });
 
-  it('resolves Tailwind conflicts by keeping the last conflicting rule', () => {
-    assert.strictEqual(cn('p-2', 'p-4'), 'p-4');
-    assert.strictEqual(cn('text-red-500', 'text-blue-500'), 'text-blue-500');
-    assert.strictEqual(cn('bg-red-500', 'bg-emerald-600'), 'bg-emerald-600');
+  it('resolves Tailwind conflicts by keeping the last conflicting rule (including rounded-kd-*)', () => {
+    assert.strictEqual(cn('kd:p-2', 'kd:p-4'), 'kd:p-4');
+    assert.strictEqual(cn('kd:text-red-500', 'kd:text-blue-500'), 'kd:text-blue-500');
+    assert.strictEqual(cn('kd:bg-red-500', 'kd:bg-emerald-600'), 'kd:bg-emerald-600');
+    assert.strictEqual(cn('kd:rounded-kd-lg', 'kd:rounded-full'), 'kd:rounded-full');
   });
 
   it('ignores falsy, null, and undefined values', () => {
-    assert.strictEqual(cn('base', false, null, undefined, '', 'extra'), 'base extra');
+    assert.strictEqual(cn('kd:base', false, null, undefined, '', 'kd:extra'), 'kd:base kd:extra');
   });
 });
 

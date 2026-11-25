@@ -203,7 +203,7 @@ export function adaptReactOutput(code: string): string {
     .replace(/\b(icon|[a-zA-Z0-9_]+Icon)\s*\?\s*:\s*any\b/g, '$1?: React.ReactNode | React.ComponentType<any>')
     .replace(
       /\{props\.(icon|[a-zA-Z0-9_]+Icon)\}/g,
-      "{props.$1 ? (typeof props.$1 === 'function' || (typeof props.$1 === 'object' && 'render' in props.$1 && !React.isValidElement(props.$1)) ? React.createElement(props.$1 as React.ComponentType<any>, { className: 'h-4 w-4 shrink-0' }) : props.$1) : null}"
+      "{props.$1 ? (typeof props.$1 === 'function' || (typeof props.$1 === 'object' && 'render' in props.$1 && !React.isValidElement(props.$1)) ? React.createElement(props.$1 as React.ComponentType<any>, { className: 'kd:h-4 kd:w-4 kd:shrink-0' }) : props.$1) : null}"
     );
 
   // Convert Mitosis `<input ... onInput={` and `<textarea ... onInput={` to idiomatic React `onChange={`

@@ -12,10 +12,10 @@ export default function TableNoHeaderCell(props: TableNoHeaderCellProps) {
   });
 
   return (
-    <th
+    <th data-kd
       scope="col"
       class={cn(
-        'w-12 whitespace-nowrap bg-background-muted px-4 py-3 text-center text-sm font-medium text-foreground-default',
+        'kd:w-12 kd:whitespace-nowrap kd:bg-background-muted kd:px-4 kd:py-3 kd:text-center kd:text-sm kd:font-medium kd:text-foreground-default',
         props.className
       )}
     >

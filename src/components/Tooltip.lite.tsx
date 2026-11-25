@@ -22,7 +22,7 @@ export default function Tooltip(props: TooltipProps) {
   useDefaultProps({ text: 'Label', position: 'top', align: 'center', trigger: 'hover', focusable: false, contentClassName: '', dotClassName: '', className: '' });
 
   return (
-    <span
+    <span data-kd
       data-floating-anchor
       tabIndex={props.focusable ? 0 : undefined}
       aria-describedby={props.focusable ? createTooltipState({ id: props.id }).id : undefined}
@@ -32,7 +32,7 @@ export default function Tooltip(props: TooltipProps) {
       onBlur={(event) => handleTooltipBlur(event) && props.dismissed && props.onDismissChange && props.onDismissChange(false)}
       onClick={() => props.trigger === 'click' && props.onOpenChange && props.onOpenChange(!props.open)}
       onKeyDown={(event) => event.key === 'Escape' && (props.trigger === 'click' ? props.onOpenChange && props.onOpenChange(false) : props.onDismissChange && props.onDismissChange(true))}
-      class={cn('group relative inline-flex items-center justify-center rounded-kd-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary', props.trigger === 'click' && 'cursor-pointer', props.className)}
+      class={cn('kd:group kd:relative kd:inline-flex kd:items-center kd:justify-center kd:rounded-kd-sm kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary', props.trigger === 'click' && 'kd:cursor-pointer', props.className)}
     >
       {props.children}
       <span
@@ -42,19 +42,19 @@ export default function Tooltip(props: TooltipProps) {
         data-floating-offset="6"
         style={{ transform: 'none' }}
         class={cn(
-          'pointer-events-none absolute z-50 inline-flex items-center justify-center gap-0.5 transition-all motion-reduce:transition-none duration-150 w-max max-w-[220px]',
-          'data-[side=top]:flex-col data-[side=bottom]:flex-col-reverse data-[side=left]:flex-row data-[side=right]:flex-row-reverse',
-          props.open === true && !props.dismissed ? 'visible scale-100 opacity-100' : 'invisible scale-95 opacity-0',
-          props.trigger !== 'click' && props.open === undefined && !props.dismissed ? 'group-hover:visible group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:scale-100 group-focus-within:opacity-100' : '',
+          'kd:pointer-events-none kd:absolute kd:z-50 kd:inline-flex kd:items-center kd:justify-center kd:gap-0.5 kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:w-max kd:max-w-[220px]',
+          'kd:data-[side=top]:flex-col kd:data-[side=bottom]:flex-col-reverse kd:data-[side=left]:flex-row kd:data-[side=right]:flex-row-reverse',
+          props.open === true && !props.dismissed ? 'kd:visible kd:scale-100 kd:opacity-100' : 'kd:invisible kd:scale-95 kd:opacity-0',
+          props.trigger !== 'click' && props.open === undefined && !props.dismissed ? 'kd:group-hover:visible kd:group-hover:scale-100 kd:group-hover:opacity-100 kd:group-focus-within:visible kd:group-focus-within:scale-100 kd:group-focus-within:opacity-100' : '',
           getTooltipPositionClasses(props.position, props.align)
         )}
       >
-        <span class={cn('inline-flex items-center justify-center rounded-kd-lg bg-primary-default px-3 py-2 font-body text-sm font-normal leading-5 text-kd-primary-foreground w-max max-w-[220px] break-words text-center shadow-md', props.contentClassName)}>
+        <span class={cn('kd:inline-flex kd:items-center kd:justify-center kd:rounded-kd-lg kd:bg-primary-default kd:px-3 kd:py-2 kd:font-body kd:text-sm kd:font-normal kd:leading-5 kd:text-kd-primary-foreground kd:w-max kd:max-w-[220px] kd:break-words kd:text-center kd:shadow-md', props.contentClassName)}>
           {props.text}
         </span>
         <span
           aria-hidden="true"
-          class={cn('h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default', getTooltipDotClasses(props.position, props.align), props.dotClassName || props.contentClassName)}
+          class={cn('kd:h-1.5 kd:w-1.5 kd:shrink-0 kd:rounded-full kd:bg-primary-default', getTooltipDotClasses(props.position, props.align), props.dotClassName || props.contentClassName)}
         />
       </span>
     </span>

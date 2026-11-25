@@ -21,7 +21,7 @@ export default function ToastViewport(props: ToastViewportProps) {
   });
 
   return (
-    <div
+    <div data-kd
       id={props.id || undefined}
       role="region"
       aria-label={props.ariaLabel || 'Notifications'}
@@ -32,29 +32,29 @@ export default function ToastViewport(props: ToastViewportProps) {
       onMouseEnter={() => props.onMouseEnter && props.onMouseEnter()}
       onMouseLeave={() => props.onMouseLeave && props.onMouseLeave()}
       class={cn(
-        'flex w-full max-w-md gap-2.5 transition-all motion-reduce:transition-none duration-200 ease-out',
+        'kd:flex kd:w-full kd:max-w-md kd:gap-2.5 kd:transition-all kd:motion-reduce:transition-none kd:duration-200 kd:ease-out',
         props.expanded
-          ? 'rounded-kd-2xl border border-border-default bg-background-default/95 p-3 shadow-xl backdrop-blur-md pointer-events-auto'
-          : 'border-transparent bg-transparent p-0 shadow-none pointer-events-none [&>*]:pointer-events-auto',
+          ? 'kd:rounded-kd-2xl kd:border kd:border-border-default kd:bg-background-default/95 kd:p-3 kd:shadow-xl kd:backdrop-blur-md kd:pointer-events-auto'
+          : 'kd:border-transparent kd:bg-transparent kd:p-0 kd:shadow-none kd:pointer-events-none kd:[&>*]:pointer-events-auto',
         props.expanded && props.scrollable
-          ? 'max-h-[calc(100vh-2.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain'
-          : 'overflow-visible',
-        props.inline ? 'relative' : 'fixed z-50',
+          ? 'kd:max-h-[calc(100vh-2.5rem)] kd:overflow-y-auto kd:overflow-x-hidden kd:overscroll-contain'
+          : 'kd:overflow-visible',
+        props.inline ? 'kd:relative' : 'kd:fixed kd:z-50',
         !props.inline && cva(props.placement, {
-          'top-left': 'top-4 left-4 flex-col items-start',
-          'top-center': 'top-4 left-1/2 -translate-x-1/2 flex-col items-center',
-          'top-right': 'top-4 right-4 flex-col items-end',
-          'bottom-left': 'bottom-4 left-4 flex-col-reverse items-start',
-          'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2 flex-col-reverse items-center',
-          'bottom-right': 'bottom-4 right-4 flex-col-reverse items-end',
+          'top-left': 'kd:top-4 kd:left-4 kd:flex-col kd:items-start',
+          'top-center': 'kd:top-4 kd:left-1/2 kd:-translate-x-1/2 kd:flex-col kd:items-center',
+          'top-right': 'kd:top-4 kd:right-4 kd:flex-col kd:items-end',
+          'bottom-left': 'kd:bottom-4 kd:left-4 kd:flex-col-reverse kd:items-start',
+          'bottom-center': 'kd:bottom-4 kd:left-1/2 kd:-translate-x-1/2 kd:flex-col-reverse kd:items-center',
+          'bottom-right': 'kd:bottom-4 kd:right-4 kd:flex-col-reverse kd:items-end',
         }, 'top-right'),
         props.inline && cva(props.placement, {
-          'top-left': 'flex-col items-start',
-          'top-center': 'flex-col items-center',
-          'top-right': 'flex-col items-end',
-          'bottom-left': 'flex-col-reverse items-start',
-          'bottom-center': 'flex-col-reverse items-center',
-          'bottom-right': 'flex-col-reverse items-end',
+          'top-left': 'kd:flex-col kd:items-start',
+          'top-center': 'kd:flex-col kd:items-center',
+          'top-right': 'kd:flex-col kd:items-end',
+          'bottom-left': 'kd:flex-col-reverse kd:items-start',
+          'bottom-center': 'kd:flex-col-reverse kd:items-center',
+          'bottom-right': 'kd:flex-col-reverse kd:items-end',
         }, 'top-right'),
         props.className
       )}

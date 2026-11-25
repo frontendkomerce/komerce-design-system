@@ -24,9 +24,9 @@ export default function TableExample() {
   });
 
   return (
-    <div class="flex w-full flex-col gap-3">
-      <div class="flex items-center justify-end">
-        <button type="button" class="rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => { state.showEmpty = !state.showEmpty; }}>
+    <div class="kd:flex kd:w-full kd:flex-col kd:gap-3">
+      <div class="kd:flex kd:items-center kd:justify-end">
+        <button type="button" class="kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-2.5 kd:py-1 kd:text-xs kd:font-medium kd:text-foreground-default kd:hover:bg-background-muted" onClick={() => { state.showEmpty = !state.showEmpty; }}>
           {state.showEmpty ? 'Show Populated Rows' : 'Preview Empty State'}
         </button>
       </div>

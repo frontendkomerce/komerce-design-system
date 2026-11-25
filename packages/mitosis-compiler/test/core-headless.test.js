@@ -395,14 +395,14 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(barState.max, 90);
     assert.strictEqual(barState.total, 225);
     assert.strictEqual(barState.rows[0].bars.length, 2);
-    assert.strictEqual(barState.rows[0].bars[0].colorClass, 'bg-chart-series-1');
-    assert.strictEqual(barState.rows[0].bars[1].colorClass, 'bg-chart-series-2');
+    assert.strictEqual(barState.rows[0].bars[0].colorClass, 'kd:bg-chart-series-1');
+    assert.strictEqual(barState.rows[0].bars[1].colorClass, 'kd:bg-chart-series-2');
     assert.strictEqual(barState.rows[1].bars[0].height, '100%');
 
     const lineState = getChartLineState(multiData);
     assert.strictEqual(lineState.lines.length, 2);
-    assert.strictEqual(lineState.lines[0].strokeClass, 'stroke-chart-series-1');
-    assert.strictEqual(lineState.lines[1].strokeClass, 'stroke-chart-series-2');
+    assert.strictEqual(lineState.lines[0].strokeClass, 'kd:stroke-chart-series-1');
+    assert.strictEqual(lineState.lines[1].strokeClass, 'kd:stroke-chart-series-2');
     assert.ok(lineState.lines[0].linePath.startsWith('M '));
     assert.ok(lineState.lines[0].areaPath.endsWith('Z'));
     assert.strictEqual(lineState.points[0].valuesList.length, 2);
@@ -411,7 +411,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(lineState.points[0].valuesList[0].y, 100 - (30 / 90) * 100);
     assert.strictEqual(lineState.points[0].valuesList[1].y, 100 - (60 / 90) * 100);
     assert.strictEqual(lineState.dots.length, 4);
-    assert.strictEqual(lineState.dots[1].colorClass, 'bg-chart-series-2');
+    assert.strictEqual(lineState.dots[1].colorClass, 'kd:bg-chart-series-2');
 
     const customLineState = getChartLineState(
       multiData,
@@ -424,8 +424,8 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
       ['primary-default', '#10b981'],
       true
     );
-    assert.strictEqual(customLineState.lines[0].strokeClass, 'stroke-primary-default');
-    assert.strictEqual(customLineState.lines[0].textClass, 'text-primary-default');
+    assert.strictEqual(customLineState.lines[0].strokeClass, 'kd:stroke-primary-default');
+    assert.strictEqual(customLineState.lines[0].textClass, 'kd:text-primary-default');
     assert.strictEqual(customLineState.lines[0].gradientId, 'chart-line-grad-0');
     assert.strictEqual(customLineState.lines[1].strokeStyle, '#10b981');
     assert.strictEqual(customLineState.dots[0].tooltipText, 'Mon-0-Revenue:30');
@@ -528,7 +528,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(scatter.points.length, 2);
     assert.strictEqual(scatter.points[0].left, '25.0%');
     assert.strictEqual(scatter.points[0].top, '25.0%');
-    assert.strictEqual(scatter.points[1].colorClass, 'bg-chart-series-3');
+    assert.strictEqual(scatter.points[1].colorClass, 'kd:bg-chart-series-3');
     assert.strictEqual(getChartScatterState([]).points.length, 0);
 
     const radar = getChartRadarState([
@@ -561,7 +561,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(funnel.steps.length, 3);
     assert.strictEqual(funnel.steps[0].width, '100%');
     assert.strictEqual(funnel.steps[0].displayValue, '12,500');
-    assert.strictEqual(funnel.steps[1].colorClass, 'bg-chart-series-2');
+    assert.strictEqual(funnel.steps[1].colorClass, 'kd:bg-chart-series-2');
     assert.strictEqual(getChartFunnelState([]).steps.length, 0);
 
     const waterfall = getChartWaterfallState(

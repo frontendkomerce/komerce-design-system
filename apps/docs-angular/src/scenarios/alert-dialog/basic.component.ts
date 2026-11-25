@@ -6,7 +6,7 @@ import { AlertDialogModule, ButtonModule } from '@komerce-design/angular';
   standalone: true,
   imports: [AlertDialogModule, ButtonModule],
   template: `
-    <div data-testid="scenario-alert-dialog-basic" class="flex items-center gap-4">
+    <div data-testid="scenario-alert-dialog-basic" class="kd:flex kd:items-center kd:gap-4">
       <kd-button variant="destructive" (onClick)="open = true">
         Hapus Produk
       </kd-button>

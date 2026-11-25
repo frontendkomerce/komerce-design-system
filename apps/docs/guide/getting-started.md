@@ -34,21 +34,40 @@ pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/ko
 
 ---
 
-## 2. Setup Design Tokens & Tailwind CSS v4
+## 2. Setup Stylesheet Mandiri (`styles.css`) & Design Tokens
 
-Seluruh komponen menggunakan CSS custom properties semantik (`--color-*`, `--radius-*`, `--shadow-*`) dari `@komerce-design/tokens`.
+Setiap paket `@komerce-design/<fw>` menyertakan stylesheet terkompilasi mandiri (**Self-Contained CSS Contract V0**) dengan prefiks `kd:`, satuan `px` murni (`0 rem`), serta scoped reset `[data-kd]` (spesifisitas `0,1,0`). Konsumen **tidak** perlu memasang Tailwind CSS, menulis aturan reset, atau membungkus komponen.
 
-### A. Import CSS Tokens di Entrypoint Aplikasi
+### A. Satu Import Stylesheet (Zero Setup)
+
+Impor `@komerce-design/<fw>/styles.css` satu kali di entrypoint aplikasi Anda:
+
+```ts
+// Satu baris untuk seluruh 85 komponen (React, Vue 3, Svelte, Vue 2, Angular)
+import '@komerce-design/react/styles.css';
+// Opsional: muat aturan @font-face Plus Jakarta Sans (styles.css tidak memuat webfont eksternal)
+import '@komerce-design/react/fonts.css';
+```
+
+- **`@komerce-design/<fw>/styles.css`**: Bundle CSS mandiri tanpa `@layer` (*unlayered*) sehingga bekerja di host lama (Bootstrap 4, Tailwind v2/v3, global CSS reset, `html { font-size: 14px }`) tanpa kebocoran style.
+- **`@komerce-design/<fw>/styles.layer.css`**: Varian terbungkus `@layer komerce` bagi aplikasi modern yang mengatur urutan cascade melalui `@layer`.
+- **`@komerce-design/<fw>/fonts.css`**: Deklarasi `@font-face` opsional untuk `Plus Jakarta Sans` (`font-display: swap`). `styles.css` sendiri tidak memuat font dari jaringan eksternal.
+- **Kustomisasi `className`**: Karena seluruh utility class internal menggunakan prefiks `kd:` dan di-merge menggunakan `cn()` (`extendTailwindMerge({ prefix: 'kd' })`), override melalui prop `className` / `class` wajib menggunakan prefiks `kd:` (misal `className="kd:w-full kd:mt-4 kd:rounded-full"`).
+
+### B. Integrasi Lanjutan dengan Tailwind CSS v4 & `@komerce-design/tokens`
+
+Jika aplikasi Anda sendiri menggunakan Tailwind CSS v4 dan ingin memakai token semantik Komerce Design System di kode aplikasi Anda:
 
 ```css
 /* src/styles/main.css */
 @import "tailwindcss";
 @import "@komerce-design/tokens/tokens.css";
 @import "@komerce-design/tokens/theme.css";
+@import "@komerce-design/react/styles.css";
 ```
 
 - **`tokens.css`**: Mendefinisikan variabel semantik Light Mode (`:root`) dan Dark Mode (`.dark`) hasil ekstraksi langsung dari Figma.
-- **`theme.css`**: Mendaftarkan blok `@theme` untuk Tailwind CSS v4 sehingga utility class seperti `bg-primary-default`, `text-foreground-muted`, `border-border-default`, dan `bg-brand-kompack-primary` langsung tersedia.
+- **`theme.css`**: Mendaftarkan blok `@theme` untuk Tailwind CSS v4.
 
 ### B. Mengaktifkan Dark Mode
 

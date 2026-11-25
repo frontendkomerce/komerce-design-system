@@ -27,7 +27,7 @@ export default function TabItem(props: TabItemProps) {
   });
 
   return (
-    <button
+    <button data-kd
       type="button"
       role="tab"
       id={props.id}
@@ -37,26 +37,26 @@ export default function TabItem(props: TabItemProps) {
       aria-selected={props.active || props.state === 'active'}
       tabIndex={props.active || props.state === 'active' || props.active === undefined ? 0 : -1}
       class={cn(
-        'inline-flex h-7 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-kd-lg px-2 py-1 text-sm font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
-        props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.98]',
+        'kd:inline-flex kd:h-7 kd:shrink-0 kd:items-center kd:justify-center kd:gap-1 kd:whitespace-nowrap kd:rounded-kd-lg kd:px-2 kd:py-1 kd:text-sm kd:font-medium kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:opacity-50 kd:disabled:cursor-not-allowed',
+        props.disabled ? 'kd:opacity-50 kd:cursor-not-allowed' : 'kd:cursor-pointer kd:active:scale-[0.98]',
         props.active || props.state === 'active'
-          ? 'border border-border-default bg-background-default text-foreground-default shadow-sm'
-          : cn('text-foreground-muted', !props.disabled && 'hover:text-foreground-default active:bg-background-interactive'),
+          ? 'kd:border kd:border-border-default kd:bg-background-default kd:text-foreground-default kd:shadow-sm'
+          : cn('kd:text-foreground-muted', !props.disabled && 'kd:hover:text-foreground-default kd:active:bg-background-interactive'),
         props.className
       )}
       onClick={() => !props.disabled && props.onClick && props.onClick()}
     >
       {props.icon}
       <Show when={props.showIcon && !props.icon}>
-        <span class="flex shrink-0 items-center text-foreground-muted">
-          <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <span class="kd:flex kd:shrink-0 kd:items-center kd:text-foreground-muted">
+          <svg aria-hidden="true" class="kd:h-3.5 kd:w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d={ICON_PATHS.menu} stroke-linecap="round" />
           </svg>
         </span>
       </Show>
-      <span class="truncate">{props.children}</span>
+      <span class="kd:truncate">{props.children}</span>
       <Show when={props.showNum}>
-        <span class="inline-flex shrink-0 items-center rounded-full bg-background-muted px-1.5 py-0.5 text-xs font-medium leading-none text-foreground-muted">
+        <span class="kd:inline-flex kd:shrink-0 kd:items-center kd:rounded-full kd:bg-background-muted kd:px-1.5 kd:py-0.5 kd:text-xs kd:font-medium kd:leading-none kd:text-foreground-muted">
           {props.num}
         </span>
       </Show>

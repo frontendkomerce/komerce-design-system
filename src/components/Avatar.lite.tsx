@@ -20,23 +20,23 @@ export default function Avatar(props: AvatarProps) {
   });
 
   return (
-    <span
+    <span data-kd
       role="img"
       aria-label={getAvatarState(props).accessibleName}
       class={cn(
-        'relative inline-flex shrink-0 items-center justify-center rounded-full bg-background-muted',
+        'kd:relative kd:inline-flex kd:shrink-0 kd:items-center kd:justify-center kd:rounded-full kd:bg-background-muted',
         cva(props.size, {
-          mini: 'h-6 w-6 text-xs',
-          small: 'h-8 w-8 text-xs',
-          regular: 'h-9 w-9 text-sm',
-          large: 'h-10 w-10 text-base',
-          'x-large': 'h-14 w-14 text-xl',
+          mini: 'kd:h-6 kd:w-6 kd:text-xs',
+          small: 'kd:h-8 kd:w-8 kd:text-xs',
+          regular: 'kd:h-9 kd:w-9 kd:text-sm',
+          large: 'kd:h-10 kd:w-10 kd:text-base',
+          'x-large': 'kd:h-14 kd:w-14 kd:text-xl',
         }, 'mini'),
         props.className
       )}
     >
       <Show when={props.type === 'image'}>
-        <img src={props.src} alt="" class="h-full w-full rounded-full object-cover" />
+        <img src={props.src} alt="" class="kd:h-full kd:w-full kd:rounded-full kd:object-cover" />
       </Show>
       <Show when={props.type === 'icon'}>
         {props.icon}
@@ -44,8 +44,8 @@ export default function Avatar(props: AvatarProps) {
           <svg
             aria-hidden="true"
             class={cn(
-              'shrink-0 text-foreground-subtle',
-              cva(props.size, { mini: 'h-3 w-3', small: 'h-4 w-4', regular: 'h-4 w-4', large: 'h-5 w-5', 'x-large': 'h-7 w-7' }, 'mini')
+              'kd:shrink-0 kd:text-foreground-subtle',
+              cva(props.size, { mini: 'kd:h-3 kd:w-3', small: 'kd:h-4 kd:w-4', regular: 'kd:h-4 kd:w-4', large: 'kd:h-5 kd:w-5', 'x-large': 'kd:h-7 kd:w-7' }, 'mini')
             )}
             viewBox="0 0 24 24"
             fill="none"
@@ -58,19 +58,19 @@ export default function Avatar(props: AvatarProps) {
         </Show>
       </Show>
       <Show when={props.type === 'initials'}>
-        <span aria-hidden="true" class="text-center font-semibold uppercase leading-none text-foreground-subtle">
+        <span aria-hidden="true" class="kd:text-center kd:font-semibold kd:uppercase kd:leading-none kd:text-foreground-subtle">
           {props.initialsText}
         </span>
       </Show>
       <Show when={props.showStatus}>
         <span
           class={cn(
-            'absolute bottom-0 right-0 h-2 w-2 rounded-full border-2 border-background-default',
+            'kd:absolute kd:bottom-0 kd:right-0 kd:h-2 kd:w-2 kd:rounded-full kd:border-2 kd:border-background-default',
             cva(props.status, {
-              offline: 'bg-background-interactive',
-              busy: 'bg-destructive-default',
-              away: 'bg-warning-default',
-              online: 'bg-success-default',
+              offline: 'kd:bg-background-interactive',
+              busy: 'kd:bg-destructive-default',
+              away: 'kd:bg-warning-default',
+              online: 'kd:bg-success-default',
             }, 'online')
           )}
           aria-hidden="true"

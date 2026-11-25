@@ -1,5 +1,14 @@
 import clsx, { type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+const twMerge = extendTailwindMerge({
+  prefix: 'kd',
+  extend: {
+    classGroups: {
+      rounded: [{ 'rounded-kd': ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] }],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
@@ -279,7 +288,7 @@ export function findOverlayTrigger(source: unknown): A11yElement | null {
     cur = ((cur.parentElement ?? cur.parent) as typeof cur) ?? null;
   }
   const byClosest = (source as { closest?: (s: string) => A11yElement | null } | null | undefined)?.closest?.(
-    '[data-floating-root], .relative'
+    '[data-floating-root], .kd\\:relative, .relative'
   );
   return findTriggerInContainer(byClosest);
 }

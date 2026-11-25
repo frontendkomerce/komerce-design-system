@@ -4,6 +4,7 @@
 @source "./";
 @import "@komerce-design/tokens/theme.css";
 @import "@komerce-design/tokens/tokens.css";
+@import "@komerce-design/react/styles.css";
 
 html,
 body {

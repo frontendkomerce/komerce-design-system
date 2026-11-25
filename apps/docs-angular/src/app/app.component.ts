@@ -58,7 +58,7 @@ function parseRoute(pathname: string) {
     <div
       *ngIf="route.mode === 'fullscreen'; else docView"
       data-testid="fullscreen-scenario-root"
-      class="p-8"
+      class="kd:p-8"
     >
       <ng-container [ngSwitch]="route.scenarioId">
         <scenario-button-basic *ngSwitchCase="'button/basic'"></scenario-button-basic>
@@ -70,17 +70,17 @@ function parseRoute(pathname: string) {
     <ng-template #docView>
       <header
         data-testid="docs-chrome-header"
-        class="sticky top-0 z-10 border-b border-border-default bg-background-default px-6 py-3"
+        class="kd:sticky kd:top-0 kd:z-10 kd:border-b kd:border-border-default kd:bg-background-default kd:px-6 kd:py-3"
       >
-        <div class="mx-auto flex max-w-5xl items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <span class="text-base font-bold text-foreground-default">Komerce Design System</span>
+        <div class="kd:mx-auto kd:flex kd:max-w-5xl kd:items-center kd:justify-between kd:gap-4">
+          <div class="kd:flex kd:items-center kd:gap-3">
+            <span class="kd:text-base kd:font-bold kd:text-foreground-default">Komerce Design System</span>
             <span
               data-testid="active-framework-badge"
-              class="rounded-kd-md bg-secondary-default px-2 py-0.5 text-xs font-medium text-kd-secondary-foreground"
+              class="kd:rounded-kd-md kd:bg-secondary-default kd:px-2 kd:py-0.5 kd:text-xs kd:font-medium kd:text-kd-secondary-foreground"
             >{{ fw }}</span>
           </div>
-          <nav aria-label="Pilih Framework" data-testid="framework-toggle" class="flex items-center gap-1.5">
+          <nav aria-label="Pilih Framework" data-testid="framework-toggle" class="kd:flex kd:items-center kd:gap-1.5">
             <a
               *ngFor="let item of frameworks"
               [href]="'/' + item.id + '/' + route.subpath"
@@ -88,42 +88,42 @@ function parseRoute(pathname: string) {
               [attr.data-active]="item.id === fw ? 'true' : 'false'"
               [class]="
                 item.id === fw
-                  ? 'rounded-kd-md bg-primary-default px-3 py-1.5 text-xs font-semibold text-kd-primary-foreground no-underline'
-                  : 'rounded-kd-md border border-border-default bg-background-default px-3 py-1.5 text-xs font-medium text-foreground-default no-underline hover:bg-background-muted'
+                  ? 'kd:rounded-kd-md kd:bg-primary-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline'
+                  : 'kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-3 kd:py-1.5 kd:text-xs kd:font-medium kd:text-foreground-default kd:no-underline kd:hover:bg-background-muted'
               "
             >{{ item.label }}</a>
           </nav>
         </div>
       </header>
 
-      <main class="mx-auto max-w-5xl px-6 py-8">
+      <main class="kd:mx-auto kd:max-w-5xl kd:px-6 kd:py-8">
         <ng-container *ngFor="let block of blocks">
           <div
             *ngIf="block.type === 'prose'"
             data-testid="prose-block"
-            class="my-4 space-y-3"
+            class="kd:my-4 kd:space-y-3"
             [innerHTML]="block.html"
           ></div>
 
           <section
             *ngIf="block.type === 'scenario' && block.id && getScenario(block.id) as meta"
             [attr.data-testid]="'scenario-card-' + slugify(block.id)"
-            class="my-6 rounded-kd-xl border border-border-default bg-background-default p-5"
+            class="kd:my-6 kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-5"
           >
-            <div class="mb-4 flex items-center justify-between gap-2">
-              <h3 class="m-0 text-base font-semibold text-foreground-default">
+            <div class="kd:mb-4 kd:flex kd:items-center kd:justify-between kd:gap-2">
+              <h3 class="kd:m-0 kd:text-base kd:font-semibold kd:text-foreground-default">
                 {{ meta.title }}
               </h3>
               <a
                 [href]="'/angular/scenarios/' + block.id"
                 [attr.data-testid]="'fullscreen-link-' + slugify(block.id)"
-                class="text-xs font-medium text-primary-default underline"
+                class="kd:text-xs kd:font-medium kd:text-primary-default kd:underline"
               >Buka layar penuh</a>
             </div>
 
             <div
               [attr.data-testid]="'demo-box-' + slugify(block.id)"
-              class="rounded-kd-lg border border-border-default bg-background-default p-6"
+              class="kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-6"
             >
               <ng-container [ngSwitch]="block.id">
                 <scenario-button-basic *ngSwitchCase="'button/basic'"></scenario-button-basic>
@@ -132,13 +132,13 @@ function parseRoute(pathname: string) {
               </ng-container>
             </div>
 
-            <div class="mt-4">
-              <div class="mb-1 text-xs font-medium text-foreground-muted">
+            <div class="kd:mt-4">
+              <div class="kd:mb-1 kd:text-xs kd:font-medium kd:text-foreground-muted">
                 Sumber: <code>{{ meta.relPath }}</code>
               </div>
               <pre
                 [attr.data-testid]="'code-block-' + slugify(block.id)"
-                class="rounded-kd-lg border border-border-default bg-background-muted p-4 text-xs text-foreground-default"
+                class="kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-muted kd:p-4 kd:text-xs kd:text-foreground-default"
               ><code>{{ meta.code }}</code></pre>
             </div>
           </section>

@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm -r --if-present build && node scripts/compile-library.mjs",
+    "build": "pnpm --filter @komerce-design/contracts build && pnpm --filter @komerce-design/mitosis-compiler build && node scripts/compile-library.mjs && pnpm -r --if-present build",
     "compile:library": "node scripts/compile-library.mjs",
     "komerce": "node apps/api/dist/cli.js",
     "test": "pnpm -r --if-present test && node --test scripts/compile-library.test.mjs && node scripts/size-budget.mjs",

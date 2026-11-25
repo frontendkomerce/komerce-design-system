@@ -137,26 +137,26 @@ export function getTooltipPositionClasses(position: string = 'top', align: strin
   const al = align || 'center';
 
   if (pos === 'top') {
-    if (al === 'start') return 'bottom-full left-0 mb-1.5 flex-col items-start';
-    if (al === 'end') return 'bottom-full right-0 mb-1.5 flex-col items-end';
-    return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+    if (al === 'start') return 'kd:bottom-full kd:left-0 kd:mb-1.5 kd:flex-col kd:items-start';
+    if (al === 'end') return 'kd:bottom-full kd:right-0 kd:mb-1.5 kd:flex-col kd:items-end';
+    return 'kd:bottom-full kd:left-1/2 kd:mb-1.5 kd:-translate-x-1/2 kd:flex-col kd:items-center';
   }
   if (pos === 'bottom') {
-    if (al === 'start') return 'top-full left-0 mt-1.5 flex-col-reverse items-start';
-    if (al === 'end') return 'top-full right-0 mt-1.5 flex-col-reverse items-end';
-    return 'top-full left-1/2 mt-1.5 -translate-x-1/2 flex-col-reverse items-center';
+    if (al === 'start') return 'kd:top-full kd:left-0 kd:mt-1.5 kd:flex-col-reverse kd:items-start';
+    if (al === 'end') return 'kd:top-full kd:right-0 kd:mt-1.5 kd:flex-col-reverse kd:items-end';
+    return 'kd:top-full kd:left-1/2 kd:mt-1.5 kd:-translate-x-1/2 kd:flex-col-reverse kd:items-center';
   }
   if (pos === 'left') {
-    if (al === 'start') return 'right-full top-0 mr-1.5 flex-row items-start';
-    if (al === 'end') return 'right-full bottom-0 mr-1.5 flex-row items-end';
-    return 'right-full top-1/2 mr-1.5 -translate-y-1/2 flex-row items-center';
+    if (al === 'start') return 'kd:right-full kd:top-0 kd:mr-1.5 kd:flex-row kd:items-start';
+    if (al === 'end') return 'kd:right-full kd:bottom-0 kd:mr-1.5 kd:flex-row kd:items-end';
+    return 'kd:right-full kd:top-1/2 kd:mr-1.5 kd:-translate-y-1/2 kd:flex-row kd:items-center';
   }
   if (pos === 'right') {
-    if (al === 'start') return 'left-full top-0 ml-1.5 flex-row-reverse items-start';
-    if (al === 'end') return 'left-full bottom-0 ml-1.5 flex-row-reverse items-end';
-    return 'left-full top-1/2 ml-1.5 -translate-y-1/2 flex-row-reverse items-center';
+    if (al === 'start') return 'kd:left-full kd:top-0 kd:ml-1.5 kd:flex-row-reverse kd:items-start';
+    if (al === 'end') return 'kd:left-full kd:bottom-0 kd:ml-1.5 kd:flex-row-reverse kd:items-end';
+    return 'kd:left-full kd:top-1/2 kd:ml-1.5 kd:-translate-y-1/2 kd:flex-row-reverse kd:items-center';
   }
-  return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+  return 'kd:bottom-full kd:left-1/2 kd:mb-1.5 kd:-translate-x-1/2 kd:flex-col kd:items-center';
 }
 
 /** Floating placement (`top`, `top-start`, …) for a tooltip's position + align. */
@@ -170,13 +170,13 @@ export function getTooltipDotClasses(position: string = 'top', align: string = '
   const al = align || 'center';
 
   if (pos === 'top' || pos === 'bottom') {
-    if (al === 'start') return 'ml-2';
-    if (al === 'end') return 'mr-2';
+    if (al === 'start') return 'kd:ml-2';
+    if (al === 'end') return 'kd:mr-2';
     return '';
   }
   if (pos === 'left' || pos === 'right') {
-    if (al === 'start') return 'mt-2';
-    if (al === 'end') return 'mb-2';
+    if (al === 'start') return 'kd:mt-2';
+    if (al === 'end') return 'kd:mb-2';
     return '';
   }
   return '';

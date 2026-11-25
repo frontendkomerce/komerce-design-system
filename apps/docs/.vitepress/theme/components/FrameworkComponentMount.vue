@@ -51,7 +51,7 @@ function createVue3Icon(pathData: string) {
       'svg',
       {
         'aria-hidden': 'true',
-        class: p?.class || 'h-4 w-4 shrink-0',
+        class: p?.class || 'kd:h-4 kd:w-4 kd:shrink-0',
         viewBox: '0 0 24 24',
         fill: 'none',
         stroke: 'currentColor',

@@ -13,16 +13,16 @@ export default function Divider(props: DividerProps) {
   });
 
   return (
-    <div
+    <div data-kd
       role="separator"
       aria-orientation={props.orientation}
       class={cn(
-        'shrink-0 bg-border-default',
+        'kd:shrink-0 kd:bg-border-default',
         cva(
           props.orientation,
           {
-            horizontal: 'h-px w-full',
-            vertical: 'h-full min-h-6 w-px self-stretch',
+            horizontal: 'kd:h-px kd:w-full',
+            vertical: 'kd:h-full kd:min-h-6 kd:w-px kd:self-stretch',
           },
           'horizontal'
         ),

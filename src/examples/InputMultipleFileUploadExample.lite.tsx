@@ -11,12 +11,12 @@ export default function InputMultipleFileUploadExample() {
   });
 
   return (
-    <div class="flex w-full flex-col gap-3">
-      <div class="flex items-center justify-end gap-1.5">
+    <div class="kd:flex kd:w-full kd:flex-col kd:gap-3">
+      <div class="kd:flex kd:items-center kd:justify-end kd:gap-1.5">
         <Show when={!state.showInvoice || !state.showCatalog || !state.showArchive}>
           <button
             type="button"
-            class="rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+            class="kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-2.5 kd:py-1 kd:text-xs kd:font-medium kd:text-foreground-default kd:hover:bg-background-muted"
             onClick={() => { state.showInvoice = true; state.showCatalog = true; state.showArchive = true; }}
           >
             Restore All Files
@@ -24,7 +24,7 @@ export default function InputMultipleFileUploadExample() {
         </Show>
         <button
           type="button"
-          class="rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+          class="kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-2.5 kd:py-1 kd:text-xs kd:font-medium kd:text-foreground-default kd:hover:bg-background-muted"
           onClick={() => { state.hasError = !state.hasError; }}
         >
           {state.hasError ? 'Clear Error State' : 'Simulate Error State'}

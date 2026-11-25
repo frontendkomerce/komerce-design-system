@@ -28,45 +28,45 @@ export default function AlertDialog(props: AlertDialogProps) {
 
   return (
     <Show when={props.open}>
-      <div data-modal-layer class={props.inline ? 'relative flex w-full items-center justify-center p-4' : 'fixed inset-0 z-50 flex items-center justify-center p-4'}>
+      <div data-kd data-modal-layer class={props.inline ? 'kd:relative kd:flex kd:w-full kd:items-center kd:justify-center kd:p-4' : 'kd:fixed kd:inset-0 kd:z-50 kd:flex kd:items-center kd:justify-center kd:p-4'}>
         <Show when={!props.inline}>
-          <div class="absolute inset-0 bg-overlay-backdrop" aria-hidden="true" onClick={() => props.onCancel && props.onCancel()} />
+          <div class="kd:absolute kd:inset-0 kd:bg-overlay-backdrop" aria-hidden="true" onClick={() => props.onCancel && props.onCancel()} />
         </Show>
         <div
           role="alertdialog" aria-modal="true" tabIndex={-1}
           aria-labelledby={createDialogState({ id: props.id || 'alert-dialog' }).titleId}
           aria-describedby={props.showDescription ? createDialogState({ id: props.id || 'alert-dialog' }).descriptionId : undefined}
           onKeyDown={(event) => event.key === 'Escape' && props.onCancel && props.onCancel()}
-          class={cn('relative z-10 flex w-full max-w-lg flex-col gap-4 rounded-kd-xl border border-border-default bg-background-default p-6 shadow-lg', props.className)}
+          class={cn('kd:relative kd:z-10 kd:flex kd:w-full kd:max-w-lg kd:flex-col kd:gap-4 kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-6 kd:shadow-lg', props.className)}
         >
-          <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2.5">
-              <h2 id={createDialogState({ id: props.id || 'alert-dialog' }).titleId} class="flex-1 text-xl leading-6 font-semibold text-foreground-default">{props.heading}</h2>
+          <div class="kd:flex kd:flex-col kd:gap-2">
+            <div class="kd:flex kd:items-center kd:justify-between kd:gap-2.5">
+              <h2 id={createDialogState({ id: props.id || 'alert-dialog' }).titleId} class="kd:flex-1 kd:text-xl kd:leading-6 kd:font-semibold kd:text-foreground-default">{props.heading}</h2>
               <Show when={props.showCloseButton}>
-                <button type="button" aria-label={props.closeLabel} class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-kd-md text-foreground-muted select-none transition-all motion-reduce:transition-none duration-150 hover:bg-background-muted hover:text-foreground-default active:scale-[0.95] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onCancel && props.onCancel()}>
+                <button type="button" aria-label={props.closeLabel} class="kd:inline-flex kd:h-6 kd:w-6 kd:cursor-pointer kd:items-center kd:justify-center kd:rounded-kd-md kd:text-foreground-muted kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:hover:bg-background-muted kd:hover:text-foreground-default kd:active:scale-[0.95] kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary" onClick={() => props.onCancel && props.onCancel()}>
                   {props.closeIcon}
                   <Show when={!props.closeIcon}>
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3L3 11M3 3l8 8" /></svg>
+                    <svg class="kd:h-3.5 kd:w-3.5" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3L3 11M3 3l8 8" /></svg>
                   </Show>
                 </button>
               </Show>
             </div>
             <Show when={props.showDescription}>
-              <p id={createDialogState({ id: props.id || 'alert-dialog' }).descriptionId} class="text-sm leading-5 text-foreground-muted">{props.description}</p>
+              <p id={createDialogState({ id: props.id || 'alert-dialog' }).descriptionId} class="kd:text-sm kd:leading-5 kd:text-foreground-muted">{props.description}</p>
             </Show>
           </div>
           <Show when={props.children}>{props.children}</Show>
-          <div class="flex items-center justify-end gap-2">
-            <button type="button" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-kd-lg bg-secondary-default px-4 py-2 text-sm font-medium text-kd-secondary-foreground shadow-xs select-none transition-all motion-reduce:transition-none duration-150 hover:bg-secondary-hover active:bg-background-interactive active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary" onClick={() => props.onCancel && props.onCancel()}>
+          <div class="kd:flex kd:items-center kd:justify-end kd:gap-2">
+            <button type="button" class="kd:inline-flex kd:h-9 kd:cursor-pointer kd:items-center kd:justify-center kd:rounded-kd-lg kd:bg-secondary-default kd:px-4 kd:py-2 kd:text-sm kd:font-medium kd:text-kd-secondary-foreground kd:shadow-xs kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:hover:bg-secondary-hover kd:active:bg-background-interactive kd:active:scale-[0.97] kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary" onClick={() => props.onCancel && props.onCancel()}>
               {props.cancelLabel}
             </button>
             <button
               type="button"
               class={cn(
-                'inline-flex h-9 cursor-pointer items-center justify-center rounded-kd-lg px-4 py-2 text-sm font-medium text-kd-primary-foreground shadow-xs select-none transition-all motion-reduce:transition-none duration-150 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
+                'kd:inline-flex kd:h-9 kd:cursor-pointer kd:items-center kd:justify-center kd:rounded-kd-lg kd:px-4 kd:py-2 kd:text-sm kd:font-medium kd:text-kd-primary-foreground kd:shadow-xs kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:active:scale-[0.97] kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary',
                 props.destructive
-                  ? 'bg-destructive-background hover:bg-destructive-hover active:bg-destructive-pressed'
-                  : 'bg-primary-default hover:bg-primary-hover active:bg-primary-pressed'
+                  ? 'kd:bg-destructive-background kd:hover:bg-destructive-hover kd:active:bg-destructive-pressed'
+                  : 'kd:bg-primary-default kd:hover:bg-primary-hover kd:active:bg-primary-pressed'
               )}
               onClick={() => props.onConfirm && props.onConfirm()}
             >

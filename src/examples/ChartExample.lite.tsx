@@ -25,13 +25,13 @@ export default function ChartExample() {
   });
 
   return (
-    <div class="flex w-full flex-col gap-4">
-      <div class="flex flex-wrap items-center gap-1.5">
+    <div class="kd:flex kd:w-full kd:flex-col kd:gap-4">
+      <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-1.5">
         <For each={state.chartTypes}>
           {(t) => (
             <button
               key={t.id} type="button" onClick={() => { state.activeType = t.id; }}
-              class={cn('cursor-pointer rounded-kd-md border px-2.5 py-1 text-xs font-medium transition-colors', state.activeType === t.id ? 'border-primary-default bg-primary-default text-kd-primary-foreground' : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default')}
+              class={cn('kd:cursor-pointer kd:rounded-kd-md kd:border kd:px-2.5 kd:py-1 kd:text-xs kd:font-medium kd:transition-colors', state.activeType === t.id ? 'kd:border-primary-default kd:bg-primary-default kd:text-kd-primary-foreground' : 'kd:border-border-default kd:bg-background-default kd:text-foreground-muted kd:hover:text-foreground-default')}
             >{t.label}</button>
           )}
         </For>
@@ -69,11 +69,11 @@ export default function ChartExample() {
           <ChartWaterfall yTicks={[200, 150, 100, 50, 0]} maxValue={200} data={[{ label: 'Start', value: 120 }, { label: '+Rev', value: 35 }, { label: '+Svc', value: 20 }, { label: '-Cost', value: -30 }, { label: '-Tax', value: -20 }, { label: 'Total', value: 125, isTotal: true }]} />
         </Show>
         <ChartLegend>
-          <ChartLegendItem colorClass="bg-chart-series-1">Series 1</ChartLegendItem>
-          <ChartLegendItem colorClass="bg-chart-series-2">Series 2</ChartLegendItem>
-          <ChartLegendItem colorClass="bg-chart-series-3">Series 3</ChartLegendItem>
-          <ChartLegendItem colorClass="bg-chart-series-4">Series 4</ChartLegendItem>
-          <ChartLegendItem colorClass="bg-chart-series-5">Series 5</ChartLegendItem>
+          <ChartLegendItem colorClass="kd:bg-chart-series-1">Series 1</ChartLegendItem>
+          <ChartLegendItem colorClass="kd:bg-chart-series-2">Series 2</ChartLegendItem>
+          <ChartLegendItem colorClass="kd:bg-chart-series-3">Series 3</ChartLegendItem>
+          <ChartLegendItem colorClass="kd:bg-chart-series-4">Series 4</ChartLegendItem>
+          <ChartLegendItem colorClass="kd:bg-chart-series-5">Series 5</ChartLegendItem>
         </ChartLegend>
       </Chart>
     </div>

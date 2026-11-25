@@ -130,7 +130,7 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
     )
     .replace(
       /(?<!=)\{(icon|[a-zA-Z0-9_]+Icon)\}/g,
-      '{#if $1}<svelte:component this={$1} class="h-4 w-4 shrink-0" />{:else}<slot name="$1" />{/if}'
+      '{#if $1}<svelte:component this={$1} class="kd:h-4 kd:w-4 kd:shrink-0" />{:else}<slot name="$1" />{/if}'
     )
     .replace(
       /(export\s+interface\s+\w+Props\s*\{)([\s\S]*?)(\})/m,

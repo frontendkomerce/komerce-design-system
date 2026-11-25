@@ -15,12 +15,12 @@ export default function IconPlaceholder(props: IconPlaceholderProps) {
   });
 
   return (
-    <svg
+    <svg data-kd
       role="img"
       aria-label={props.ariaLabel}
       width={props.size}
       height={props.size}
-      class={cn('inline-block shrink-0 text-foreground-muted', props.className)}
+      class={cn('kd:inline-block kd:shrink-0 kd:text-foreground-muted', props.className)}
       viewBox="0 0 12 12"
       fill="none"
       stroke="currentColor"

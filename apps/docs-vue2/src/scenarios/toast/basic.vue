@@ -40,7 +40,7 @@ export default {
 </script>
 
 <template>
-  <div data-testid="scenario-toast-basic" class="flex items-center gap-4">
+  <div data-testid="scenario-toast-basic" class="kd:flex kd:items-center kd:gap-4">
     <Button variant="primary" :on-click="showToast">
       Tampilkan Toast
     </Button>

@@ -14,11 +14,11 @@ export default function TableBodyRow(props: TableBodyRowProps) {
   });
 
   return (
-    <tr
+    <tr data-kd
       aria-selected={props.selected}
       class={cn(
-        'border-b border-border-default transition-colors motion-reduce:transition-none hover:bg-background-subtle',
-        props.selected ? 'bg-primary-subtle' : 'bg-background-default',
+        'kd:border-b kd:border-border-default kd:transition-colors kd:motion-reduce:transition-none kd:hover:bg-background-subtle',
+        props.selected ? 'kd:bg-primary-subtle' : 'kd:bg-background-default',
         props.className,
       )}
     >

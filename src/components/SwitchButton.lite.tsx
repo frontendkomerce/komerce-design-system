@@ -29,11 +29,11 @@ export default function SwitchButton(props: SwitchButtonProps) {
   });
 
   return (
-    <label
+    <label data-kd
       class={cn(
-        'inline-flex items-center gap-2',
-        props.labelPosition === 'left' || (props.leftLabel && !props.rightLabel) ? 'flex-row-reverse' : 'flex-row',
-        props.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+        'kd:inline-flex kd:items-center kd:gap-2',
+        props.labelPosition === 'left' || (props.leftLabel && !props.rightLabel) ? 'kd:flex-row-reverse' : 'kd:flex-row',
+        props.disabled ? 'kd:cursor-not-allowed kd:opacity-50' : 'kd:cursor-pointer',
         props.className
       )}
     >
@@ -47,9 +47,9 @@ export default function SwitchButton(props: SwitchButtonProps) {
         aria-label={props.ariaLabel || undefined}
         disabled={props.disabled}
         class={cn(
-          'relative inline-flex shrink-0 items-center rounded-full shadow-xs transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:pointer-events-none',
-          cva(props.size, { small: 'h-5 w-9 p-0.5', medium: 'h-6 w-11 p-0.5', large: 'h-8 w-14 p-0.5' }, 'medium'),
-          props.checked ? 'bg-primary-default' : 'bg-background-interactive'
+          'kd:relative kd:inline-flex kd:shrink-0 kd:items-center kd:rounded-full kd:shadow-xs kd:transition-colors kd:motion-reduce:transition-none kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:pointer-events-none',
+          cva(props.size, { small: 'kd:h-5 kd:w-9 kd:p-0.5', medium: 'kd:h-6 kd:w-11 kd:p-0.5', large: 'kd:h-8 kd:w-14 kd:p-0.5' }, 'medium'),
+          props.checked ? 'kd:bg-primary-default' : 'kd:bg-background-interactive'
         )}
         onClick={() => !props.disabled && (props.onCheckedChange ? props.onCheckedChange(!props.checked) : props.onValueChange && props.onValueChange(!props.checked))}
         onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)}
@@ -57,14 +57,14 @@ export default function SwitchButton(props: SwitchButtonProps) {
         <span
           aria-hidden="true"
           class={cn(
-            'inline-block rounded-full bg-background-default shadow-sm transition-transform motion-reduce:transition-none',
-            cva(props.size, { small: 'h-4 w-4', medium: 'h-5 w-5', large: 'h-7 w-7' }, 'medium'),
-            props.checked ? cva(props.size, { small: 'translate-x-4', medium: 'translate-x-5', large: 'translate-x-6' }, 'medium') : 'translate-x-0'
+            'kd:inline-block kd:rounded-full kd:bg-background-default kd:shadow-sm kd:transition-transform kd:motion-reduce:transition-none',
+            cva(props.size, { small: 'kd:h-4 kd:w-4', medium: 'kd:h-5 kd:w-5', large: 'kd:h-7 kd:w-7' }, 'medium'),
+            props.checked ? cva(props.size, { small: 'kd:translate-x-4', medium: 'kd:translate-x-5', large: 'kd:translate-x-6' }, 'medium') : 'kd:translate-x-0'
           )}
         />
       </button>
       <Show when={props.children}>
-        <span class="text-sm text-foreground-default">{props.children}</span>
+        <span class="kd:text-sm kd:text-foreground-default">{props.children}</span>
       </Show>
       <Show when={props.name && props.checked && !props.disabled}><input type="hidden" name={props.name} value={props.value || 'on'} /></Show>
     </label>

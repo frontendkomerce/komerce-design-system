@@ -14,16 +14,16 @@ export default function ChartGauge(props: ChartGaugeProps) {
   useDefaultProps({
     value: 75, min: 0, max: 100, label: '', tooltip: '',
     showDataLabels: true, showTooltip: true, tooltipPosition: 'top', tooltipClassName: '',
-    strokeClass: 'stroke-chart-series-1', ariaLabel: 'Gauge chart', className: '',
+    strokeClass: 'kd:stroke-chart-series-1', ariaLabel: 'Gauge chart', className: '',
   });
 
   return (
-    <div class={cn('flex w-full flex-col items-center justify-start', props.className)}>
-      <div class="relative flex flex-col items-center justify-center">
+    <div data-kd class={cn('kd:flex kd:w-full kd:flex-col kd:items-center kd:justify-start', props.className)}>
+      <div class="kd:relative kd:flex kd:flex-col kd:items-center kd:justify-center">
         <Tooltip focusable={false} text={getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
-          <div class="relative flex items-end justify-center">
-            <svg class="h-28 w-48 shrink-0 overflow-visible" viewBox="0 0 120 68" role="img" aria-label={props.ariaLabel}>
-              <path d={getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).arcPath} fill="none" class="stroke-background-muted" stroke-width="12" stroke-linecap="butt" />
+          <div class="kd:relative kd:flex kd:items-end kd:justify-center">
+            <svg class="kd:h-28 kd:w-48 kd:shrink-0 kd:overflow-visible" viewBox="0 0 120 68" role="img" aria-label={props.ariaLabel}>
+              <path d={getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).arcPath} fill="none" class="kd:stroke-background-muted" stroke-width="12" stroke-linecap="butt" />
               <path
                 d={getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).arcPath}
                 fill="none"
@@ -34,15 +34,15 @@ export default function ChartGauge(props: ChartGaugeProps) {
               />
             </svg>
             <Show when={props.showDataLabels}>
-              <span class="absolute bottom-1 text-center text-2xl font-semibold text-foreground-default">
+              <span class="kd:absolute kd:bottom-1 kd:text-center kd:text-2xl kd:font-semibold kd:text-foreground-default">
                 {props.label || getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).displayValue}
               </span>
             </Show>
           </div>
         </Tooltip>
-        <div class="flex w-44 flex-row items-center justify-between px-1">
-          <span class="text-xs font-normal text-foreground-muted">{getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).minLabel}</span>
-          <span class="text-xs font-normal text-foreground-muted">{getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).maxLabel}</span>
+        <div class="kd:flex kd:w-44 kd:flex-row kd:items-center kd:justify-between kd:px-1">
+          <span class="kd:text-xs kd:font-normal kd:text-foreground-muted">{getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).minLabel}</span>
+          <span class="kd:text-xs kd:font-normal kd:text-foreground-muted">{getChartGaugeState(props.value, props.min, props.max, props.tooltip, props.formatTooltip, props.formatValue).maxLabel}</span>
         </div>
       </div>
     </div>

@@ -15,9 +15,7 @@
     "vue": "2.7.16"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "4.3.3",
     "@vitejs/plugin-vue2": "2.3.4",
-    "tailwindcss": "4.3.3",
     "vite": "8.3.8"
   }
 }

@@ -89,7 +89,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
     data: [{ label: 'Start', value: 120 }, { label: '+Rev', value: 35 }, { label: '+Svc', value: 20 }, { label: '-Cost', value: -30 }, { label: '-Tax', value: -20 }, { label: 'Total', value: 125, isTotal: true }],
   },
   ChartLegend: {
-    items: [{ label: 'Revenue', colorClass: 'bg-chart-series-1' }, { label: 'Orders', colorClass: 'bg-chart-series-2' }, { label: 'Returns', colorClass: 'bg-chart-series-3' }],
+    items: [{ label: 'Revenue', colorClass: 'kd:bg-chart-series-1' }, { label: 'Orders', colorClass: 'kd:bg-chart-series-2' }, { label: 'Returns', colorClass: 'kd:bg-chart-series-3' }],
   },
   AlertDialog: { open: true, inline: true, heading: 'Are you absolutely sure?', description: 'This action cannot be undone. This will permanently delete your account and remove your data from our servers.', showDescription: true, showCloseButton: true, cancelLabel: 'Cancel', confirmLabel: 'Continue', destructive: false },
   Toast: { type: 'success', title: 'Changes Saved', description: 'Your configuration was successfully updated.', showDescription: true, showAction: true, actionText: 'Undo', showClose: true, timestamp: 'Just now', showTimestamp: true },
@@ -109,7 +109,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   TableCheckboxBodyCell: { checked: true },
   TableNoHeaderCell: { label: 'No.' },
   TableNoBodyCell: { no: 1 },
-  Sidebar: { expanded: true, brand: 'Komerce', accountLabel: 'Lionel Messi', accountMeta: 'messi@gmail.com', accountInitials: 'LM', brandInitials: 'K', className: 'min-h-[260px] rounded-kd-xl border border-border-default' },
+  Sidebar: { expanded: true, brand: 'Komerce', accountLabel: 'Lionel Messi', accountMeta: 'messi@gmail.com', accountInitials: 'LM', brandInitials: 'K', className: 'kd:min-h-[260px] kd:rounded-kd-xl kd:border kd:border-border-default' },
   Topbar: { showSearch: true, searchPlaceholder: 'Search components...', showSidebarToggle: true },
   MainMenu: { children: 'Dashboard', active: true, showLabel: true, showLeadingIcon: true, showTrailingIcon: true, showBadge: true, badgeLabel: 'New' },
   MenuItem: { label: 'Products', children: 'Inventory & Variants', active: true, expanded: true, showLabel: true, showLeadingIcon: true, showTrailingIcon: true, showBadge: true, badgeLabel: '4' },
@@ -268,7 +268,7 @@ export function measurePopoverSpacing(stage: HTMLElement | null): { top: number;
   const baseRect = compRoot.getBoundingClientRect();
   if (baseRect.width === 0 && baseRect.height === 0) return { top: 0, bottom: 0 };
   const win = compRoot.ownerDocument?.defaultView || window;
-  const popovers = compRoot.querySelectorAll('[role="dialog"], [role="listbox"], .absolute:not([role="tooltip"])');
+  const popovers = compRoot.querySelectorAll('[role="dialog"], [role="listbox"], .absolute:not([role="tooltip"]), .kd\\:absolute:not([role="tooltip"])');
   let maxTop = 0;
   let maxBottom = 0;
   for (let i = 0; i < popovers.length; i++) {

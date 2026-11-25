@@ -14,7 +14,7 @@ figure [role="img"] {
   animation: kd-chart-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-figure [role="img"][data-brushing="true"] .group\/col > div {
+figure [role="img"][data-brushing="true"] .kd\:group\/col > div {
   opacity: 0 !important;
   visibility: hidden !important;
 }

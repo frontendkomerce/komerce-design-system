@@ -5,6 +5,7 @@
 @source "./components";
 @import "./tokens/theme.css";
 @import "./tokens/tokens.css";
+@import "../../../../library/tokens/dist/styles.css";
 
 html,
 body {

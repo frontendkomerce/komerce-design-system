@@ -26,7 +26,7 @@ export default function MenuItem(props: MenuItemProps) {
   });
 
   return (
-    <div class={cn('flex w-full flex-col gap-1', props.className)}>
+    <div data-kd class={cn('kd:flex kd:w-full kd:flex-col kd:gap-1', props.className)}>
       <button
         type="button"
         disabled={props.disabled}
@@ -34,40 +34,40 @@ export default function MenuItem(props: MenuItemProps) {
         aria-current={props.active ? 'page' : undefined}
         aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
         class={cn(
-          'flex w-full items-center gap-2 rounded-kd-lg px-2 py-3 text-sm select-none transition-colors motion-reduce:transition-none duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
-          props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+          'kd:flex kd:w-full kd:items-center kd:gap-2 kd:rounded-kd-lg kd:px-2 kd:py-3 kd:text-sm kd:select-none kd:transition-colors kd:motion-reduce:transition-none kd:duration-150 kd:[&>svg]:text-current kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:opacity-50 kd:disabled:cursor-not-allowed',
+          props.disabled ? 'kd:opacity-50 kd:cursor-not-allowed' : 'kd:cursor-pointer',
           props.active
-            ? 'bg-background-muted font-medium text-foreground-default'
-            : cn('font-normal text-foreground-default', !props.disabled && 'hover:bg-background-muted active:bg-background-interactive')
+            ? 'kd:bg-background-muted kd:font-medium kd:text-foreground-default'
+            : cn('kd:font-normal kd:text-foreground-default', !props.disabled && 'kd:hover:bg-background-muted kd:active:bg-background-interactive')
         )}
         onClick={() => !props.disabled && props.onClick && props.onClick()}
       >
         {props.leadingIcon}
         <Show when={props.showLeadingIcon && !props.leadingIcon}>
-          <span class="flex shrink-0 items-center text-foreground-default">
-            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <span class="kd:flex kd:shrink-0 kd:items-center kd:text-foreground-default">
+            <svg aria-hidden="true" class="kd:h-4 kd:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <circle cx="12" cy="12" r="3" />
               <circle cx="12" cy="12" r="9" />
             </svg>
           </span>
         </Show>
         <Show when={props.showLabel}>
-          <span class="flex-1 truncate text-left text-foreground-default">{props.label}</span>
+          <span class="kd:flex-1 kd:truncate kd:text-left kd:text-foreground-default">{props.label}</span>
         </Show>
         <Show when={props.showBadge}>
-          <span class="inline-flex shrink-0 items-center rounded-kd-xl bg-primary-default px-2 py-0.5 text-xs font-medium leading-none text-foreground-inverse">
+          <span class="kd:inline-flex kd:shrink-0 kd:items-center kd:rounded-kd-xl kd:bg-primary-default kd:px-2 kd:py-0.5 kd:text-xs kd:font-medium kd:leading-none kd:text-foreground-inverse">
             {props.badgeLabel}
           </span>
         </Show>
         {props.trailingIcon}
         <Show when={props.showTrailingIcon && !props.trailingIcon}>
-          <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 text-foreground-default transition-transform motion-reduce:transition-none duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg aria-hidden="true" class={cn('kd:h-4 kd:w-4 kd:shrink-0 kd:text-foreground-default kd:transition-transform kd:motion-reduce:transition-none kd:duration-150', props.expanded && 'kd:rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </Show>
       </button>
       <Show when={props.expanded}>
-        <div class="ml-4 flex flex-col gap-1 border-l border-border-default py-1 pl-2 text-sm text-foreground-default">
+        <div class="kd:ml-4 kd:flex kd:flex-col kd:gap-1 kd:border-l kd:border-border-default kd:py-1 kd:pl-2 kd:text-sm kd:text-foreground-default">
           {props.children}
         </div>
       </Show>

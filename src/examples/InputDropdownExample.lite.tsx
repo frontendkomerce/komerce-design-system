@@ -26,18 +26,18 @@ export default function InputDropdownExample() {
   });
 
   return (
-    <div class="flex min-h-60 w-full max-w-xs flex-col gap-3">
-      <div class="flex items-center justify-end gap-1.5">
+    <div class="kd:flex kd:min-h-60 kd:w-full kd:max-w-xs kd:flex-col kd:gap-3">
+      <div class="kd:flex kd:items-center kd:justify-end kd:gap-1.5">
         <button
           type="button"
-          class="rounded-kd-md border border-border-default bg-background-default px-2 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+          class="kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-2 kd:py-1 kd:text-xs kd:font-medium kd:text-foreground-default kd:hover:bg-background-muted"
           onClick={() => { state.hasError = !state.hasError; state.isDisabled = false; state.open = false; }}
         >
           {state.hasError ? 'Clear Error' : 'Simulate Error'}
         </button>
         <button
           type="button"
-          class="rounded-kd-md border border-border-default bg-background-default px-2 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+          class="kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-2 kd:py-1 kd:text-xs kd:font-medium kd:text-foreground-default kd:hover:bg-background-muted"
           onClick={() => { state.isDisabled = !state.isDisabled; state.hasError = false; state.open = false; }}
         >
           {state.isDisabled ? 'Enable' : 'Disable'}

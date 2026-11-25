@@ -17,14 +17,14 @@ export default function ChartPie(props: ChartPieProps) {
   useDefaultProps({
     data: [], innerRadius: 0, centerLabel: '', showDataLabels: true,
     showTooltip: true, tooltipPosition: 'top', tooltipClassName: '',
-    chartClassName: 'h-40 w-40', centerLabelClassName: 'w-20 text-base', ariaLabel: 'Pie chart', className: '',
+    chartClassName: 'kd:h-40 kd:w-40', centerLabelClassName: 'kd:w-20 kd:text-base', ariaLabel: 'Pie chart', className: '',
   });
 
   return (
-    <div class={cn('relative flex w-full items-center justify-center', props.className)}>
-      <div class="relative flex items-center justify-center">
+    <div data-kd class={cn('kd:relative kd:flex kd:w-full kd:items-center kd:justify-center', props.className)}>
+      <div class="kd:relative kd:flex kd:items-center kd:justify-center">
         <ChartDataTable caption={props.ariaLabel} data={props.data} />
-        <svg class={cn('shrink-0 -rotate-90', props.chartClassName)} viewBox="0 0 100 100" role="img" aria-label={props.ariaLabel}>
+        <svg class={cn('kd:shrink-0 kd:-rotate-90', props.chartClassName)} viewBox="0 0 100 100" role="img" aria-label={props.ariaLabel}>
           <For each={getChartPieState(props.data, props.innerRadius, props.formatTooltip, props.formatValue).slices}>
             {(slice) => (
               <circle
@@ -34,11 +34,11 @@ export default function ChartPie(props: ChartPieProps) {
                 r={getChartPieState(props.data, props.innerRadius, props.formatTooltip, props.formatValue).ringRadius}
                 fill="none"
                 class={cva(String(slice.seriesIndex), {
-                  '0': 'stroke-chart-series-1',
-                  '1': 'stroke-chart-series-2',
-                  '2': 'stroke-chart-series-3',
-                  '3': 'stroke-chart-series-4',
-                  '4': 'stroke-chart-series-5',
+                  '0': 'kd:stroke-chart-series-1',
+                  '1': 'kd:stroke-chart-series-2',
+                  '2': 'kd:stroke-chart-series-3',
+                  '3': 'kd:stroke-chart-series-4',
+                  '4': 'kd:stroke-chart-series-5',
                 }, '0')}
                 stroke-width={getChartPieState(props.data, props.innerRadius, props.formatTooltip, props.formatValue).ringWidth}
                 stroke-dasharray={slice.dashArray}
@@ -49,16 +49,16 @@ export default function ChartPie(props: ChartPieProps) {
         </svg>
         <For each={getChartPieState(props.data, props.innerRadius, props.formatTooltip, props.formatValue).slices}>
           {(slice) => (
-            <div key={slice.key} class="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: slice.left, top: slice.top }}>
+            <div key={slice.key} class="kd:absolute kd:z-10 kd:-translate-x-1/2 kd:-translate-y-1/2" style={{ left: slice.left, top: slice.top }}>
               <Tooltip focusable={false} text={slice.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
-                <span class="h-7 w-7 rounded-full" />
+                <span class="kd:h-7 kd:w-7 kd:rounded-full" />
               </Tooltip>
             </div>
           )}
         </For>
         <Show when={(props.innerRadius || 0) > 0 && (props.showDataLabels || props.showTooltip)}>
-          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-2 text-center">
-            <span class={cn('truncate font-semibold text-foreground-default', props.centerLabelClassName)}>
+          <div class="kd:pointer-events-none kd:absolute kd:inset-0 kd:flex kd:flex-col kd:items-center kd:justify-center kd:p-2 kd:text-center">
+            <span class={cn('kd:truncate kd:font-semibold kd:text-foreground-default', props.centerLabelClassName)}>
               {props.centerLabel || getChartPieState(props.data, props.innerRadius, props.formatTooltip, props.formatValue).displayTotal}
             </span>
           </div>

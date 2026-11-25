@@ -14,12 +14,12 @@ export default function Table(props: TableProps) {
   });
 
   return (
-    <div
-      class={cn('w-full overflow-x-auto rounded-kd-lg border border-border-default bg-background-default', props.className)}
+    <div data-kd
+      class={cn('kd:w-full kd:overflow-x-auto kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default', props.className)}
     >
-      <table class="w-full border-collapse">
+      <table class="kd:w-full kd:border-collapse">
         <Show when={props.caption}>
-          <caption class="sr-only">{props.caption}</caption>
+          <caption class="kd:sr-only">{props.caption}</caption>
         </Show>
         {props.children}
       </table>

@@ -17,7 +17,7 @@ const overlay = createOverlayController({
   standalone: true,
   imports: [ButtonModule, ToastModule, ToastViewportModule],
   template: `
-    <div data-testid="scenario-toast-basic" class="flex items-center gap-4">
+    <div data-testid="scenario-toast-basic" class="kd:flex kd:items-center kd:gap-4">
       <kd-button variant="primary" (onClick)="showToast()">
         Tampilkan Toast
       </kd-button>

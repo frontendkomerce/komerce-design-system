@@ -31,7 +31,7 @@ function resolveVue2Props(rawProps: Record<string, any> = {}): Record<string, an
               return h(
                 'svg',
                 {
-                  class: 'h-4 w-4 shrink-0',
+                  class: 'kd:h-4 kd:w-4 kd:shrink-0',
                   attrs: {
                     'aria-hidden': 'true',
                     viewBox: '0 0 24 24',

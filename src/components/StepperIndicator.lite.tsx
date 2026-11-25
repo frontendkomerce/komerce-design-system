@@ -16,20 +16,20 @@ export default function StepperIndicator(props: StepperIndicatorProps) {
   });
 
   return (
-    <div
+    <div data-kd
       class={cn(
-        'flex h-8 w-8 shrink-0 flex-row items-center justify-center rounded-full font-body text-xs font-semibold leading-4',
-        props.status === 'completed' && 'bg-success-subtle text-success-foreground',
-        props.status === 'active' && 'bg-primary-default text-kd-primary-foreground',
+        'kd:flex kd:h-8 kd:w-8 kd:shrink-0 kd:flex-row kd:items-center kd:justify-center kd:rounded-full kd:font-body kd:text-xs kd:font-semibold kd:leading-4',
+        props.status === 'completed' && 'kd:bg-success-subtle kd:text-success-foreground',
+        props.status === 'active' && 'kd:bg-primary-default kd:text-kd-primary-foreground',
         (props.status === 'upcoming' || !props.status) &&
-          'bg-background-muted text-foreground-muted',
+          'kd:bg-background-muted kd:text-foreground-muted',
         props.className
       )}
     >
       {props.icon}
       <Show when={!props.icon && props.status === 'completed'}>
         <svg
-          class="w-4 h-4"
+          class="kd:w-4 kd:h-4"
           viewBox="0 0 16 16"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -45,7 +45,7 @@ export default function StepperIndicator(props: StepperIndicatorProps) {
         </svg>
       </Show>
       <Show when={!props.icon && props.status !== 'completed'}>
-        <span class="text-center">{(props.index ?? 0) + 1}</span>
+        <span class="kd:text-center">{(props.index ?? 0) + 1}</span>
       </Show>
     </div>
   );

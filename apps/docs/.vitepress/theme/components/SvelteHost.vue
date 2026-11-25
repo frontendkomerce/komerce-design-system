@@ -47,7 +47,7 @@ function svgSlot(doc: Document, pathData: string) {
         const ns = 'http://www.w3.org/2000/svg';
         svg = doc.createElementNS(ns, 'svg');
         svg.setAttribute('aria-hidden', 'true');
-        svg.setAttribute('class', 'h-4 w-4 shrink-0');
+        svg.setAttribute('class', 'kd:h-4 kd:w-4 kd:shrink-0');
         svg.setAttribute('viewBox', '0 0 24 24');
         svg.setAttribute('fill', 'none');
         svg.setAttribute('stroke', 'currentColor');

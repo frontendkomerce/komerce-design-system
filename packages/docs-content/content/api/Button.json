@@ -1,0 +1,15 @@
+{
+  "type": "Jenis atribut HTML tombol ('button', 'submit', atau 'reset').",
+  "variant": "Varian hierarki visual tombol ('primary', 'secondary', 'outline', 'ghost', 'destructive', atau 'link').",
+  "size": "Ukuran dimensi tinggi dan jarak dalam tombol ('large', 'regular', 'small', atau 'mini').",
+  "roundness": "Bentuk lengkungan sudut tombol ('default' atau 'round' berbentuk pil penuh).",
+  "disabled": "Menonaktifkan interaksi klik dan fokus keyboard pada tombol.",
+  "showLeftIcon": "Menampilkan ikon tambah bawaan di sisi kiri label saat prop atau slot leftIcon tidak diisi.",
+  "showRightIcon": "Menampilkan ikon panah kanan bawaan di sisi kanan label saat prop atau slot rightIcon tidak diisi.",
+  "leftIcon": "Komponen atau elemen ikon kustom di sisi kiri label tombol.",
+  "rightIcon": "Komponen atau elemen ikon kustom di sisi kanan label tombol.",
+  "ariaLabel": "Label aksesibilitas (aria-label) untuk pembaca layar, wajib diisi bila tombol hanya berisi ikon.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tombol.",
+  "children": "Konten atau teks label yang ditampilkan di dalam tombol.",
+  "onClick": "Handler callback yang dipanggil saat tombol yang aktif diklik atau dipicu melalui keyboard."
+}

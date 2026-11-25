@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:all": "node build-all.mjs",
     "serve": "node server.mjs",
     "preview": "node server.mjs"
   }

@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./dist/button.json",
+  "main": "./dist/index.json",
   "exports": {
+    "./dist/*": "./dist/*",
+    "./content/*": "./content/*",
     "./*": "./dist/*"
   },
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "generate:api": "node scripts/generate-api.mjs",
+    "check:api": "node scripts/generate-api.mjs --check",
+    "check:behaviors": "node scripts/check-behaviors.mjs",
+    "test": "node --test scripts/checks.test.mjs"
   },
   "dependencies": {
     "rehype-stringify": "^10.0.1",

@@ -261,7 +261,6 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
-| `text-foreground-subtle` | `--color-foreground-subtle` | Text / Foreground color |
 | `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
 | `text-primary-subtle-foreground` | `--color-primary-subtle-foreground` | Text / Foreground color |
 

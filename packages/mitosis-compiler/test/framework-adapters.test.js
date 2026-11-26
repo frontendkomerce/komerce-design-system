@@ -733,7 +733,7 @@ export default function ${componentName}(props: ${componentName}Props) {
 
       if (name === 'TableHeaderCell') {
         const reactCode = res.artifacts.find((a) => a.target === 'react').code;
-        assert.ok(reactCode.includes('ICON_PATHS.chevronsUpDown'), 'TableHeaderCell must render chevronsUpDown when sortDirection is none');
+        assert.ok(reactCode.includes("sortDirection !== 'none'") || reactCode.includes('sortDirection !== "none"'), 'TableHeaderCell must only render sort icon when sortDirection !== none');
       }
     }
   });

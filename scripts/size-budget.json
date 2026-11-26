@@ -589,11 +589,11 @@
       "angular": 723
     },
     "TableHeaderCell": {
-      "react": 1195,
-      "vue3": 2095,
-      "vue2": 2085,
-      "svelte": 5524,
-      "angular": 3775
+      "react": 1167,
+      "vue3": 2067,
+      "vue2": 2049,
+      "svelte": 5480,
+      "angular": 3756
     },
     "TableHeaderRow": {
       "react": 248,

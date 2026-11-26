@@ -61,6 +61,8 @@ export function createDatePickerFormatArg(ctx: DatePickerValueContext): DatePick
   });
 }
 
+export type TimePickerMode = 'single' | 'range';
+
 export interface TimePickerValueContext {
   hour: number;
   minute: number;
@@ -69,6 +71,10 @@ export interface TimePickerValueContext {
   period: 'AM' | 'PM';
   formatted: string;
   iso: string;
+  startTime?: string;
+  endTime?: string;
+  range?: string;
+  mode?: TimePickerMode;
   hasValue: boolean;
 }
 

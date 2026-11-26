@@ -1,19 +1,22 @@
 <script setup>
 import { ref } from 'vue';
-import { DatePicker, SwitchButton, TimePicker } from '@komerce-design/vue3';
+import { DatePicker, SwitchButton } from '@komerce-design/vue3';
 
 const date = ref('2026-08-17');
-const time = ref('14:30');
-const showTime = ref(true);
+const compactFormat = ref(false);
 
 function formatDisplay(d) {
-  return d.hasValue ? `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year} (${d.formatted})` : '';
+  return d.hasValue
+    ? compactFormat.value
+      ? `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year}`
+      : `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year} (${d.formatted})`
+    : '';
 }
 
 function formatHint(d) {
   return d.hasValue
-    ? `Jadwal kurir: ${d.iso}${showTime.value ? ` pukul ${time.value} WIB` : ' (tanpa jam spesifik)'}`
-    : 'Pilih tanggal dan waktu penjemputan.';
+    ? `Jadwal kurir: ${d.iso} (${compactFormat.value ? 'format ringkas DD/MM/YYYY' : 'format lengkap'})`
+    : 'Pilih tanggal penjemputan.';
 }
 </script>
 
@@ -28,21 +31,13 @@ function formatHint(d) {
         :hint="formatHint"
         @value-change="(v) => (date = v)"
       />
-      <TimePicker
-        v-if="showTime"
-        label="Jam Penjemputan"
-        format="HH:mm"
-        :editable="true"
-        :value="time"
-        @value-change="(v) => (time = v)"
-      />
     </div>
     <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-4">
-      <SwitchButton size="small" :checked="showTime" @checked-change="(v) => (showTime = v)">
-        Sertakan Jam Penjemputan (showTime)
+      <SwitchButton size="small" :checked="compactFormat" @checked-change="(v) => (compactFormat = v)">
+        Format Ringkas (DD/MM/YYYY)
       </SwitchButton>
       <span data-testid="datepicker-format-value" class="kd:text-sm kd:text-foreground-muted">
-        Jadwal: {{ date }}{{ showTime ? ` ${time} WIB` : '' }}
+        Jadwal: {{ date }} ({{ compactFormat ? 'ringkas' : 'lengkap' }})
       </span>
     </div>
   </div>

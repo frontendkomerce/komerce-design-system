@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { DatePicker, TimePicker, type DisabledDateContext } from '@komerce-design/svelte';
+  import { DatePicker, type DisabledDateContext } from '@komerce-design/svelte';
 
   let futureDate = $state('2026-08-18');
   let pastDate = $state('2026-08-14');
   let futureRange = $state('2026-08-18 – 2026-09-05');
   let pastRange = $state('2026-07-28 – 2026-08-14');
-  let workTime = $state('10:00');
 
   const skipWeekend = (d: DisabledDateContext) => d.weekday === 0 || d.weekday === 6;
 </script>
@@ -53,16 +52,6 @@
       hint="mode='range' + 10 Jul 2026 s/d maxDate='today'"
       onValueChange={(v) => (pastRange = v)}
     />
-    <TimePicker
-      label="Jam Operasional Kurir"
-      format="HH:mm"
-      minTime="09:00"
-      maxTime="17:00"
-      value={workTime}
-      showHint={true}
-      hint="minTime='09:00' s/d maxTime='17:00'"
-      onValueChange={(v) => (workTime = v)}
-    />
   </div>
   <div
     data-testid="datepicker-minmax-value"
@@ -72,6 +61,5 @@
     <span>Riwayat Mundur: {pastDate}</span>
     <span>Rentang Maju: {futureRange}</span>
     <span>Rentang Mundur: {pastRange}</span>
-    <span>Jam Kerja: {workTime}</span>
   </div>
 </div>

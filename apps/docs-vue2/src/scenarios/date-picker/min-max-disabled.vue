@@ -1,16 +1,15 @@
 <script>
-import { DatePicker, TimePicker } from '@komerce-design/vue2';
+import { DatePicker } from '@komerce-design/vue2';
 
 export default {
   name: 'Vue2DatePickerMinMaxDisabledScenario',
-  components: { DatePicker, TimePicker },
+  components: { DatePicker },
   data() {
     return {
       futureDate: '2026-08-18',
       pastDate: '2026-08-14',
       futureRange: '2026-08-18 – 2026-09-05',
       pastRange: '2026-07-28 – 2026-08-14',
-      workTime: '10:00',
     };
   },
   methods: {
@@ -28,9 +27,6 @@ export default {
     },
     onPastRangeChange(v) {
       this.pastRange = v;
-    },
-    onTimeChange(v) {
-      this.workTime = v;
     },
   },
 };
@@ -80,16 +76,6 @@ export default {
         hint="mode='range' + 10 Jul 2026 s/d maxDate='today'"
         @value-change="onPastRangeChange"
       />
-      <TimePicker
-        label="Jam Operasional Kurir"
-        format="HH:mm"
-        min-time="09:00"
-        max-time="17:00"
-        :value="workTime"
-        :show-hint="true"
-        hint="minTime='09:00' s/d maxTime='17:00'"
-        @value-change="onTimeChange"
-      />
     </div>
     <div
       data-testid="datepicker-minmax-value"
@@ -99,7 +85,6 @@ export default {
       <span>Riwayat Mundur: {{ pastDate }}</span>
       <span>Rentang Maju: {{ futureRange }}</span>
       <span>Rentang Mundur: {{ pastRange }}</span>
-      <span>Jam Kerja: {{ workTime }}</span>
     </div>
   </div>
 </template>

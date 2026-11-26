@@ -1,12 +1,11 @@
 <script setup>
 import { ref } from 'vue';
-import { DatePicker, TimePicker } from '@komerce-design/vue3';
+import { DatePicker } from '@komerce-design/vue3';
 
 const futureDate = ref('2026-08-18');
 const pastDate = ref('2026-08-14');
 const futureRange = ref('2026-08-18 – 2026-09-05');
 const pastRange = ref('2026-07-28 – 2026-08-14');
-const workTime = ref('10:00');
 
 function skipWeekend(d) {
   return d.weekday === 0 || d.weekday === 6;
@@ -57,16 +56,6 @@ function skipWeekend(d) {
         hint="mode='range' + 10 Jul 2026 s/d maxDate='today'"
         @value-change="(v) => (pastRange = v)"
       />
-      <TimePicker
-        label="Jam Operasional Kurir"
-        format="HH:mm"
-        min-time="09:00"
-        max-time="17:00"
-        :value="workTime"
-        :show-hint="true"
-        hint="minTime='09:00' s/d maxTime='17:00'"
-        @value-change="(v) => (workTime = v)"
-      />
     </div>
     <div
       data-testid="datepicker-minmax-value"
@@ -76,7 +65,6 @@ function skipWeekend(d) {
       <span>Riwayat Mundur: {{ pastDate }}</span>
       <span>Rentang Maju: {{ futureRange }}</span>
       <span>Rentang Mundur: {{ pastRange }}</span>
-      <span>Jam Kerja: {{ workTime }}</span>
     </div>
   </div>
 </template>

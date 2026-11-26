@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import { DatePicker, SwitchButton, TimePicker, type DatePickerFormatArg } from '@komerce-design/react';
+import { DatePicker, SwitchButton, type DatePickerFormatArg } from '@komerce-design/react';
 
 export default function ReactDatePickerCustomFormatTimeScenario() {
   const [date, setDate] = useState('2026-08-17');
-  const [time, setTime] = useState('14:30');
-  const [showTime, setShowTime] = useState(true);
+  const [compactFormat, setCompactFormat] = useState(false);
 
   const formatDisplay = (d: DatePickerFormatArg) =>
-    d.hasValue ? `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year} (${d.formatted})` : '';
+    d.hasValue
+      ? compactFormat
+        ? `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year}`
+        : `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year} (${d.formatted})`
+      : '';
 
   const formatHint = (d: DatePickerFormatArg) =>
     d.hasValue
-      ? `Jadwal kurir: ${d.iso}${showTime ? ` pukul ${time} WIB` : ' (tanpa jam spesifik)'}`
-      : 'Pilih tanggal dan waktu penjemputan.';
+      ? `Jadwal kurir: ${d.iso} (${compactFormat ? 'format ringkas DD/MM/YYYY' : 'format lengkap'})`
+      : 'Pilih tanggal penjemputan.';
 
   return (
     <div className="kd:flex kd:max-w-xl kd:flex-col kd:gap-3">
@@ -25,22 +28,13 @@ export default function ReactDatePickerCustomFormatTimeScenario() {
           hint={formatHint}
           onValueChange={setDate}
         />
-        {showTime && (
-          <TimePicker
-            label="Jam Penjemputan"
-            format="HH:mm"
-            editable
-            value={time}
-            onValueChange={setTime}
-          />
-        )}
       </div>
       <div className="kd:flex kd:flex-wrap kd:items-center kd:gap-4">
-        <SwitchButton size="small" checked={showTime} onCheckedChange={setShowTime}>
-          Sertakan Jam Penjemputan (showTime)
+        <SwitchButton size="small" checked={compactFormat} onCheckedChange={setCompactFormat}>
+          Format Ringkas (DD/MM/YYYY)
         </SwitchButton>
         <span data-testid="datepicker-format-value" className="kd:text-sm kd:text-foreground-muted">
-          Jadwal: {date}{showTime ? ` ${time} WIB` : ''}
+          Jadwal: {date} ({compactFormat ? 'ringkas' : 'lengkap'})
         </span>
       </div>
     </div>

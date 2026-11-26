@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { DatePicker, TimePicker, type DisabledDateContext } from '@komerce-design/react';
+import { DatePicker, type DisabledDateContext } from '@komerce-design/react';
 
 export default function ReactDatePickerMinMaxDisabledScenario() {
   const [futureDate, setFutureDate] = useState('2026-08-18');
   const [pastDate, setPastDate] = useState('2026-08-14');
   const [futureRange, setFutureRange] = useState('2026-08-18 – 2026-09-05');
   const [pastRange, setPastRange] = useState('2026-07-28 – 2026-08-14');
-  const [workTime, setWorkTime] = useState('10:00');
 
   const skipWeekend = (d: DisabledDateContext) => d.weekday === 0 || d.weekday === 6;
 
@@ -54,16 +53,6 @@ export default function ReactDatePickerMinMaxDisabledScenario() {
           hint="mode='range' + 10 Jul 2026 s/d maxDate='today'"
           onValueChange={setPastRange}
         />
-        <TimePicker
-          label="Jam Operasional Kurir"
-          format="HH:mm"
-          minTime="09:00"
-          maxTime="17:00"
-          value={workTime}
-          showHint
-          hint="minTime='09:00' s/d maxTime='17:00'"
-          onValueChange={setWorkTime}
-        />
       </div>
       <div
         data-testid="datepicker-minmax-value"
@@ -73,7 +62,6 @@ export default function ReactDatePickerMinMaxDisabledScenario() {
         <span>Riwayat Mundur: {pastDate}</span>
         <span>Rentang Maju: {futureRange}</span>
         <span>Rentang Mundur: {pastRange}</span>
-        <span>Jam Kerja: {workTime}</span>
       </div>
     </div>
   );

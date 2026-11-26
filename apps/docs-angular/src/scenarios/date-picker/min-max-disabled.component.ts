@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { DatePickerModule, TimePickerModule, type DisabledDateContext } from '@komerce-design/angular';
+import { DatePickerModule, type DisabledDateContext } from '@komerce-design/angular';
 
 @Component({
   selector: 'scenario-date-picker-min-max-disabled',
   standalone: true,
-  imports: [DatePickerModule, TimePickerModule],
+  imports: [DatePickerModule],
   template: `
     <div class="kd:flex kd:flex-col kd:gap-4">
       <div class="kd:flex kd:flex-wrap kd:items-start kd:gap-4">
@@ -49,16 +49,6 @@ import { DatePickerModule, TimePickerModule, type DisabledDateContext } from '@k
           hint="mode='range' + 10 Jul 2026 s/d maxDate='today'"
           (onValueChange)="pastRange = $event"
         ></kd-date-picker>
-        <kd-time-picker
-          label="Jam Operasional Kurir"
-          format="HH:mm"
-          minTime="09:00"
-          maxTime="17:00"
-          [value]="workTime"
-          [showHint]="true"
-          hint="minTime='09:00' s/d maxTime='17:00'"
-          (onValueChange)="workTime = $event"
-        ></kd-time-picker>
       </div>
       <div
         data-testid="datepicker-minmax-value"
@@ -68,7 +58,6 @@ import { DatePickerModule, TimePickerModule, type DisabledDateContext } from '@k
         <span>Riwayat Mundur: {{ pastDate }}</span>
         <span>Rentang Maju: {{ futureRange }}</span>
         <span>Rentang Mundur: {{ pastRange }}</span>
-        <span>Jam Kerja: {{ workTime }}</span>
       </div>
     </div>
   `,
@@ -78,7 +67,6 @@ export class DatePickerMinMaxDisabledScenarioComponent {
   pastDate = '2026-08-14';
   futureRange = '2026-08-18 – 2026-09-05';
   pastRange = '2026-07-28 – 2026-08-14';
-  workTime = '10:00';
 
   skipWeekend = (d: DisabledDateContext) => d.weekday === 0 || d.weekday === 6;
 }

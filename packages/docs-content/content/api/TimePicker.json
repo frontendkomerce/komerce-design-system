@@ -1,7 +1,8 @@
 {
   "id": "Identitas unik kontrol TimePicker.",
   "name": "Nama field untuk pengiriman nilai waktu melalui formulir native.",
-  "value": "Nilai waktu terpilih terkontrol (mis. '14:30').",
+  "mode": "Mode pemilihan waktu: 'single' (satu waktu) atau 'range' (rentang waktu mulai & selesai, mis. '09:00 – 17:00').",
+  "value": "Nilai waktu terpilih terkontrol (mis. '14:30' atau '09:00 – 17:00' pada mode='range').",
   "defaultValue": "Nilai waktu awal untuk mode tak terkontrol.",
   "editable": "Mengizinkan pengetikan waktu langsung pada kolom input.",
   "inputText": "Teks input terkontrol saat mode editable aktif.",

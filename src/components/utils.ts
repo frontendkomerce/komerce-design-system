@@ -2564,6 +2564,8 @@ export function createDatePickerFormatArg(ctx: DatePickerValueContext): DatePick
   });
 }
 
+export type TimePickerMode = 'single' | 'range';
+
 export interface TimePickerValueContext {
   hour: number;
   minute: number;
@@ -2572,6 +2574,10 @@ export interface TimePickerValueContext {
   period: 'AM' | 'PM';
   formatted: string;
   iso: string;
+  startTime?: string;
+  endTime?: string;
+  range?: string;
+  mode?: TimePickerMode;
   hasValue: boolean;
 }
 
@@ -6349,9 +6355,28 @@ export function getDatePickerState(props: DatePickerStateInput) {
 
 export type DatePickerSnapshot = ReturnType<typeof getDatePickerState>;
 
+export interface TimePickerOption<T = number> {
+  value: T;
+  selectValue: T | { value: T; end: boolean };
+  label: string;
+  isSelected: boolean;
+  disabled: boolean;
+}
+
+export interface TimePickerPanel {
+  key: 'start' | 'end';
+  label: string;
+  isEnd: boolean;
+  hourOptions: TimePickerOption<number>[];
+  minuteOptions: TimePickerOption<number>[];
+  secondOptions: TimePickerOption<number>[];
+  periodOptions: TimePickerOption<'AM' | 'PM'>[];
+}
+
 export interface TimePickerStateInput {
   id?: string;
   name?: string;
+  mode?: TimePickerMode;
   value?: string;
   defaultValue?: string;
   editable?: boolean;
@@ -6378,12 +6403,18 @@ export interface TimePickerStateInput {
   selectedMinute?: number;
   selectedSecond?: number;
   selectedPeriod?: 'AM' | 'PM';
+  endHour?: number;
+  endMinute?: number;
+  endSecond?: number;
+  endPeriod?: 'AM' | 'PM';
   minTime?: string;
   maxTime?: string;
   disabledTime?: (time: DisabledTimeContext) => boolean;
 }
 
 export function getTimePickerState(props: TimePickerStateInput) {
+  const mode: TimePickerMode = props.mode === 'range' ? 'range' : 'single';
+  const isRangeMode = mode === 'range';
   const isDisabled = Boolean(props.disabled || props.state === 'disabled');
   const hasErrorText = Boolean(props.errorMessage && props.errorMessage.trim() !== '');
   const hasError = Boolean(!isDisabled && (props.error || props.state === 'error' || hasErrorText));
@@ -6398,13 +6429,17 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const minuteStep = Math.max(1, Math.min(60, props.minuteStep || props.stepMinute || 1));
   const secondStep = Math.max(1, Math.min(60, props.secondStep || 1));
 
-  const rawVal = props.value !== undefined ? String(props.value) : (props.defaultValue !== undefined ? String(props.defaultValue) : '');
-  const parsed = parseTimeInput(rawVal);
-  const hasValue = Boolean(parsed);
+  const rawVal = (props.value !== undefined ? String(props.value) : (props.defaultValue !== undefined ? String(props.defaultValue) : '')).trim();
+  const rangeParts = isRangeMode && rawVal ? rawVal.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i) : [];
+  const parsed = !isRangeMode ? parseTimeInput(rawVal) : (rangeParts[0] ? parseTimeInput(rangeParts[0]) : null);
+  const parsedEnd = isRangeMode && rangeParts[1] ? parseTimeInput(rangeParts[1]) : null;
+  const hasStartValue = Boolean(parsed || (isRangeMode && props.selectedHour !== undefined && props.selectedHour >= 0));
+  const hasEndValue = isRangeMode && Boolean(parsedEnd || (props.endHour !== undefined && props.endHour >= 0));
+  const hasValue = isRangeMode ? Boolean(hasStartValue && hasEndValue) : Boolean(parsed);
 
   const selH = props.selectedHour !== undefined && props.selectedHour >= 0 && props.selectedHour <= 23
     ? props.selectedHour
-    : (parsed ? parsed.hour : (use12Hours ? 12 : 0));
+    : (parsed ? parsed.hour : (use12Hours ? 12 : (isRangeMode ? 9 : 0)));
   const selM = props.selectedMinute !== undefined && props.selectedMinute >= 0 && props.selectedMinute <= 59
     ? props.selectedMinute
     : (parsed ? parsed.minute : 0);
@@ -6412,12 +6447,33 @@ export function getTimePickerState(props: TimePickerStateInput) {
     ? props.selectedSecond
     : (parsed ? parsed.second : 0);
 
+  const endH = props.endHour !== undefined && props.endHour >= 0 && props.endHour <= 23
+    ? props.endHour
+    : (parsedEnd ? parsedEnd.hour : Math.min(23, selH + 1));
+  const endM = props.endMinute !== undefined && props.endMinute >= 0 && props.endMinute <= 59
+    ? props.endMinute
+    : (parsedEnd ? parsedEnd.minute : selM);
+  const endS = props.endSecond !== undefined && props.endSecond >= 0 && props.endSecond <= 59
+    ? props.endSecond
+    : (parsedEnd ? parsedEnd.second : selS);
+
   const h12 = selH % 12 === 0 ? 12 : selH % 12;
   const period: 'AM' | 'PM' = props.selectedPeriod || (selH >= 12 ? 'PM' : 'AM');
+  const endPeriod: 'AM' | 'PM' = props.endPeriod || (endH >= 12 ? 'PM' : 'AM');
 
-  const formattedValue = hasValue ? formatTimeDisplay(parsed!.hour, parsed!.minute, parsed!.second, format, use12Hours) : '';
-  const iso = hasValue ? `${String(parsed!.hour).padStart(2, '0')}:${String(parsed!.minute).padStart(2, '0')}:${String(parsed!.second).padStart(2, '0')}` : '';
-  const formValue = hasValue ? (format === 'HH:mm:ss' ? iso : iso.slice(0, 5)) : '';
+  const startFormatted = formatTimeDisplay(selH, selM, selS, format, use12Hours);
+  const endFormatted = formatTimeDisplay(endH, endM, endS, format, use12Hours);
+  const startIso = `${String(selH).padStart(2, '0')}:${String(selM).padStart(2, '0')}:${String(selS).padStart(2, '0')}`;
+  const endIso = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}:${String(endS).padStart(2, '0')}`;
+  const formattedValue = isRangeMode
+    ? (hasValue ? `${startFormatted} – ${endFormatted}` : '')
+    : (hasValue ? formatTimeDisplay(parsed!.hour, parsed!.minute, parsed!.second, format, use12Hours) : '');
+  const iso = isRangeMode
+    ? (hasValue ? `${startIso}/${endIso}` : '')
+    : (hasValue ? `${String(parsed!.hour).padStart(2, '0')}:${String(parsed!.minute).padStart(2, '0')}:${String(parsed!.second).padStart(2, '0')}` : '');
+  const formValue = isRangeMode
+    ? (hasValue ? (format === 'HH:mm:ss' ? `${startIso}/${endIso}` : `${startIso.slice(0, 5)}/${endIso.slice(0, 5)}`) : '')
+    : (hasValue ? (format === 'HH:mm:ss' ? iso : iso.slice(0, 5)) : '');
 
   const formatArg = createTimePickerFormatArg({
     hour: selH,
@@ -6427,82 +6483,109 @@ export function getTimePickerState(props: TimePickerStateInput) {
     period,
     formatted: formattedValue,
     iso,
+    startTime: hasStartValue ? startFormatted : '',
+    endTime: hasEndValue ? endFormatted : '',
+    range: formattedValue,
+    mode,
     hasValue,
   });
 
   const customDisplay = typeof props.hint === 'function' ? props.hint(formatArg) : '';
   const resolvedHint = hasErrorText ? props.errorMessage! : (customDisplay || (typeof props.hint === 'string' ? props.hint : ''));
-  const showHintText = Boolean(props.showHint || hasErrorText);
+  const showHintText = Boolean(props.showHint || hasErrorText || typeof props.hint === 'function');
 
-  const minTimeParsed = props.minTime ? parseTimeInput(props.minTime) : null;
-  const maxTimeParsed = props.maxTime ? parseTimeInput(props.maxTime) : null;
-  const timeGuardOpts = { minTime: props.minTime, maxTime: props.maxTime, disabledTime: props.disabledTime };
-  const isHourDisabled = (h24: number): boolean => {
-    if (minTimeParsed && h24 < minTimeParsed.hour) return true;
-    if (maxTimeParsed && h24 > maxTimeParsed.hour) return true;
-    if (typeof props.disabledTime === 'function') {
-      for (let m = 0; m < 60; m += minuteStep) {
-        if (!isTimeDisabled({ hour: h24, minute: m, second: 0 }, timeGuardOpts)) return false;
+  const buildPanel = (
+    key: 'start' | 'end',
+    label: string,
+    isEnd: boolean,
+    pH: number,
+    pM: number,
+    pS: number,
+    pPeriod: 'AM' | 'PM',
+    pHasSel: boolean,
+    effMinStr?: string
+  ): TimePickerPanel => {
+    const minP = effMinStr ? parseTimeInput(effMinStr) : null;
+    const maxP = props.maxTime ? parseTimeInput(props.maxTime) : null;
+    const guardOpts = { minTime: effMinStr, maxTime: props.maxTime, disabledTime: props.disabledTime };
+    const isHourDis = (h24: number): boolean => {
+      if (minP && h24 < minP.hour) return true;
+      if (maxP && h24 > maxP.hour) return true;
+      if (typeof props.disabledTime === 'function') {
+        for (let m = 0; m < 60; m += minuteStep) {
+          if (!isTimeDisabled({ hour: h24, minute: m, second: 0 }, guardOpts)) return false;
+        }
+        return true;
       }
-      return true;
+      return false;
+    };
+    const wrapVal = <T,>(v: T): T | { value: T; end: boolean } => (isEnd ? { value: v, end: true } : v);
+    const hrs: TimePickerOption<number>[] = [];
+    if (use12Hours) {
+      for (let h = 1; h <= 12; h++) {
+        const active24 = pPeriod === 'PM' ? (h === 12 ? 12 : h + 12) : (h === 12 ? 0 : h);
+        hrs.push({
+          value: active24,
+          selectValue: wrapVal(active24),
+          label: String(h).padStart(2, '0'),
+          isSelected: pHasSel && pH === active24,
+          disabled: isHourDis(active24),
+        });
+      }
+    } else {
+      for (let h = 0; h < 24; h += hourStep) {
+        hrs.push({
+          value: h,
+          selectValue: wrapVal(h),
+          label: String(h).padStart(2, '0'),
+          isSelected: pHasSel && pH === h,
+          disabled: isHourDis(h),
+        });
+      }
     }
-    return false;
+    const mins: TimePickerOption<number>[] = [];
+    for (let m = 0; m < 60; m += minuteStep) {
+      const minCheckSec = format === 'HH:mm:ss' ? pS : (minP && pH === minP.hour && m === minP.minute ? minP.second : 0);
+      mins.push({
+        value: m,
+        selectValue: wrapVal(m),
+        label: String(m).padStart(2, '0'),
+        isSelected: pHasSel && pM === m,
+        disabled: isTimeDisabled({ hour: pH, minute: m, second: minCheckSec }, guardOpts),
+      });
+    }
+    const secs: TimePickerOption<number>[] = [];
+    if (format === 'HH:mm:ss') {
+      for (let s = 0; s < 60; s += secondStep) {
+        secs.push({
+          value: s,
+          selectValue: wrapVal(s),
+          label: String(s).padStart(2, '0'),
+          isSelected: pHasSel && pS === s,
+          disabled: isTimeDisabled({ hour: pH, minute: pM, second: s }, guardOpts),
+        });
+      }
+    }
+    const periods: TimePickerOption<'AM' | 'PM'>[] = [
+      { value: 'AM', selectValue: wrapVal('AM' as const), label: 'AM', isSelected: pHasSel && pPeriod === 'AM', disabled: Boolean(minP && minP.hour >= 12) },
+      { value: 'PM', selectValue: wrapVal('PM' as const), label: 'PM', isSelected: pHasSel && pPeriod === 'PM', disabled: Boolean(maxP && maxP.hour < 12) },
+    ];
+    return { key, label, isEnd, hourOptions: hrs, minuteOptions: mins, secondOptions: secs, periodOptions: periods };
   };
 
-  // Hour options
-  const hourOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
-  if (use12Hours) {
-    for (let h = 1; h <= 12; h++) {
-      const active24 = period === 'PM' ? (h === 12 ? 12 : h + 12) : (h === 12 ? 0 : h);
-      hourOptions.push({
-        value: active24,
-        label: String(h).padStart(2, '0'),
-        isSelected: hasValue && selH === active24,
-        disabled: isHourDisabled(active24),
-      });
-    }
-  } else {
-    for (let h = 0; h < 24; h++) {
-      hourOptions.push({
-        value: h,
-        label: String(h).padStart(2, '0'),
-        isSelected: hasValue && selH === h,
-        disabled: isHourDisabled(h),
-      });
-    }
-  }
+  const minParsed = props.minTime ? parseTimeInput(props.minTime) : null;
+  const startSec = toTimeSeconds(selH, selM, selS);
+  const minSec = minParsed ? toTimeSeconds(minParsed.hour, minParsed.minute, minParsed.second) : -1;
+  const endMinTime = hasStartValue && startSec > minSec ? startIso : props.minTime;
 
-  // Minute options (pure 60: 00..59 by default)
-  const minuteOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
-  for (let m = 0; m < 60; m += minuteStep) {
-    const minCheckSec = format === 'HH:mm:ss' ? selS : (minTimeParsed && selH === minTimeParsed.hour && m === minTimeParsed.minute ? minTimeParsed.second : 0);
-    minuteOptions.push({
-      value: m,
-      label: String(m).padStart(2, '0'),
-      isSelected: hasValue && selM === m,
-      disabled: isTimeDisabled({ hour: selH, minute: m, second: minCheckSec }, timeGuardOpts),
-    });
-  }
-
-  // Second options (pure 60: 00..59 by default)
-  const secondOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
-  if (format === 'HH:mm:ss') {
-    for (let s = 0; s < 60; s += secondStep) {
-      secondOptions.push({
-        value: s,
-        label: String(s).padStart(2, '0'),
-        isSelected: hasValue && selS === s,
-        disabled: isTimeDisabled({ hour: selH, minute: selM, second: s }, timeGuardOpts),
-      });
-    }
-  }
-
-  const periodOptions = [
-    { value: 'AM' as const, label: 'AM', isSelected: hasValue && period === 'AM', disabled: Boolean(minTimeParsed && minTimeParsed.hour >= 12) },
-    { value: 'PM' as const, label: 'PM', isSelected: hasValue && period === 'PM', disabled: Boolean(maxTimeParsed && maxTimeParsed.hour < 12) },
-  ];
+  const startPanel = buildPanel('start', 'Start', false, selH, selM, selS, period, isRangeMode ? hasStartValue : hasValue, props.minTime);
+  const panels: TimePickerPanel[] = isRangeMode
+    ? [startPanel, buildPanel('end', 'End', true, endH, endM, endS, endPeriod, hasEndValue, endMinTime)]
+    : [startPanel];
 
   return {
+    mode,
+    isRangeMode,
     isDisabled,
     hasError,
     isValidating,
@@ -6512,7 +6595,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
     hasValue,
     isInputMode,
     inputText: props.inputText !== undefined ? props.inputText : (hasValue ? formattedValue : ''),
-    displayText: formattedValue || (props.placeholder ?? 'Select time') || (use12Hours ? '12:00 AM' : '00:00'),
+    displayText: formattedValue || (props.placeholder && props.placeholder !== 'Select time' ? props.placeholder : (isRangeMode ? 'Select time range' : (props.placeholder ?? 'Select time'))) || (use12Hours ? '12:00 AM' : '00:00'),
     iso,
     formValue,
     format,
@@ -6521,12 +6604,17 @@ export function getTimePickerState(props: TimePickerStateInput) {
     minute: selM,
     second: selS,
     period,
+    endHour: endH,
+    endMinute: endM,
+    endSecond: endS,
+    endPeriod,
     showHintText,
     resolvedHint,
-    hourOptions,
-    minuteOptions,
-    secondOptions,
-    periodOptions,
+    panels,
+    hourOptions: startPanel.hourOptions,
+    minuteOptions: startPanel.minuteOptions,
+    secondOptions: startPanel.secondOptions,
+    periodOptions: startPanel.periodOptions,
     formatArg,
   };
 }
@@ -7578,7 +7666,16 @@ export const datePickerController = /* @__PURE__ */ composeControllers(openField
 
 type TimeParts = { hour: number; minute: number; second: number };
 
-const TIME_COMPANION_KEYS = ['inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'] as const;
+const TIME_COMPANION_KEYS = ['inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod', 'endHour', 'endMinute', 'endSecond', 'endPeriod'] as const;
+
+const isRange = (ctx: ControllerContext): boolean => ctx.resolved.mode === 'range';
+
+function unwrapSelect<T>(arg: T | { value: T; end?: boolean }): { value: T; isEnd: boolean } {
+  if (arg && typeof arg === 'object' && 'value' in arg) {
+    return { value: arg.value, isEnd: Boolean(arg.end) };
+  }
+  return { value: arg as T, isEnd: false };
+}
 
 function currentParts({ resolved }: ControllerContext): TimeParts {
   const parsed = parseTimeInput(resolved.value);
@@ -7589,9 +7686,27 @@ function currentParts({ resolved }: ControllerContext): TimeParts {
   };
 }
 
-function clampTimeToBounds(parts: TimeParts, resolved: Record<string, any>): TimeParts {
+function currentRangeParts({ resolved }: ControllerContext): { start: TimeParts; end: TimeParts } {
+  const raw = typeof resolved.value === 'string' ? resolved.value.trim() : '';
+  const [sRaw, eRaw] = raw ? raw.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i) : ['', ''];
+  const pS = sRaw ? parseTimeInput(sRaw) : null;
+  const pE = eRaw ? parseTimeInput(eRaw) : null;
+  const sH = resolved.selectedHour ?? (pS?.hour ?? 9);
+  const sM = resolved.selectedMinute ?? (pS?.minute ?? 0);
+  const sS = resolved.selectedSecond ?? (pS?.second ?? 0);
+  const eH = resolved.endHour ?? (pE?.hour ?? Math.min(23, sH + 1));
+  const eM = resolved.endMinute ?? (pE?.minute ?? sM);
+  const eS = resolved.endSecond ?? (pE?.second ?? sS);
+  return {
+    start: { hour: sH, minute: sM, second: sS },
+    end: { hour: eH, minute: eM, second: eS },
+  };
+}
+
+function clampTimeToBounds(parts: TimeParts, resolved: Record<string, any>, minOverride?: string): TimeParts {
   let { hour, minute, second } = parts;
-  const minP = resolved.minTime ? parseTimeInput(resolved.minTime) : null;
+  const minStr = minOverride || resolved.minTime;
+  const minP = minStr ? parseTimeInput(minStr) : null;
   const maxP = resolved.maxTime ? parseTimeInput(resolved.maxTime) : null;
   if (minP && hour === minP.hour && (minute < minP.minute || (minute === minP.minute && second < minP.second))) {
     minute = minP.minute;
@@ -7612,21 +7727,71 @@ function commitTime(ctx: ControllerContext, parts: TimeParts, patch: Record<stri
   return true;
 }
 
+function commitRangeTime(ctx: ControllerContext, start: TimeParts, end: TimeParts, isEnd: boolean, closeOnCommit: boolean): boolean {
+  if (isTimeDisabled(start, ctx.resolved)) return false;
+  const startIso = `${String(start.hour).padStart(2, '0')}:${String(start.minute).padStart(2, '0')}:${String(start.second).padStart(2, '0')}`;
+  const minP = ctx.resolved.minTime ? parseTimeInput(ctx.resolved.minTime) : null;
+  const startSec = toTimeSeconds(start.hour, start.minute, start.second);
+  const minSec = minP ? toTimeSeconds(minP.hour, minP.minute, minP.second) : -1;
+  const effEndMin = startSec > minSec ? startIso : ctx.resolved.minTime;
+  let safeEnd = end;
+  if (!isEnd && toTimeSeconds(end.hour, end.minute, end.second) < startSec) {
+    safeEnd = clampTimeToBounds({ ...start }, ctx.resolved, effEndMin);
+  }
+  if (isTimeDisabled(safeEnd, { ...ctx.resolved, minTime: effEndMin })) return false;
+  const fmt = ctx.resolved.format || 'HH:mm';
+  const use12 = Boolean(ctx.resolved.use12Hours);
+  const rangeStr = `${formatTimeDisplay(start.hour, start.minute, start.second, fmt, use12)} – ${formatTimeDisplay(safeEnd.hour, safeEnd.minute, safeEnd.second, fmt, use12)}`;
+  const patch: Record<string, any> = {
+    selectedHour: start.hour,
+    selectedMinute: start.minute,
+    selectedSecond: start.second,
+    selectedPeriod: start.hour >= 12 ? 'PM' : 'AM',
+    endHour: safeEnd.hour,
+    endMinute: safeEnd.minute,
+    endSecond: safeEnd.second,
+    endPeriod: safeEnd.hour >= 12 ? 'PM' : 'AM',
+    value: rangeStr,
+    inputText: rangeStr,
+  };
+  if (closeOnCommit) patch.open = false;
+  ctx.update(patch);
+  ctx.raw.onValueChange?.(rangeStr);
+  return true;
+}
+
 function typeTime(ctx: ControllerContext, text: string): void {
   if (text === '') {
-    ctx.update({ inputText: '', value: '', selectedHour: 0, selectedMinute: 0, selectedSecond: 0 });
+    ctx.update({ inputText: '', value: '', selectedHour: 0, selectedMinute: 0, selectedSecond: 0, endHour: 0, endMinute: 0, endSecond: 0 });
     ctx.raw.onValueChange?.('');
+    return;
+  }
+  const fmt = ctx.resolved.format || 'HH:mm';
+  const use12 = Boolean(ctx.resolved.use12Hours);
+  if (isRange(ctx)) {
+    const parts = text.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i);
+    const s = parts[0] ? parseTimeInput(parts[0]) : null;
+    const e = parts[1] ? parseTimeInput(parts[1]) : null;
+    if (!s || !e || isTimeDisabled(s, ctx.resolved) || isTimeDisabled(e, ctx.resolved)) {
+      ctx.update({ inputText: text, value: ctx.resolved.value });
+      return;
+    }
+    const swap = toTimeSeconds(e.hour, e.minute, e.second) < toTimeSeconds(s.hour, s.minute, s.second);
+    const [f, t] = swap ? [e, s] : [s, e];
+    const rangeStr = `${formatTimeDisplay(f.hour, f.minute, f.second, fmt, use12)} – ${formatTimeDisplay(t.hour, t.minute, t.second, fmt, use12)}`;
+    ctx.update({ inputText: text, value: rangeStr, selectedHour: f.hour, selectedMinute: f.minute, selectedSecond: f.second, selectedPeriod: f.hour >= 12 ? 'PM' : 'AM', endHour: t.hour, endMinute: t.minute, endSecond: t.second, endPeriod: t.hour >= 12 ? 'PM' : 'AM' });
+    ctx.raw.onValueChange?.(rangeStr);
     return;
   }
   const parsed = parseTimeInput(text);
   if (!parsed || isTimeDisabled(parsed, ctx.resolved)) { ctx.update({ inputText: text, value: ctx.resolved.value }); return; }
-  const timeStr = formatTimeDisplay(parsed.hour, parsed.minute, parsed.second, ctx.resolved.format || 'HH:mm', Boolean(ctx.resolved.use12Hours));
+  const timeStr = formatTimeDisplay(parsed.hour, parsed.minute, parsed.second, fmt, use12);
   ctx.update({ inputText: text, value: timeStr, selectedHour: parsed.hour, selectedMinute: parsed.minute, selectedSecond: parsed.second, selectedPeriod: parsed.period || (parsed.hour >= 12 ? 'PM' : 'AM') });
   ctx.raw.onValueChange?.(timeStr);
 }
 
 export const timeField: ControllerSpec = {
-  keys: ['value', 'inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'],
+  keys: ['value', 'inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod', 'endHour', 'endMinute', 'endSecond', 'endPeriod'],
   resolve: ({ raw, resolved, state }) => {
     if (raw.value === undefined) {
       delete state.__rawValue;
@@ -7644,22 +7809,60 @@ export const timeField: ControllerSpec = {
     resolved.snapshot = getTimePickerState(resolved);
   },
   handlers: (ctx) => ({
-    onHourSelect: (hour: number) => {
+    onHourSelect: (arg: number | { value: number; end?: boolean }) => {
+      const { value: hour, isEnd } = unwrapSelect(arg);
+      if (isRange(ctx)) {
+        const { start, end } = currentRangeParts(ctx);
+        const startIso = `${String(start.hour).padStart(2, '0')}:${String(start.minute).padStart(2, '0')}:${String(start.second).padStart(2, '0')}`;
+        const next = isEnd ? clampTimeToBounds({ ...end, hour }, ctx.resolved, startIso) : clampTimeToBounds({ ...start, hour }, ctx.resolved);
+        if (!commitRangeTime(ctx, isEnd ? start : next, isEnd ? next : end, isEnd, false)) return;
+        ctx.raw.onHourSelect?.(hour);
+        return;
+      }
       const next = clampTimeToBounds({ ...currentParts(ctx), hour }, ctx.resolved);
       if (!commitTime(ctx, next, { selectedHour: next.hour, selectedMinute: next.minute, selectedSecond: next.second })) return;
       ctx.raw.onHourSelect?.(hour);
     },
-    onMinuteSelect: (minute: number) => {
+    onMinuteSelect: (arg: number | { value: number; end?: boolean }) => {
+      const { value: minute, isEnd } = unwrapSelect(arg);
+      if (isRange(ctx)) {
+        const { start, end } = currentRangeParts(ctx);
+        const close = isEnd && ctx.resolved.format !== 'HH:mm:ss';
+        if (!commitRangeTime(ctx, isEnd ? start : { ...start, minute }, isEnd ? { ...end, minute } : end, isEnd, close)) return;
+        ctx.raw.onMinuteSelect?.(minute);
+        if (close) { ctx.raw.onOpenChange?.(false); ctx.raw.onBlur?.(); }
+        return;
+      }
       if (!commitTime(ctx, { ...currentParts(ctx), minute }, { selectedMinute: minute, open: false })) return;
       ctx.raw.onMinuteSelect?.(minute);
       ctx.raw.onOpenChange?.(false);
       ctx.raw.onBlur?.();
     },
-    onSecondSelect: (second: number) => {
+    onSecondSelect: (arg: number | { value: number; end?: boolean }) => {
+      const { value: second, isEnd } = unwrapSelect(arg);
+      if (isRange(ctx)) {
+        const { start, end } = currentRangeParts(ctx);
+        if (!commitRangeTime(ctx, isEnd ? start : { ...start, second }, isEnd ? { ...end, second } : end, isEnd, isEnd)) return;
+        ctx.raw.onSecondSelect?.(second);
+        if (isEnd) { ctx.raw.onOpenChange?.(false); ctx.raw.onBlur?.(); }
+        return;
+      }
       if (!commitTime(ctx, { ...currentParts(ctx), second }, { selectedSecond: second }, ctx.resolved.format || 'HH:mm:ss')) return;
       ctx.raw.onSecondSelect?.(second);
     },
-    onPeriodSelect: (period: 'AM' | 'PM') => {
+    onPeriodSelect: (arg: 'AM' | 'PM' | { value: 'AM' | 'PM'; end?: boolean }) => {
+      const { value: period, isEnd } = unwrapSelect(arg);
+      if (isRange(ctx)) {
+        const { start, end } = currentRangeParts(ctx);
+        const target = isEnd ? { ...end } : { ...start };
+        if (period === 'PM' && target.hour < 12) target.hour += 12;
+        if (period === 'AM' && target.hour >= 12) target.hour -= 12;
+        const startIso = `${String(start.hour).padStart(2, '0')}:${String(start.minute).padStart(2, '0')}:${String(start.second).padStart(2, '0')}`;
+        const next = isEnd ? clampTimeToBounds(target, ctx.resolved, startIso) : clampTimeToBounds(target, ctx.resolved);
+        if (!commitRangeTime(ctx, isEnd ? start : next, isEnd ? next : end, isEnd, false)) return;
+        ctx.raw.onPeriodSelect?.(period);
+        return;
+      }
       const parts = currentParts(ctx);
       if (period === 'PM' && parts.hour < 12) parts.hour += 12;
       if (period === 'AM' && parts.hour >= 12) parts.hour -= 12;

@@ -77,13 +77,13 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
     await nlBox.locator('button').filter({ hasText: '3 hari lagi' }).click();
     await expect(nlBox.locator('[data-testid="datepicker-nl-value"]')).toContainText('2026-08-20');
 
-    // 4. Custom format (displayValue & hint callback) + showTime
+    // 4. Custom format (displayValue & hint callback)
     const fmtBox = docs.demoBox('date-picker/custom-format-time');
     await expect(fmtBox).toContainText('17/08/2026');
-    await expect(fmtBox.locator('[data-testid="datepicker-format-value"]')).toContainText('2026-08-17 14:30 WIB');
+    await expect(fmtBox.locator('[data-testid="datepicker-format-value"]')).toContainText('2026-08-17 (lengkap)');
     const switchBtn = fmtBox.locator('[role="switch"]').first();
     await switchBtn.click();
-    await expect(fmtBox.locator('[data-testid="datepicker-format-value"]')).not.toContainText('14:30 WIB');
+    await expect(fmtBox.locator('[data-testid="datepicker-format-value"]')).toContainText('2026-08-17 (ringkas)');
 
     // 5. minDate="today" (future-only), maxDate="today" + disabledDate (past weekdays), minTime/maxTime
     const mmBox = docs.demoBox('date-picker/min-max-disabled');

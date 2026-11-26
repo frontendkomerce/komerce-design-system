@@ -122,6 +122,12 @@ async function getLiteComponentFiles(dsRepoRoot) {
   return [...byName.values()];
 }
 
+const KNOWN_UNION_TYPES = {
+  ListMarkerType: ['dot', 'disc', 'circle', 'square', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman', 'check', 'dash', 'none'],
+  ListDotTone: ['series-1', 'series-2', 'series-3', 'primary', 'success', 'warning', 'destructive', 'muted', 'none'],
+  ListSize: ['sm', 'md', 'lg'],
+};
+
 function extractMetadataFromSource(name, group, source) {
   const variants = {};
   const booleans = [];
@@ -138,10 +144,13 @@ function extractMetadataFromSource(name, group, source) {
       if (propName === 'errorMessage') {
         hasErrorMessageProp = true;
       }
+      const knownUnionKey = Object.keys(KNOWN_UNION_TYPES).find((k) => new RegExp(`\\b${k}\\b`).test(propType));
       if (propType === 'boolean') {
-        if (/^(show[A-Z]|disabled$|active$|checked$|expanded$|open$|pressed$|destructive$|indeterminate$|area$|range$|stacked$|required$)/.test(propName)) {
+        if (/^(show[A-Z]|disabled$|active$|checked$|expanded$|open$|pressed$|destructive$|indeterminate$|area$|range$|stacked$|required$|selected$|divider$|divided$|ordered$)/.test(propName)) {
           booleans.push(propName);
         }
+      } else if (knownUnionKey) {
+        variants[propName] = KNOWN_UNION_TYPES[knownUnionKey];
       } else if (propType.includes("'") || propType.includes('"')) {
         const unionParts = propType
           .split('|')

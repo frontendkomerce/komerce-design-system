@@ -5,17 +5,23 @@ import { cn, type ListMarkerType } from '../components/utils';
 
 export default function ListItemExample() {
   const state = useStore({
-    mode: 'disc' as ListMarkerType,
+    mode: 'decimal' as ListMarkerType,
     useEmoji: false,
     selectedIdx: 0,
     modes: [
-      { id: 'disc' as ListMarkerType, emoji: false, label: 'Disc (•)' },
       { id: 'decimal' as ListMarkerType, emoji: false, label: '1, 2, 3 (Decimal)' },
+      { id: 'disc' as ListMarkerType, emoji: false, label: 'Disc (•)' },
       { id: 'lower-alpha' as ListMarkerType, emoji: false, label: 'a, b, c (Alpha)' },
+      { id: 'upper-alpha' as ListMarkerType, emoji: false, label: 'A, B, C (Upper Alpha)' },
       { id: 'lower-roman' as ListMarkerType, emoji: false, label: 'i, ii, iii (Roman)' },
+      { id: 'upper-roman' as ListMarkerType, emoji: false, label: 'I, II, III (Upper Roman)' },
+      { id: 'circle' as ListMarkerType, emoji: false, label: 'Circle (◦)' },
+      { id: 'square' as ListMarkerType, emoji: false, label: 'Square (▪)' },
+      { id: 'dash' as ListMarkerType, emoji: false, label: 'Dash (–)' },
       { id: 'check' as ListMarkerType, emoji: false, label: 'Check (✓)' },
       { id: 'dot' as ListMarkerType, emoji: true, label: 'Custom Emoji / Node' },
       { id: 'dot' as ListMarkerType, emoji: false, label: 'Metric Dot' },
+      { id: 'none' as ListMarkerType, emoji: false, label: 'None' },
     ],
   });
 

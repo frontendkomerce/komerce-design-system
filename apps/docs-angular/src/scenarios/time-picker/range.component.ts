@@ -27,10 +27,10 @@ import { ButtonModule, TimePickerModule } from '@komerce-design/angular';
         ></kd-time-picker>
       </div>
       <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
-        <kd-button size="sm" variant="outline" (onClick)="range = '08:00 – 16:00'">
+        <kd-button size="small" variant="outline" (onClick)="range = '08:00 – 16:00'">
           Shift Pagi (08:00 – 16:00)
         </kd-button>
-        <kd-button size="sm" variant="outline" (onClick)="range = '13:00 – 21:00'">
+        <kd-button size="small" variant="outline" (onClick)="range = '13:00 – 21:00'">
           Shift Sore (13:00 – 21:00)
         </kd-button>
         <span data-testid="timepicker-range-value" class="kd:text-sm kd:text-foreground-muted">

@@ -27,10 +27,10 @@ export default function ReactTimePickerRangeScenario() {
         />
       </div>
       <div className="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
-        <Button size="sm" variant="outline" onClick={() => setRange('08:00 – 16:00')}>
+        <Button size="small" variant="outline" onClick={() => setRange('08:00 – 16:00')}>
           Shift Pagi (08:00 – 16:00)
         </Button>
-        <Button size="sm" variant="outline" onClick={() => setRange('13:00 – 21:00')}>
+        <Button size="small" variant="outline" onClick={() => setRange('13:00 – 21:00')}>
           Shift Sore (13:00 – 21:00)
         </Button>
         <span data-testid="timepicker-range-value" className="kd:text-sm kd:text-foreground-muted">

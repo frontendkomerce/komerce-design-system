@@ -49,10 +49,10 @@ export default {
       />
     </div>
     <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
-      <Button size="sm" variant="outline" @click="setMorning">
+      <Button size="small" variant="outline" @click="setMorning">
         Shift Pagi (08:00 – 16:00)
       </Button>
-      <Button size="sm" variant="outline" @click="setAfternoon">
+      <Button size="small" variant="outline" @click="setAfternoon">
         Shift Sore (13:00 – 21:00)
       </Button>
       <span data-testid="timepicker-range-value" class="kd:text-sm kd:text-foreground-muted">

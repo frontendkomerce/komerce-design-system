@@ -14,14 +14,20 @@ export default {
       type: String,
       default: '',
     },
+    descriptionHtml: {
+      type: String,
+      default: '',
+    },
     codeHtml: {
       type: String,
       default: '',
     },
   },
   data() {
+    const isTableScenario = String(this.scenario && this.scenario.id ? this.scenario.id : '').startsWith('table/');
     return {
-      codeExpanded: true,
+      isTableScenario,
+      codeExpanded: !isTableScenario,
       copied: false,
     };
   },
@@ -55,7 +61,7 @@ export default {
     <div class="docs-scenario-header">
       <div class="docs-scenario-title-group">
         <h3 class="docs-scenario-title">{{ customTitle || scenario.title }}</h3>
-        <Badge variant="secondary">
+        <Badge v-if="!isTableScenario" variant="secondary">
           <span
             :data-testid="'scenario-meta-' + scenario.id"
             :data-lines="scenario.lineCount"
@@ -75,6 +81,12 @@ export default {
         Buka layar penuh
       </a>
     </div>
+
+    <div
+      v-if="descriptionHtml"
+      class="docs-prose docs-scenario-desc"
+      v-html="descriptionHtml"
+    />
 
     <div :data-testid="'demo-box-' + scenario.id" class="docs-demo-box">
       <component :is="scenario.component" />

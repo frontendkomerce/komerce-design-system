@@ -124,9 +124,46 @@ export function parseFrontMatter(rawSource) {
   return { meta, body: match[2] };
 }
 
-function renderProseNodes(nodes) {
+function slugifyHeading(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/<[^>]+>/g, '')
+    .replace(/&[a-z0-9#]+;/gi, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function postprocessProseHtml(rawHtml, usedIds = new Map()) {
+  let html = String(rawHtml || '').replace(/<(h2|h3)>([\s\S]*?)<\/\1>/g, (_, tag, inner) => {
+    const plain = inner
+      .replace(/<[^>]+>/g, '')
+      .replace(/&#x([0-9a-f]+);/gi, (__, hex) => String.fromCharCode(parseInt(hex, 16)))
+      .replace(/&#([0-9]+);/g, (__, dec) => String.fromCharCode(parseInt(dec, 10)))
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .trim();
+    const baseId = slugifyHeading(plain) || 'section';
+    const count = (usedIds.get(baseId) || 0) + 1;
+    usedIds.set(baseId, count);
+    const id = count === 1 ? baseId : `${baseId}-${count}`;
+    return `<${tag} id="${escapeHtml(id)}">${inner}</${tag}>`;
+  });
+
+  html = html.replace(
+    /<pre><code(?:\s+class="language-([^"]+)")?>([\s\S]*?)<\/code><\/pre>/g,
+    (_, lang, codeHtml) => {
+      const label = (lang || 'code').toUpperCase();
+      return `<div class="docs-code-card"><div class="docs-code-card-header"><span class="docs-code-card-lang">${escapeHtml(label)}</span></div><pre class="shiki github-dark"><code>${codeHtml}</code></pre></div>`;
+    }
+  );
+  return html;
+}
+
+function renderProseNodes(nodes, usedIds) {
   const hast = htmlRenderer.runSync({ type: 'root', children: nodes });
-  return htmlRenderer.stringify(hast).trim();
+  return postprocessProseHtml(htmlRenderer.stringify(hast).trim(), usedIds);
 }
 
 function extractDirectiveText(node) {
@@ -146,7 +183,7 @@ function assertNoNestedDirectives(node) {
   }
 }
 
-function resolveDirectiveBlock(node, { pkgRoot, distDir }) {
+function resolveDirectiveBlock(node, { pkgRoot, distDir, usedIds }) {
   if (!KNOWN_DIRECTIVES.has(node.name)) {
     throw new Error(`[docs-content] Unknown directive "::${node.name}"`);
   }
@@ -155,7 +192,13 @@ function resolveDirectiveBlock(node, { pkgRoot, distDir }) {
     const id = attrs.id ? String(attrs.id).trim() : '';
     if (!id) throw new Error('[docs-content] ::scenario directive is missing required id attribute');
     const title = (attrs.title ? String(attrs.title) : extractDirectiveText(node)).trim() || id;
-    return { type: 'scenario', id, title };
+    let descriptionHtml = '';
+    if (node.type === 'containerDirective' && Array.isArray(node.children) && node.children.length > 0) {
+      descriptionHtml = renderProseNodes(node.children, usedIds);
+    } else if (attrs.description) {
+      descriptionHtml = `<p>${renderInlineCell(String(attrs.description))}</p>`;
+    }
+    return descriptionHtml ? { type: 'scenario', id, title, descriptionHtml } : { type: 'scenario', id, title };
   }
   const component = attrs.component ? String(attrs.component).trim() : '';
   if (!component) {
@@ -186,10 +229,11 @@ export function compileMarkdownToBlocks(markdownSource, options = {}) {
   const tree = parser.parse(preprocessComponentMarkdown(markdownSource));
   const blocks = [];
   let proseBuffer = [];
+  const usedIds = new Map();
 
   const flushProse = () => {
     if (proseBuffer.length === 0) return;
-    const html = renderProseNodes(proseBuffer);
+    const html = renderProseNodes(proseBuffer, usedIds);
     if (html) blocks.push({ type: 'prose', html });
     proseBuffer = [];
   };
@@ -197,7 +241,7 @@ export function compileMarkdownToBlocks(markdownSource, options = {}) {
   for (const node of tree.children) {
     if (node.type === 'leafDirective' || node.type === 'containerDirective' || node.type === 'textDirective') {
       flushProse();
-      blocks.push(resolveDirectiveBlock(node, { pkgRoot, distDir }));
+      blocks.push(resolveDirectiveBlock(node, { pkgRoot, distDir, usedIds }));
     } else {
       assertNoNestedDirectives(node);
       proseBuffer.push(node);

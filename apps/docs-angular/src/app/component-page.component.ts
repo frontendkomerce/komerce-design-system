@@ -59,6 +59,9 @@ export class ComponentPageComponent implements OnChanges, OnDestroy {
   }
 
   isCodeExpanded(id: string): boolean {
+    if (String(id || '').startsWith('table/')) {
+      return Boolean(this.collapsedCode[id]);
+    }
     return !this.collapsedCode[id];
   }
 

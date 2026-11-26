@@ -15,6 +15,7 @@ export interface KeyboardRow {
 export interface ContentBlock {
   type: 'prose' | 'scenario' | 'api' | 'keyboard' | 'status';
   html?: string;
+  descriptionHtml?: string;
   codeHtml?: string;
   id?: string;
   title?: string;
@@ -327,7 +328,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Badge (Lencana Status)</h1>\n<p>Komponen <code>Badge</code> menampilkan penanda status, kategori, atau jumlah ringkas dengan tujuh varian semantik.</p>\n<h2>1. Varian Semantik (<code>badge/basic</code>)</h2>\n<p>Pilih <code>variant</code> (<code>primary</code>, <code>secondary</code>, <code>success</code>, <code>warning</code>, <code>destructive</code>, <code>info</code>, <code>outline</code>) sesuai makna status.</p>"
+        "html": "<h1>Badge (Lencana Status)</h1>\n<p>Komponen <code>Badge</code> menampilkan penanda status, kategori, atau jumlah ringkas dengan tujuh varian semantik.</p>\n<h2 id=\"1-varian-semantik-badge-basic\">1. Varian Semantik (<code>badge/basic</code>)</h2>\n<p>Pilih <code>variant</code> (<code>primary</code>, <code>secondary</code>, <code>success</code>, <code>warning</code>, <code>destructive</code>, <code>info</code>, <code>outline</code>) sesuai makna status.</p>"
       },
       {
         "type": "scenario",
@@ -337,7 +338,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -359,7 +360,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -374,7 +375,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -392,7 +393,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Breadcrumb (Jejak Navigasi)</h1>\n<p>Komponen <code>Breadcrumb</code> bersama <code>BreadcrumbItem</code> menampilkan hierarki halaman saat ini agar pengguna mudah kembali ke tingkat sebelumnya.</p>\n<h2>1. Pemakaian Dasar (<code>breadcrumb/basic</code>)</h2>\n<p>Tandai item halaman aktif dengan <code>current</code> dan <code>isLast</code> agar atribut <code>aria-current=\"page\"</code> terpasang dengan benar.</p>"
+        "html": "<h1>Breadcrumb (Jejak Navigasi)</h1>\n<p>Komponen <code>Breadcrumb</code> bersama <code>BreadcrumbItem</code> menampilkan hierarki halaman saat ini agar pengguna mudah kembali ke tingkat sebelumnya.</p>\n<h2 id=\"1-pemakaian-dasar-breadcrumb-basic\">1. Pemakaian Dasar (<code>breadcrumb/basic</code>)</h2>\n<p>Tandai item halaman aktif dengan <code>current</code> dan <code>isLast</code> agar atribut <code>aria-current=\"page\"</code> terpasang dengan benar.</p>"
       },
       {
         "type": "scenario",
@@ -402,7 +403,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -424,7 +425,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -439,7 +440,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -457,7 +458,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Button (Tombol Tindakan)</h1>\n<p>Komponen <code>Button</code> digunakan untuk memicu tindakan utama maupun sekunder di dalam antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>button/basic</code>)</h2>\n<p>Klik tombol di bawah atau tekan <code>Enter</code>/<code>Space</code> saat tombol fokus untuk memverifikasi bahwa komponen telah terpasang secara native dan menjalankan <em>event handler</em> secara langsung.</p>"
+        "html": "<h1>Button (Tombol Tindakan)</h1>\n<p>Komponen <code>Button</code> digunakan untuk memicu tindakan utama maupun sekunder di dalam antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2 id=\"1-pemakaian-dasar-button-basic\">1. Pemakaian Dasar (<code>button/basic</code>)</h2>\n<p>Klik tombol di bawah atau tekan <code>Enter</code>/<code>Space</code> saat tombol fokus untuk memverifikasi bahwa komponen telah terpasang secara native dan menjalankan <em>event handler</em> secara langsung.</p>"
       },
       {
         "type": "scenario",
@@ -467,7 +468,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Varian Visual (<code>button/variants</code>)</h2>\n<p>Gunakan prop <code>variant</code> (<code>primary</code>, <code>secondary</code>, <code>outline</code>, <code>ghost</code>, <code>destructive</code>, <code>link</code>) sesuai hierarki tindakan pada halaman.</p>"
+        "html": "<h2 id=\"2-varian-visual-button-variants\">2. Varian Visual (<code>button/variants</code>)</h2>\n<p>Gunakan prop <code>variant</code> (<code>primary</code>, <code>secondary</code>, <code>outline</code>, <code>ghost</code>, <code>destructive</code>, <code>link</code>) sesuai hierarki tindakan pada halaman.</p>"
       },
       {
         "type": "scenario",
@@ -477,7 +478,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>3. Status Nonaktif (<code>button/disabled</code>)</h2>\n<p>Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak dapat menerima fokus klik maupun memicu <em>event handler</em>.</p>"
+        "html": "<h2 id=\"3-status-nonaktif-button-disabled\">3. Status Nonaktif (<code>button/disabled</code>)</h2>\n<p>Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak dapat menerima fokus klik maupun memicu <em>event handler</em>.</p>"
       },
       {
         "type": "scenario",
@@ -487,7 +488,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>4. Pemicu Notifikasi (<code>toast/basic</code>)</h2>\n<p>Tombol sering dipakai untuk memicu umpan balik melalui <code>createOverlayController</code> dan <code>ToastViewport</code>. Notifikasi muncul di sudut kanan atas <em>viewport</em> browser, bukan terkurung di dalam kotak demo.</p>"
+        "html": "<h2 id=\"4-pemicu-notifikasi-toast-basic\">4. Pemicu Notifikasi (<code>toast/basic</code>)</h2>\n<p>Tombol sering dipakai untuk memicu umpan balik melalui <code>createOverlayController</code> dan <code>ToastViewport</code>. Notifikasi muncul di sudut kanan atas <em>viewport</em> browser, bukan terkurung di dalam kotak demo.</p>"
       },
       {
         "type": "scenario",
@@ -497,7 +498,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>5. Pemicu Modal (<code>dialog/basic</code>)</h2>\n<p>Untuk tindakan yang membutuhkan konfirmasi atau input modal, tombol membuka <code>Dialog</code>. Dialog menutupi seluruh layar, mengunci <em>scroll</em> halaman, menjebak fokus (<em>focus trap</em>), menutup saat tombol <code>Escape</code> atau backdrop diklik (sesuai konfigurasi), dan mengembalikan fokus ke tombol pemicu.</p>"
+        "html": "<h2 id=\"5-pemicu-modal-dialog-basic\">5. Pemicu Modal (<code>dialog/basic</code>)</h2>\n<p>Untuk tindakan yang membutuhkan konfirmasi atau input modal, tombol membuka <code>Dialog</code>. Dialog menutupi seluruh layar, mengunci <em>scroll</em> halaman, menjebak fokus (<em>focus trap</em>), menutup saat tombol <code>Escape</code> atau backdrop diklik (sesuai konfigurasi), dan mengembalikan fokus ke tombol pemicu.</p>"
       },
       {
         "type": "scenario",
@@ -507,7 +508,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
       },
       {
         "type": "api",
@@ -589,7 +590,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a> dan interaksi overlay terkait. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a> dan interaksi overlay terkait. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
       },
       {
         "type": "keyboard",
@@ -614,7 +615,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
       },
       {
         "type": "status",
@@ -632,7 +633,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Checkbox (Kotak Centang)</h1>\n<p>Komponen <code>Checkbox</code> digunakan untuk pilihan biner maupun multi-pilihan, termasuk status sebagian terpilih (<em>indeterminate</em> / <code>aria-checked=\"mixed\"</code>). Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat build.</p>\n<h2>1. Pemakaian Dasar (<code>checkbox/basic</code>)</h2>\n<p>Klik kotak centang atau tekan <code>Space</code> saat fokus berada pada kontrol untuk mengubah status centang secara terkontrol melalui <code>checked</code> dan <code>onCheckedChange</code>.</p>"
+        "html": "<h1>Checkbox (Kotak Centang)</h1>\n<p>Komponen <code>Checkbox</code> digunakan untuk pilihan biner maupun multi-pilihan, termasuk status sebagian terpilih (<em>indeterminate</em> / <code>aria-checked=\"mixed\"</code>). Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat build.</p>\n<h2 id=\"1-pemakaian-dasar-checkbox-basic\">1. Pemakaian Dasar (<code>checkbox/basic</code>)</h2>\n<p>Klik kotak centang atau tekan <code>Space</code> saat fokus berada pada kontrol untuk mengubah status centang secara terkontrol melalui <code>checked</code> dan <code>onCheckedChange</code>.</p>"
       },
       {
         "type": "scenario",
@@ -642,7 +643,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Status Indeterminate (<code>checkbox/indeterminate</code>)</h2>\n<p>Saat hanya sebagian item anak terpilih, checkbox induk menampilkan status <em>indeterminate</em> (<code>aria-checked=\"mixed\"</code>). Klik checkbox induk untuk memilih atau membatalkan seluruh item sekaligus.</p>"
+        "html": "<h2 id=\"2-status-indeterminate-checkbox-indeterminate\">2. Status Indeterminate (<code>checkbox/indeterminate</code>)</h2>\n<p>Saat hanya sebagian item anak terpilih, checkbox induk menampilkan status <em>indeterminate</em> (<code>aria-checked=\"mixed\"</code>). Klik checkbox induk untuk memilih atau membatalkan seluruh item sekaligus.</p>"
       },
       {
         "type": "scenario",
@@ -652,7 +653,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>3. Ukuran &#x26; Kondisi (<code>checkbox/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>), <code>disabled</code> untuk menonaktifkan interaksi, serta <code>error</code> dan <code>errorMessage</code> untuk menampilkan umpan balik validasi.</p>"
+        "html": "<h2 id=\"3-ukuran-kondisi-checkbox-states\">3. Ukuran &#x26; Kondisi (<code>checkbox/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>), <code>disabled</code> untuk menonaktifkan interaksi, serta <code>error</code> dan <code>errorMessage</code> untuk menampilkan umpan balik validasi.</p>"
       },
       {
         "type": "scenario",
@@ -662,7 +663,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
       },
       {
         "type": "api",
@@ -786,7 +787,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/\">WAI-ARIA Authoring Practices Guide (APG) — Checkbox</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/\">WAI-ARIA Authoring Practices Guide (APG) — Checkbox</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
       },
       {
         "type": "keyboard",
@@ -806,7 +807,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
       },
       {
         "type": "status",
@@ -824,7 +825,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Dialog (Modal Composable &#x26; Konfirmasi)</h1>\n<p>Komponen <code>Dialog</code> menyediakan jendela modal general ala shadcn/ui yang mendukung komposisi bebas (<code>DialogHeader</code>, <code>DialogTitle</code>, <code>DialogDescription</code>, <code>DialogFooter</code>, <code>DialogClose</code>) maupun mode konfirmasi ringkas (<code>heading</code>, <code>description</code>, <code>showFooter</code>, <code>role=\"alertdialog\"</code>). Seluruh perilaku modal — portal ke <code>document.body</code>, <code>inert</code> background, <em>scroll lock</em>, <em>focus trap</em>, restorasi fokus, <em>modal stack</em>, serta kontrol <code>closeOnBackdropClick</code>, <code>closeOnEscape</code>, dan <code>preventClose</code> — dikendalikan penuh oleh library.</p>\n<h2>1. Composable Dialog Kustom (<code>dialog/basic</code>)</h2>\n<p>Gunakan <code>DialogHeader</code>, <code>DialogTitle</code>, <code>DialogDescription</code>, <code>DialogFooter</code>, dan <code>DialogClose</code> untuk merakit modal form atau konten kustom bebas. Atribut <code>aria-labelledby</code> dan <code>aria-describedby</code> otomatis terhubung ke <code>DialogTitle</code> dan <code>DialogDescription</code>, sementara <code>DialogClose</code> menutup modal lewat delegasi <code>[data-dialog-close]</code>.</p>"
+        "html": "<h1>Dialog (Modal Composable &#x26; Konfirmasi)</h1>\n<p>Komponen <code>Dialog</code> menyediakan jendela modal general ala shadcn/ui yang mendukung komposisi bebas (<code>DialogHeader</code>, <code>DialogTitle</code>, <code>DialogDescription</code>, <code>DialogFooter</code>, <code>DialogClose</code>) maupun mode konfirmasi ringkas (<code>heading</code>, <code>description</code>, <code>showFooter</code>, <code>role=\"alertdialog\"</code>). Seluruh perilaku modal — portal ke <code>document.body</code>, <code>inert</code> background, <em>scroll lock</em>, <em>focus trap</em>, restorasi fokus, <em>modal stack</em>, serta kontrol <code>closeOnBackdropClick</code>, <code>closeOnEscape</code>, dan <code>preventClose</code> — dikendalikan penuh oleh library.</p>\n<h2 id=\"1-composable-dialog-kustom-dialog-basic\">1. Composable Dialog Kustom (<code>dialog/basic</code>)</h2>\n<p>Gunakan <code>DialogHeader</code>, <code>DialogTitle</code>, <code>DialogDescription</code>, <code>DialogFooter</code>, dan <code>DialogClose</code> untuk merakit modal form atau konten kustom bebas. Atribut <code>aria-labelledby</code> dan <code>aria-describedby</code> otomatis terhubung ke <code>DialogTitle</code> dan <code>DialogDescription</code>, sementara <code>DialogClose</code> menutup modal lewat delegasi <code>[data-dialog-close]</code>.</p>"
       },
       {
         "type": "scenario",
@@ -834,7 +835,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Mode Default &#x26; Konfirmasi (<code>dialog/confirm</code>)</h2>\n<p>Untuk dialog konfirmasi cepat tanpa menyusun sub-komponen manual, gunakan prop <code>heading</code>, <code>description</code>, <code>showFooter={true}</code>, <code>role=\"alertdialog\"</code>, dan <code>destructive</code> beserta callback <code>onConfirm</code> dan <code>onCancel</code>.</p>"
+        "html": "<h2 id=\"2-mode-default-konfirmasi-dialog-confirm\">2. Mode Default &#x26; Konfirmasi (<code>dialog/confirm</code>)</h2>\n<p>Untuk dialog konfirmasi cepat tanpa menyusun sub-komponen manual, gunakan prop <code>heading</code>, <code>description</code>, <code>showFooter={true}</code>, <code>role=\"alertdialog\"</code>, dan <code>destructive</code> beserta callback <code>onConfirm</code> dan <code>onCancel</code>.</p>"
       },
       {
         "type": "scenario",
@@ -844,7 +845,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>3. Pengaturan Penutupan (<code>dialog/dismiss</code>)</h2>\n<p>Atur perilaku penutupan modal menggunakan <code>closeOnBackdropClick</code> (default <code>true</code>), <code>closeOnEscape</code> (default <code>true</code>), <code>preventClose</code> (default <code>false</code>, memblokir seluruh pemicu tutup saat proses <em>submit</em> berjalan), atau cegah penutupan secara kondisional lewat <code>onInteractOutside</code> dan <code>onEscapeKeyDown</code> (<code>event.preventDefault()</code>).</p>"
+        "html": "<h2 id=\"3-pengaturan-penutupan-dialog-dismiss\">3. Pengaturan Penutupan (<code>dialog/dismiss</code>)</h2>\n<p>Atur perilaku penutupan modal menggunakan <code>closeOnBackdropClick</code> (default <code>true</code>), <code>closeOnEscape</code> (default <code>true</code>), <code>preventClose</code> (default <code>false</code>, memblokir seluruh pemicu tutup saat proses <em>submit</em> berjalan), atau cegah penutupan secara kondisional lewat <code>onInteractOutside</code> dan <code>onEscapeKeyDown</code> (<code>event.preventDefault()</code>).</p>"
       },
       {
         "type": "scenario",
@@ -854,7 +855,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>Dialog</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-dialog\">Referensi API (<code>Dialog</code>)</h2>"
       },
       {
         "type": "api",
@@ -1038,7 +1039,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>DialogHeader</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-dialogheader\">Referensi API (<code>DialogHeader</code>)</h2>"
       },
       {
         "type": "api",
@@ -1054,7 +1055,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>DialogTitle</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-dialogtitle\">Referensi API (<code>DialogTitle</code>)</h2>"
       },
       {
         "type": "api",
@@ -1076,7 +1077,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>DialogDescription</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-dialogdescription\">Referensi API (<code>DialogDescription</code>)</h2>"
       },
       {
         "type": "api",
@@ -1098,7 +1099,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>DialogFooter</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-dialogfooter\">Referensi API (<code>DialogFooter</code>)</h2>"
       },
       {
         "type": "api",
@@ -1114,7 +1115,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>DialogClose</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-dialogclose\">Referensi API (<code>DialogClose</code>)</h2>"
       },
       {
         "type": "api",
@@ -1148,7 +1149,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -1168,7 +1169,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -1186,7 +1187,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>InputText (Kolom Teks)</h1>\n<p>Komponen <code>InputText</code> menyediakan kolom input teks satu baris lengkap dengan label, petunjuk (<code>hint</code>), pesan validasi (<code>errorMessage</code>), penghitung karakter, dan dukungan <code>bindField</code> dari <code>createFormController</code>.</p>\n<h2>1. Pemakaian Dasar (<code>input-text/basic</code>)</h2>\n<p>Ketik teks di dalam kolom untuk melihat sinkronisasi nilai melalui callback <code>onValueChange</code>.</p>"
+        "html": "<h1>InputText (Kolom Teks)</h1>\n<p>Komponen <code>InputText</code> menyediakan kolom input teks satu baris lengkap dengan label, petunjuk (<code>hint</code>), pesan validasi (<code>errorMessage</code>), penghitung karakter, dan dukungan <code>bindField</code> dari <code>createFormController</code>.</p>\n<h2 id=\"1-pemakaian-dasar-input-text-basic\">1. Pemakaian Dasar (<code>input-text/basic</code>)</h2>\n<p>Ketik teks di dalam kolom untuk melihat sinkronisasi nilai melalui callback <code>onValueChange</code>.</p>"
       },
       {
         "type": "scenario",
@@ -1196,7 +1197,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -1374,7 +1375,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -1389,7 +1390,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -1407,7 +1408,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Avatar (Foto &#x26; Inisial Pengguna)</h1>\n<p>Komponen <code>Avatar</code> menampilkan identitas visual pengguna berupa gambar (<code>image</code>), inisial (<code>initials</code>), atau ikon (<code>icon</code>) dengan indikator status opsional.</p>\n<h2>1. Tipe &#x26; Status (<code>avatar/basic</code>)</h2>\n<p>Gunakan <code>type</code> (<code>initials</code>, <code>icon</code>, <code>image</code>) dan <code>status</code> (<code>online</code>, <code>away</code>, <code>busy</code>, <code>offline</code>) beserta <code>alt</code> untuk nama aksesibel.</p>"
+        "html": "<h1>Avatar (Foto &#x26; Inisial Pengguna)</h1>\n<p>Komponen <code>Avatar</code> menampilkan identitas visual pengguna berupa gambar (<code>image</code>), inisial (<code>initials</code>), atau ikon (<code>icon</code>) dengan indikator status opsional.</p>\n<h2 id=\"1-tipe-status-avatar-basic\">1. Tipe &#x26; Status (<code>avatar/basic</code>)</h2>\n<p>Gunakan <code>type</code> (<code>initials</code>, <code>icon</code>, <code>image</code>) dan <code>status</code> (<code>online</code>, <code>away</code>, <code>busy</code>, <code>offline</code>) beserta <code>alt</code> untuk nama aksesibel.</p>"
       },
       {
         "type": "scenario",
@@ -1417,7 +1418,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Ukuran (<code>avatar/sizes</code>)</h2>\n<p><code>Avatar</code> mendukung lima ukuran: <code>mini</code>, <code>small</code>, <code>regular</code>, <code>large</code>, dan <code>x-large</code>.</p>"
+        "html": "<h2 id=\"2-ukuran-avatar-sizes\">2. Ukuran (<code>avatar/sizes</code>)</h2>\n<p><code>Avatar</code> mendukung lima ukuran: <code>mini</code>, <code>small</code>, <code>regular</code>, <code>large</code>, dan <code>x-large</code>.</p>"
       },
       {
         "type": "scenario",
@@ -1427,7 +1428,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -1491,7 +1492,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -1506,7 +1507,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -1524,7 +1525,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>FAB (Floating Action Button)</h1>\n<p>Komponen <code>FAB</code> menampilkan tombol tindakan utama berbentuk lingkaran atau pil (<em>extended</em>) yang menonjol di antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap contoh kode diambil langsung dari file skenario asli saat build.</p>\n<h2>1. Pemakaian Dasar (<code>fab/basic</code>)</h2>\n<p>Gunakan <code>placement=\"inline\"</code> untuk menempatkan <code>FAB</code> di dalam alur tata letak biasa. Klik tombol atau tekan <code>Enter</code>/<code>Space</code> saat fokus untuk memicu <em>event handler</em>.</p>"
+        "html": "<h1>FAB (Floating Action Button)</h1>\n<p>Komponen <code>FAB</code> menampilkan tombol tindakan utama berbentuk lingkaran atau pil (<em>extended</em>) yang menonjol di antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap contoh kode diambil langsung dari file skenario asli saat build.</p>\n<h2 id=\"1-pemakaian-dasar-fab-basic\">1. Pemakaian Dasar (<code>fab/basic</code>)</h2>\n<p>Gunakan <code>placement=\"inline\"</code> untuk menempatkan <code>FAB</code> di dalam alur tata letak biasa. Klik tombol atau tekan <code>Enter</code>/<code>Space</code> saat fokus untuk memicu <em>event handler</em>.</p>"
       },
       {
         "type": "scenario",
@@ -1534,7 +1535,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Varian &#x26; Ukuran (<code>fab/variants</code>)</h2>\n<p><code>FAB</code> mendukung tiga varian visual (<code>primary</code>, <code>secondary</code>, <code>outline</code>) serta empat ukuran (<code>small</code>, <code>regular</code>, <code>large</code>, dan <code>extended</code> dengan label teks).</p>"
+        "html": "<h2 id=\"2-varian-ukuran-fab-variants\">2. Varian &#x26; Ukuran (<code>fab/variants</code>)</h2>\n<p><code>FAB</code> mendukung tiga varian visual (<code>primary</code>, <code>secondary</code>, <code>outline</code>) serta empat ukuran (<code>small</code>, <code>regular</code>, <code>large</code>, dan <code>extended</code> dengan label teks).</p>"
       },
       {
         "type": "scenario",
@@ -1544,7 +1545,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>3. Status Nonaktif (<code>fab/disabled</code>)</h2>\n<p>Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak merespons interaksi klik maupun aktivasi keyboard.</p>"
+        "html": "<h2 id=\"3-status-nonaktif-fab-disabled\">3. Status Nonaktif (<code>fab/disabled</code>)</h2>\n<p>Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak merespons interaksi klik maupun aktivasi keyboard.</p>"
       },
       {
         "type": "scenario",
@@ -1554,7 +1555,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
       },
       {
         "type": "api",
@@ -1624,7 +1625,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
       },
       {
         "type": "keyboard",
@@ -1644,7 +1645,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
       },
       {
         "type": "status",
@@ -1662,7 +1663,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>InputTextArea (Kolom Teks Banyak Baris)</h1>\n<p>Komponen <code>InputTextArea</code> digunakan untuk masukan teks panjang dengan dukungan jumlah baris (<code>rows</code>), batas panjang (<code>maxLength</code>), dan penghitung karakter (<code>showCharacterCount</code>).</p>\n<h2>1. Pemakaian Dasar (<code>input-text-area/basic</code>)</h2>\n<p>Ketik catatan pengiriman untuk melihat pembaruan panjang karakter secara langsung.</p>"
+        "html": "<h1>InputTextArea (Kolom Teks Banyak Baris)</h1>\n<p>Komponen <code>InputTextArea</code> digunakan untuk masukan teks panjang dengan dukungan jumlah baris (<code>rows</code>), batas panjang (<code>maxLength</code>), dan penghitung karakter (<code>showCharacterCount</code>).</p>\n<h2 id=\"1-pemakaian-dasar-input-text-area-basic\">1. Pemakaian Dasar (<code>input-text-area/basic</code>)</h2>\n<p>Ketik catatan pengiriman untuk melihat pembaruan panjang karakter secara langsung.</p>"
       },
       {
         "type": "scenario",
@@ -1672,7 +1673,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -1850,7 +1851,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -1865,7 +1866,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -1883,7 +1884,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>RadioButton (Tombol Radio)</h1>\n<p>Komponen <code>RadioButton</code> memungkinkan pengguna memilih satu opsi eksklusif dari sekumpulan pilihan yang memiliki atribut <code>name</code> yang sama. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>radio-button/basic</code>)</h2>\n<p>Pilih salah satu metode pengiriman dengan klik atau gunakan tombol panah keyboard (<code>ArrowDown</code>/<code>ArrowUp</code>) saat fokus berada di dalam grup radio. Pilihan aktif langsung tersinkronisasi pada penanda status.</p>"
+        "html": "<h1>RadioButton (Tombol Radio)</h1>\n<p>Komponen <code>RadioButton</code> memungkinkan pengguna memilih satu opsi eksklusif dari sekumpulan pilihan yang memiliki atribut <code>name</code> yang sama. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat waktu build.</p>\n<h2 id=\"1-pemakaian-dasar-radio-button-basic\">1. Pemakaian Dasar (<code>radio-button/basic</code>)</h2>\n<p>Pilih salah satu metode pengiriman dengan klik atau gunakan tombol panah keyboard (<code>ArrowDown</code>/<code>ArrowUp</code>) saat fokus berada di dalam grup radio. Pilihan aktif langsung tersinkronisasi pada penanda status.</p>"
       },
       {
         "type": "scenario",
@@ -1893,7 +1894,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Ukuran &#x26; Kondisi (<code>radio-button/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk menyesuaikan skala visual, <code>disabled</code> untuk menonaktifkan opsi tertentu, serta <code>error</code> dan <code>errorMessage</code> untuk menandai validasi yang gagal (<code>aria-invalid=\"true\"</code>).</p>"
+        "html": "<h2 id=\"2-ukuran-kondisi-radio-button-states\">2. Ukuran &#x26; Kondisi (<code>radio-button/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk menyesuaikan skala visual, <code>disabled</code> untuk menonaktifkan opsi tertentu, serta <code>error</code> dan <code>errorMessage</code> untuk menandai validasi yang gagal (<code>aria-invalid=\"true\"</code>).</p>"
       },
       {
         "type": "scenario",
@@ -1903,7 +1904,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
       },
       {
         "type": "api",
@@ -2021,7 +2022,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/radio/\">WAI-ARIA Authoring Practices Guide (APG) — Radio Group</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/radio/\">WAI-ARIA Authoring Practices Guide (APG) — Radio Group</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
       },
       {
         "type": "keyboard",
@@ -2046,7 +2047,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
       },
       {
         "type": "status",
@@ -2064,7 +2065,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Tabs (Tab Navigasi)</h1>\n<p>Komponen <code>Tabs</code> bersama <code>TabItem</code> dan <code>TabPanel</code> mengorganisasi tampilan ke dalam panel bergantian dengan navigasi roving focus (<code>ArrowRight</code>/<code>ArrowLeft</code>).</p>\n<h2>1. Tab &#x26; Panel (<code>tabs/basic</code>)</h2>\n<p>Klik tab atau gunakan tombol panah keyboard saat fokus berada di dalam <code>role=\"tablist\"</code>.</p>"
+        "html": "<h1>Tabs (Tab Navigasi)</h1>\n<p>Komponen <code>Tabs</code> bersama <code>TabItem</code> dan <code>TabPanel</code> mengorganisasi tampilan ke dalam panel bergantian dengan navigasi roving focus (<code>ArrowRight</code>/<code>ArrowLeft</code>).</p>\n<h2 id=\"1-tab-panel-tabs-basic\">1. Tab &#x26; Panel (<code>tabs/basic</code>)</h2>\n<p>Klik tab atau gunakan tombol panah keyboard saat fokus berada di dalam <code>role=\"tablist\"</code>.</p>"
       },
       {
         "type": "scenario",
@@ -2074,7 +2075,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -2096,7 +2097,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -2111,7 +2112,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -2129,7 +2130,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Toast (Notifikasi Mengambang)</h1>\n<p>Komponen <code>Toast</code> bersama <code>ToastViewport</code> dan <code>createOverlayController</code> menampilkan notifikasi singkat di sudut <em>viewport</em> browser tanpa mengganggu alur kerja pengguna.</p>\n<h2>1. Notifikasi Mengambang (<code>toast/basic</code>)</h2>\n<p>Klik tombol untuk memicu <code>Toast</code> di sudut kanan atas <em>viewport</em> melalui <code>createOverlayController</code>.</p>"
+        "html": "<h1>Toast (Notifikasi Mengambang)</h1>\n<p>Komponen <code>Toast</code> bersama <code>ToastViewport</code> dan <code>createOverlayController</code> menampilkan notifikasi singkat di sudut <em>viewport</em> browser tanpa mengganggu alur kerja pengguna.</p>\n<h2 id=\"1-notifikasi-mengambang-toast-basic\">1. Notifikasi Mengambang (<code>toast/basic</code>)</h2>\n<p>Klik tombol untuk memicu <code>Toast</code> di sudut kanan atas <em>viewport</em> melalui <code>createOverlayController</code>.</p>"
       },
       {
         "type": "scenario",
@@ -2139,7 +2140,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Varian Status (<code>toast/variants</code>)</h2>\n<p>Gunakan prop <code>type</code> (<code>success</code>, <code>info</code>, <code>warning</code>, <code>error</code>) untuk membedakan tingkat kepentingan pesan.</p>"
+        "html": "<h2 id=\"2-varian-status-toast-variants\">2. Varian Status (<code>toast/variants</code>)</h2>\n<p>Gunakan prop <code>type</code> (<code>success</code>, <code>info</code>, <code>warning</code>, <code>error</code>) untuk membedakan tingkat kepentingan pesan.</p>"
       },
       {
         "type": "scenario",
@@ -2149,7 +2150,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -2309,7 +2310,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -2324,7 +2325,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -2342,7 +2343,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Card (Kartu Konten)</h1>\n<p>Komponen <code>Card</code> bersama <code>CardHeader</code> dan <code>CardFooter</code> mengelompokkan informasi dan tindakan terkait dalam satu permukaan kontainer.</p>\n<h2>1. Struktur Dasar (<code>card/basic</code>)</h2>\n<p>Gabungkan <code>Card</code>, <code>CardHeader</code>, isi konten, dan <code>CardFooter</code> untuk menyusun ringkasan data.</p>"
+        "html": "<h1>Card (Kartu Konten)</h1>\n<p>Komponen <code>Card</code> bersama <code>CardHeader</code> dan <code>CardFooter</code> mengelompokkan informasi dan tindakan terkait dalam satu permukaan kontainer.</p>\n<h2 id=\"1-struktur-dasar-card-basic\">1. Struktur Dasar (<code>card/basic</code>)</h2>\n<p>Gabungkan <code>Card</code>, <code>CardHeader</code>, isi konten, dan <code>CardFooter</code> untuk menyusun ringkasan data.</p>"
       },
       {
         "type": "scenario",
@@ -2352,7 +2353,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -2368,7 +2369,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -2383,7 +2384,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -2401,7 +2402,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>InputDropdown (Pilihan Dropdown)</h1>\n<p>Komponen <code>InputDropdown</code> bersama <code>InputDropdownItem</code> menyediakan menu pilihan dengan navigasi keyboard (<code>ArrowDown</code>, <code>ArrowUp</code>, <code>Enter</code>, <code>Escape</code>) serta opsi pencarian (<code>showSearch</code>).</p>\n<h2>1. Pemakaian Dasar (<code>input-dropdown/basic</code>)</h2>\n<p>Buka dropdown lalu pilih kurir pengiriman menggunakan klik atau keyboard.</p>"
+        "html": "<h1>InputDropdown (Pilihan Dropdown)</h1>\n<p>Komponen <code>InputDropdown</code> bersama <code>InputDropdownItem</code> menyediakan menu pilihan dengan navigasi keyboard (<code>ArrowDown</code>, <code>ArrowUp</code>, <code>Enter</code>, <code>Escape</code>) serta opsi pencarian (<code>showSearch</code>).</p>\n<h2 id=\"1-pemakaian-dasar-input-dropdown-basic\">1. Pemakaian Dasar (<code>input-dropdown/basic</code>)</h2>\n<p>Buka dropdown lalu pilih kurir pengiriman menggunakan klik atau keyboard.</p>"
       },
       {
         "type": "scenario",
@@ -2411,7 +2412,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -2595,7 +2596,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -2610,7 +2611,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -2628,7 +2629,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Pagination (Penomoran Halaman)</h1>\n<p>Komponen <code>Pagination</code> menyediakan kontrol perpindahan halaman data dengan tombol sebelumnya, nomor halaman, elipsis otomatis, dan tombol berikutnya.</p>\n<h2>1. Pemakaian Dasar (<code>pagination/basic</code>)</h2>\n<p>Atur <code>currentPage</code>, <code>totalPages</code>, dan callback <code>onPageChange</code> untuk menavigasi antar halaman.</p>"
+        "html": "<h1>Pagination (Penomoran Halaman)</h1>\n<p>Komponen <code>Pagination</code> menyediakan kontrol perpindahan halaman data dengan tombol sebelumnya, nomor halaman, elipsis otomatis, dan tombol berikutnya.</p>\n<h2 id=\"1-pemakaian-dasar-pagination-basic\">1. Pemakaian Dasar (<code>pagination/basic</code>)</h2>\n<p>Atur <code>currentPage</code>, <code>totalPages</code>, dan callback <code>onPageChange</code> untuk menavigasi antar halaman.</p>"
       },
       {
         "type": "scenario",
@@ -2638,7 +2639,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -2708,7 +2709,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -2723,7 +2724,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -2741,7 +2742,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>SwitchButton (Tombol Sakelar)</h1>\n<p>Komponen <code>SwitchButton</code> menyediakan kontrol biner aktif/nonaktif dengan peran ARIA <code>role=\"switch\"</code> untuk pengaturan yang efeknya langsung berlaku. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>switch-button/basic</code>)</h2>\n<p>Klik sakelar di bawah atau tekan <code>Space</code>/<code>Enter</code> saat fokus berada pada tombol untuk mengubah status notifikasi pesanan secara terkontrol.</p>"
+        "html": "<h1>SwitchButton (Tombol Sakelar)</h1>\n<p>Komponen <code>SwitchButton</code> menyediakan kontrol biner aktif/nonaktif dengan peran ARIA <code>role=\"switch\"</code> untuk pengaturan yang efeknya langsung berlaku. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat waktu build.</p>\n<h2 id=\"1-pemakaian-dasar-switch-button-basic\">1. Pemakaian Dasar (<code>switch-button/basic</code>)</h2>\n<p>Klik sakelar di bawah atau tekan <code>Space</code>/<code>Enter</code> saat fokus berada pada tombol untuk mengubah status notifikasi pesanan secara terkontrol.</p>"
       },
       {
         "type": "scenario",
@@ -2751,7 +2752,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Ukuran &#x26; Kondisi (<code>switch-button/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk memilih dimensi sakelar, <code>labelPosition=\"left\"</code> untuk menempatkan label di sisi kiri, dan <code>disabled</code> untuk menonaktifkan interaksi.</p>"
+        "html": "<h2 id=\"2-ukuran-kondisi-switch-button-states\">2. Ukuran &#x26; Kondisi (<code>switch-button/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk memilih dimensi sakelar, <code>labelPosition=\"left\"</code> untuk menempatkan label di sisi kiri, dan <code>disabled</code> untuk menonaktifkan interaksi.</p>"
       },
       {
         "type": "scenario",
@@ -2761,7 +2762,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
       },
       {
         "type": "api",
@@ -2879,7 +2880,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/switch/\">WAI-ARIA Authoring Practices Guide (APG) — Switch</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/switch/\">WAI-ARIA Authoring Practices Guide (APG) — Switch</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
       },
       {
         "type": "keyboard",
@@ -2899,7 +2900,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
       },
       {
         "type": "status",
@@ -2917,7 +2918,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Tooltip (Keterangan Singkat)</h1>\n<p>Komponen <code>Tooltip</code> menampilkan label penjelasan singkat maupun konten kustom (<code>role=\"tooltip\"</code>) yang otomatis mengikuti posisi pemicu saat halaman/container di-<em>scroll</em> (<code>autoUpdate</code>) dan berpindah sisi secara adaptif (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>) mengikuti ruang kosong di <em>viewport</em>.</p>\n<h2>1. Pemakaian Dasar (<code>tooltip/basic</code>)</h2>\n<p>Arahkan kursor atau fokuskan tombol pemicu untuk menampilkan keterangan singkat. Untuk pemicu non-interaktif (seperti ikon informasi <code>&#x3C;span></code>/<code>&#x3C;i></code>), tambahkan <code>focusable={true}</code> agar tetap dapat diakses lewat keyboard.</p>"
+        "html": "<h1>Tooltip (Keterangan Singkat)</h1>\n<p>Komponen <code>Tooltip</code> menampilkan label penjelasan singkat maupun konten kustom (<code>role=\"tooltip\"</code>) yang otomatis mengikuti posisi pemicu saat halaman/container di-<em>scroll</em> (<code>autoUpdate</code>) dan berpindah sisi secara adaptif (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>) mengikuti ruang kosong di <em>viewport</em>.</p>\n<h2 id=\"1-pemakaian-dasar-tooltip-basic\">1. Pemakaian Dasar (<code>tooltip/basic</code>)</h2>\n<p>Arahkan kursor atau fokuskan tombol pemicu untuk menampilkan keterangan singkat. Untuk pemicu non-interaktif (seperti ikon informasi <code>&#x3C;span></code>/<code>&#x3C;i></code>), tambahkan <code>focusable={true}</code> agar tetap dapat diakses lewat keyboard.</p>"
       },
       {
         "type": "scenario",
@@ -2927,7 +2928,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Posisi Penempatan (<code>tooltip/positions</code>)</h2>\n<p>Atur prop <code>position</code> (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>) sebagai preferensi awal. Bila ruang di sisi pilihan tidak cukup, Tooltip otomatis membalik ke sisi dengan ruang kosong terbesar.</p>"
+        "html": "<h2 id=\"2-posisi-penempatan-tooltip-positions\">2. Posisi Penempatan (<code>tooltip/positions</code>)</h2>\n<p>Atur prop <code>position</code> (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>) sebagai preferensi awal. Bila ruang di sisi pilihan tidak cukup, Tooltip otomatis membalik ke sisi dengan ruang kosong terbesar.</p>"
       },
       {
         "type": "scenario",
@@ -2937,7 +2938,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>3. Persisten Saat Scroll &#x26; Adaptif Ruang Kosong (<code>tooltip/scroll-adaptive</code>)</h2>\n<p>Scroll container di bawah saat Tooltip sedang terbuka (via fokus atau klik): posisi Tooltip tetap menempel pada pemicu tanpa lag, otomatis flip ke sisi lain saat mendekati tepi, dan bersembunyi saat pemicu keluar dari area container.</p>"
+        "html": "<h2 id=\"3-persisten-saat-scroll-adaptif-ruang-kosong-tooltip-scroll-adaptive\">3. Persisten Saat Scroll &#x26; Adaptif Ruang Kosong (<code>tooltip/scroll-adaptive</code>)</h2>\n<p>Scroll container di bawah saat Tooltip sedang terbuka (via fokus atau klik): posisi Tooltip tetap menempel pada pemicu tanpa lag, otomatis flip ke sisi lain saat mendekati tepi, dan bersembunyi saat pemicu keluar dari area container.</p>"
       },
       {
         "type": "scenario",
@@ -2947,7 +2948,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>4. Mode Klik &#x26; Tutup Saat Klik Luar (<code>tooltip/click</code>)</h2>\n<p>Gunakan <code>trigger=\"click\"</code> untuk menampilkan Tooltip lewat klik tombol. Klik ulang pemicu, tekan <code>Escape</code>, atau klik di luar area Tooltip untuk menutupnya.</p>"
+        "html": "<h2 id=\"4-mode-klik-tutup-saat-klik-luar-tooltip-click\">4. Mode Klik &#x26; Tutup Saat Klik Luar (<code>tooltip/click</code>)</h2>\n<p>Gunakan <code>trigger=\"click\"</code> untuk menampilkan Tooltip lewat klik tombol. Klik ulang pemicu, tekan <code>Escape</code>, atau klik di luar area Tooltip untuk menutupnya.</p>"
       },
       {
         "type": "scenario",
@@ -2957,7 +2958,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>5. Terhubung ke Chart &#x26; Konten Kustom (<code>tooltip/chart-bound</code>)</h2>\n<p>Gunakan <code>createTooltipController</code> (<code>bindChart()</code> + <code>bindTooltip()</code>) untuk menghubungkan Tooltip dengan data titik/kolom aktif pada <code>ChartLine</code> (seperti grafik multi-series dashboard Komtim). Chart mengontrol kapan &#x26; di anchor mana Tooltip tampil, sementara Anda bebas merender UI kustom melalui prop <code>content</code> (React) atau slot <code>#content</code> / <code>slot=\"content\"</code> (Vue, Svelte, Angular).</p>"
+        "html": "<h2 id=\"5-terhubung-ke-chart-konten-kustom-tooltip-chart-bound\">5. Terhubung ke Chart &#x26; Konten Kustom (<code>tooltip/chart-bound</code>)</h2>\n<p>Gunakan <code>createTooltipController</code> (<code>bindChart()</code> + <code>bindTooltip()</code>) untuk menghubungkan Tooltip dengan data titik/kolom aktif pada <code>ChartLine</code> (seperti grafik multi-series dashboard Komtim). Chart mengontrol kapan &#x26; di anchor mana Tooltip tampil, sementara Anda bebas merender UI kustom melalui prop <code>content</code> (React) atau slot <code>#content</code> / <code>slot=\"content\"</code> (Vue, Svelte, Angular).</p>"
       },
       {
         "type": "scenario",
@@ -2967,7 +2968,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -3073,7 +3074,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -3098,7 +3099,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -3116,7 +3117,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>InputOTP (Kode Verifikasi OTP)</h1>\n<p>Komponen <code>InputOTP</code> menyediakan kotak masukan kode verifikasi satu kali (<em>one-time passcode</em>) dengan perpindahan fokus otomatis antar digit.</p>\n<h2>1. Pemakaian Dasar (<code>input-otp/basic</code>)</h2>\n<p>Ketik digit kode OTP untuk melihat fokus berpindah otomatis ke kotak berikutnya.</p>"
+        "html": "<h1>InputOTP (Kode Verifikasi OTP)</h1>\n<p>Komponen <code>InputOTP</code> menyediakan kotak masukan kode verifikasi satu kali (<em>one-time passcode</em>) dengan perpindahan fokus otomatis antar digit.</p>\n<h2 id=\"1-pemakaian-dasar-input-otp-basic\">1. Pemakaian Dasar (<code>input-otp/basic</code>)</h2>\n<p>Ketik digit kode OTP untuk melihat fokus berpindah otomatis ke kotak berikutnya.</p>"
       },
       {
         "type": "scenario",
@@ -3126,7 +3127,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -3238,7 +3239,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -3253,7 +3254,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -3271,7 +3272,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Spinner (Indikator Muat)</h1>\n<p>Komponen <code>Spinner</code> menampilkan indikator proses pemuatan dengan peran aksesibilitas <code>role=\"status\"</code> dan <code>aria-live=\"polite\"</code>.</p>\n<h2>1. Pemakaian Dasar (<code>spinner/basic</code>)</h2>\n<p>Sertakan teks label melalui <code>children</code> dan <code>ariaLabel</code> agar pembaca layar mengumumkan status pemuatan.</p>"
+        "html": "<h1>Spinner (Indikator Muat)</h1>\n<p>Komponen <code>Spinner</code> menampilkan indikator proses pemuatan dengan peran aksesibilitas <code>role=\"status\"</code> dan <code>aria-live=\"polite\"</code>.</p>\n<h2 id=\"1-pemakaian-dasar-spinner-basic\">1. Pemakaian Dasar (<code>spinner/basic</code>)</h2>\n<p>Sertakan teks label melalui <code>children</code> dan <code>ariaLabel</code> agar pembaca layar mengumumkan status pemuatan.</p>"
       },
       {
         "type": "scenario",
@@ -3281,7 +3282,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Ukuran &#x26; Varian (<code>spinner/variants</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>12</code>, <code>16</code>, <code>24</code>, <code>32</code>), <code>variant</code>, dan <code>track</code> untuk menyesuaikan tampilan indikator.</p>"
+        "html": "<h2 id=\"2-ukuran-varian-spinner-variants\">2. Ukuran &#x26; Varian (<code>spinner/variants</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>12</code>, <code>16</code>, <code>24</code>, <code>32</code>), <code>variant</code>, dan <code>track</code> untuk menyesuaikan tampilan indikator.</p>"
       },
       {
         "type": "scenario",
@@ -3291,7 +3292,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -3349,7 +3350,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -3364,7 +3365,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -3382,7 +3383,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Stat (Angka Metrik)</h1>\n<p>Komponen <code>Stat</code> menampilkan pasangan label dan angka metrik dengan pilihan skala ukuran (<code>sm</code>, <code>md</code>, <code>lg</code>), mode <code>reversed</code>, dan <code>muted</code>.</p>\n<h2>1. Variasi Metrik (<code>stat/basic</code>)</h2>\n<p>Gunakan <code>label</code>, <code>value</code>, <code>size</code>, <code>reversed</code>, dan <code>muted</code> untuk menonjolkan indikator utama.</p>"
+        "html": "<h1>Stat (Angka Metrik)</h1>\n<p>Komponen <code>Stat</code> menampilkan pasangan label dan angka metrik dengan pilihan skala ukuran (<code>sm</code>, <code>md</code>, <code>lg</code>), mode <code>reversed</code>, dan <code>muted</code>.</p>\n<h2 id=\"1-variasi-metrik-stat-basic\">1. Variasi Metrik (<code>stat/basic</code>)</h2>\n<p>Gunakan <code>label</code>, <code>value</code>, <code>size</code>, <code>reversed</code>, dan <code>muted</code> untuk menonjolkan indikator utama.</p>"
       },
       {
         "type": "scenario",
@@ -3392,7 +3393,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -3438,7 +3439,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -3453,7 +3454,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -3471,7 +3472,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Stepper (Penanda Langkah)</h1>\n<p>Komponen <code>Stepper</code> bersama <code>StepperItem</code> memandu pengguna melewati proses bertahap dengan status <code>completed</code>, <code>active</code>, dan <code>upcoming</code>.</p>\n<h2>1. Langkah Horizontal (<code>stepper/basic</code>)</h2>\n<p>Klik salah satu <code>StepperItem</code> untuk berpindah tahap dan memperbarui indikator status langkah.</p>"
+        "html": "<h1>Stepper (Penanda Langkah)</h1>\n<p>Komponen <code>Stepper</code> bersama <code>StepperItem</code> memandu pengguna melewati proses bertahap dengan status <code>completed</code>, <code>active</code>, dan <code>upcoming</code>.</p>\n<h2 id=\"1-langkah-horizontal-stepper-basic\">1. Langkah Horizontal (<code>stepper/basic</code>)</h2>\n<p>Klik salah satu <code>StepperItem</code> untuk berpindah tahap dan memperbarui indikator status langkah.</p>"
       },
       {
         "type": "scenario",
@@ -3481,7 +3482,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -3509,7 +3510,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -3524,7 +3525,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -3542,7 +3543,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Toggle (Tombol Alih)</h1>\n<p>Komponen <code>Toggle</code> adalah tombol dua keadaan (<em>pressed</em> dan <em>unpressed</em>) yang digunakan untuk mengaktifkan atau menonaktifkan opsi secara langsung, misalnya pemformatan teks atau mode tampilan. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>toggle/basic</code>)</h2>\n<p>Klik tombol di bawah atau tekan <code>Space</code>/<code>Enter</code> saat tombol fokus untuk mengubah status <code>aria-pressed</code> antara aktif dan nonaktif secara terkontrol melalui prop <code>pressed</code> dan callback <code>onPressedChange</code>.</p>"
+        "html": "<h1>Toggle (Tombol Alih)</h1>\n<p>Komponen <code>Toggle</code> adalah tombol dua keadaan (<em>pressed</em> dan <em>unpressed</em>) yang digunakan untuk mengaktifkan atau menonaktifkan opsi secara langsung, misalnya pemformatan teks atau mode tampilan. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2 id=\"1-pemakaian-dasar-toggle-basic\">1. Pemakaian Dasar (<code>toggle/basic</code>)</h2>\n<p>Klik tombol di bawah atau tekan <code>Space</code>/<code>Enter</code> saat tombol fokus untuk mengubah status <code>aria-pressed</code> antara aktif dan nonaktif secara terkontrol melalui prop <code>pressed</code> dan callback <code>onPressedChange</code>.</p>"
       },
       {
         "type": "scenario",
@@ -3552,7 +3553,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Ukuran &#x26; Status Nonaktif (<code>toggle/sizes</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk menyesuaikan dimensi tombol dengan kepadatan antarmuka. Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak dapat menerima klik maupun fokus keyboard.</p>"
+        "html": "<h2 id=\"2-ukuran-status-nonaktif-toggle-sizes\">2. Ukuran &#x26; Status Nonaktif (<code>toggle/sizes</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk menyesuaikan dimensi tombol dengan kepadatan antarmuka. Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak dapat menerima klik maupun fokus keyboard.</p>"
       },
       {
         "type": "scenario",
@@ -3562,7 +3563,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
       },
       {
         "type": "api",
@@ -3632,7 +3633,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a> untuk <em>toggle button</em> (<code>aria-pressed</code>). Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a> untuk <em>toggle button</em> (<code>aria-pressed</code>). Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
       },
       {
         "type": "keyboard",
@@ -3652,7 +3653,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
       },
       {
         "type": "status",
@@ -3670,7 +3671,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>BubbleChat (Gelembung Pesan)</h1>\n<p>Komponen <code>BubbleChat</code> menampilkan percakapan pesan masuk (<code>incoming</code>) dan pesan keluar (<code>outgoing</code>) beserta status kegagalan pengiriman (<code>error</code>).</p>\n<h2>1. Percakapan Dasar (<code>bubble-chat/basic</code>)</h2>\n<p>Gunakan prop <code>direction</code> (<code>incoming</code> atau <code>outgoing</code>) untuk membedakan pengirim pesan.</p>"
+        "html": "<h1>BubbleChat (Gelembung Pesan)</h1>\n<p>Komponen <code>BubbleChat</code> menampilkan percakapan pesan masuk (<code>incoming</code>) dan pesan keluar (<code>outgoing</code>) beserta status kegagalan pengiriman (<code>error</code>).</p>\n<h2 id=\"1-percakapan-dasar-bubble-chat-basic\">1. Percakapan Dasar (<code>bubble-chat/basic</code>)</h2>\n<p>Gunakan prop <code>direction</code> (<code>incoming</code> atau <code>outgoing</code>) untuk membedakan pengirim pesan.</p>"
       },
       {
         "type": "scenario",
@@ -3680,7 +3681,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Status Pengiriman (<code>bubble-chat/states</code>)</h2>\n<p>Gunakan <code>state=\"error\"</code> untuk menandai pesan yang gagal terkirim.</p>"
+        "html": "<h2 id=\"2-status-pengiriman-bubble-chat-states\">2. Status Pengiriman (<code>bubble-chat/states</code>)</h2>\n<p>Gunakan <code>state=\"error\"</code> untuk menandai pesan yang gagal terkirim.</p>"
       },
       {
         "type": "scenario",
@@ -3690,7 +3691,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -3718,7 +3719,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -3733,7 +3734,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -3751,7 +3752,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Divider (Garis Pemisah)</h1>\n<p>Komponen <code>Divider</code> memisahkan kelompok konten secara visual baik mendatar (<code>horizontal</code>) maupun tegak (<code>vertical</code>) dengan peran <code>role=\"separator\"</code>.</p>\n<h2>1. Orientasi (<code>divider/basic</code>)</h2>\n<p>Atur <code>orientation=\"horizontal\"</code> untuk memisah baris dan <code>orientation=\"vertical\"</code> untuk memisah item sejajar.</p>"
+        "html": "<h1>Divider (Garis Pemisah)</h1>\n<p>Komponen <code>Divider</code> memisahkan kelompok konten secara visual baik mendatar (<code>horizontal</code>) maupun tegak (<code>vertical</code>) dengan peran <code>role=\"separator\"</code>.</p>\n<h2 id=\"1-orientasi-divider-basic\">1. Orientasi (<code>divider/basic</code>)</h2>\n<p>Atur <code>orientation=\"horizontal\"</code> untuk memisah baris dan <code>orientation=\"vertical\"</code> untuk memisah item sejajar.</p>"
       },
       {
         "type": "scenario",
@@ -3761,7 +3762,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -3783,7 +3784,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -3798,7 +3799,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -3816,7 +3817,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>MenuItem (Item Menu Navigasi)</h1>\n<p>Komponen <code>MenuItem</code> menampilkan baris navigasi dengan ikon, lencana opsional, status aktif, status nonaktif, dan submenu yang dapat dibuka-tutup (<code>expanded</code>).</p>\n<h2>1. Item &#x26; Submenu (<code>menu-item/basic</code>)</h2>\n<p>Klik item yang memiliki <code>hasSubmenu</code> untuk membuka atau menutup daftar submenu di bawahnya.</p>"
+        "html": "<h1>MenuItem (Item Menu Navigasi)</h1>\n<p>Komponen <code>MenuItem</code> menampilkan baris navigasi dengan ikon, lencana opsional, status aktif, status nonaktif, dan submenu yang dapat dibuka-tutup (<code>expanded</code>).</p>\n<h2 id=\"1-item-submenu-menu-item-basic\">1. Item &#x26; Submenu (<code>menu-item/basic</code>)</h2>\n<p>Klik item yang memiliki <code>hasSubmenu</code> untuk membuka atau menutup daftar submenu di bawahnya.</p>"
       },
       {
         "type": "scenario",
@@ -3826,7 +3827,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -3920,7 +3921,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -3935,7 +3936,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -3953,7 +3954,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Slider (Penggeser Nilai)</h1>\n<p>Komponen <code>Slider</code> memungkinkan pengguna memilih angka dalam rentang <code>min</code> hingga <code>max</code> dengan kelipatan <code>step</code>, mendukung klik, seret, dan tombol panah keyboard.</p>\n<h2>1. Pemakaian Dasar (<code>slider/basic</code>)</h2>\n<p>Geser kontrol atau tekan tombol <code>ArrowRight</code>/<code>ArrowLeft</code> untuk mengubah nilai batas berat.</p>"
+        "html": "<h1>Slider (Penggeser Nilai)</h1>\n<p>Komponen <code>Slider</code> memungkinkan pengguna memilih angka dalam rentang <code>min</code> hingga <code>max</code> dengan kelipatan <code>step</code>, mendukung klik, seret, dan tombol panah keyboard.</p>\n<h2 id=\"1-pemakaian-dasar-slider-basic\">1. Pemakaian Dasar (<code>slider/basic</code>)</h2>\n<p>Geser kontrol atau tekan tombol <code>ArrowRight</code>/<code>ArrowLeft</code> untuk mengubah nilai batas berat.</p>"
       },
       {
         "type": "scenario",
@@ -3963,7 +3964,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -4111,7 +4112,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -4126,7 +4127,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -4144,7 +4145,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>ToggleGroup (Grup Tombol Alih)</h1>\n<p>Komponen <code>ToggleGroup</code> mengelompokkan beberapa komponen <code>Toggle</code> dalam satu wadah terpadu dengan batas visual menyatu dan navigasi keyboard antar tombol. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>toggle-group/basic</code>)</h2>\n<p>Klik salah satu tombol di dalam grup untuk memilih rentang waktu aktif, atau gunakan tombol panah <code>ArrowRight</code>/<code>ArrowLeft</code> untuk memindahkan fokus di antara tombol <code>Toggle</code>.</p>"
+        "html": "<h1>ToggleGroup (Grup Tombol Alih)</h1>\n<p>Komponen <code>ToggleGroup</code> mengelompokkan beberapa komponen <code>Toggle</code> dalam satu wadah terpadu dengan batas visual menyatu dan navigasi keyboard antar tombol. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2 id=\"1-pemakaian-dasar-toggle-group-basic\">1. Pemakaian Dasar (<code>toggle-group/basic</code>)</h2>\n<p>Klik salah satu tombol di dalam grup untuk memilih rentang waktu aktif, atau gunakan tombol panah <code>ArrowRight</code>/<code>ArrowLeft</code> untuk memindahkan fokus di antara tombol <code>Toggle</code>.</p>"
       },
       {
         "type": "scenario",
@@ -4154,7 +4155,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Variasi Ukuran (<code>toggle-group/sizes</code>)</h2>\n<p>Atur prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) secara serasi pada <code>ToggleGroup</code> beserta seluruh <code>Toggle</code> di dalamnya untuk menyesuaikan tinggi grup dengan konteks tata letak.</p>"
+        "html": "<h2 id=\"2-variasi-ukuran-toggle-group-sizes\">2. Variasi Ukuran (<code>toggle-group/sizes</code>)</h2>\n<p>Atur prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) secara serasi pada <code>ToggleGroup</code> beserta seluruh <code>Toggle</code> di dalamnya untuk menyesuaikan tinggi grup dengan konteks tata letak.</p>"
       },
       {
         "type": "scenario",
@@ -4164,7 +4165,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
       },
       {
         "type": "api",
@@ -4192,7 +4193,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/\">WAI-ARIA Authoring Practices Guide (APG) — Toolbar</a> dengan navigasi panah di dalam wadah <code>role=\"group\"</code>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/\">WAI-ARIA Authoring Practices Guide (APG) — Toolbar</a> dengan navigasi panah di dalam wadah <code>role=\"group\"</code>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
       },
       {
         "type": "keyboard",
@@ -4217,7 +4218,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
       },
       {
         "type": "status",
@@ -4235,7 +4236,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>DatePicker (Pemilih Tanggal)</h1>\n<p>Komponen <code>DatePicker</code> menyediakan pemilih tanggal interaktif dengan kalender pop-over, dukungan mode <code>single</code>, <code>range</code>, <code>month</code>, <code>year</code>, serta penutupan via <code>Escape</code>.</p>\n<h2>1. Pemakaian Dasar (<code>date-picker/basic</code>)</h2>\n<p>Klik pemicu untuk membuka kalender, pilih satu tanggal, atau tekan <code>Escape</code> untuk menutup.</p>"
+        "html": "<h1>DatePicker (Pemilih Tanggal)</h1>\n<p>Komponen <code>DatePicker</code> menyediakan pemilih tanggal interaktif dengan kalender pop-over, dukungan mode <code>single</code>, <code>range</code>, <code>month</code>, <code>year</code>, serta penutupan via <code>Escape</code>.</p>\n<h2 id=\"1-pemakaian-dasar-date-picker-basic\">1. Pemakaian Dasar (<code>date-picker/basic</code>)</h2>\n<p>Klik pemicu untuk membuka kalender, pilih satu tanggal, atau tekan <code>Escape</code> untuk menutup.</p>"
       },
       {
         "type": "scenario",
@@ -4245,7 +4246,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -4441,7 +4442,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -4456,7 +4457,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -4474,7 +4475,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>List &#x26; ListItem (Composable List &#x26; Marker Primitive)</h1>\n<p>Komponen <code>List</code> (<code>role=\"list\"</code>) dan <code>ListItem</code> (<code>role=\"listitem\"</code>) merupakan keluarga komponen daftar composable ala shadcn/ui yang memisahkan konfigurasi penanda (<code>markerType</code>, <code>marker</code> / slot <code>#marker</code>, <code>index</code>, <code>dotTone</code>, <code>size</code>) dari struktur konten di dalamnya:</p>\n<ul>\n<li>Untuk <strong>daftar sederhana</strong> (<code>1, 2, 3</code>, <code>a, b, c</code>, <code>i, ii, iii</code>, <code>disc</code>, <code>check</code>), tulis teks langsung sebagai <code>children</code> dari <code>&#x3C;ListItem></code>.</li>\n<li>Untuk <strong>baris terstruktur</strong> (judul, deskripsi multi-baris, nilai metrik, atau badge/aksi di kanan), susun dengan sub-komponen <strong><code>ListItemContent</code></strong>, <strong><code>ListItemTitle</code></strong>, <strong><code>ListItemDescription</code></strong>, dan <strong><code>ListItemTrailing</code></strong> tanpa perlu merakit <code>div</code> manual.</li>\n</ul>\n<h2>1. Mode Penanda: 1, 2, 3 (Ordered) &#x26; Bullet (Unordered) (<code>list-item/markers</code>)</h2>\n<p>Pilih <code>markerType</code> untuk mengatur gaya penanda daftar:</p>\n<ul>\n<li><strong>Ordered (Berurutan)</strong>: <code>'decimal'</code> (<code>1. 2. 3.</code>), <code>'lower-alpha'</code> (<code>a. b. c.</code>), <code>'upper-alpha'</code> (<code>A. B. C.</code>), <code>'lower-roman'</code> (<code>i. ii. iii.</code>), <code>'upper-roman'</code> (<code>I. II. III.</code>). Di dalam <code>&#x3C;List ordered></code>, nomor urut dihitung otomatis lewat CSS counter <code>kd-list-item</code> (atau dapat ditentukan manual lewat prop <code>index</code>).</li>\n<li><strong>Unordered (Tak Berurutan)</strong>: <code>'disc'</code> (<code>•</code>), <code>'circle'</code> (<code>◦</code>), <code>'square'</code> (<code>▪</code>), <code>'dash'</code> (<code>–</code>), <code>'check'</code> (<code>✓</code>), <code>'dot'</code>, atau <code>'none'</code>.</li>\n</ul>"
+        "html": "<h1>List &#x26; ListItem (Composable List &#x26; Marker Primitive)</h1>\n<p>Komponen <code>List</code> (<code>role=\"list\"</code>) dan <code>ListItem</code> (<code>role=\"listitem\"</code>) merupakan keluarga komponen daftar composable ala shadcn/ui yang memisahkan konfigurasi penanda (<code>markerType</code>, <code>marker</code> / slot <code>#marker</code>, <code>index</code>, <code>dotTone</code>, <code>size</code>) dari struktur konten di dalamnya:</p>\n<ul>\n<li>Untuk <strong>daftar sederhana</strong> (<code>1, 2, 3</code>, <code>a, b, c</code>, <code>i, ii, iii</code>, <code>disc</code>, <code>check</code>), tulis teks langsung sebagai <code>children</code> dari <code>&#x3C;ListItem></code>.</li>\n<li>Untuk <strong>baris terstruktur</strong> (judul, deskripsi multi-baris, nilai metrik, atau badge/aksi di kanan), susun dengan sub-komponen <strong><code>ListItemContent</code></strong>, <strong><code>ListItemTitle</code></strong>, <strong><code>ListItemDescription</code></strong>, dan <strong><code>ListItemTrailing</code></strong> tanpa perlu merakit <code>div</code> manual.</li>\n</ul>\n<h2 id=\"1-mode-penanda-1-2-3-ordered-bullet-unordered-list-item-markers\">1. Mode Penanda: 1, 2, 3 (Ordered) &#x26; Bullet (Unordered) (<code>list-item/markers</code>)</h2>\n<p>Pilih <code>markerType</code> untuk mengatur gaya penanda daftar:</p>\n<ul>\n<li><strong>Ordered (Berurutan)</strong>: <code>'decimal'</code> (<code>1. 2. 3.</code>), <code>'lower-alpha'</code> (<code>a. b. c.</code>), <code>'upper-alpha'</code> (<code>A. B. C.</code>), <code>'lower-roman'</code> (<code>i. ii. iii.</code>), <code>'upper-roman'</code> (<code>I. II. III.</code>). Di dalam <code>&#x3C;List ordered></code>, nomor urut dihitung otomatis lewat CSS counter <code>kd-list-item</code> (atau dapat ditentukan manual lewat prop <code>index</code>).</li>\n<li><strong>Unordered (Tak Berurutan)</strong>: <code>'disc'</code> (<code>•</code>), <code>'circle'</code> (<code>◦</code>), <code>'square'</code> (<code>▪</code>), <code>'dash'</code> (<code>–</code>), <code>'check'</code> (<code>✓</code>), <code>'dot'</code>, atau <code>'none'</code>.</li>\n</ul>"
       },
       {
         "type": "scenario",
@@ -4484,7 +4485,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>2. Composable Multi-Line, Custom Marker &#x26; Trailing (<code>list-item/custom</code>)</h2>\n<p>Padukan prop/slot <code>marker</code> (emoji, teks, atau komponen) dengan <code>ListItemContent</code>, <code>ListItemTitle</code>, <code>ListItemDescription</code>, dan <code>ListItemTrailing</code> untuk merakit baris kaya informasi secara deklaratif.</p>"
+        "html": "<h2 id=\"2-composable-multi-line-custom-marker-trailing-list-item-custom\">2. Composable Multi-Line, Custom Marker &#x26; Trailing (<code>list-item/custom</code>)</h2>\n<p>Padukan prop/slot <code>marker</code> (emoji, teks, atau komponen) dengan <code>ListItemContent</code>, <code>ListItemTitle</code>, <code>ListItemDescription</code>, dan <code>ListItemTrailing</code> untuk merakit baris kaya informasi secara deklaratif.</p>"
       },
       {
         "type": "scenario",
@@ -4494,7 +4495,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>3. Daftar Metrik Ringkas (<code>list-item/basic</code>)</h2>\n<p>Gunakan <code>ListItemTitle</code> dan <code>ListItemTrailing</code> di dalam <code>ListItem</code> untuk menampilkan pasangan label dan angka metrik (misalnya di dalam <code>Card</code>).</p>"
+        "html": "<h2 id=\"3-daftar-metrik-ringkas-list-item-basic\">3. Daftar Metrik Ringkas (<code>list-item/basic</code>)</h2>\n<p>Gunakan <code>ListItemTitle</code> dan <code>ListItemTrailing</code> di dalam <code>ListItem</code> untuk menampilkan pasangan label dan angka metrik (misalnya di dalam <code>Card</code>).</p>"
       },
       {
         "type": "scenario",
@@ -4504,7 +4505,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>ListItem</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-listitem\">Referensi API (<code>ListItem</code>)</h2>"
       },
       {
         "type": "api",
@@ -4550,7 +4551,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>List</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-list\">Referensi API (<code>List</code>)</h2>"
       },
       {
         "type": "api",
@@ -4590,7 +4591,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>ListItemContent</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-listitemcontent\">Referensi API (<code>ListItemContent</code>)</h2>"
       },
       {
         "type": "api",
@@ -4606,7 +4607,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>ListItemTitle</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-listitemtitle\">Referensi API (<code>ListItemTitle</code>)</h2>"
       },
       {
         "type": "api",
@@ -4622,7 +4623,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>ListItemDescription</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-listitemdescription\">Referensi API (<code>ListItemDescription</code>)</h2>"
       },
       {
         "type": "api",
@@ -4638,7 +4639,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>ListItemTrailing</code>)</h2>"
+        "html": "<h2 id=\"referensi-api-listitemtrailing\">Referensi API (<code>ListItemTrailing</code>)</h2>"
       },
       {
         "type": "api",
@@ -4654,7 +4655,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -4674,7 +4675,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -4692,7 +4693,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>MainMenu (Menu Utama Sidebar)</h1>\n<p>Komponen <code>MainMenu</code> digunakan untuk tautan navigasi tingkat atas di dalam <code>Sidebar</code> dengan penyorotan status aktif (<code>aria-current=\"page\"</code>).</p>\n<h2>1. Pemakaian Dasar (<code>main-menu/basic</code>)</h2>\n<p>Klik item untuk memindahkan status <code>active</code> antar menu utama.</p>"
+        "html": "<h1>MainMenu (Menu Utama Sidebar)</h1>\n<p>Komponen <code>MainMenu</code> digunakan untuk tautan navigasi tingkat atas di dalam <code>Sidebar</code> dengan penyorotan status aktif (<code>aria-current=\"page\"</code>).</p>\n<h2 id=\"1-pemakaian-dasar-main-menu-basic\">1. Pemakaian Dasar (<code>main-menu/basic</code>)</h2>\n<p>Klik item untuk memindahkan status <code>active</code> antar menu utama.</p>"
       },
       {
         "type": "scenario",
@@ -4702,7 +4703,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -4778,7 +4779,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -4793,7 +4794,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -4811,7 +4812,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Progressbar (Bilah Progres)</h1>\n<p>Komponen <code>Progressbar</code> menampilkan persentase kemajuan proses (<code>0–100</code>) dengan peran aksesibilitas <code>role=\"progressbar\"</code> dan <code>aria-valuenow</code>.</p>\n<h2>1. Progres Interaktif (<code>progressbar/basic</code>)</h2>\n<p>Perbarui prop <code>value</code> secara dinamis dengan <code>showLabel</code> dan <code>showPercentage</code> untuk menampilkan kemajuan terkini.</p>"
+        "html": "<h1>Progressbar (Bilah Progres)</h1>\n<p>Komponen <code>Progressbar</code> menampilkan persentase kemajuan proses (<code>0–100</code>) dengan peran aksesibilitas <code>role=\"progressbar\"</code> dan <code>aria-valuenow</code>.</p>\n<h2 id=\"1-progres-interaktif-progressbar-basic\">1. Progres Interaktif (<code>progressbar/basic</code>)</h2>\n<p>Perbarui prop <code>value</code> secara dinamis dengan <code>showLabel</code> dan <code>showPercentage</code> untuk menampilkan kemajuan terkini.</p>"
       },
       {
         "type": "scenario",
@@ -4821,7 +4822,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -4873,7 +4874,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -4888,7 +4889,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -4906,7 +4907,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Sidebar (Bilah Navigasi Samping)</h1>\n<p>Komponen <code>Sidebar</code> bersama <code>SidebarBrand</code>, <code>SidebarNav</code>, dan <code>SidebarSection</code> menyediakan bilah navigasi samping yang dapat dilebarkan atau diciutkan melalui prop <code>expanded</code>.</p>\n<h2>1. Mode Lebar &#x26; Ciut (<code>sidebar/basic</code>)</h2>\n<p>Klik tombol untuk mengubah <code>expanded</code> antara tampilan penuh dan tampilan ringkas ikon saja.</p>"
+        "html": "<h1>Sidebar (Bilah Navigasi Samping)</h1>\n<p>Komponen <code>Sidebar</code> bersama <code>SidebarBrand</code>, <code>SidebarNav</code>, dan <code>SidebarSection</code> menyediakan bilah navigasi samping yang dapat dilebarkan atau diciutkan melalui prop <code>expanded</code>.</p>\n<h2 id=\"1-mode-lebar-ciut-sidebar-basic\">1. Mode Lebar &#x26; Ciut (<code>sidebar/basic</code>)</h2>\n<p>Klik tombol untuk mengubah <code>expanded</code> antara tampilan penuh dan tampilan ringkas ikon saja.</p>"
       },
       {
         "type": "scenario",
@@ -4916,7 +4917,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -4944,7 +4945,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -4959,7 +4960,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -4977,7 +4978,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>TimePicker (Pemilih Waktu)</h1>\n<p>Komponen <code>TimePicker</code> memungkinkan pemilihan jam, menit, dan detik dalam format 24 jam atau 12 jam.</p>\n<h2>1. Pemakaian Dasar (<code>time-picker/basic</code>)</h2>\n<p>Klik kolom pemicu untuk membuka pemilih jam, lalu pilih jam dan menit yang diinginkan.</p>"
+        "html": "<h1>TimePicker (Pemilih Waktu)</h1>\n<p>Komponen <code>TimePicker</code> memungkinkan pemilihan jam, menit, dan detik dalam format 24 jam atau 12 jam.</p>\n<h2 id=\"1-pemakaian-dasar-time-picker-basic\">1. Pemakaian Dasar (<code>time-picker/basic</code>)</h2>\n<p>Klik kolom pemicu untuk membuka pemilih jam, lalu pilih jam dan menit yang diinginkan.</p>"
       },
       {
         "type": "scenario",
@@ -4987,7 +4988,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -5213,7 +5214,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -5228,7 +5229,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -5246,7 +5247,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>InputFileInput (Unggah Berkas Ringkas)</h1>\n<p>Komponen <code>InputFileInput</code> menyediakan kolom unggah berkas tunggal bergaya input teks dengan tombol pilih berkas dan tampilan nama file terpilih.</p>\n<h2>1. Pemakaian Dasar (<code>input-file-input/basic</code>)</h2>\n<p>Klik tombol pilih berkas atau lampirkan file untuk melihat nama berkas tampil di kolom.</p>"
+        "html": "<h1>InputFileInput (Unggah Berkas Ringkas)</h1>\n<p>Komponen <code>InputFileInput</code> menyediakan kolom unggah berkas tunggal bergaya input teks dengan tombol pilih berkas dan tampilan nama file terpilih.</p>\n<h2 id=\"1-pemakaian-dasar-input-file-input-basic\">1. Pemakaian Dasar (<code>input-file-input/basic</code>)</h2>\n<p>Klik tombol pilih berkas atau lampirkan file untuk melihat nama berkas tampil di kolom.</p>"
       },
       {
         "type": "scenario",
@@ -5256,7 +5257,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -5398,7 +5399,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -5413,7 +5414,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -5431,67 +5432,53 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Table &#x26; Headless Table Controller (<code>useTable</code> &#x26; <code>createTableController</code>)</h1>\n<p>Keluarga komponen <code>Table</code> (<code>Table</code>, <code>TableHeader</code>, <code>TableBody</code>, <code>TableFooter</code>, <code>TableHeaderRow</code>, <code>TableHeaderCell</code>, <code>TableBodyRow</code>, <code>TableBodyCell</code>, <code>TableCheckboxHeaderCell</code>, <code>TableCheckboxBodyCell</code>, <code>TableNoHeaderCell</code>, <code>TableNoBodyCell</code>, <code>TableExpandCell</code>, <code>TableExpandableRow</code>, <code>TableCellValue</code>, <code>TableEmpty</code>, <code>TableLoading</code>, dan <code>TableVirtualSpacer</code>) dirancang <em>composition-first</em> (stateless presentational elements) dan terintegrasi langsung dengan <strong>Headless Table Controller (<code>useTable</code> &#x26; <code>createTableController</code>)</strong> maupun fungsi murni (<code>getTableCellValue</code>, <code>sortTableRows</code>, <code>filterTableRows</code>, <code>paginateTableRows</code>, <code>computeTableRowSpans</code>, <code>getSelectionState</code>, <code>toggleSelection</code>, <code>handleTableContainerScroll</code>, <code>getVirtualWindow</code>, <code>isNearScrollBottom</code>) di 5 framework.</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Level</th><th>Pendekatan</th><th>Simbol Utama</th><th>Kapan Digunakan</th></tr></thead><tbody><tr><td><strong>Level 1 — Presentational</strong></td><td>Komponen <code class=\"docs-inline-code\">&lt;Table*&gt;</code> + state eksternal / <code class=\"docs-inline-code\">sortTableRows</code></td><td><code class=\"docs-inline-code\">&lt;Table&gt;</code>, <code class=\"docs-inline-code\">&lt;TableHeaderCell&gt;</code>, <code class=\"docs-inline-code\">&lt;TableBodyRow&gt;</code>, <code class=\"docs-inline-code\">sortTableRows</code></td><td>Tabel statis, tabel sederhana tanpa paginasi, atau tabel <strong>Server-Side</strong> yang state query/sort/page-nya dikendalikan penuh oleh URL router &amp; API backend.</td></tr><tr><td><strong>Level 2 — Headless Controller + Binders</strong></td><td><code class=\"docs-inline-code\">useTable</code> (React, Vue 3, Vue 2) / <code class=\"docs-inline-code\">createTableController</code> (Svelte, Angular) + <code class=\"docs-inline-code\">bind*()</code></td><td><code class=\"docs-inline-code\">bindSearch</code>, <code class=\"docs-inline-code\">bindHeaderSort</code>, <code class=\"docs-inline-code\">bindHeaderCheckbox</code>, <code class=\"docs-inline-code\">bindRow</code>, <code class=\"docs-inline-code\">bindRowCheckbox</code>, <code class=\"docs-inline-code\">bindExpandTrigger</code>, <code class=\"docs-inline-code\">bindExpandableRow</code>, <code class=\"docs-inline-code\">bindPagination</code>, <code class=\"docs-inline-code\">bindVirtualScroll</code>, <code class=\"docs-inline-code\">bindInfiniteScroll</code></td><td>Tabel interaktif kaya fitur: pencarian <em>case-insensitive</em>, filter multi-kriteria, tri-state sorting, seleksi lintas halaman + bulk action, collapsible detail, tree <code class=\"docs-inline-code\">getSubRows</code>, merge <code class=\"docs-inline-code\">rowSpanKeys</code>, serta virtual &amp; infinite scroll.</td></tr><tr><td><strong>Level 3 — Pure Functional Helpers</strong></td><td>Fungsi murni <code class=\"docs-inline-code\">core-table.ts</code> &amp; <code class=\"docs-inline-code\">core-virtual.ts</code></td><td><code class=\"docs-inline-code\">getTableCellValue</code>, <code class=\"docs-inline-code\">sortTableRows</code>, <code class=\"docs-inline-code\">filterTableRows</code>, <code class=\"docs-inline-code\">paginateTableRows</code>, <code class=\"docs-inline-code\">computeTableRowSpans</code>, <code class=\"docs-inline-code\">getSelectionState</code>, <code class=\"docs-inline-code\">toggleSelection</code>, <code class=\"docs-inline-code\">getVirtualWindow</code>, <code class=\"docs-inline-code\">isNearScrollBottom</code></td><td>Mengintegrasikan perhitungan matriks <code class=\"docs-inline-code\">rowSpan</code>, window virtualisasi <code class=\"docs-inline-code\">O(1)</code>/<code class=\"docs-inline-code\">O(log N)</code>, atau seleksi ke global store eksternal (Redux, Pinia, NgRx) maupun tampilan non-tabel (<em>card grid</em> / <em>custom list</em>).</td></tr></tbody></table></div></div>\n<h2>1. Seleksi &#x26; Pengurutan Dasar (<code>table/basic</code>)</h2>\n<p>Skenario Level 1 tanpa controller: klik checkbox baris atau header untuk menyeleksi data (termasuk status <em>indeterminate</em>), dan klik header kolom <em>Pelanggan</em> untuk mengganti arah pengurutan (<code>asc</code> → <code>desc</code> → <code>none</code>). Saat <code>sortDirection === 'none'</code>, header tampil bersih tanpa ikon panah.</p>"
+        "html": "<h1>Table</h1>\n<p><code>Table</code> menyajikan kumpulan data terstruktur dalam baris dan kolom untuk kebutuhan dashboard seperti daftar pesanan, inventaris, laporan keuangan, hingga hierarki pengiriman. Seluruh komponen visualnya dirancang <em>composition-first</em> dan terintegrasi langsung dengan <strong>Headless Table Controller</strong> (<code>useTable</code> &#x26; <code>createTableController</code>) untuk menangani pencarian, pengurutan, seleksi, ekspansi baris, paginasi, hingga virtual scroll.</p>\n<h2 id=\"pilih-pendekatan\">Pilih Pendekatan</h2>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Level</th><th>Pendekatan</th><th>Simbol Utama</th><th>Kapan Digunakan</th></tr></thead><tbody><tr><td><strong>Level 1 — Presentational</strong></td><td>Komponen <code class=\"docs-inline-code\">&lt;Table*&gt;</code> + state eksternal / <code class=\"docs-inline-code\">sortTableRows</code></td><td><code class=\"docs-inline-code\">&lt;Table&gt;</code>, <code class=\"docs-inline-code\">&lt;TableHeaderCell&gt;</code>, <code class=\"docs-inline-code\">&lt;TableBodyRow&gt;</code>, <code class=\"docs-inline-code\">sortTableRows</code></td><td>Tabel statis, tabel sederhana tanpa paginasi, atau tabel <strong>Server-Side</strong> yang state query/sort/page-nya dikendalikan penuh oleh URL router &amp; API backend.</td></tr><tr><td><strong>Level 2 — Headless Controller + Binders</strong></td><td><code class=\"docs-inline-code\">useTable</code> (React, Vue 3, Vue 2) / <code class=\"docs-inline-code\">createTableController</code> (Svelte, Angular) + <code class=\"docs-inline-code\">bind*()</code></td><td><code class=\"docs-inline-code\">bindSearch</code>, <code class=\"docs-inline-code\">bindHeaderSort</code>, <code class=\"docs-inline-code\">bindHeaderCheckbox</code>, <code class=\"docs-inline-code\">bindRow</code>, <code class=\"docs-inline-code\">bindRowCheckbox</code>, <code class=\"docs-inline-code\">bindExpandTrigger</code>, <code class=\"docs-inline-code\">bindExpandableRow</code>, <code class=\"docs-inline-code\">bindPagination</code>, <code class=\"docs-inline-code\">bindVirtualScroll</code>, <code class=\"docs-inline-code\">bindInfiniteScroll</code></td><td>Tabel interaktif kaya fitur: pencarian <em>case-insensitive</em>, filter multi-kriteria, tri-state sorting, seleksi lintas halaman + bulk action, baris detail (<em>collapsible</em>), tree <code class=\"docs-inline-code\">getSubRows</code>, merge <code class=\"docs-inline-code\">rowSpanKeys</code>, serta virtual &amp; infinite scroll.</td></tr><tr><td><strong>Level 3 — Pure Functional Helpers</strong></td><td>Fungsi murni <code class=\"docs-inline-code\">core-table</code> &amp; <code class=\"docs-inline-code\">core-virtual</code></td><td><code class=\"docs-inline-code\">getTableCellValue</code>, <code class=\"docs-inline-code\">sortTableRows</code>, <code class=\"docs-inline-code\">filterTableRows</code>, <code class=\"docs-inline-code\">paginateTableRows</code>, <code class=\"docs-inline-code\">computeTableRowSpans</code>, <code class=\"docs-inline-code\">getSelectionState</code>, <code class=\"docs-inline-code\">toggleSelection</code>, <code class=\"docs-inline-code\">getVirtualWindow</code>, <code class=\"docs-inline-code\">isNearScrollBottom</code></td><td>Mengintegrasikan perhitungan matriks <code class=\"docs-inline-code\">rowSpan</code>, window virtualisasi, atau seleksi ke global store eksternal (Redux, Pinia, NgRx) maupun tampilan non-tabel (<em>card grid</em> / <em>custom list</em>).</td></tr></tbody></table></div></div>\n<ul>\n<li><strong><code>useTable(options)</code> vs <code>createTableController(options)</code></strong>:\n<ul>\n<li>Gunakan <strong><code>useTable(options)</code></strong> langsung di dalam komponen <strong>React</strong>, <strong>Vue 3</strong>, dan <strong>Vue 2</strong> agar siklus hidup dan pembaruan state tabel dikelola otomatis.</li>\n<li>Gunakan pola dua langkah <strong><code>const ctrl = createTableController(options)</code> lalu <code>useTable(ctrl)</code></strong> apabila callback di dalam <code>options</code> perlu memanggil metode controller itu sendiri (misalnya <code>infinite.onLoadMore</code> yang memanggil <code>ctrl.appendRows(...)</code>), atau bila instance controller dibuat di luar komponen (seperti di dalam store).</li>\n<li>Di <strong>Svelte 5</strong> dan <strong>Angular 14</strong>, selalu gunakan <strong><code>createTableController(options)</code></strong> secara langsung bersama <code>table.subscribe(...)</code>.</li>\n</ul>\n</li>\n<li><strong><code>&#x3C;TableHeader></code> / <code>&#x3C;TableBody></code> / <code>&#x3C;TableFooter></code> vs <code>&#x3C;thead></code> / <code>&#x3C;tbody></code> / <code>&#x3C;tfoot></code> mentah</strong>: Keduanya menghasilkan elemen HTML tabel semantik yang setara dan dapat dipertukarkan. Gunakan <code>&#x3C;TableHeader></code>, <code>&#x3C;TableBody></code>, dan <code>&#x3C;TableFooter></code> agar warna latar header/footer serta garis pemisah baris otomatis mengikuti token design system.</li>\n<li><strong><code>stickyHeader</code> di <code>&#x3C;Table></code> vs <code>sticky</code> di <code>&#x3C;TableHeader></code></strong>: Gunakan <strong><code>stickyHeader</code> pada <code>&#x3C;Table></code></strong> (direkomendasikan) karena mengaktifkan scroll vertikal pada kontainer <code>&#x3C;Table></code> (bersama <code>maxHeight</code>) sekaligus mengunci <code>&#x3C;thead></code> di bagian atas (<code>table.bindVirtualScroll()</code> sudah menyertakannya otomatis). Gunakan <code>sticky</code> pada <code>&#x3C;TableHeader></code> hanya bila kontainer scroll vertikal dikelola oleh elemen pembungkus di luar <code>&#x3C;Table></code>.</li>\n</ul>\n<h2 id=\"mulai-cepat\">Mulai Cepat</h2>\n<p>Salin pola Level 2 berikut untuk membuat tabel dengan fitur pencarian, pengurutan kolom, seleksi checkbox, dan paginasi:</p>\n<div class=\"docs-code-card\"><div class=\"docs-code-card-header\"><span class=\"docs-code-card-lang\">TSX</span></div><pre class=\"shiki github-dark\"><code>import { useTable, InputText, Pagination, Table, TableHeader, TableBody, TableHeaderRow, TableHeaderCell, TableBodyRow, TableBodyCell, TableCheckboxHeaderCell, TableCheckboxBodyCell } from '@komerce-design/react';\n\nexport function QuickOrderTable({ orders }: { orders: Array&#x3C;{ id: string; customer: string; amount: number; amountText: string }> }) {\n  const table = useTable({ rows: orders, searchKeys: ['id', 'customer'], initialPageSize: 10 });\n\n  return (\n    &#x3C;div className=\"kd:flex kd:flex-col kd:gap-3\">\n      &#x3C;InputText placeholder=\"Cari pesanan...\" {...table.bindSearch()} />\n      &#x3C;Table caption=\"Daftar pesanan\">\n        &#x3C;TableHeader>\n          &#x3C;TableHeaderRow>\n            &#x3C;TableCheckboxHeaderCell {...table.bindHeaderCheckbox()} />\n            &#x3C;TableHeaderCell {...table.bindHeaderSort('customer')}>Pelanggan&#x3C;/TableHeaderCell>\n            &#x3C;TableHeaderCell align=\"right\" {...table.bindHeaderSort('amount')}>Total&#x3C;/TableHeaderCell>\n          &#x3C;/TableHeaderRow>\n        &#x3C;/TableHeader>\n        &#x3C;TableBody>\n          {table.visibleRows.map((row) => (\n            &#x3C;TableBodyRow key={row.id} {...table.bindRow(row.id)}>\n              &#x3C;TableCheckboxBodyCell {...table.bindRowCheckbox(row.id)} />\n              &#x3C;TableBodyCell>{row.customer}&#x3C;/TableBodyCell>\n              &#x3C;TableBodyCell align=\"right\">{row.amountText}&#x3C;/TableBodyCell>\n            &#x3C;/TableBodyRow>\n          ))}\n        &#x3C;/TableBody>\n      &#x3C;/Table>\n      &#x3C;Pagination {...table.bindPagination()} />\n    &#x3C;/div>\n  );\n}\n</code></pre></div>\n<h2 id=\"contoh\">Contoh</h2>"
       },
       {
         "type": "scenario",
         "id": "table/basic",
-        "title": "Seleksi & Pengurutan Dasar",
+        "title": "Seleksi & Sort Dasar",
+        "descriptionHtml": "<p>Contoh Level 1 tanpa controller: klik checkbox baris atau header untuk menyeleksi data (termasuk status <em>indeterminate</em>), dan klik header kolom <em>Pelanggan</em> untuk memutar arah pengurutan (<code>asc</code> → <code>desc</code> → <code>none</code>). Saat <code>sortDirection === 'none'</code>, header tampil bersih tanpa ikon panah.</p>",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Daftar pesanan pelanggan\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;thead></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [checked]=\"all\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [indeterminate]=\"some\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onCheckedChange)=\"toggleAll($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >&#x3C;/kd-table-checkbox-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-header-cell>&#x3C;/kd-table-no-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [sortable]=\"true\" [sortDirection]=\"sortDir\" (onSort)=\"cycleSort()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              Pelanggan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Status&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\">Total&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/thead></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;tbody></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row *ngFor=\"let row of sortedOrders; let idx = index\" [selected]=\"selectedIds.includes(row.id)\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-body-cell [checked]=\"selectedIds.includes(row.id)\" (onCheckedChange)=\"toggleRow(row.id, $event)\">&#x3C;/kd-table-checkbox-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-body-cell [no]=\"idx + 1\">&#x3C;/kd-table-no-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value layout=\"stacked\" [secondaryText]=\"row.email\">{{ row.customer }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value [status]=\"row.badgeStatus\">{{ row.status }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\">&#x3C;kd-table-cell-value align=\"right\">{{ row.amountText }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/tbody></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"table-sort-state\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Urutan: {{ sortDir }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  orders</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { id: </span><span style=\"color:#9ECBFF\">'ORD-01'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Budi Santoso'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'budi@komerce.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Selesai'</span><span style=\"color:#E1E4E8\">, badgeStatus: </span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 450.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { id: </span><span style=\"color:#9ECBFF\">'ORD-02'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Sari Wulandari'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'sari@komerce.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Diproses'</span><span style=\"color:#E1E4E8\">, badgeStatus: </span><span style=\"color:#9ECBFF\">'warning'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 280.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  selectedIds</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\">[] </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#9ECBFF\">'ORD-02'</span><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  sortDir</span><span style=\"color:#F97583\">:</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#F97583\"> |</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> |</span><span style=\"color:#9ECBFF\"> 'desc'</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> all</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.selectedIds.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#F97583\"> ===</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.orders.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> some</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.selectedIds.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#F97583\"> ></span><span style=\"color:#79B8FF\"> 0</span><span style=\"color:#F97583\"> &#x26;&#x26;</span><span style=\"color:#F97583\"> !</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.all;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> sortedOrders</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    if</span><span style=\"color:#E1E4E8\"> (</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.orders;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#F97583\">...</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.orders].</span><span style=\"color:#B392F0\">sort</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">a</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#FFAB70\">b</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">      this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#E1E4E8\"> a.customer.</span><span style=\"color:#B392F0\">localeCompare</span><span style=\"color:#E1E4E8\">(b.customer) </span><span style=\"color:#F97583\">:</span><span style=\"color:#E1E4E8\"> b.customer.</span><span style=\"color:#B392F0\">localeCompare</span><span style=\"color:#E1E4E8\">(a.customer)</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    );</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  toggleAll</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">v</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.selectedIds </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> v </span><span style=\"color:#F97583\">?</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.orders.</span><span style=\"color:#B392F0\">map</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">o</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> o.id) </span><span style=\"color:#F97583\">:</span><span style=\"color:#E1E4E8\"> [];</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  toggleRow</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">id</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#FFAB70\">v</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.selectedIds </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> v </span><span style=\"color:#F97583\">?</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#F97583\">...</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.selectedIds.</span><span style=\"color:#B392F0\">filter</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">x</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> x </span><span style=\"color:#F97583\">!==</span><span style=\"color:#E1E4E8\"> id), id] </span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.selectedIds.</span><span style=\"color:#B392F0\">filter</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">x</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> x </span><span style=\"color:#F97583\">!==</span><span style=\"color:#E1E4E8\"> id);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  cycleSort</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> :</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#9ECBFF\"> 'desc'</span><span style=\"color:#F97583\"> :</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableBasicScenarioComponent;</span></span></code></pre>"
-      },
-      {
-        "type": "prose",
-        "html": "<h2>2. Headless Table Controller: Search, Sort, Bulk Action (<code>clearSelection</code>), <code>TableLoading</code> &#x26; <code>TableEmpty</code> (<code>table/headless</code>)</h2>\n<p>Gunakan <code>useTable</code> (React, Vue 3, Vue 2) atau <code>createTableController</code> (Svelte, Angular) untuk mengelola state pencarian (<code>bindSearch</code>), pengurutan tri-state berbasis <code>Intl.Collator</code> (<code>bindHeaderSort</code>), seleksi halaman aktif (<code>bindHeaderCheckbox</code>, <code>bindRow</code>, <code>bindRowCheckbox</code>), aksi massal (<code>clearSelection</code>), state skeleton (<code>TableLoading</code>), tampilan kosong (<code>TableEmpty</code> + <code>reset()</code>), dan paginasi (<code>bindPagination</code>). Perhatikan pola kolom <strong>Total</strong>: <code>bindHeaderSort('amount')</code> mengurutkan nilai numerik mentah (<code>amount: 450000</code>), sedangkan sel merender teks terformat (<code>amountText: 'Rp 450.000'</code>).</p>"
       },
       {
         "type": "scenario",
         "id": "table/headless",
-        "title": "Headless Table Controller (useTable, clearSelection, TableLoading, TableEmpty & Pagination)",
+        "title": "Headless Controller",
+        "descriptionHtml": "<p>Menggunakan <code>useTable</code> / <code>createTableController</code> untuk pencarian (<code>bindSearch</code>), pengurutan tri-state (<code>bindHeaderSort</code>), seleksi halaman aktif (<code>bindHeaderCheckbox</code>, <code>bindRow</code>, <code>bindRowCheckbox</code>), aksi massal (<code>clearSelection</code>), state skeleton (<code>TableLoading</code>), tampilan kosong (<code>TableEmpty</code> + <code>reset()</code>), dan paginasi (<code>bindPagination</code>). Kolom <strong>Total</strong> diurutkan berdasarkan angka <code>amount</code>, namun menampilkan teks <code>amountText</code>.</p>",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTableController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  InputTextModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  PaginationModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableEmptyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableLoadingModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> ORDERS</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-01'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Budi Santoso'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'budi@komerce.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Selesai'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">450000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 450.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-02'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Sari Wulandari'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'sari@komship.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Diproses'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'warning'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">280000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 280.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-03'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Andi Wijaya'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'andi@kompack.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Selesai'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">1250000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 1.250.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-04'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Dewi Lestari'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'dewi@komtim.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Dikirim'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'info'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">640000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 640.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-05'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Rizky Pratama'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'rizky@komads.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Selesai'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">890000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 890.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-headless'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    InputTextModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    PaginationModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableEmptyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableLoadingModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-headless\" class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-end kd:justify-between kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div class=\"kd:w-64\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-input-text</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            label=\"Cari Pesanan\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            placeholder=\"Ketik nama, ID, atau status...\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [showHint]=\"false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [value]=\"snap.query\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            (onValueChange)=\"table.setQuery($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          >&#x3C;/kd-input-text></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;ng-container *ngIf=\"snap.selectedIds.length > 0\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-badge variant=\"primary\">{{ snap.selectedIds.length }} dipilih&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-button size=\"mini\" variant=\"outline\" (onClick)=\"table.clearSelection()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              Reset Pilihan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/ng-container></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-button size=\"mini\" variant=\"outline\" (onClick)=\"isLoading = !isLoading\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            {{ isLoading ? 'Selesai Loading' : 'Simulasi Loading' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-button size=\"mini\" variant=\"outline\" (onClick)=\"table.setQuery('TIDAK-ADA-999')\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            Simulasi Kosong</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;span data-testid=\"table-headless-summary\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            Terpilih: {{ snap.selectedIds.length }} · Halaman {{ snap.currentPage }}/{{ snap.totalPages }} ({{ snap.totalItems }} data)</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Tabel pesanan dengan createTableController\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [checked]=\"snap.selectionState.checked\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [indeterminate]=\"snap.selectionState.indeterminate\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onCheckedChange)=\"table.toggleAllVisible($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >&#x3C;/kd-table-checkbox-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-header-cell>No&#x3C;/kd-table-no-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortDirection]=\"snap.sortKey === 'customer' ? snap.sortDirection : 'none'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onSort)=\"table.toggleSort('customer')\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >Pelanggan&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortDirection]=\"snap.sortKey === 'status' ? snap.sortDirection : 'none'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onSort)=\"table.toggleSort('status')\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >Status&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              align=\"right\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortDirection]=\"snap.sortKey === 'amount' ? snap.sortDirection : 'none'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onSort)=\"table.toggleSort('amount')\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >Total&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-loading *ngIf=\"isLoading\" [colSpan]=\"5\" label=\"Memuat data pesanan...\">&#x3C;/kd-table-loading></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;ng-container *ngIf=\"!isLoading &#x26;&#x26; !snap.isEmpty\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-row</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              *ngFor=\"let row of snap.visibleRows; let idx = index\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [selected]=\"snap.selectedIds.includes(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-checkbox-body-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                [checked]=\"snap.selectedIds.includes(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                (onCheckedChange)=\"table.toggleRow(row.id, $event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              >&#x3C;/kd-table-checkbox-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-no-body-cell [no]=\"(snap.currentPage - 1) * snap.pageSize + idx + 1\">&#x3C;/kd-table-no-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-table-cell-value layout=\"stacked\" [secondaryText]=\"row.id + ' · ' + row.email\">{{ row.customer }}&#x3C;/kd-table-cell-value></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-table-cell-value [status]=\"row.badge\">{{ row.status }}&#x3C;/kd-table-cell-value></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell align=\"right\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-table-cell-value align=\"right\">{{ row.amountText }}&#x3C;/kd-table-cell-value></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/ng-container></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-empty</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            *ngIf=\"!isLoading &#x26;&#x26; snap.isEmpty\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [colSpan]=\"5\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            title=\"Pesanan tidak ditemukan\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            description=\"Coba kata kunci pencarian lain.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [showCTA]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            ctaLabel=\"Reset Pencarian\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            (onCtaClick)=\"table.reset()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          >&#x3C;/kd-table-empty></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:items-center kd:justify-end\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-pagination</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [currentPage]=\"snap.currentPage\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [totalPages]=\"snap.totalPages\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPageChange)=\"table.setPage($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-pagination></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableHeadlessScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  table</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTableController</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    rows: </span><span style=\"color:#79B8FF\">ORDERS</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">    getRowId</span><span style=\"color:#E1E4E8\">: (</span><span style=\"color:#FFAB70\">r</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> r.id,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    searchKeys: [</span><span style=\"color:#9ECBFF\">'id'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'customer'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'email'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'status'</span><span style=\"color:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    initialPageSize: </span><span style=\"color:#79B8FF\">3</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    initialSelectedIds: [</span><span style=\"color:#9ECBFF\">'ORD-01'</span><span style=\"color:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  isLoading</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">subscribe</span><span style=\"color:#E1E4E8\">(() </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableHeadlessScenarioComponent;</span></span></code></pre>"
-      },
-      {
-        "type": "prose",
-        "html": "<h2>3. Collapsible Row Details (<code>table/collapsible</code>)</h2>\n<p>Gunakan <code>TableExpandCell</code> (<code>bindExpandTrigger(id)</code>) dan <code>TableExpandableRow</code> (<code>bindExpandableRow(id, colSpan)</code>) untuk membuka/menutup panel rincian di bawah baris induk (misalnya rincian bundling produk atau histori resi ekspedisi). Argumen ke-2 <code>bindExpandableRow(id, 5)</code> menyesuaikan <code>colSpan</code> dengan jumlah total kolom tabel (<code>5</code> kolom).</p>"
       },
       {
         "type": "scenario",
         "id": "table/collapsible",
-        "title": "Collapsible Row Details (TableExpandCell & TableExpandableRow)",
+        "title": "Baris Detail (Collapsible)",
+        "descriptionHtml": "<p>Gunakan <code>TableExpandCell</code> (<code>bindExpandTrigger(id)</code>) dan <code>TableExpandableRow</code> (<code>bindExpandableRow(id, colSpan)</code>) untuk membuka atau menutup panel rincian di bawah baris induk, seperti rincian paket bundling atau histori resi. Argumen kedua <code>bindExpandableRow(id, 5)</code> menyesuaikan <code>colSpan</code> dengan jumlah kolom tabel.</p>",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTableController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableExpandCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableExpandableRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> BUNDLES</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'BND-01'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Budi Santoso'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'JNE Reguler'</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#9ECBFF\">'Rp 1.450.000'</span><span style=\"color:#E1E4E8\">, detail: </span><span style=\"color:#9ECBFF\">'2x Sepatu Lari Pro + 1x Kaos Kaki Olahraga (Resi: JNE-882910)'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'BND-02'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Sari Wulandari'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'SiCepat BEST'</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#9ECBFF\">'Rp 850.000'</span><span style=\"color:#E1E4E8\">, detail: </span><span style=\"color:#9ECBFF\">'1x Jaket Windbreaker Outdoor + 1x Topi Rimba (Resi: SCP-991023)'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-collapsible'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableExpandCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableExpandableRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-collapsible\" class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Tabel pesanan dengan baris detail collapsible\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell className=\"kd:w-11\">&#x3C;span class=\"kd:sr-only\">Detail&#x3C;/span>&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>ID Paket&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Pelanggan&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Ekspedisi&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\">Total&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;ng-container *ngFor=\"let row of snap.visibleRows\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-row [expanded]=\"table.isExpanded(row.id)\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-expand-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                [expanded]=\"table.isExpanded(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                (onToggle)=\"table.toggleExpand(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              >&#x3C;/kd-table-expand-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell className=\"kd:font-medium\">{{ row.id }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value>{{ row.customer }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell>&#x3C;kd-badge variant=\"secondary\">{{ row.courier }}&#x3C;/kd-badge>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell align=\"right\">&#x3C;kd-table-cell-value align=\"right\">{{ row.amount }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-expandable-row [expanded]=\"table.isExpanded(row.id)\" [colSpan]=\"5\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;span>&#x3C;strong>Rincian {{ row.id }}:&#x3C;/strong> {{ row.detail }}&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-badge variant=\"primary\">Collapsible Detail&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-expandable-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/ng-container></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableCollapsibleScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  table</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTableController</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    rows: </span><span style=\"color:#79B8FF\">BUNDLES</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">    getRowId</span><span style=\"color:#E1E4E8\">: (</span><span style=\"color:#FFAB70\">r</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> r.id,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    initialExpandedIds: [</span><span style=\"color:#9ECBFF\">'BND-01'</span><span style=\"color:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">subscribe</span><span style=\"color:#E1E4E8\">(() </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableCollapsibleScenarioComponent;</span></span></code></pre>"
-      },
-      {
-        "type": "prose",
-        "html": "<h2>4. Hierarchical Tree Sub-Rows (<code>getSubRows</code>) &#x26; Sticky Left/Right Columns (<code>table/tree</code>)</h2>\n<p>Berikan opsi <code>getSubRows: (row) => row.children</code> pada <code>useTable</code> / <code>createTableController</code> untuk meratakan (<em>flatten</em>) struktur pohon bertingkat secara otomatis lengkap dengan indentasi <code>depth * 20px</code> di dalam <code>&#x3C;TableExpandCell></code>, pengurutan rekursif di setiap level pohon, serta tombol <code>expandAll()</code> dan <code>collapseAll()</code>. Prop <code>sticky=\"left\" bordered</code> dipasang langsung pada <strong>kolom pertama</strong> (<em>Wilayah / Hub</em> — baik di <code>&#x3C;TableHeaderCell></code> maupun <code>&#x3C;TableExpandCell></code>) untuk mengunci kolom identitas di kiri, sedangkan <code>sticky=\"right\"</code> dipasang pada <strong>kolom terakhir</strong> (<em>Volume Harian</em>).</p>"
       },
       {
         "type": "scenario",
         "id": "table/tree",
-        "title": "Hierarchical Tree Sub-Rows (getSubRows, expandAll/collapseAll) & Sticky Left/Right Columns",
+        "title": "Tree & Kolom Sticky",
+        "descriptionHtml": "<p>Berikan <code>getSubRows: (row) => row.children</code> untuk meratakan struktur pohon bertingkat secara otomatis lengkap dengan indentasi per level di dalam <code>&#x3C;TableExpandCell></code>, pengurutan rekursif, serta tombol <code>expandAll()</code> dan <code>collapseAll()</code>. Prop <code>sticky=\"left\" bordered</code> dipasang pada kolom pertama (<em>Wilayah / Hub</em>) untuk mengunci kolom identitas di kiri, sedangkan <code>sticky=\"right\"</code> mengunci kolom terakhir (<em>Volume Harian</em>).</p>",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTableController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableExpandCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">interface</span><span style=\"color:#B392F0\"> RegionNode</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  id</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  name</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  sla</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  parcels</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  parcelsText</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  children</span><span style=\"color:#F97583\">?:</span><span style=\"color:#B392F0\"> RegionNode</span><span style=\"color:#E1E4E8\">[];</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> REGIONS</span><span style=\"color:#F97583\">:</span><span style=\"color:#B392F0\"> RegionNode</span><span style=\"color:#E1E4E8\">[] </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    id: </span><span style=\"color:#9ECBFF\">'REG-JABAR'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    name: </span><span style=\"color:#9ECBFF\">'Regional Jawa Barat'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    sla: </span><span style=\"color:#9ECBFF\">'99.2% Tepat Waktu'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    parcels: </span><span style=\"color:#79B8FF\">1420</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    parcelsText: </span><span style=\"color:#9ECBFF\">'1.420 paket/hari'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    children: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      { id: </span><span style=\"color:#9ECBFF\">'HUB-BDG'</span><span style=\"color:#E1E4E8\">, name: </span><span style=\"color:#9ECBFF\">'Hub Bandung Raya'</span><span style=\"color:#E1E4E8\">, sla: </span><span style=\"color:#9ECBFF\">'99.5% Tepat Waktu'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">860</span><span style=\"color:#E1E4E8\">, parcelsText: </span><span style=\"color:#9ECBFF\">'860 paket/hari'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      { id: </span><span style=\"color:#9ECBFF\">'HUB-BKS'</span><span style=\"color:#E1E4E8\">, name: </span><span style=\"color:#9ECBFF\">'Hub Bekasi &#x26; Cikarang'</span><span style=\"color:#E1E4E8\">, sla: </span><span style=\"color:#9ECBFF\">'98.9% Tepat Waktu'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">560</span><span style=\"color:#E1E4E8\">, parcelsText: </span><span style=\"color:#9ECBFF\">'560 paket/hari'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    id: </span><span style=\"color:#9ECBFF\">'REG-JATIM'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    name: </span><span style=\"color:#9ECBFF\">'Regional Jawa Timur'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    sla: </span><span style=\"color:#9ECBFF\">'98.8% Tepat Waktu'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    parcels: </span><span style=\"color:#79B8FF\">1150</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    parcelsText: </span><span style=\"color:#9ECBFF\">'1.150 paket/hari'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    children: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      { id: </span><span style=\"color:#9ECBFF\">'HUB-SBY'</span><span style=\"color:#E1E4E8\">, name: </span><span style=\"color:#9ECBFF\">'Hub Surabaya Kota'</span><span style=\"color:#E1E4E8\">, sla: </span><span style=\"color:#9ECBFF\">'99.1% Tepat Waktu'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">740</span><span style=\"color:#E1E4E8\">, parcelsText: </span><span style=\"color:#9ECBFF\">'740 paket/hari'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      { id: </span><span style=\"color:#9ECBFF\">'HUB-MLG'</span><span style=\"color:#E1E4E8\">, name: </span><span style=\"color:#9ECBFF\">'Hub Malang &#x26; Batu'</span><span style=\"color:#E1E4E8\">, sla: </span><span style=\"color:#9ECBFF\">'98.4% Tepat Waktu'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">410</span><span style=\"color:#E1E4E8\">, parcelsText: </span><span style=\"color:#9ECBFF\">'410 paket/hari'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-tree'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableExpandCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-tree\" class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div class=\"kd:flex kd:items-center kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-button size=\"mini\" variant=\"outline\" (onClick)=\"table.expandAll()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            Buka Semua</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-button size=\"mini\" variant=\"outline\" (onClick)=\"table.collapseAll()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            Tutup Semua</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span data-testid=\"table-tree-summary\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          Baris Tampil: {{ snap.visibleRows.length }} · Terbuka: {{ snap.expandedIds.length }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Hierarki gudang regional dengan sub-rows dan sticky columns\" [bordered]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              sticky=\"left\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [bordered]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortDirection]=\"snap.sortKey === 'name' ? snap.sortDirection : 'none'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onSort)=\"table.toggleSort('name')\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >Wilayah / Hub&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [bordered]=\"true\">Kode Hub&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [bordered]=\"true\">Performa SLA&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              sticky=\"right\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              align=\"right\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortDirection]=\"snap.sortKey === 'parcels' ? snap.sortDirection : 'none'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onSort)=\"table.toggleSort('parcels')\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >Volume Harian&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            *ngFor=\"let row of snap.visibleRows\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [expanded]=\"table.isExpanded(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-expand-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              sticky=\"left\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [bordered]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [expanded]=\"table.isExpanded(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [expandable]=\"snap.rowMeta[row.id].hasChildren\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [depth]=\"snap.rowMeta[row.id].depth\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onToggle)=\"table.toggleExpand(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;span [class]=\"snap.rowMeta[row.id].hasChildren ? 'kd:font-semibold' : ''\">{{ row.name }}&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-expand-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell [bordered]=\"true\" className=\"kd:font-mono kd:text-xs\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              {{ row.id }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell [bordered]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-badge [variant]=\"snap.rowMeta[row.id].hasChildren ? 'primary' : 'secondary'\">{{ row.sla }}&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell sticky=\"right\" align=\"right\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-cell-value align=\"right\">{{ row.parcelsText }}&#x3C;/kd-table-cell-value></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableTreeScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  table</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTableController</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    rows: </span><span style=\"color:#79B8FF\">REGIONS</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">    getRowId</span><span style=\"color:#E1E4E8\">: (</span><span style=\"color:#FFAB70\">r</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> r.id,</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">    getSubRows</span><span style=\"color:#E1E4E8\">: (</span><span style=\"color:#FFAB70\">r</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> r.children,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    defaultExpandAll: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">subscribe</span><span style=\"color:#E1E4E8\">(() </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableTreeScenarioComponent;</span></span></code></pre>"
-      },
-      {
-        "type": "prose",
-        "html": "<h2>5. Merge Cell / Row (<code>colSpan</code>, <code>rowSpan</code> &#x26; <code>computeTableRowSpans</code>) (<code>table/span</code>)</h2>\n<p>Seluruh komponen sel mendukung prop <code>colSpan</code>, <code>rowSpan</code>, <code>bordered</code>, dan <code>sticky: 'left' | 'right'</code>. Untuk menggabungkan baris berurutan yang bernilai sama secara otomatis (menghormati hierarki kolom kiri-ke-kanan), gunakan <code>computeTableRowSpans(rows, ['partner'])</code> atau opsi <code>rowSpanKeys</code> + <code>table.getCellRowSpan(rowIndex, key)</code> di <code>useTable</code> / <code>createTableController</code>.</p>"
       },
       {
         "type": "scenario",
         "id": "table/span",
-        "title": "Multi-Row Header, RowSpan Otomatis & Merged Footer (colSpan / rowSpan)",
+        "title": "Merge Cell",
+        "descriptionHtml": "<p>Seluruh komponen sel mendukung <code>colSpan</code>, <code>rowSpan</code>, <code>bordered</code>, dan <code>sticky</code>. Untuk menggabungkan baris berurutan yang bernilai sama secara otomatis sesuai hierarki kolom kiri-ke-kanan, gunakan <code>computeTableRowSpans(rows, ['partner'])</code> atau opsi <code>rowSpanKeys</code> + <code>table.getCellRowSpan(rowIndex, key)</code>.</p>",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  computeTableRowSpans,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableFooterModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> INVOICE_ROWS</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'1'</span><span style=\"color:#E1E4E8\">, partner: </span><span style=\"color:#9ECBFF\">'Mitra Bandung'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'JNE Reguler'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">18</span><span style=\"color:#E1E4E8\">, feeText: </span><span style=\"color:#9ECBFF\">'Rp 180.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'2'</span><span style=\"color:#E1E4E8\">, partner: </span><span style=\"color:#9ECBFF\">'Mitra Bandung'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'SiCepat BEST'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">12</span><span style=\"color:#E1E4E8\">, feeText: </span><span style=\"color:#9ECBFF\">'Rp 144.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'3'</span><span style=\"color:#E1E4E8\">, partner: </span><span style=\"color:#9ECBFF\">'Mitra Surabaya'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'J&#x26;T Express'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">25</span><span style=\"color:#E1E4E8\">, feeText: </span><span style=\"color:#9ECBFF\">'Rp 275.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-span'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableFooterModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-span\" class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Rekap biaya ekspedisi dengan merge cell\" [bordered]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [rowSpan]=\"2\" [bordered]=\"true\">Mitra Gudang&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [colSpan]=\"2\" align=\"center\" [bordered]=\"true\">Volume Pengiriman&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [rowSpan]=\"2\" align=\"right\">Biaya&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [bordered]=\"true\">Ekspedisi&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\" [bordered]=\"true\">Paket&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row *ngFor=\"let row of rows; let idx = index\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              *ngIf=\"getPartnerSpan(idx) > 0\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [rowSpan]=\"getPartnerSpan(idx)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [bordered]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              className=\"kd:font-medium\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >{{ row.partner }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell [bordered]=\"true\">{{ row.courier }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\" [bordered]=\"true\">{{ row.parcels }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\">{{ row.feeText }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-footer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell [colSpan]=\"3\" align=\"right\" [bordered]=\"true\" className=\"kd:font-semibold\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              Total Tagihan Ekspedisi (colSpan=3)</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\" className=\"kd:font-semibold\">Rp 599.000&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-footer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableSpanScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  rows</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> INVOICE_ROWS</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  spans</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> computeTableRowSpans</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">INVOICE_ROWS</span><span style=\"color:#E1E4E8\">, [</span><span style=\"color:#9ECBFF\">'partner'</span><span style=\"color:#E1E4E8\">]);</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  getPartnerSpan</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">idx</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">)</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.spans[</span><span style=\"color:#9ECBFF\">'partner'</span><span style=\"color:#E1E4E8\">]?.[idx] </span><span style=\"color:#F97583\">??</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableSpanScenarioComponent;</span></span></code></pre>"
-      },
-      {
-        "type": "prose",
-        "html": "<h2>6. Virtual Scroll &#x26; Infinite Scroll (<code>table/virtual</code>)</h2>\n<p>Untuk dataset ribuan baris, aktifkan <code>virtual: { enabled: true, itemHeight: 33, containerHeight: 220 }</code> dan <code>infinite: { enabled: true, hasMore: true, onLoadMore }</code>. Skenario ini juga mendemonstrasikan cara membuat instance <code>const ctrl = createTableController(...)</code> terlebih dahulu (ketika callback <code>onLoadMore</code> membutuhkan referensi <code>ctrl</code>) lalu membungkusnya dengan <code>useTable(ctrl)</code> di React, Vue 3, dan Vue 2. Saat <code>hasMore</code> masih <code>true</code> (total akhir dataset belum diketahui), <code>ariaRowCount</code> diisi <code>-1</code> sesuai spesifikasi WAI-ARIA 1.2.</p>"
       },
       {
         "type": "scenario",
         "id": "table/virtual",
-        "title": "Virtual Scroll (TableVirtualSpacer) & Infinite Scroll (appendRows)",
+        "title": "Virtual & Infinite Scroll",
+        "descriptionHtml": "<p>Untuk dataset ribuan baris, aktifkan <code>virtual: { enabled: true, itemHeight: 33, containerHeight: 220 }</code> dan <code>infinite: { enabled: true, hasMore: true, onLoadMore }</code>. Contoh ini memakai pola <code>const ctrl = createTableController(...)</code> lalu <code>useTable(ctrl)</code> karena <code>onLoadMore</code> memanggil <code>ctrl.appendRows(...)</code>. Saat <code>hasMore</code> masih <code>true</code>, <code>ariaRowCount</code> diisi <code>-1</code> karena total akhir baris belum diketahui.</p>",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTableController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableVirtualSpacerModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">function</span><span style=\"color:#B392F0\"> createBatch</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">start</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#FFAB70\">count</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  return</span><span style=\"color:#E1E4E8\"> Array.</span><span style=\"color:#B392F0\">from</span><span style=\"color:#E1E4E8\">({ length: count }, (</span><span style=\"color:#FFAB70\">_</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#FFAB70\">i</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    const</span><span style=\"color:#79B8FF\"> idx</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> start </span><span style=\"color:#F97583\">+</span><span style=\"color:#E1E4E8\"> i </span><span style=\"color:#F97583\">+</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      id: </span><span style=\"color:#9ECBFF\">`AWB-${</span><span style=\"color:#79B8FF\">1000</span><span style=\"color:#F97583\"> +</span><span style=\"color:#E1E4E8\"> idx</span><span style=\"color:#9ECBFF\">}`</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      merchant: </span><span style=\"color:#9ECBFF\">`Merchant #${</span><span style=\"color:#E1E4E8\">idx</span><span style=\"color:#9ECBFF\">}`</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      courier: idx </span><span style=\"color:#F97583\">%</span><span style=\"color:#79B8FF\"> 2</span><span style=\"color:#F97583\"> ===</span><span style=\"color:#79B8FF\"> 0</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#9ECBFF\"> 'JNE Reguler'</span><span style=\"color:#F97583\"> :</span><span style=\"color:#9ECBFF\"> 'SiCepat BEST'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      amountText: </span><span style=\"color:#9ECBFF\">`Rp ${</span><span style=\"color:#9ECBFF\">(</span><span style=\"color:#E1E4E8\">idx</span><span style=\"color:#F97583\"> *</span><span style=\"color:#79B8FF\"> 25000</span><span style=\"color:#9ECBFF\">).</span><span style=\"color:#B392F0\">toLocaleString</span><span style=\"color:#9ECBFF\">(</span><span style=\"color:#9ECBFF\">'id-ID'</span><span style=\"color:#9ECBFF\">)</span><span style=\"color:#9ECBFF\">}`</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    };</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-virtual'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableVirtualSpacerModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-virtual\" class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div class=\"kd:flex kd:items-center kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-badge variant=\"primary\">DOM Aktif: {{ snap.virtualRows.length }} baris&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;span data-testid=\"table-virtual-total\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            Dataset: {{ snap.allRows.length }} baris (Window #{{ snap.virtualWindow.startIndex + 1 }}–#{{ snap.virtualWindow.endIndex }})</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button *ngIf=\"snap.hasMore\" size=\"mini\" variant=\"outline\" (onClick)=\"table.triggerLoadMore()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          + Muat 30 Baris Lagi</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        caption=\"Virtual &#x26; infinite scroll manifest\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [striped]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [compact]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [stickyHeader]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        maxHeight=\"220px\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [ariaRowCount]=\"snap.hasMore ? -1 : snap.visibleRows.length\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onScroll)=\"handleScroll($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onReachEnd)=\"table.triggerLoadMore()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Resi AWB&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Merchant&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Ekspedisi&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\">Nilai COD&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-virtual-spacer [colSpan]=\"4\" [height]=\"snap.virtualWindow.paddingTop\">&#x3C;/kd-table-virtual-spacer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            *ngFor=\"let row of snap.virtualRows; let idx = index\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [ariaRowIndex]=\"snap.virtualWindow.startIndex + idx + 1\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell className=\"kd:font-mono kd:text-xs\">{{ row.id }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>{{ row.merchant }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>{{ row.courier }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\">{{ row.amountText }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-virtual-spacer [colSpan]=\"4\" [height]=\"snap.virtualWindow.paddingBottom\">&#x3C;/kd-table-virtual-spacer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableVirtualScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  table</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTableController</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    rows: </span><span style=\"color:#B392F0\">createBatch</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">0</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">60</span><span style=\"color:#E1E4E8\">),</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">    getRowId</span><span style=\"color:#E1E4E8\">: (</span><span style=\"color:#FFAB70\">r</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> r.id,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    virtual: { enabled: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">, itemHeight: </span><span style=\"color:#79B8FF\">33</span><span style=\"color:#E1E4E8\">, containerHeight: </span><span style=\"color:#79B8FF\">220</span><span style=\"color:#E1E4E8\">, overscan: </span><span style=\"color:#79B8FF\">2</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    infinite: {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      enabled: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      hasMore: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      threshold: </span><span style=\"color:#79B8FF\">48</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">      onLoadMore</span><span style=\"color:#E1E4E8\">: () </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">        const</span><span style=\"color:#79B8FF\"> cur</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">().allRows.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">        if</span><span style=\"color:#E1E4E8\"> (cur </span><span style=\"color:#F97583\">>=</span><span style=\"color:#79B8FF\"> 120</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">          this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">setHasMore</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">false</span><span style=\"color:#E1E4E8\">);</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">          return</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">        }</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">        this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">appendRows</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#B392F0\">createBatch</span><span style=\"color:#E1E4E8\">(cur, </span><span style=\"color:#79B8FF\">30</span><span style=\"color:#E1E4E8\">), { hasMore: cur </span><span style=\"color:#F97583\">+</span><span style=\"color:#79B8FF\"> 30</span><span style=\"color:#F97583\"> &#x3C;</span><span style=\"color:#79B8FF\"> 120</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">subscribe</span><span style=\"color:#E1E4E8\">(() </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  handleScroll</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">e</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> unknown</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    const</span><span style=\"color:#79B8FF\"> ev</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> e </span><span style=\"color:#F97583\">as</span><span style=\"color:#E1E4E8\"> { </span><span style=\"color:#FFAB70\">currentTarget</span><span style=\"color:#F97583\">?:</span><span style=\"color:#E1E4E8\"> { </span><span style=\"color:#FFAB70\">scrollTop</span><span style=\"color:#F97583\">?:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\"> }; </span><span style=\"color:#FFAB70\">target</span><span style=\"color:#F97583\">?:</span><span style=\"color:#E1E4E8\"> { </span><span style=\"color:#FFAB70\">scrollTop</span><span style=\"color:#F97583\">?:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\"> } } </span><span style=\"color:#F97583\">|</span><span style=\"color:#79B8FF\"> null</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    const</span><span style=\"color:#79B8FF\"> el</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> ev?.currentTarget </span><span style=\"color:#F97583\">??</span><span style=\"color:#E1E4E8\"> ev?.target;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    if</span><span style=\"color:#E1E4E8\"> (el </span><span style=\"color:#F97583\">&#x26;&#x26;</span><span style=\"color:#F97583\"> typeof</span><span style=\"color:#E1E4E8\"> el.scrollTop </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'number'</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">      this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">setScrollTop</span><span style=\"color:#E1E4E8\">(el.scrollTop);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableVirtualScenarioComponent;</span></span></code></pre>"
       },
       {
         "type": "prose",
-        "html": "<hr>\n<h2>Referensi API Headless Controller (<code>useTable</code> &#x26; <code>createTableController</code>)</h2>\n<h3>1. Opsi Konfigurasi (<code>TableControllerOptions&#x3C;T></code>)</h3>\n<p><code>useTable&#x3C;T>(optionsOrController)</code> (React, Vue 3, Vue 2) dan <code>createTableController&#x3C;T>(options)</code> (semua 5 framework) menerima objek konfigurasi berikut:</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Opsi</th><th>Tipe</th><th>Default</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">rows</code> / <code class=\"docs-inline-code\">data</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td><code class=\"docs-inline-code\">[]</code></td><td>Array data sumber untuk tabel (<code class=\"docs-inline-code\">rows</code> diprioritaskan; <code class=\"docs-inline-code\">data</code> tersedia sebagai alias).</td></tr><tr><td><code class=\"docs-inline-code\">getRowId</code></td><td><code class=\"docs-inline-code\">(row: T, index: number) =&gt; string</code></td><td><code class=\"docs-inline-code\">row.id !== undefined ? String(row.id) : String(index)</code></td><td>Fungsi penentu ID unik per baris untuk seleksi checkbox, ekspansi baris, dan deduplikasi <code class=\"docs-inline-code\">appendRows</code>.</td></tr><tr><td><code class=\"docs-inline-code\">getSubRows</code></td><td><code class=\"docs-inline-code\">(row: T) =&gt; T[] | undefined</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Fungsi pengambil sub-baris anak untuk tabel pohon hierarkis (<em>tree table</em>). Ketika diisi, sub-baris yang induknya terbuka (<em>expanded</em>) otomatis di-flatten ke <code class=\"docs-inline-code\">visibleRows</code>.</td></tr><tr><td><code class=\"docs-inline-code\">searchKeys</code></td><td><code class=\"docs-inline-code\">Array&lt;keyof T | string&gt;</code></td><td><code class=\"docs-inline-code\">Object.keys(row)</code></td><td>Daftar key properti objek yang dicocokkan saat pencarian <code class=\"docs-inline-code\">setQuery</code>. Mendukung properti langsung maupun <em>nested dot-path</em> (mis. <code class=\"docs-inline-code\">'partner.warehouse.city'</code>).</td></tr><tr><td><code class=\"docs-inline-code\">initialQuery</code></td><td><code class=\"docs-inline-code\">string</code></td><td><code class=\"docs-inline-code\">''</code></td><td>Kata kunci pencarian awal.</td></tr><tr><td><code class=\"docs-inline-code\">initialFilters</code></td><td><code class=\"docs-inline-code\">Record&lt;string, string&gt;</code></td><td><code class=\"docs-inline-code\">{}</code></td><td>Peta filter kriteria kolom awal (mis. <code class=\"docs-inline-code\">{ status: 'Selesai', courier: 'JNE' }</code>).</td></tr><tr><td><code class=\"docs-inline-code\">filterFn</code></td><td><code class=\"docs-inline-code\">(row: T) =&gt; boolean</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Fungsi predikat filter kustom tambahan untuk setiap baris sumber.</td></tr><tr><td><code class=\"docs-inline-code\">initialSortKey</code></td><td><code class=\"docs-inline-code\">keyof T | string</code></td><td><code class=\"docs-inline-code\">''</code></td><td>Key kolom yang diurutkan pada saat inisialisasi.</td></tr><tr><td><code class=\"docs-inline-code\">initialSortDirection</code></td><td><code class=\"docs-inline-code\">'asc' | 'desc' | 'none'</code></td><td><code class=\"docs-inline-code\">'none'</code></td><td>Arah urutan awal.</td></tr><tr><td><code class=\"docs-inline-code\">comparators</code></td><td><code class=\"docs-inline-code\">Record&lt;string, (a: T, b: T) =&gt; number&gt;</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Peta fungsi comparator kustom per key kolom (untuk menggantikan <code class=\"docs-inline-code\">Intl.Collator</code> default pada kolom tertentu, mis. urutan prioritas bisnis atau tanggal kompleks).</td></tr><tr><td><code class=\"docs-inline-code\">initialPage</code></td><td><code class=\"docs-inline-code\">number</code></td><td><code class=\"docs-inline-code\">1</code></td><td>Nomor halaman aktif awal (1-indexed).</td></tr><tr><td><code class=\"docs-inline-code\">initialPageSize</code></td><td><code class=\"docs-inline-code\">number</code></td><td><code class=\"docs-inline-code\">10</code></td><td>Jumlah baris per halaman pada mode paginasi.</td></tr><tr><td><code class=\"docs-inline-code\">initialSelectedIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td><code class=\"docs-inline-code\">[]</code></td><td>Daftar ID baris yang terpilih pada saat inisialisasi (dan dipulihkan saat <code class=\"docs-inline-code\">reset()</code>).</td></tr><tr><td><code class=\"docs-inline-code\">initialExpandedIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td><code class=\"docs-inline-code\">[]</code></td><td>Daftar ID baris yang terbuka (<em>expanded</em>) pada saat inisialisasi.</td></tr><tr><td><code class=\"docs-inline-code\">defaultExpandAll</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td><code class=\"docs-inline-code\">false</code></td><td>Jika <code class=\"docs-inline-code\">true</code>, membuka seluruh baris yang memiliki detail/sub-rows pada saat inisialisasi dan saat <code class=\"docs-inline-code\">reset()</code> dipanggil.</td></tr><tr><td><code class=\"docs-inline-code\">rowSpanKeys</code></td><td><code class=\"docs-inline-code\">Array&lt;keyof T | string&gt;</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Daftar key kolom secara berurutan (kiri-ke-kanan) yang dihitung matriks <code class=\"docs-inline-code\">rowSpan</code> otomatisnya pada <code class=\"docs-inline-code\">visibleRows</code>.</td></tr><tr><td><code class=\"docs-inline-code\">virtual</code></td><td><code class=\"docs-inline-code\">TableVirtualConfig</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Konfigurasi virtual scroll: <code class=\"docs-inline-code\">{ enabled?: boolean; itemHeight?: number; itemHeights?: ReadonlyArray&lt;number&gt; | ((index: number) =&gt; number); containerHeight?: number; overscan?: number }</code>.</td></tr><tr><td><code class=\"docs-inline-code\">infinite</code></td><td><code class=\"docs-inline-code\">TableInfiniteConfig</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Konfigurasi infinite scroll: <code class=\"docs-inline-code\">{ enabled?: boolean; hasMore?: boolean; threshold?: number; onLoadMore?: () =&gt; void | Promise&lt;void&gt; }</code>.</td></tr></tbody></table></div></div>\n<h3>2. State Snapshot (<code>TableSnapshot&#x3C;T></code> dari <code>useTable()</code> / <code>table.getState()</code>)</h3>\n<p>Di <strong>React</strong>, seluruh properti snapshot di bawah ini dapat diakses langsung pada objek hasil <code>const table = useTable(...)</code> (mis. <code>table.visibleRows</code>, <code>table.selectedIds</code>, maupun <code>table.state.visibleRows</code>). Di <strong>Vue 3</strong>, <code>const { state: snap, ...table } = useTable(...)</code> mengembalikan <code>shallowRef&#x3C;TableSnapshot&#x3C;T>></code>. Di <strong>Vue 2</strong>, <code>table.state</code> adalah objek <code>Vue.observable</code>. Di <strong>Svelte &#x26; Angular</strong>, <code>table.getState()</code> mengembalikan snapshot yang di-memoize (<code>O(1)</code> bila tidak ada mutasi):</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Properti State</th><th>Tipe</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">visibleRows</code> (<code class=\"docs-inline-code\">rows</code>)</td><td><code class=\"docs-inline-code\">T[]</code></td><td>Baris yang tampil pada halaman aktif (sudah melewati filter kriteria, <code class=\"docs-inline-code\">filterFn</code>, pencarian <code class=\"docs-inline-code\">query</code>, pengurutan, pemotongan halaman, serta perataan sub-baris <code class=\"docs-inline-code\">getSubRows</code> yang sedang terbuka).</td></tr><tr><td><code class=\"docs-inline-code\">virtualRows</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td>Irisan <code class=\"docs-inline-code\">visibleRows.slice(virtualWindow.startIndex, virtualWindow.endIndex)</code> saat <code class=\"docs-inline-code\">virtual.enabled: true</code>. Bernilai sama dengan <code class=\"docs-inline-code\">visibleRows</code> bila virtual scroll nonaktif.</td></tr><tr><td><code class=\"docs-inline-code\">allRows</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td>Seluruh baris sumber (<code class=\"docs-inline-code\">sourceRows</code>) sebelum difilter atau dicari.</td></tr><tr><td><code class=\"docs-inline-code\">filteredRows</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td>Seluruh baris yang lolos filter kriteria (<code class=\"docs-inline-code\">filters</code>), <code class=\"docs-inline-code\">filterFn</code>, dan pencarian <code class=\"docs-inline-code\">query</code> (sebelum dipotong halaman).</td></tr><tr><td><code class=\"docs-inline-code\">sortedRows</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td>Baris <code class=\"docs-inline-code\">filteredRows</code> setelah diurutkan berdasarkan <code class=\"docs-inline-code\">sortKey</code> dan <code class=\"docs-inline-code\">sortDirection</code> (termasuk pengurutan rekursif pada <code class=\"docs-inline-code\">getSubRows</code>).</td></tr><tr><td><code class=\"docs-inline-code\">visibleIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td>Daftar ID unik (<code class=\"docs-inline-code\">getRowId</code>) dari setiap baris yang ada di <code class=\"docs-inline-code\">visibleRows</code>.</td></tr><tr><td><code class=\"docs-inline-code\">rowMeta</code></td><td><code class=\"docs-inline-code\">Record&lt;string, TableRowMeta&gt;</code></td><td>Metadata hierarki per ID baris di <code class=\"docs-inline-code\">visibleRows</code>: <code class=\"docs-inline-code\">{ id: string; depth: number; hasChildren: boolean; isExpanded: boolean; parentId?: string }</code>. <code class=\"docs-inline-code\">depth</code> dimulai dari <code class=\"docs-inline-code\">0</code> untuk baris akar, <code class=\"docs-inline-code\">1</code> untuk anak tingkat pertama, dst.</td></tr><tr><td><code class=\"docs-inline-code\">rowSpans</code></td><td><code class=\"docs-inline-code\">Record&lt;string, number[]&gt;</code></td><td>Matriks hasil <code class=\"docs-inline-code\">computeTableRowSpans(visibleRows, rowSpanKeys)</code> untuk setiap key di <code class=\"docs-inline-code\">rowSpanKeys</code> (<code class=\"docs-inline-code\">&gt;= 1</code> untuk sel induk/anchor, <code class=\"docs-inline-code\">0</code> untuk sel yang di-merge ke atas).</td></tr><tr><td><code class=\"docs-inline-code\">virtualWindow</code></td><td><code class=\"docs-inline-code\">VirtualWindowResult</code></td><td>Geometri virtual scroll: <code class=\"docs-inline-code\">{ startIndex: number; endIndex: number; virtualItems: Array&lt;{ index, start, size, end }&gt;; paddingTop: number; paddingBottom: number; totalHeight: number; clampedScrollTop: number }</code>.</td></tr><tr><td><code class=\"docs-inline-code\">scrollTop</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Posisi scroll vertikal saat ini yang sudah di-clamp ke rentang <code class=\"docs-inline-code\">[0, maxScroll]</code>.</td></tr><tr><td><code class=\"docs-inline-code\">containerHeight</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Tinggi viewport kontainer virtual scroll dalam piksel (default <code class=\"docs-inline-code\">400</code>).</td></tr><tr><td><code class=\"docs-inline-code\">hasMore</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td>Menandakan apakah masih tersedia batch data berikutnya pada infinite scroll.</td></tr><tr><td><code class=\"docs-inline-code\">isLoadingMore</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td>Bernilai <code class=\"docs-inline-code\">true</code> selama <code class=\"docs-inline-code\">triggerLoadMore()</code> sedang memproses pemuatan batch baru.</td></tr><tr><td><code class=\"docs-inline-code\">query</code></td><td><code class=\"docs-inline-code\">string</code></td><td>Kata kunci pencarian aktif saat ini.</td></tr><tr><td><code class=\"docs-inline-code\">filters</code></td><td><code class=\"docs-inline-code\">Record&lt;string, string&gt;</code></td><td>Salinan objek filter kriteria kolom yang sedang aktif.</td></tr><tr><td><code class=\"docs-inline-code\">sortKey</code></td><td><code class=\"docs-inline-code\">string</code></td><td>Key kolom yang sedang diurutkan (<code class=\"docs-inline-code\">''</code> ketika <code class=\"docs-inline-code\">sortDirection === 'none'</code>).</td></tr><tr><td><code class=\"docs-inline-code\">sortDirection</code></td><td><code class=\"docs-inline-code\">'asc' | 'desc' | 'none'</code></td><td>Arah pengurutan aktif saat ini.</td></tr><tr><td><code class=\"docs-inline-code\">currentPage</code> (<code class=\"docs-inline-code\">page</code>)</td><td><code class=\"docs-inline-code\">number</code></td><td>Nomor halaman aktif saat ini (<code class=\"docs-inline-code\">1..totalPages</code>).</td></tr><tr><td><code class=\"docs-inline-code\">pageSize</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Jumlah baris maksimal per halaman.</td></tr><tr><td><code class=\"docs-inline-code\">totalPages</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Total halaman hasil paginasi (minimal <code class=\"docs-inline-code\">1</code>; selalu <code class=\"docs-inline-code\">1</code> saat <code class=\"docs-inline-code\">virtual.enabled</code> atau <code class=\"docs-inline-code\">infinite.enabled</code> aktif).</td></tr><tr><td><code class=\"docs-inline-code\">totalItems</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Jumlah total baris di <code class=\"docs-inline-code\">sortedRows</code> sebelum dipotong paginasi.</td></tr><tr><td><code class=\"docs-inline-code\">hasNext</code> / <code class=\"docs-inline-code\">hasPrev</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td>Menandakan ketersediaan halaman berikutnya (<code class=\"docs-inline-code\">currentPage &lt; totalPages</code>) atau sebelumnya (<code class=\"docs-inline-code\">currentPage &gt; 1</code>).</td></tr><tr><td><code class=\"docs-inline-code\">selectedIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td>Daftar seluruh ID baris yang sedang terpilih <strong>lintas halaman</strong>.</td></tr><tr><td><code class=\"docs-inline-code\">expandedIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td>Daftar seluruh ID baris yang sedang terbuka (<em>expanded</em>).</td></tr><tr><td><code class=\"docs-inline-code\">selectionState</code></td><td><code class=\"docs-inline-code\">SelectionState</code></td><td>Status seleksi untuk baris di halaman aktif (<code class=\"docs-inline-code\">visibleIds</code>): <code class=\"docs-inline-code\">{ checked: boolean; indeterminate: boolean; count: number }</code>.</td></tr><tr><td><code class=\"docs-inline-code\">isEmpty</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td>Bernilai <code class=\"docs-inline-code\">true</code> jika <code class=\"docs-inline-code\">visibleRows.length === 0</code>.</td></tr></tbody></table></div></div>\n<h3>3. <em>Plug-and-Play Binders</em> (<code>table.bind*()</code>)</h3>\n<p>Setiap metode <code>bind*()</code> mengembalikan objek props yang siap di-spread (<code>{...table.bind*()}</code> di React/Svelte, <code>v-bind=\"table.bind*()\"</code> di Vue 3/Vue 2):</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Binder &amp; Signature</th><th>Props yang Dikembalikan</th><th>Target Komponen</th><th>Perilaku</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">bindSearch()</code></td><td><code class=\"docs-inline-code\">{ value: string, onValueChange: (q: string) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;InputText&gt;</code></td><td>Menghubungkan input pencarian ke <code class=\"docs-inline-code\">query</code> dan memanggil <code class=\"docs-inline-code\">setQuery(q)</code> saat pengguna mengetik.</td></tr><tr><td><code class=\"docs-inline-code\">bindHeaderSort(key)</code></td><td><code class=\"docs-inline-code\">{ sortable: true, sortDirection: 'asc' | 'desc' | 'none', onSort: () =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;TableHeaderCell&gt;</code></td><td>Mengaktifkan tombol sort pada header kolom <code class=\"docs-inline-code\">key</code>, menampilkan panah ketika <code class=\"docs-inline-code\">sortKey === key</code>, dan memutar siklus <code class=\"docs-inline-code\">'asc' → 'desc' → 'none'</code> saat diklik.</td></tr><tr><td><code class=\"docs-inline-code\">bindHeaderCheckbox()</code></td><td><code class=\"docs-inline-code\">{ checked: boolean, indeterminate: boolean, onCheckedChange: (checked: boolean) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;TableCheckboxHeaderCell&gt;</code></td><td>Menampilkan status centang/<code class=\"docs-inline-code\">indeterminate</code> untuk baris pada halaman aktif (<code class=\"docs-inline-code\">visibleIds</code>) dan memanggil <code class=\"docs-inline-code\">toggleAllVisible(checked)</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindRow(id)</code></td><td><code class=\"docs-inline-code\">{ selected: boolean, expanded: boolean }</code></td><td><code class=\"docs-inline-code\">&lt;TableBodyRow&gt;</code></td><td>Menandai baris dengan <code class=\"docs-inline-code\">aria-selected</code>, warna latar terpilih, dan atribut <code class=\"docs-inline-code\">data-expanded</code> (<code class=\"docs-inline-code\">O(1)</code> Set lookup).</td></tr><tr><td><code class=\"docs-inline-code\">bindRowCheckbox(id)</code></td><td><code class=\"docs-inline-code\">{ checked: boolean, onCheckedChange: (checked: boolean) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;TableCheckboxBodyCell&gt;</code></td><td>Menghubungkan checkbox baris ke <code class=\"docs-inline-code\">selectedIds</code> dan memanggil <code class=\"docs-inline-code\">toggleRow(id, checked)</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindExpandTrigger(id)</code></td><td><code class=\"docs-inline-code\">{ expanded: boolean, expandable: boolean, depth: number, onToggle: () =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;TableExpandCell&gt;</code></td><td>Mengatur rotasi chevron, <code class=\"docs-inline-code\">aria-expanded</code>, indentasi pohon <code class=\"docs-inline-code\">depth * 20px</code>, visibilitas tombol (<code class=\"docs-inline-code\">expandable: meta.hasChildren</code> pada mode <code class=\"docs-inline-code\">getSubRows</code>), dan <code class=\"docs-inline-code\">toggleExpand(id)</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindExpandableRow(id, colSpan = 5)</code></td><td><code class=\"docs-inline-code\">{ expanded: boolean, colSpan: number }</code></td><td><code class=\"docs-inline-code\">&lt;TableExpandableRow&gt;</code></td><td>Menampilkan/menyembunyikan baris panel detail di bawah baris induk dengan <code class=\"docs-inline-code\">colSpan</code> sesuai jumlah kolom tabel.</td></tr><tr><td><code class=\"docs-inline-code\">bindPagination()</code></td><td><code class=\"docs-inline-code\">{ currentPage: number, totalPages: number, onPageChange: (nextPage: number) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;Pagination&gt;</code></td><td>Menghubungkan komponen paginasi ke halaman aktif dan memanggil <code class=\"docs-inline-code\">setPage(nextPage)</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindVirtualScroll()</code></td><td><code class=\"docs-inline-code\">{ stickyHeader: true, maxHeight: string, onScroll: (event) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;Table&gt;</code></td><td>Mengunci header <code class=\"docs-inline-code\">&lt;thead&gt;</code> tetap sticky, mengatur <code class=\"docs-inline-code\">maxHeight: &quot;${containerHeight}px&quot;</code>, memperbarui <code class=\"docs-inline-code\">scrollTop</code> virtual window, dan memicu <code class=\"docs-inline-code\">triggerLoadMore()</code> bila <code class=\"docs-inline-code\">infinite.enabled: true</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindInfiniteScroll()</code></td><td><code class=\"docs-inline-code\">{ reachEndThreshold: number, onReachEnd: () =&gt; void, onScroll: (event) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;Table&gt;</code></td><td>Memicu <code class=\"docs-inline-code\">triggerLoadMore()</code> saat kontainer tabel di-scroll mendekati batas bawah (<code class=\"docs-inline-code\">threshold</code>, default <code class=\"docs-inline-code\">64px</code>).</td></tr></tbody></table></div></div>\n<h3>4. Metode Imperatif Controller (<code>table.*</code>)</h3>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">getState</code></td><td><code class=\"docs-inline-code\">() =&gt; TableSnapshot&lt;T&gt;</code></td><td>Mengambil snapshot state terbaru (memoized <code class=\"docs-inline-code\">O(1)</code> bila tidak ada mutasi).</td></tr><tr><td><code class=\"docs-inline-code\">subscribe</code></td><td><code class=\"docs-inline-code\">(listener: () =&gt; void) =&gt; () =&gt; void</code></td><td>Mendaftarkan callback perubahan state; mengembalikan fungsi <code class=\"docs-inline-code\">unsubscribe</code>.</td></tr><tr><td><code class=\"docs-inline-code\">setRows</code></td><td><code class=\"docs-inline-code\">(nextRows: T[]) =&gt; void</code></td><td>Mengganti seluruh dataset sumber secara reaktif dan membuang ID di <code class=\"docs-inline-code\">selectedIds</code> / <code class=\"docs-inline-code\">expandedIds</code> yang sudah tidak ada di dataset baru (<code class=\"docs-inline-code\">retainValidIds</code>).</td></tr><tr><td><code class=\"docs-inline-code\">appendRows</code></td><td><code class=\"docs-inline-code\">(nextRows: T[], opts?: { hasMore?: boolean; dedupe?: boolean }) =&gt; void</code></td><td>Menambahkan batch baris baru di akhir <code class=\"docs-inline-code\">sourceRows</code> dengan deduplikasi ID <code class=\"docs-inline-code\">O(1)</code> (default <code class=\"docs-inline-code\">dedupe: true</code>), memperbarui <code class=\"docs-inline-code\">hasMore</code>, dan mematikan <code class=\"docs-inline-code\">isLoadingMore</code> tanpa mereset posisi scroll atau seleksi.</td></tr><tr><td><code class=\"docs-inline-code\">setQuery</code></td><td><code class=\"docs-inline-code\">(nextQuery: string) =&gt; void</code></td><td>Mengubah kata kunci pencarian dan mereset <code class=\"docs-inline-code\">currentPage = 1</code> serta <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">setFilter</code></td><td><code class=\"docs-inline-code\">(key: keyof T | string, value: string) =&gt; void</code></td><td>Mengatur filter kriteria kolom (nilai <code class=\"docs-inline-code\">''</code> atau <code class=\"docs-inline-code\">'all'</code> otomatis menghapus filter untuk <code class=\"docs-inline-code\">key</code> tersebut) dan mereset <code class=\"docs-inline-code\">currentPage = 1</code> &amp; <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">clearFilters</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Menghapus seluruh filter kriteria kolom dan mereset <code class=\"docs-inline-code\">currentPage = 1</code> &amp; <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">toggleSort</code></td><td><code class=\"docs-inline-code\">(key: keyof T | string) =&gt; void</code></td><td>Memutar urutan kolom <code class=\"docs-inline-code\">key</code> (<code class=\"docs-inline-code\">'asc' → 'desc' → 'none'</code>) dan mereset <code class=\"docs-inline-code\">currentPage = 1</code> &amp; <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">setSort</code></td><td><code class=\"docs-inline-code\">(key: keyof T | string, direction: 'asc' | 'desc' | 'none') =&gt; void</code></td><td>Mengatur urutan kolom secara eksplisit dan mereset <code class=\"docs-inline-code\">currentPage = 1</code> &amp; <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">setPage</code></td><td><code class=\"docs-inline-code\">(nextPage: number) =&gt; void</code></td><td>Berpindah ke halaman <code class=\"docs-inline-code\">nextPage</code> (di-clamp ke <code class=\"docs-inline-code\">1..totalPages</code>) dan mereset <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">setPageSize</code></td><td><code class=\"docs-inline-code\">(nextSize: number) =&gt; void</code></td><td>Mengubah jumlah baris per halaman dan mereset <code class=\"docs-inline-code\">currentPage = 1</code> &amp; <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">toggleRow</code></td><td><code class=\"docs-inline-code\">(id: string, checked?: boolean) =&gt; void</code></td><td>Memilih atau membatalkan pilihan satu baris berdasarkan <code class=\"docs-inline-code\">id</code>.</td></tr><tr><td><code class=\"docs-inline-code\">toggleAllVisible</code></td><td><code class=\"docs-inline-code\">(checked: boolean) =&gt; void</code></td><td>Memilih atau membatalkan pilihan seluruh baris yang sedang tampil pada halaman aktif (<code class=\"docs-inline-code\">visibleIds</code>).</td></tr><tr><td><code class=\"docs-inline-code\">clearSelection</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Mengosongkan seluruh <code class=\"docs-inline-code\">selectedIds</code> lintas halaman.</td></tr><tr><td><code class=\"docs-inline-code\">isExpanded</code></td><td><code class=\"docs-inline-code\">(id: string) =&gt; boolean</code></td><td>Memeriksa apakah baris <code class=\"docs-inline-code\">id</code> sedang terbuka (<code class=\"docs-inline-code\">expanded</code>).</td></tr><tr><td><code class=\"docs-inline-code\">toggleExpand</code></td><td><code class=\"docs-inline-code\">(id: string, expanded?: boolean) =&gt; void</code></td><td>Membuka atau menutup detail/sub-rows untuk baris <code class=\"docs-inline-code\">id</code>.</td></tr><tr><td><code class=\"docs-inline-code\">expandAll</code></td><td><code class=\"docs-inline-code\">(ids?: string[]) =&gt; void</code></td><td>Membuka seluruh baris yang dapat di-expand (atau daftar <code class=\"docs-inline-code\">ids</code> tertentu).</td></tr><tr><td><code class=\"docs-inline-code\">collapseAll</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Menutup seluruh baris yang sedang terbuka.</td></tr><tr><td><code class=\"docs-inline-code\">getCellRowSpan</code></td><td><code class=\"docs-inline-code\">(rowIndex: number, key: keyof T | string) =&gt; number</code></td><td>Mengembalikan nilai <code class=\"docs-inline-code\">rowSpan</code> untuk baris <code class=\"docs-inline-code\">rowIndex</code> pada kolom <code class=\"docs-inline-code\">key</code> (<code class=\"docs-inline-code\">&gt;= 1</code> untuk sel induk/anchor yang harus dirender, <code class=\"docs-inline-code\">0</code> untuk sel tertutup yang harus di-skip).</td></tr><tr><td><code class=\"docs-inline-code\">setScrollTop</code></td><td><code class=\"docs-inline-code\">(nextScrollTop: number) =&gt; void</code></td><td>Memperbarui posisi <code class=\"docs-inline-code\">scrollTop</code> virtual window secara manual.</td></tr><tr><td><code class=\"docs-inline-code\">setContainerHeight</code></td><td><code class=\"docs-inline-code\">(nextHeight: number) =&gt; void</code></td><td>Memperbarui tinggi viewport <code class=\"docs-inline-code\">containerHeight</code> secara manual.</td></tr><tr><td><code class=\"docs-inline-code\">setHasMore</code></td><td><code class=\"docs-inline-code\">(nextHasMore: boolean) =&gt; void</code></td><td>Mengatur flag <code class=\"docs-inline-code\">hasMore</code> pada infinite scroll.</td></tr><tr><td><code class=\"docs-inline-code\">setLoadingMore</code></td><td><code class=\"docs-inline-code\">(loading: boolean) =&gt; void</code></td><td>Mengatur flag <code class=\"docs-inline-code\">isLoadingMore</code> secara manual.</td></tr><tr><td><code class=\"docs-inline-code\">triggerLoadMore</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Memanggil <code class=\"docs-inline-code\">infinite.onLoadMore()</code> bila <code class=\"docs-inline-code\">hasMore === true</code> dan <code class=\"docs-inline-code\">!isLoadingMore</code> (aman terhadap pemanggilan ganda dan promise rejection).</td></tr><tr><td><code class=\"docs-inline-code\">reset</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Mengembalikan <code class=\"docs-inline-code\">query</code>, <code class=\"docs-inline-code\">filters</code>, <code class=\"docs-inline-code\">sortKey</code>, <code class=\"docs-inline-code\">sortDirection</code>, <code class=\"docs-inline-code\">page</code>, <code class=\"docs-inline-code\">pageSize</code>, <code class=\"docs-inline-code\">selectedIds</code>, <code class=\"docs-inline-code\">expandedIds</code>, <code class=\"docs-inline-code\">scrollTop</code>, <code class=\"docs-inline-code\">hasMore</code>, dan <code class=\"docs-inline-code\">isLoadingMore</code> ke nilai awal <code class=\"docs-inline-code\">options</code>.</td></tr><tr><td><code class=\"docs-inline-code\">dispose</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Khusus return value <code class=\"docs-inline-code\">useTable</code> di <strong>Vue 2</strong>: melepas langganan observer saat <code class=\"docs-inline-code\">beforeDestroy()</code>.</td></tr></tbody></table></div></div>\n<h3>5. Fungsi Murni (<code>core-table.ts</code> &#x26; <code>core-virtual.ts</code>)</h3>\n<p>Seluruh fungsi di bawah ini bebas side-effect (100% SSR-safe) dan diekspor langsung dari <code>@komerce-design/{react,vue3,vue2,svelte,angular}</code>:</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Fungsi</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">getTableCellValue</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(row: T, keyPath: keyof T | string) =&gt; unknown</code></td><td>Mengambil nilai sel dari objek baris; mendukung properti langsung maupun <em>nested dot-path</em> (mis. <code class=\"docs-inline-code\">'partner.address.city'</code>) dengan aman terhadap <code class=\"docs-inline-code\">null</code>/<code class=\"docs-inline-code\">undefined</code>.</td></tr><tr><td><code class=\"docs-inline-code\">sortTableRows</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(rows: T[], sortKey: keyof T | string, direction?: 'asc' | 'desc', customComparator?: (a: T, b: T) =&gt; number) =&gt; T[]</code></td><td>Mengurutkan salinan array menggunakan singleton <code class=\"docs-inline-code\">Intl.Collator</code> (<code class=\"docs-inline-code\">{ numeric: true, sensitivity: 'base' }</code>), mendukung nested key path, custom comparator, dan penempatan <code class=\"docs-inline-code\">null</code>/<code class=\"docs-inline-code\">undefined</code> di akhir.</td></tr><tr><td><code class=\"docs-inline-code\">filterTableRows</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(rows: T[], query: string, searchKeys?: Array&lt;keyof T | string&gt;, getSubRows?: (row: T) =&gt; T[] | undefined) =&gt; T[]</code></td><td>Memfilter array secara <em>case-insensitive</em> terhadap <code class=\"docs-inline-code\">query</code> (mendukung nested key path dan pencocokan rekursif pada <code class=\"docs-inline-code\">getSubRows</code>).</td></tr><tr><td><code class=\"docs-inline-code\">paginateTableRows</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(rows: T[], page?: number, pageSize?: number) =&gt; { data: T[]; totalPages: number; totalItems: number; currentPage: number; hasNext: boolean; hasPrev: boolean }</code></td><td>Memotong array sesuai halaman dan menghitung metadata paginasi dengan batas aman (<code class=\"docs-inline-code\">1..totalPages</code>).</td></tr><tr><td><code class=\"docs-inline-code\">computeTableRowSpans</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(rows: ReadonlyArray&lt;T&gt;, keys: ReadonlyArray&lt;keyof T | string&gt;) =&gt; Record&lt;string, number[]&gt;</code></td><td>Menghitung matriks <code class=\"docs-inline-code\">rowSpan</code> hierarkis (<code class=\"docs-inline-code\">&gt;= 1</code> untuk baris anchor, <code class=\"docs-inline-code\">0</code> untuk sel yang di-merge ke atas). Kolom anak di sebelah kanan tidak pernah melintasi batas grup kolom induk di sebelah kirinya.</td></tr><tr><td><code class=\"docs-inline-code\">getSelectionState</code></td><td><code class=\"docs-inline-code\">(ids: string[], selected: string[] | ReadonlySet&lt;string&gt;) =&gt; { checked: boolean; indeterminate: boolean; count: number }</code></td><td>Menghitung status checkbox header untuk sekumpulan ID baris yang tampil di layar (<code class=\"docs-inline-code\">O(1)</code> Set lookup).</td></tr><tr><td><code class=\"docs-inline-code\">toggleSelection</code></td><td><code class=\"docs-inline-code\">(selected: string[], ids: string[], checked: boolean) =&gt; string[]</code></td><td>Menambahkan atau menghapus satu/banyak ID dari daftar seleksi tanpa duplikasi (<code class=\"docs-inline-code\">Set</code>).</td></tr><tr><td><code class=\"docs-inline-code\">handleTableContainerScroll</code></td><td><code class=\"docs-inline-code\">(event: unknown, onScroll?: (event: unknown) =&gt; void, onReachEnd?: () =&gt; void, reachEndThreshold?: number) =&gt; void</code></td><td>Helper handler event <code class=\"docs-inline-code\">scroll</code> kontainer tabel yang meneruskan <code class=\"docs-inline-code\">onScroll(event)</code> dan memanggil <code class=\"docs-inline-code\">onReachEnd()</code> saat <code class=\"docs-inline-code\">isNearScrollBottom</code> terpenuhi.</td></tr><tr><td><code class=\"docs-inline-code\">getVirtualWindow</code></td><td><code class=\"docs-inline-code\">(options: VirtualWindowOptions) =&gt; VirtualWindowResult</code></td><td>Menghitung window baris yang terlihat (<code class=\"docs-inline-code\">startIndex</code>, <code class=\"docs-inline-code\">endIndex</code>, <code class=\"docs-inline-code\">virtualItems</code>, <code class=\"docs-inline-code\">paddingTop</code>, <code class=\"docs-inline-code\">paddingBottom</code>, <code class=\"docs-inline-code\">totalHeight</code>, <code class=\"docs-inline-code\">clampedScrollTop</code>) untuk tinggi baris tetap (<code class=\"docs-inline-code\">O(1)</code>) maupun tinggi baris dinamis (<code class=\"docs-inline-code\">itemHeights</code> array/fungsi dengan binary search <code class=\"docs-inline-code\">O(log N)</code>).</td></tr><tr><td><code class=\"docs-inline-code\">isNearScrollBottom</code></td><td><code class=\"docs-inline-code\">(metrics: ScrollBottomMetrics | null | undefined, threshold?: number) =&gt; boolean</code></td><td>Mendeteksi apakah <code class=\"docs-inline-code\">scrollHeight - (scrollTop + clientHeight) &lt;= threshold</code> (default <code class=\"docs-inline-code\">64px</code>).</td></tr></tbody></table></div></div>\n<pre><code class=\"language-ts\">import {\n  getTableCellValue,\n  sortTableRows,\n  getVirtualWindow,\n  isNearScrollBottom,\n} from '@komerce-design/react';\n\n// 1. Ambil nilai nested keyPath dengan aman\nconst city = getTableCellValue({ partner: { city: 'Bandung' } }, 'partner.city'); // 'Bandung'\n\n// 2. Urutkan dengan custom comparator (mis. prioritas SLA)\nconst sorted = sortTableRows(orders, 'priority', 'asc', (a, b) => a.priorityRank - b.priorityRank);\n\n// 3. Hitung virtual window (mendukung itemHeight tetap O(1) atau itemHeights dinamis O(log N))\nconst win = getVirtualWindow({\n  totalItems: 10000,\n  itemHeight: 33,\n  containerHeight: 220,\n  scrollTop: 660,\n  overscan: 2,\n});\n// win.startIndex -> 18, win.endIndex -> 29, win.paddingTop -> 594, win.paddingBottom -> 329043\n\n// 4. Cek apakah scroll sudah&#x3C;= 64px dari batas bawah\nconst shouldLoadNext = isNearScrollBottom({ scrollTop: 1700, clientHeight: 220, scrollHeight: 1980 }, 64); // true\n</code></pre>\n<hr>\n<h2>Perilaku Mendalam Controller &#x26; Pola Arsitektur</h2>\n<h3>1. Seleksi Baris: <em>Page-Scoped</em> Header Checkbox vs <em>Persistent</em> Selection Lintas Halaman</h3>\n<ul>\n<li><strong>Header Checkbox (<code>bindHeaderCheckbox</code> / <code>toggleAllVisible</code>)</strong>: Hanya menghitung dan mengubah status centang untuk baris yang <strong>sedang tampil di halaman aktif (<code>visibleIds</code>)</strong>. Jika halaman 1 memiliki 3 baris terpilih lalu Anda pindah ke halaman 2 yang belum ada baris terpilih, checkbox header di halaman 2 akan berstatus <code>checked: false</code> (bukan <code>indeterminate</code>), sehingga mencentang header di halaman 2 hanya menambahkan baris halaman 2 tanpa menghapus seleksi halaman 1.</li>\n<li><strong>Persistensi Saat Pindah Halaman &#x26; Pencarian</strong>: <code>selectedIds</code> disimpan di dalam <code>Set&#x3C;string></code> internal yang <strong>tetap bertahan</strong> ketika pengguna berpindah halaman (<code>setPage</code>), mengubah urutan (<code>toggleSort</code>), maupun mengetik kata kunci pencarian (<code>setQuery</code>). Ketika <code>setRows(nextRows)</code> dipanggil dengan dataset baru, controller otomatis memanggil <code>retainValidIds</code> untuk membersihkan ID yang sudah tidak ada di dataset sumber.</li>\n<li><strong>Memilih Seluruh Data Hasil Filter Lintas Halaman</strong>: Untuk membuat tombol <em>\"Pilih semua N data hasil pencarian\"</em> (seperti di Gmail/Shopify), iterasi <code>table.filteredRows</code>:</li>\n</ul>\n<pre><code class=\"language-ts\">// Pilih seluruh baris hasil filter lintas halaman (bukan hanya halaman aktif):\nconst selectAllFiltered = () => {\n  for (const row of table.filteredRows) {\n    table.toggleRow(row.id, true);\n  }\n};\n</code></pre>\n<h3>2. Pencarian (<code>setQuery</code> &#x26; <code>filterTableRows</code>): Case-Insensitive, Sinkron &#x26; Auto-Reset</h3>\n<ul>\n<li><strong>Case-Insensitive &#x26; Trimmed</strong>: Query otomatis di-normalisasi dengan <code>query.toLowerCase().trim()</code> dan dicocokkan sebagai substring terhadap setiap key di <code>searchKeys</code> (mendukung <em>nested dot-path</em> seperti <code>'customer.email'</code>). Pada tabel pohon (<code>getSubRows</code>), jika sub-baris anak cocok dengan query, baris induknya otomatis dipertahankan.</li>\n<li><strong>Eksekusi Sinkron (Tanpa Debounce Internal)</strong>: <code>setQuery</code> memperbarui state secara sinkron (<code>0ms</code>) agar komponen <em>controlled input</em> <code>&#x3C;InputText {...table.bindSearch()} /></code> tidak pernah mengalami <em>cursor jumping</em> atau keterlambatan karakter saat diketik cepat. Jika Anda menyinkronkan pencarian ke endpoint API (<em>server-side</em>), pasang debounce (<code>250–300ms</code>) pada efek pemanggil API, bukan pada state nilai input.</li>\n<li><strong>Auto-Reset Halaman &#x26; Scroll</strong>: Setiap pemanggilan <code>setQuery</code>, <code>setFilter</code>, <code>clearFilters</code>, <code>toggleSort</code>, <code>setSort</code>, atau <code>setPageSize</code> secara otomatis mengembalikan <code>currentPage</code> ke <code>1</code> dan <code>scrollTop</code> ke <code>0</code> agar pengguna tidak terjebak di nomor halaman kosong.</li>\n</ul>\n<h3>3. Pengurutan (<code>bindHeaderSort</code> vs <code>sortTableRows</code>, Custom Comparator &#x26; Format Angka)</h3>\n<ul>\n<li><strong>Natural Sort (<code>Intl.Collator</code>)</strong>: Secara default, string diurutkan dengan singleton <code>Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })</code> sehingga <code>\"AWB-2\"</code> berada sebelum <code>\"AWB-10\"</code>, angka diurutkan secara numerik <code>(a - b)</code>, dan nilai <code>null</code>/<code>undefined</code> selalu ditempatkan di urutan paling akhir.</li>\n<li><strong>Pola <code>amount</code> (Number) vs <code>amountText</code> (Formatted String)</strong>: Jangan mengirim string terformat (<code>\"Rp 1.250.000\"</code>) sebagai <code>sortKey</code> karena titik ribuan akan dibaca sebagai teks. Simpan nilai numerik <code>amount: 1250000</code> untuk <code>bindHeaderSort('amount')</code>, dan tampilkan string terformat <code>amountText</code> di dalam sel.</li>\n<li><strong>Custom Comparator (<code>comparators</code>)</strong>: Untuk urutan khusus (misalnya locale tertentu, urutan status <code>'Pending' &#x3C; 'Diproses' &#x3C; 'Selesai'</code>, atau objek Date), daftarkan fungsi pembanding pada opsi <code>comparators</code>:</li>\n</ul>\n<pre><code class=\"language-tsx\">// A. Menggunakan bindHeaderSort + custom comparator di useTable:\nconst STATUS_RANK: Record&#x3C;string, number> = { Diproses: 1, Dikirim: 2, Selesai: 3 };\nconst table = useTable({\n  rows: ORDERS,\n  comparators: {\n    status: (a, b) => (STATUS_RANK[a.status] ?? 99) - (STATUS_RANK[b.status] ?? 99),\n  },\n});\n// Di JSX: &#x3C;TableHeaderCell {...table.bindHeaderSort('status')}>Status&#x3C;/TableHeaderCell>\n\n// B. Menggunakan sortTableRows langsung tanpa controller (Level 1 / External Store):\nconst sortedRows = sortTableRows(\n  ORDERS,\n  sortKey,\n  sortDir === 'desc' ? 'desc' : 'asc',\n  sortKey === 'status' ? (a, b) => (STATUS_RANK[a.status] ?? 99) - (STATUS_RANK[b.status] ?? 99) : undefined\n);\n</code></pre>\n<h3>4. Mode Server-Side (Search, Sort &#x26; Paginasi lewat API Backend)</h3>\n<p>Pada dashboard produksi yang datanya mencapai ratusan ribu baris di database, filter, sorting, dan pemotongan halaman dilakukan oleh backend API (yang mengembalikan <code>{ items: Order[], totalPages: number, totalItems: number }</code>). Dalam mode <strong>Server-Side</strong>, jangan gunakan <code>paginateTableRows</code> lokal; ikat <code>&#x3C;InputText></code>, <code>&#x3C;TableHeaderCell></code>, dan <code>&#x3C;Pagination></code> ke state parameter query API Anda, atau gunakan <code>useTable</code> hanya untuk mengelola seleksi/ekspansi pada halaman yang sedang aktif:</p>\n<pre><code class=\"language-tsx\">import React, { useEffect, useState } from 'react';\nimport {\n  InputText, Pagination, Table, TableHeader, TableBody, TableHeaderRow,\n  TableHeaderCell, TableBodyRow, TableBodyCell, TableLoading, TableEmpty,\n} from '@komerce-design/react';\n\nexport function ServerSideOrdersTable() {\n  const [query, setQuery] = useState('');\n  const [sortKey, setSortKey] = useState&#x3C;'customer' | 'amount'>('customer');\n  const [sortDir, setSortDir] = useState&#x3C;'asc' | 'desc' | 'none'>('asc');\n  const [page, setPage] = useState(1);\n  const [data, setData] = useState&#x3C;{ items: any[]; totalPages: number; totalItems: number }>({\n    items: [], totalPages: 1, totalItems: 0,\n  });\n  const [loading, setLoading] = useState(false);\n\n  useEffect(() => {\n    let aborted = false;\n    setLoading(true);\n    // Panggil endpoint backend dengan query, sortKey, sortDir, dan page\n    fetch(`/api/orders?q=${encodeURIComponent(query)}&#x26;sort=${sortKey}&#x26;dir=${sortDir}&#x26;page=${page}`)\n      .then((r) => r.json())\n      .then((res) => { if (!aborted) setData(res); })\n      .finally(() => { if (!aborted) setLoading(false); });\n    return () => { aborted = true; };\n  }, [query, sortKey, sortDir, page]);\n\n  const handleSort = (key: 'customer' | 'amount') => {\n    setPage(1);\n    if (sortKey !== key) { setSortKey(key); setSortDir('asc'); }\n    else setSortDir((d) => (d === 'asc' ? 'desc' : d === 'desc' ? 'none' : 'asc'));\n  };\n\n  return (\n    &#x3C;div className=\"kd:flex kd:flex-col kd:gap-3\">\n      &#x3C;InputText\n        label=\"Cari di Server\"\n        value={query}\n        onValueChange={(q) => { setQuery(q); setPage(1); }}\n      />\n      &#x3C;Table caption=\"Daftar pesanan server-side\" className={loading &#x26;&#x26; data.items.length > 0 ? 'kd:opacity-60' : ''}>\n        &#x3C;TableHeader>\n          &#x3C;TableHeaderRow>\n            &#x3C;TableHeaderCell sortable sortDirection={sortKey === 'customer' ? sortDir : 'none'} onSort={() => handleSort('customer')}>\n              Pelanggan\n            &#x3C;/TableHeaderCell>\n            &#x3C;TableHeaderCell align=\"right\" sortable sortDirection={sortKey === 'amount' ? sortDir : 'none'} onSort={() => handleSort('amount')}>\n              Total\n            &#x3C;/TableHeaderCell>\n          &#x3C;/TableHeaderRow>\n        &#x3C;/TableHeader>\n        &#x3C;TableBody>\n          {loading &#x26;&#x26; data.items.length === 0 ? (\n            &#x3C;TableLoading colSpan={2} label=\"Memuat halaman dari server...\" />\n          ) : data.items.length > 0 ? (\n            data.items.map((row) => (\n              &#x3C;TableBodyRow key={row.id}>\n                &#x3C;TableBodyCell>{row.customer}&#x3C;/TableBodyCell>\n                &#x3C;TableBodyCell align=\"right\">{row.amountText}&#x3C;/TableBodyCell>\n              &#x3C;/TableBodyRow>\n            ))\n          ) : (\n            &#x3C;TableEmpty colSpan={2} title=\"Data tidak ditemukan\" showCTA ctaLabel=\"Reset\" onCtaClick={() => { setQuery(''); setPage(1); }} />\n          )}\n        &#x3C;/TableBody>\n      &#x3C;/Table>\n      &#x3C;Pagination currentPage={page} totalPages={data.totalPages} onPageChange={setPage} />\n    &#x3C;/div>\n  );\n}\n</code></pre>\n<hr>\n<h2>Panduan Penggunaan &#x26; Konvensi Komponen</h2>\n<h3>1. Kapan Memakai <code>useTable</code> vs <code>createTableController</code> di React, Vue 3, dan Vue 2?</h3>\n<ul>\n<li><strong><code>useTable(options)</code> (Direkomendasikan di dalam komponen React, Vue 3, dan Vue 2)</strong>: Mengelola siklus hidup controller dan berlangganan perubahan state secara otomatis (<code>useSyncExternalStore</code> di React, <code>shallowRef</code> + <code>onScopeDispose</code> di Vue 3, <code>Vue.observable</code> di Vue 2).</li>\n<li><strong><code>createTableController(options)</code> + <code>useTable(ctrl)</code></strong>: Gunakan pola dua langkah ini ketika konfigurasi <code>options</code> membutuhkan referensi ke instance controller itu sendiri (seperti di skenario 6 <code>table/virtual</code>, di mana callback <code>infinite.onLoadMore</code> memanggil <code>ctrl.appendRows(...)</code> dan <code>ctrl.setHasMore(false)</code>), atau ketika instance controller dibuat di luar komponen (misalnya di dalam store Pinia/Zustand) lalu diikat ke komponen UI dengan <code>useTable(ctrl)</code>.</li>\n<li><strong>Svelte 5 &#x26; Angular 14</strong>: Selalu menggunakan <code>createTableController(options)</code> secara langsung karena reaktivitas Svelte (<code>$state</code> + <code>onDestroy</code>) dan Angular (<code>OnDestroy</code>) bekerja langsung di atas <code>table.subscribe(...)</code>.</li>\n</ul>\n<h3>2. <code>&#x3C;TableHeader></code> / <code>&#x3C;TableBody></code> / <code>&#x3C;TableFooter></code> vs <code>&#x3C;thead></code> / <code>&#x3C;tbody></code> / <code>&#x3C;tfoot></code> Mentah</h3>\n<p>Keduanya <strong>100% kompatibel dan menghasilkan struktur tabel HTML standar</strong>:</p>\n<ul>\n<li><code>&#x3C;TableHeader></code> merender <code>&#x3C;thead data-kd class=\"kd:bg-background-muted\"></code>, <code>&#x3C;TableBody></code> merender <code>&#x3C;tbody data-kd class=\"kd:divide-y kd:divide-border-default\"></code>, dan <code>&#x3C;TableFooter></code> merender <code>&#x3C;tfoot data-kd class=\"kd:border-t-2 kd:border-border-default kd:bg-background-muted kd:font-medium\"></code>.</li>\n<li>Gunakan komponen <code>&#x3C;TableHeader></code>, <code>&#x3C;TableBody></code>, dan <code>&#x3C;TableFooter></code> agar token latar header/footer dan garis pemisah antar baris selalu konsisten di 5 framework.</li>\n</ul>\n<h3>3. <code>stickyHeader</code> pada <code>&#x3C;Table></code> vs <code>sticky</code> pada <code>&#x3C;TableHeader></code></h3>\n<ul>\n<li><strong><code>stickyHeader</code> pada <code>&#x3C;Table></code> (Direkomendasikan)</strong>: Mengaktifkan <code>kd:overflow-y-auto</code> pada kontainer scroll <code>&#x3C;Table></code> (bersama <code>maxHeight</code>) <strong>sekaligus</strong> menempelkan <code>&#x3C;thead></code> di bagian atas (<code>kd:[&#x26;_thead]:sticky kd:[&#x26;_thead]:top-0 kd:[&#x26;_thead]:z-10</code>). <code>table.bindVirtualScroll()</code> sudah mengembalikan <code>stickyHeader: true</code> secara otomatis, sehingga Anda cukup merender <code>&#x3C;TableHeader></code> biasa tanpa prop tambahan.</li>\n<li><strong><code>sticky</code> pada <code>&#x3C;TableHeader></code></strong>: Hanya menambahkan <code>kd:sticky kd:top-0 kd:z-10</code> pada elemen <code>&#x3C;thead></code>. Gunakan prop ini hanya jika kontainer scroll vertikal dikelola oleh elemen pembungkus eksternal di luar <code>&#x3C;Table></code>.</li>\n</ul>\n<h3>4. Loading saat Refetch vs Initial Load &#x26; Penanganan Error State</h3>\n<ul>\n<li><strong>Initial Load vs Refetch</strong>: Saat tabel pertama kali dimuat dan belum ada baris, render <code>&#x3C;TableLoading colSpan={jumlahKolom} /></code> di dalam <code>&#x3C;TableBody></code>. Namun saat pengguna sedang berpindah halaman atau melakukan <em>background refetch</em>, <strong>pertahankan baris lama tetap tampil</strong> dan tambahkan kelas <code>className={isRefetching ? 'kd:opacity-60 kd:pointer-events-none kd:transition-opacity' : ''}</code> pada <code>&#x3C;Table></code> agar tinggi tabel tidak melompat (<em>layout shift</em>).</li>\n<li><strong>Error State (Pengganti <code>TableError</code>)</strong>: Gunakan <code>&#x3C;TableEmpty></code> dengan pesan kesalahan dan tombol <em>Retry</em> (<code>showCTA={true}</code>, <code>ctaLabel=\"Coba Lagi\"</code>, <code>onCtaClick={() => refetch()}</code>), serta prop <code>icon</code> kustom bila ingin mengganti ikon pencarian default dengan ikon peringatan.</li>\n</ul>\n<h3>5. Lebar Kolom, Truncation, &#x26; Responsivitas Mobile</h3>\n<ul>\n<li><strong>Scroll Horizontal Otomatis di Mobile</strong>: <code>&#x3C;Table></code> membungkus <code>&#x3C;table></code> dengan <code>&#x3C;div class=\"kd:w-full kd:overflow-x-auto\"></code>. Pada layar sempit (mobile), tabel otomatis dapat digeser horizontal tanpa merusak lebar halaman.</li>\n<li><strong>Mengunci Lebar &#x26; Memotong Teks Panjang (<em>Truncation</em>)</strong>: Berikan kelas lebar dan <code>kd:truncate</code> pada <code>&#x3C;TableHeaderCell></code> / <code>&#x3C;TableBodyCell></code> (mis. <code>className=\"kd:max-w-48 kd:truncate\"</code> atau <code>className=\"kd:w-36 kd:whitespace-nowrap\"</code>), serta kunci kolom identitas pertama dengan <code>sticky=\"left\" bordered</code> dan kolom aksi terakhir dengan <code>sticky=\"right\"</code>.</li>\n</ul>\n<h3>6. Pola Aksi per Baris (Row Action) &#x26; Aksi Massal (Bulk Actions)</h3>\n<ul>\n<li><strong>Aksi per Baris &#x26; Isolasi Klik (<code>stopPropagation</code>)</strong>: Jika <code>&#x3C;TableBodyRow onClick={...}></code> digunakan untuk membuka detail baris saat diklik, pastikan elemen interaktif di dalam sel (seperti tombol aksi/kebab menu atau wrapper checkbox) memanggil <code>e.stopPropagation()</code> agar klik tombol aksi tidak ikut memicu <code>onClick</code> baris. Untuk menonaktifkan baris tertentu, gunakan prop <code>disabled</code> pada <code>&#x3C;TableBodyRow disabled></code> dan <code>&#x3C;TableCheckboxBodyCell disabled></code>.</li>\n<li><strong>Aksi Massal Selain Reset Pilihan</strong>: Gunakan <code>table.selectedIds</code> untuk mengeksekusi aksi bisnis (seperti ekspor CSV, cetak resi massal, atau hapus batch):</li>\n</ul>\n<pre><code class=\"language-tsx\">const selectedOrders = table.allRows.filter((row) => table.selectedIds.includes(row.id));\n// Contoh Bulk Action: Ekspor baris terpilih lalu bersihkan seleksi\nconst handleBulkExport = () => {\n  exportToCsv(selectedOrders);\n  table.clearSelection();\n};\n</code></pre>\n<h3>7. Batasan &#x26; Kombinasi Fitur Virtual Scroll</h3>\n<ul>\n<li><strong>Tinggi Baris Seragam vs Dinamis</strong>: Gunakan <code>virtual.itemHeight</code> (mis. <code>33</code> untuk <code>&#x3C;Table compact></code> atau <code>48</code> untuk tabel standar) untuk perhitungan <code>O(1)</code>. Jika tinggi baris bervariasi, berikan <code>virtual.itemHeights: (index) => number</code> (dihitung dengan <em>prefix-sum binary search</em> <code>O(log N)</code>). Hindari menggabungkan <code>&#x3C;TableExpandableRow></code> dengan <code>itemHeight</code> statis karena baris detail menambah elemen <code>&#x3C;tr></code> ekstra di DOM; untuk struktur bertingkat di dalam virtual scroll, gunakan <strong><code>getSubRows</code></strong> karena sub-baris yang terbuka diratakan langsung ke dalam <code>visibleRows</code> sebelum dipotong oleh <code>virtualWindow</code>!</li>\n<li><strong>Kombinasi dengan Search, Sort, Seleksi &#x26; Tree</strong>: Virtual scroll kompatibel penuh dengan <code>bindSearch()</code>, <code>bindHeaderSort()</code>, <code>setFilter()</code>, <code>bindHeaderCheckbox()</code>, <code>bindRowCheckbox()</code>, <code>getSubRows</code>, dan <code>infinite</code> (<code>appendRows</code>). Saat <code>virtual.enabled: true</code>, paginasi halaman dilewati sehingga seluruh hasil filter/sort ditampilkan dalam satu aliran virtual.</li>\n<li><strong>Hubungan <code>virtual.containerHeight</code> dan <code>Table.maxHeight</code></strong>: <code>virtual.containerHeight</code> (angka piksel, mis. <code>220</code>) menentukan jumlah baris di dalam viewport sekaligus menghasilkan prop <code>maxHeight: \"220px\"</code> dan <code>overflowAnchor: \"none\"</code> pada <code>&#x3C;Table></code> melalui <code>bindVirtualScroll()</code>.</li>\n</ul>\n<h3>8. Typing TypeScript (<code>useTable&#x3C;Row></code> &#x26; <code>keyof Row</code>)</h3>\n<p><code>useTable&#x3C;T></code> dan <code>createTableController&#x3C;T></code> mendukung inferensi tipe generic penuh dari <code>rows</code> maupun deklarasi tipe eksplisit:</p>\n<pre><code class=\"language-ts\">import { useTable } from '@komerce-design/react';\n\ninterface OrderRow {\n  id: string;\n  customer: string;\n  amount: number;\n  partner: { city: string };\n}\n\nconst table = useTable&#x3C;OrderRow>({\n  rows: orders,\n  getRowId: (row) => row.id,               // row otomatis bertipe OrderRow\n  searchKeys: ['id', 'customer'],          // autocomplete keyof OrderRow\n  comparators: {\n    amount: (a, b) => a.amount - b.amount, // a &#x26; b otomatis bertipe OrderRow\n  },\n});\n\n// bindHeaderSort menerima keyof OrderRow ('id' | 'customer' | 'amount' | 'partner') maupun dot-path string ('partner.city')\nconst sortProps = table.bindHeaderSort('amount');\n</code></pre>\n<hr>\n<h2>Referensi API Komponen Visual (<code>Table*</code>)</h2>\n<h2>Referensi API (<code>Table</code>)</h2>"
+        "html": "<h2 id=\"pola-umum\">Pola Umum</h2>\n<h3 id=\"seleksi-bulk-action\">Seleksi &#x26; Bulk Action</h3>\n<ul>\n<li><strong>Checkbox Header Berlaku pada Halaman Aktif</strong>: <code>bindHeaderCheckbox()</code> dan <code>toggleAllVisible(checked)</code> hanya menghitung serta mengubah status centang untuk baris yang sedang tampil di halaman aktif (<code>visibleIds</code>). Mencetang header di halaman 2 hanya memilih baris halaman 2 tanpa menghapus pilihan di halaman 1.</li>\n<li><strong>Pilihan Bertahan Lintas Halaman &#x26; Pencarian</strong>: <code>selectedIds</code> tetap tersimpan saat pengguna berpindah halaman (<code>setPage</code>), mengubah urutan (<code>toggleSort</code>), maupun mengetik kata kunci pencarian (<code>setQuery</code>). Saat dataset sumber diganti lewat <code>setRows(nextRows)</code>, ID yang sudah tidak ada pada data baru otomatis dibersihkan.</li>\n<li><strong>Memilih Seluruh Data Hasil Filter &#x26; Menjalankan Bulk Action</strong>: Untuk memilih seluruh baris hasil pencarian lintas halaman atau menjalankan aksi massal (seperti ekspor CSV) selain mereset pilihan:</li>\n</ul>\n<div class=\"docs-code-card\"><div class=\"docs-code-card-header\"><span class=\"docs-code-card-lang\">TS</span></div><pre class=\"shiki github-dark\"><code>// 1. Pilih seluruh baris hasil filter lintas halaman (bukan hanya halaman aktif)\nconst selectAllFiltered = () => {\n  for (const row of table.filteredRows) {\n    table.toggleRow(row.id, true);\n  }\n};\n\n// 2. Jalankan bulk action (mis. ekspor CSV) lalu bersihkan seleksi\nconst handleBulkExport = () => {\n  const selectedOrders = table.allRows.filter((row) => table.selectedIds.includes(row.id));\n  exportToCsv(selectedOrders);\n  table.clearSelection();\n};\n</code></pre></div>\n<h3 id=\"pencarian-filter\">Pencarian &#x26; Filter</h3>\n<ul>\n<li><strong>Case-Insensitive &#x26; Nested Key</strong>: Query otomatis dinormalisasi (huruf kecil dan tanpa spasi tepi) lalu dicocokkan sebagai substring terhadap setiap kolom di <code>searchKeys</code>, termasuk <em>nested dot-path</em> seperti <code>'partner.warehouse.city'</code>. Pada tabel pohon (<code>getSubRows</code>), baris induk otomatis dipertahankan apabila ada sub-baris anak yang cocok.</li>\n<li><strong>Eksekusi Sinkron (Tanpa Debounce Internal)</strong>: <code>setQuery</code> memperbarui state seketika agar <code>&#x3C;InputText {...table.bindSearch()} /></code> tidak mengalami <em>cursor jumping</em> saat diketik cepat. Jika pencarian memicu request ke API server, pasang debounce (<code>250–300ms</code>) pada fungsi pemanggil API, bukan pada nilai input.</li>\n<li><strong>Otomatis Kembali ke Halaman 1</strong>: Pemanggilan <code>setQuery</code>, <code>setFilter</code>, <code>clearFilters</code>, <code>toggleSort</code>, <code>setSort</code>, atau <code>setPageSize</code> otomatis mengembalikan <code>currentPage</code> ke <code>1</code> dan <code>scrollTop</code> ke <code>0</code>.</li>\n</ul>\n<h3 id=\"pengurutan-sort\">Pengurutan (Sort)</h3>\n<ul>\n<li><strong>Natural Sort (<code>Intl.Collator</code>)</strong>: String diurutkan dengan <code>Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })</code> sehingga <code>\"AWB-2\"</code> berada sebelum <code>\"AWB-10\"</code>, angka diurutkan secara numerik, dan nilai <code>null</code>/<code>undefined</code> selalu diletakkan di akhir.</li>\n<li><strong>Pola <code>amount</code> (Number) vs <code>amountText</code> (Formatted String)</strong>: Jangan mengirim teks berformat mata uang (<code>\"Rp 1.250.000\"</code>) sebagai <code>sortKey</code> karena titik ribuan akan dibaca sebagai string. Gunakan field angka <code>amount: 1250000</code> pada <code>bindHeaderSort('amount')</code>, dan render <code>amountText</code> di dalam sel.</li>\n<li><strong>Custom Comparator (<code>comparators</code>) &#x26; <code>bindHeaderSort</code> vs <code>sortTableRows</code></strong>: Untuk urutan bisnis khusus (seperti urutan status <code>'Diproses' &#x3C; 'Dikirim' &#x3C; 'Selesai'</code>), daftarkan comparator per kolom di <code>useTable</code>, atau panggil fungsi murni <code>sortTableRows</code> bila tidak memakai controller:</li>\n</ul>\n<div class=\"docs-code-card\"><div class=\"docs-code-card-header\"><span class=\"docs-code-card-lang\">TSX</span></div><pre class=\"shiki github-dark\"><code>const STATUS_RANK: Record&#x3C;string, number> = { Diproses: 1, Dikirim: 2, Selesai: 3 };\n\n// A. Level 2 — Menggunakan bindHeaderSort + opsi comparators di useTable:\nconst table = useTable({\n  rows: ORDERS,\n  comparators: {\n    status: (a, b) => (STATUS_RANK[a.status] ?? 99) - (STATUS_RANK[b.status] ?? 99),\n  },\n});\n// Di JSX: &#x3C;TableHeaderCell {...table.bindHeaderSort('status')}>Status&#x3C;/TableHeaderCell>\n\n// B. Level 1 / 3 — Memanggil fungsi murni sortTableRows langsung:\nconst sortedRows = sortTableRows(\n  ORDERS,\n  sortKey,\n  sortDir === 'desc' ? 'desc' : 'asc',\n  sortKey === 'status' ? (a, b) => (STATUS_RANK[a.status] ?? 99) - (STATUS_RANK[b.status] ?? 99) : undefined\n);\n</code></pre></div>\n<h3 id=\"mode-server-side\">Mode Server-Side</h3>\n<p>Ketika pencarian, pengurutan, dan paginasi dihitung oleh backend API (yang mengembalikan <code>{ items, totalPages, totalItems }</code>), ikat <code>&#x3C;InputText></code>, <code>&#x3C;TableHeaderCell></code>, dan <code>&#x3C;Pagination></code> langsung ke state parameter query API tanpa memotong halaman ulang di sisi klien:</p>\n<div class=\"docs-code-card\"><div class=\"docs-code-card-header\"><span class=\"docs-code-card-lang\">TSX</span></div><pre class=\"shiki github-dark\"><code>import React, { useEffect, useState } from 'react';\nimport {\n  InputText, Pagination, Table, TableHeader, TableBody, TableHeaderRow,\n  TableHeaderCell, TableBodyRow, TableBodyCell, TableLoading, TableEmpty,\n} from '@komerce-design/react';\n\nexport function ServerSideOrdersTable() {\n  const [query, setQuery] = useState('');\n  const [sortKey, setSortKey] = useState&#x3C;'customer' | 'amount'>('customer');\n  const [sortDir, setSortDir] = useState&#x3C;'asc' | 'desc' | 'none'>('asc');\n  const [page, setPage] = useState(1);\n  const [data, setData] = useState&#x3C;{ items: any[]; totalPages: number; totalItems: number }>({\n    items: [], totalPages: 1, totalItems: 0,\n  });\n  const [loading, setLoading] = useState(false);\n\n  useEffect(() => {\n    let aborted = false;\n    setLoading(true);\n    fetch(`/api/orders?q=${encodeURIComponent(query)}&#x26;sort=${sortKey}&#x26;dir=${sortDir}&#x26;page=${page}`)\n      .then((r) => r.json())\n      .then((res) => { if (!aborted) setData(res); })\n      .finally(() => { if (!aborted) setLoading(false); });\n    return () => { aborted = true; };\n  }, [query, sortKey, sortDir, page]);\n\n  const handleSort = (key: 'customer' | 'amount') => {\n    setPage(1);\n    if (sortKey !== key) { setSortKey(key); setSortDir('asc'); }\n    else setSortDir((d) => (d === 'asc' ? 'desc' : d === 'desc' ? 'none' : 'asc'));\n  };\n\n  return (\n    &#x3C;div className=\"kd:flex kd:flex-col kd:gap-3\">\n      &#x3C;InputText label=\"Cari di Server\" value={query} onValueChange={(q) => { setQuery(q); setPage(1); }} />\n      &#x3C;Table caption=\"Daftar pesanan server-side\" className={loading &#x26;&#x26; data.items.length > 0 ? 'kd:opacity-60' : ''}>\n        &#x3C;TableHeader>\n          &#x3C;TableHeaderRow>\n            &#x3C;TableHeaderCell sortable sortDirection={sortKey === 'customer' ? sortDir : 'none'} onSort={() => handleSort('customer')}>\n              Pelanggan\n            &#x3C;/TableHeaderCell>\n            &#x3C;TableHeaderCell align=\"right\" sortable sortDirection={sortKey === 'amount' ? sortDir : 'none'} onSort={() => handleSort('amount')}>\n              Total\n            &#x3C;/TableHeaderCell>\n          &#x3C;/TableHeaderRow>\n        &#x3C;/TableHeader>\n        &#x3C;TableBody>\n          {loading &#x26;&#x26; data.items.length === 0 ? (\n            &#x3C;TableLoading colSpan={2} label=\"Memuat halaman dari server...\" />\n          ) : data.items.length > 0 ? (\n            data.items.map((row) => (\n              &#x3C;TableBodyRow key={row.id}>\n                &#x3C;TableBodyCell>{row.customer}&#x3C;/TableBodyCell>\n                &#x3C;TableBodyCell align=\"right\">{row.amountText}&#x3C;/TableBodyCell>\n              &#x3C;/TableBodyRow>\n            ))\n          ) : (\n            &#x3C;TableEmpty colSpan={2} title=\"Data tidak ditemukan\" showCTA ctaLabel=\"Reset\" onCtaClick={() => { setQuery(''); setPage(1); }} />\n          )}\n        &#x3C;/TableBody>\n      &#x3C;/Table>\n      &#x3C;Pagination currentPage={page} totalPages={data.totalPages} onPageChange={setPage} />\n    &#x3C;/div>\n  );\n}\n</code></pre></div>\n<h3 id=\"loading-refetch-error-state\">Loading, Refetch &#x26; Error State</h3>\n<ul>\n<li><strong>Initial Load vs Refetch</strong>: Render <code>&#x3C;TableLoading colSpan={jumlahKolom} /></code> di dalam <code>&#x3C;TableBody></code> hanya saat pemuatan awal ketika belum ada baris data. Saat berpindah halaman atau melakukan <em>refetch</em>, <strong>biarkan baris lama tetap tampil</strong> dan tambahkan <code>className={isRefetching ? 'kd:opacity-60 kd:pointer-events-none kd:transition-opacity' : ''}</code> pada <code>&#x3C;Table></code> agar tinggi tabel tidak melompat.</li>\n<li><strong>Error State</strong>: Tidak ada komponen <code>TableError</code> terpisah; gunakan <code>&#x3C;TableEmpty></code> dengan pesan kesalahan, tombol coba ulang (<code>showCTA</code>, <code>ctaLabel=\"Coba Lagi\"</code>, <code>onCtaClick={refetch}</code>), serta prop <code>icon</code> kustom bila diperlukan.</li>\n</ul>\n<h3 id=\"lebar-kolom-truncation-mobile\">Lebar Kolom, Truncation &#x26; Mobile</h3>\n<ul>\n<li><strong>Responsivitas Mobile</strong>: <code>&#x3C;Table></code> sudah membungkus elemen <code>&#x3C;table></code> dengan kontainer scroll horizontal otomatis sehingga tabel tetap dapat digeser ke samping di layar sempit tanpa merusak lebar halaman.</li>\n<li><strong>Lebar Kolom &#x26; Pemotongan Teks (<em>Truncation</em>)</strong>: Tambahkan kelas lebar dan <code>kd:truncate</code> atau <code>kd:whitespace-nowrap</code> pada sel (misalnya <code>className=\"kd:max-w-48 kd:truncate\"</code>), serta kunci kolom identitas di kiri dengan <code>sticky=\"left\" bordered</code> dan kolom aksi di kanan dengan <code>sticky=\"right\"</code>.</li>\n</ul>\n<h3 id=\"aksi-per-baris-baris-nonaktif\">Aksi per Baris &#x26; Baris Nonaktif</h3>\n<ul>\n<li><strong>Isolasi Klik Baris (<code>stopPropagation</code>)</strong>: Bila <code>&#x3C;TableBodyRow onClick={...}></code> digunakan untuk membuka detail saat baris diklik, panggil <code>e.stopPropagation()</code> pada tombol aksi atau menu kebab di dalam sel agar klik tombol tidak ikut memicu <code>onClick</code> baris.</li>\n<li><strong>Menonaktifkan Baris (<code>disabled</code>)</strong>: Berikan prop <code>disabled</code> pada <code>&#x3C;TableBodyRow disabled></code> dan <code>&#x3C;TableCheckboxBodyCell disabled></code> untuk mencegah interaksi serta menandai baris dengan <code>aria-disabled=\"true\"</code>.</li>\n</ul>\n<h3 id=\"virtual-infinite-scroll\">Virtual &#x26; Infinite Scroll</h3>\n<ul>\n<li><strong>Tinggi Baris Seragam vs Dinamis</strong>: Gunakan <code>virtual.itemHeight</code> untuk tinggi baris seragam (mis. <code>33</code> pada <code>&#x3C;Table compact></code> atau <code>48</code> pada tabel standar), atau <code>virtual.itemHeights: (index) => number</code> bila tinggi baris bervariasi. Hindari menggabungkan <code>&#x3C;TableExpandableRow></code> dengan <code>itemHeight</code> statis karena baris detail menyisipkan elemen <code>&#x3C;tr></code> tambahan; untuk data bertingkat di dalam virtual scroll, gunakan <strong><code>getSubRows</code></strong> karena sub-baris yang terbuka diratakan langsung ke dalam <code>visibleRows</code>.</li>\n<li><strong>Kombinasi Fitur</strong>: Virtual scroll kompatibel penuh dengan pencarian (<code>bindSearch</code>), sort (<code>bindHeaderSort</code>), filter (<code>setFilter</code>), seleksi (<code>bindHeaderCheckbox</code>, <code>bindRowCheckbox</code>), tree (<code>getSubRows</code>), dan infinite scroll (<code>appendRows</code>). Saat virtual scroll aktif, paginasi halaman dilewati sehingga seluruh hasil filter tampil dalam satu aliran scroll.</li>\n<li><strong>Hubungan <code>containerHeight</code> dan <code>maxHeight</code></strong>: Nilai <code>virtual.containerHeight</code> (angka piksel, mis. <code>220</code>) menentukan tinggi area pandang virtual sekaligus menghasilkan prop <code>maxHeight: \"220px\"</code> dan <code>stickyHeader: true</code> pada <code>&#x3C;Table></code> melalui <code>bindVirtualScroll()</code>.</li>\n</ul>\n<h3 id=\"typescript\">TypeScript</h3>\n<p><code>useTable&#x3C;T></code> dan <code>createTableController&#x3C;T></code> menginferensi tipe baris secara otomatis dari <code>rows</code> maupun lewat parameter generic eksplisit:</p>\n<div class=\"docs-code-card\"><div class=\"docs-code-card-header\"><span class=\"docs-code-card-lang\">TS</span></div><pre class=\"shiki github-dark\"><code>import { useTable } from '@komerce-design/react';\n\ninterface OrderRow {\n  id: string;\n  customer: string;\n  amount: number;\n  partner: { city: string };\n}\n\nconst table = useTable&#x3C;OrderRow>({\n  rows: orders,\n  getRowId: (row) => row.id,               // row bertipe OrderRow\n  searchKeys: ['id', 'customer'],          // mendukung keyof OrderRow maupun dot-path string\n  comparators: {\n    amount: (a, b) => a.amount - b.amount, // a &#x26; b bertipe OrderRow\n  },\n});\n\n// bindHeaderSort menerima keyof OrderRow ('id' | 'customer' | 'amount' | 'partner') maupun dot-path ('partner.city')\nconst sortProps = table.bindHeaderSort('amount');\n</code></pre></div>\n<h2 id=\"referensi-api-controller\">Referensi API Controller</h2>\n<h3 id=\"opsi-konfigurasi-tablecontrolleroptions\">Opsi Konfigurasi (<code>TableControllerOptions&#x3C;T></code>)</h3>\n<p><code>useTable&#x3C;T>(optionsOrController)</code> (React, Vue 3, Vue 2) dan <code>createTableController&#x3C;T>(options)</code> (semua 5 framework) menerima opsi berikut:</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Opsi</th><th>Tipe</th><th>Default</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">rows</code> / <code class=\"docs-inline-code\">data</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td><code class=\"docs-inline-code\">[]</code></td><td>Array data sumber untuk tabel (<code class=\"docs-inline-code\">rows</code> diprioritaskan; <code class=\"docs-inline-code\">data</code> tersedia sebagai alias).</td></tr><tr><td><code class=\"docs-inline-code\">getRowId</code></td><td><code class=\"docs-inline-code\">(row: T, index: number) =&gt; string</code></td><td><code class=\"docs-inline-code\">row.id !== undefined ? String(row.id) : String(index)</code></td><td>Penentu ID unik per baris untuk seleksi checkbox, ekspansi baris, dan deduplikasi <code class=\"docs-inline-code\">appendRows</code>.</td></tr><tr><td><code class=\"docs-inline-code\">getSubRows</code></td><td><code class=\"docs-inline-code\">(row: T) =&gt; T[] | undefined</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Pengambil sub-baris anak untuk tabel pohon hierarkis (<em>tree table</em>). Sub-baris yang induknya terbuka otomatis diratakan ke <code class=\"docs-inline-code\">visibleRows</code>.</td></tr><tr><td><code class=\"docs-inline-code\">searchKeys</code></td><td><code class=\"docs-inline-code\">Array&lt;keyof T | string&gt;</code></td><td><code class=\"docs-inline-code\">Object.keys(row)</code></td><td>Daftar key properti yang dicocokkan saat pencarian <code class=\"docs-inline-code\">setQuery</code>. Mendukung properti langsung maupun <em>nested dot-path</em> (mis. <code class=\"docs-inline-code\">'partner.warehouse.city'</code>).</td></tr><tr><td><code class=\"docs-inline-code\">initialQuery</code></td><td><code class=\"docs-inline-code\">string</code></td><td><code class=\"docs-inline-code\">''</code></td><td>Kata kunci pencarian awal.</td></tr><tr><td><code class=\"docs-inline-code\">initialFilters</code></td><td><code class=\"docs-inline-code\">Record&lt;string, string&gt;</code></td><td><code class=\"docs-inline-code\">{}</code></td><td>Peta filter kriteria kolom awal (mis. <code class=\"docs-inline-code\">{ status: 'Selesai', courier: 'JNE' }</code>).</td></tr><tr><td><code class=\"docs-inline-code\">filterFn</code></td><td><code class=\"docs-inline-code\">(row: T) =&gt; boolean</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Fungsi predikat filter kustom tambahan untuk setiap baris sumber.</td></tr><tr><td><code class=\"docs-inline-code\">initialSortKey</code></td><td><code class=\"docs-inline-code\">keyof T | string</code></td><td><code class=\"docs-inline-code\">''</code></td><td>Key kolom yang diurutkan pada saat inisialisasi.</td></tr><tr><td><code class=\"docs-inline-code\">initialSortDirection</code></td><td><code class=\"docs-inline-code\">'asc' | 'desc' | 'none'</code></td><td><code class=\"docs-inline-code\">'none'</code></td><td>Arah urutan awal.</td></tr><tr><td><code class=\"docs-inline-code\">comparators</code></td><td><code class=\"docs-inline-code\">Record&lt;string, (a: T, b: T) =&gt; number&gt;</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Peta fungsi comparator kustom per key kolom untuk menggantikan <code class=\"docs-inline-code\">Intl.Collator</code> bawaan pada kolom tertentu.</td></tr><tr><td><code class=\"docs-inline-code\">initialPage</code></td><td><code class=\"docs-inline-code\">number</code></td><td><code class=\"docs-inline-code\">1</code></td><td>Nomor halaman aktif awal (1-indexed).</td></tr><tr><td><code class=\"docs-inline-code\">initialPageSize</code></td><td><code class=\"docs-inline-code\">number</code></td><td><code class=\"docs-inline-code\">10</code></td><td>Jumlah baris per halaman pada mode paginasi.</td></tr><tr><td><code class=\"docs-inline-code\">initialSelectedIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td><code class=\"docs-inline-code\">[]</code></td><td>Daftar ID baris yang terpilih saat inisialisasi (dan dipulihkan saat <code class=\"docs-inline-code\">reset()</code>).</td></tr><tr><td><code class=\"docs-inline-code\">initialExpandedIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td><code class=\"docs-inline-code\">[]</code></td><td>Daftar ID baris yang terbuka (<em>expanded</em>) saat inisialisasi.</td></tr><tr><td><code class=\"docs-inline-code\">defaultExpandAll</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td><code class=\"docs-inline-code\">false</code></td><td>Jika <code class=\"docs-inline-code\">true</code>, membuka seluruh baris yang memiliki detail/sub-rows saat inisialisasi dan saat <code class=\"docs-inline-code\">reset()</code>.</td></tr><tr><td><code class=\"docs-inline-code\">rowSpanKeys</code></td><td><code class=\"docs-inline-code\">Array&lt;keyof T | string&gt;</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Daftar key kolom berurutan (kiri-ke-kanan) yang dihitung matriks <code class=\"docs-inline-code\">rowSpan</code> otomatisnya pada <code class=\"docs-inline-code\">visibleRows</code>.</td></tr><tr><td><code class=\"docs-inline-code\">virtual</code></td><td><code class=\"docs-inline-code\">TableVirtualConfig</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Konfigurasi virtual scroll: <code class=\"docs-inline-code\">{ enabled?: boolean; itemHeight?: number; itemHeights?: ReadonlyArray&lt;number&gt; | ((index: number) =&gt; number); containerHeight?: number; overscan?: number }</code>.</td></tr><tr><td><code class=\"docs-inline-code\">infinite</code></td><td><code class=\"docs-inline-code\">TableInfiniteConfig</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Konfigurasi infinite scroll: <code class=\"docs-inline-code\">{ enabled?: boolean; hasMore?: boolean; threshold?: number; onLoadMore?: () =&gt; void | Promise&lt;void&gt; }</code>.</td></tr></tbody></table></div></div>\n<h3 id=\"binder-komponen-table-bind\">Binder Komponen (<code>table.bind*()</code>)</h3>\n<p>Setiap metode <code>bind*()</code> mengembalikan objek props yang siap di-spread ke komponen target (<code>{...table.bind*()}</code> di React/Svelte, <code>v-bind=\"table.bind*()\"</code> di Vue 3/Vue 2):</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Binder &amp; Signature</th><th>Props yang Dikembalikan</th><th>Target Komponen</th><th>Perilaku</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">bindSearch()</code></td><td><code class=\"docs-inline-code\">{ value: string, onValueChange: (q: string) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;InputText&gt;</code></td><td>Menghubungkan input pencarian ke <code class=\"docs-inline-code\">query</code> dan memanggil <code class=\"docs-inline-code\">setQuery(q)</code> saat pengguna mengetik.</td></tr><tr><td><code class=\"docs-inline-code\">bindHeaderSort(key)</code></td><td><code class=\"docs-inline-code\">{ sortable: true, sortDirection: 'asc' | 'desc' | 'none', onSort: () =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;TableHeaderCell&gt;</code></td><td>Mengaktifkan tombol sort pada header kolom <code class=\"docs-inline-code\">key</code>, menampilkan panah saat <code class=\"docs-inline-code\">sortKey === key</code>, dan memutar siklus <code class=\"docs-inline-code\">'asc' → 'desc' → 'none'</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindHeaderCheckbox()</code></td><td><code class=\"docs-inline-code\">{ checked: boolean, indeterminate: boolean, onCheckedChange: (checked: boolean) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;TableCheckboxHeaderCell&gt;</code></td><td>Menampilkan status centang/<code class=\"docs-inline-code\">indeterminate</code> untuk baris pada halaman aktif (<code class=\"docs-inline-code\">visibleIds</code>) dan memanggil <code class=\"docs-inline-code\">toggleAllVisible(checked)</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindRow(id)</code></td><td><code class=\"docs-inline-code\">{ selected: boolean, expanded: boolean }</code></td><td><code class=\"docs-inline-code\">&lt;TableBodyRow&gt;</code></td><td>Menandai baris dengan <code class=\"docs-inline-code\">aria-selected</code>, warna latar terpilih, dan atribut <code class=\"docs-inline-code\">data-expanded</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindRowCheckbox(id)</code></td><td><code class=\"docs-inline-code\">{ checked: boolean, onCheckedChange: (checked: boolean) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;TableCheckboxBodyCell&gt;</code></td><td>Menghubungkan checkbox baris ke <code class=\"docs-inline-code\">selectedIds</code> dan memanggil <code class=\"docs-inline-code\">toggleRow(id, checked)</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindExpandTrigger(id)</code></td><td><code class=\"docs-inline-code\">{ expanded: boolean, expandable: boolean, depth: number, onToggle: () =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;TableExpandCell&gt;</code></td><td>Mengatur rotasi chevron, <code class=\"docs-inline-code\">aria-expanded</code>, indentasi pohon <code class=\"docs-inline-code\">depth * 20px</code>, visibilitas tombol (<code class=\"docs-inline-code\">expandable: meta.hasChildren</code> pada mode <code class=\"docs-inline-code\">getSubRows</code>), dan <code class=\"docs-inline-code\">toggleExpand(id)</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindExpandableRow(id, colSpan = 5)</code></td><td><code class=\"docs-inline-code\">{ expanded: boolean, colSpan: number }</code></td><td><code class=\"docs-inline-code\">&lt;TableExpandableRow&gt;</code></td><td>Menampilkan atau menyembunyikan baris panel detail di bawah baris induk dengan <code class=\"docs-inline-code\">colSpan</code> sesuai jumlah kolom tabel.</td></tr><tr><td><code class=\"docs-inline-code\">bindPagination()</code></td><td><code class=\"docs-inline-code\">{ currentPage: number, totalPages: number, onPageChange: (nextPage: number) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;Pagination&gt;</code></td><td>Menghubungkan komponen paginasi ke halaman aktif dan memanggil <code class=\"docs-inline-code\">setPage(nextPage)</code>.</td></tr><tr><td><code class=\"docs-inline-code\">bindVirtualScroll()</code></td><td><code class=\"docs-inline-code\">{ stickyHeader: true, maxHeight: string, onScroll: (event) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;Table&gt;</code></td><td>Mengunci header tetap sticky, mengatur <code class=\"docs-inline-code\">maxHeight: &quot;${containerHeight}px&quot;</code>, memperbarui <code class=\"docs-inline-code\">scrollTop</code> virtual window, dan memicu <code class=\"docs-inline-code\">triggerLoadMore()</code> bila infinite scroll aktif.</td></tr><tr><td><code class=\"docs-inline-code\">bindInfiniteScroll()</code></td><td><code class=\"docs-inline-code\">{ reachEndThreshold: number, onReachEnd: () =&gt; void, onScroll: (event) =&gt; void }</code></td><td><code class=\"docs-inline-code\">&lt;Table&gt;</code></td><td>Memicu <code class=\"docs-inline-code\">triggerLoadMore()</code> saat kontainer tabel di-scroll mendekati batas bawah (<code class=\"docs-inline-code\">threshold</code>, default <code class=\"docs-inline-code\">64px</code>).</td></tr></tbody></table></div></div>\n<h3 id=\"state-snapshot-tablesnapshot\">State Snapshot (<code>TableSnapshot&#x3C;T></code>)</h3>\n<p>Di <strong>React</strong>, seluruh properti snapshot dapat diakses langsung pada objek hasil <code>const table = useTable(...)</code> (mis. <code>table.visibleRows</code> maupun <code>table.state.visibleRows</code>). Di <strong>Vue 3</strong>, <code>const { state: snap } = useTable(...)</code> mengembalikan ref reaktif. Di <strong>Vue 2</strong>, <code>table.state</code> adalah objek reaktif. Di <strong>Svelte &#x26; Angular</strong>, ambil snapshot melalui <code>table.getState()</code>.</p>\n<p><strong>Data</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Properti State</th><th>Tipe</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">visibleRows</code> (<code class=\"docs-inline-code\">rows</code>)</td><td><code class=\"docs-inline-code\">T[]</code></td><td>Baris yang tampil pada halaman aktif setelah melewati filter, pencarian, pengurutan, paginasi, dan perataan sub-baris <code class=\"docs-inline-code\">getSubRows</code> yang sedang terbuka.</td></tr><tr><td><code class=\"docs-inline-code\">virtualRows</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td>Irisan <code class=\"docs-inline-code\">visibleRows</code> di dalam rentang <code class=\"docs-inline-code\">virtualWindow</code> saat <code class=\"docs-inline-code\">virtual.enabled: true</code> (sama dengan <code class=\"docs-inline-code\">visibleRows</code> bila virtual scroll nonaktif).</td></tr><tr><td><code class=\"docs-inline-code\">allRows</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td>Seluruh baris sumber sebelum difilter atau dicari.</td></tr><tr><td><code class=\"docs-inline-code\">filteredRows</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td>Seluruh baris yang lolos filter kriteria (<code class=\"docs-inline-code\">filters</code>), <code class=\"docs-inline-code\">filterFn</code>, dan pencarian <code class=\"docs-inline-code\">query</code> sebelum dipotong halaman.</td></tr><tr><td><code class=\"docs-inline-code\">sortedRows</code></td><td><code class=\"docs-inline-code\">T[]</code></td><td>Baris <code class=\"docs-inline-code\">filteredRows</code> setelah diurutkan berdasarkan <code class=\"docs-inline-code\">sortKey</code> dan <code class=\"docs-inline-code\">sortDirection</code> (termasuk pengurutan rekursif pada <code class=\"docs-inline-code\">getSubRows</code>).</td></tr><tr><td><code class=\"docs-inline-code\">visibleIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td>Daftar ID unik (<code class=\"docs-inline-code\">getRowId</code>) dari setiap baris di <code class=\"docs-inline-code\">visibleRows</code>.</td></tr><tr><td><code class=\"docs-inline-code\">isEmpty</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td>Bernilai <code class=\"docs-inline-code\">true</code> jika <code class=\"docs-inline-code\">visibleRows.length === 0</code>.</td></tr></tbody></table></div></div>\n<p><strong>Pencarian &#x26; Filter</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Properti State</th><th>Tipe</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">query</code></td><td><code class=\"docs-inline-code\">string</code></td><td>Kata kunci pencarian aktif saat ini.</td></tr><tr><td><code class=\"docs-inline-code\">filters</code></td><td><code class=\"docs-inline-code\">Record&lt;string, string&gt;</code></td><td>Salinan objek filter kriteria kolom yang sedang aktif.</td></tr></tbody></table></div></div>\n<p><strong>Sort</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Properti State</th><th>Tipe</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">sortKey</code></td><td><code class=\"docs-inline-code\">string</code></td><td>Key kolom yang sedang diurutkan (<code class=\"docs-inline-code\">''</code> ketika <code class=\"docs-inline-code\">sortDirection === 'none'</code>).</td></tr><tr><td><code class=\"docs-inline-code\">sortDirection</code></td><td><code class=\"docs-inline-code\">'asc' | 'desc' | 'none'</code></td><td>Arah pengurutan aktif saat ini.</td></tr></tbody></table></div></div>\n<p><strong>Paginasi</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Properti State</th><th>Tipe</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">currentPage</code> (<code class=\"docs-inline-code\">page</code>)</td><td><code class=\"docs-inline-code\">number</code></td><td>Nomor halaman aktif saat ini (<code class=\"docs-inline-code\">1..totalPages</code>).</td></tr><tr><td><code class=\"docs-inline-code\">pageSize</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Jumlah baris maksimal per halaman.</td></tr><tr><td><code class=\"docs-inline-code\">totalPages</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Total halaman hasil paginasi (minimal <code class=\"docs-inline-code\">1</code>; selalu <code class=\"docs-inline-code\">1</code> saat virtual atau infinite scroll aktif).</td></tr><tr><td><code class=\"docs-inline-code\">totalItems</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Jumlah total baris di <code class=\"docs-inline-code\">sortedRows</code> sebelum dipotong paginasi.</td></tr><tr><td><code class=\"docs-inline-code\">hasNext</code> / <code class=\"docs-inline-code\">hasPrev</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td>Menandakan ketersediaan halaman berikutnya (<code class=\"docs-inline-code\">currentPage &lt; totalPages</code>) atau sebelumnya (<code class=\"docs-inline-code\">currentPage &gt; 1</code>).</td></tr></tbody></table></div></div>\n<p><strong>Seleksi</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Properti State</th><th>Tipe</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">selectedIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td>Daftar seluruh ID baris yang sedang terpilih lintas halaman.</td></tr><tr><td><code class=\"docs-inline-code\">selectionState</code></td><td><code class=\"docs-inline-code\">SelectionState</code></td><td>Status seleksi untuk baris di halaman aktif (<code class=\"docs-inline-code\">visibleIds</code>): <code class=\"docs-inline-code\">{ checked: boolean; indeterminate: boolean; count: number }</code>.</td></tr></tbody></table></div></div>\n<p><strong>Ekspansi &#x26; Merge</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Properti State</th><th>Tipe</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">expandedIds</code></td><td><code class=\"docs-inline-code\">string[]</code></td><td>Daftar seluruh ID baris yang sedang terbuka (<em>expanded</em>).</td></tr><tr><td><code class=\"docs-inline-code\">rowMeta</code></td><td><code class=\"docs-inline-code\">Record&lt;string, TableRowMeta&gt;</code></td><td>Metadata hierarki per ID baris di <code class=\"docs-inline-code\">visibleRows</code>: <code class=\"docs-inline-code\">{ id: string; depth: number; hasChildren: boolean; isExpanded: boolean; parentId?: string }</code> (<code class=\"docs-inline-code\">depth</code> dimulai dari <code class=\"docs-inline-code\">0</code> untuk baris akar).</td></tr><tr><td><code class=\"docs-inline-code\">rowSpans</code></td><td><code class=\"docs-inline-code\">Record&lt;string, number[]&gt;</code></td><td>Matriks hasil <code class=\"docs-inline-code\">computeTableRowSpans(visibleRows, rowSpanKeys)</code> untuk setiap key di <code class=\"docs-inline-code\">rowSpanKeys</code> (<code class=\"docs-inline-code\">&gt;= 1</code> untuk sel anchor, <code class=\"docs-inline-code\">0</code> untuk sel yang di-merge ke atas).</td></tr></tbody></table></div></div>\n<p><strong>Virtual &#x26; Infinite</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Properti State</th><th>Tipe</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">virtualWindow</code></td><td><code class=\"docs-inline-code\">VirtualWindowResult</code></td><td>Geometri virtual scroll: <code class=\"docs-inline-code\">{ startIndex: number; endIndex: number; virtualItems: Array&lt;{ index, start, size, end }&gt;; paddingTop: number; paddingBottom: number; totalHeight: number; clampedScrollTop: number }</code>.</td></tr><tr><td><code class=\"docs-inline-code\">scrollTop</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Posisi scroll vertikal saat ini yang sudah dibatasi ke rentang <code class=\"docs-inline-code\">[0, maxScroll]</code>.</td></tr><tr><td><code class=\"docs-inline-code\">containerHeight</code></td><td><code class=\"docs-inline-code\">number</code></td><td>Tinggi viewport kontainer virtual scroll dalam piksel (default <code class=\"docs-inline-code\">400</code>).</td></tr><tr><td><code class=\"docs-inline-code\">hasMore</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td>Menandakan apakah masih tersedia batch data berikutnya pada infinite scroll.</td></tr><tr><td><code class=\"docs-inline-code\">isLoadingMore</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td>Bernilai <code class=\"docs-inline-code\">true</code> selama <code class=\"docs-inline-code\">triggerLoadMore()</code> sedang memuat batch baru.</td></tr></tbody></table></div></div>\n<h3 id=\"metode-controller-table\">Metode Controller (<code>table.*</code>)</h3>\n<p><strong>Data</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">setRows</code></td><td><code class=\"docs-inline-code\">(nextRows: T[]) =&gt; void</code></td><td>Mengganti seluruh dataset sumber secara reaktif dan membersihkan ID di <code class=\"docs-inline-code\">selectedIds</code> / <code class=\"docs-inline-code\">expandedIds</code> yang sudah tidak ada pada dataset baru.</td></tr><tr><td><code class=\"docs-inline-code\">appendRows</code></td><td><code class=\"docs-inline-code\">(nextRows: T[], opts?: { hasMore?: boolean; dedupe?: boolean }) =&gt; void</code></td><td>Menambahkan batch baris baru di akhir dataset dengan deduplikasi ID (default <code class=\"docs-inline-code\">dedupe: true</code>), memperbarui <code class=\"docs-inline-code\">hasMore</code>, dan mematikan <code class=\"docs-inline-code\">isLoadingMore</code> tanpa mereset posisi scroll atau seleksi.</td></tr></tbody></table></div></div>\n<p><strong>Pencarian &#x26; Filter</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">setQuery</code></td><td><code class=\"docs-inline-code\">(nextQuery: string) =&gt; void</code></td><td>Mengubah kata kunci pencarian serta mengembalikan <code class=\"docs-inline-code\">currentPage = 1</code> dan <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">setFilter</code></td><td><code class=\"docs-inline-code\">(key: keyof T | string, value: string) =&gt; void</code></td><td>Mengatur filter kriteria kolom (nilai <code class=\"docs-inline-code\">''</code> atau <code class=\"docs-inline-code\">'all'</code> menghapus filter untuk <code class=\"docs-inline-code\">key</code> tersebut) serta mengembalikan <code class=\"docs-inline-code\">currentPage = 1</code> dan <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">clearFilters</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Menghapus seluruh filter kriteria kolom serta mengembalikan <code class=\"docs-inline-code\">currentPage = 1</code> dan <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr></tbody></table></div></div>\n<p><strong>Sort</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">toggleSort</code></td><td><code class=\"docs-inline-code\">(key: keyof T | string) =&gt; void</code></td><td>Memutar urutan kolom <code class=\"docs-inline-code\">key</code> (<code class=\"docs-inline-code\">'asc' → 'desc' → 'none'</code>) serta mengembalikan <code class=\"docs-inline-code\">currentPage = 1</code> dan <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">setSort</code></td><td><code class=\"docs-inline-code\">(key: keyof T | string, direction: 'asc' | 'desc' | 'none') =&gt; void</code></td><td>Mengatur urutan kolom secara eksplisit serta mengembalikan <code class=\"docs-inline-code\">currentPage = 1</code> dan <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr></tbody></table></div></div>\n<p><strong>Paginasi</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">setPage</code></td><td><code class=\"docs-inline-code\">(nextPage: number) =&gt; void</code></td><td>Berpindah ke halaman <code class=\"docs-inline-code\">nextPage</code> (dibatasi ke <code class=\"docs-inline-code\">1..totalPages</code>) dan mengembalikan <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr><tr><td><code class=\"docs-inline-code\">setPageSize</code></td><td><code class=\"docs-inline-code\">(nextSize: number) =&gt; void</code></td><td>Mengubah jumlah baris per halaman serta mengembalikan <code class=\"docs-inline-code\">currentPage = 1</code> dan <code class=\"docs-inline-code\">scrollTop = 0</code>.</td></tr></tbody></table></div></div>\n<p><strong>Seleksi</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">toggleRow</code></td><td><code class=\"docs-inline-code\">(id: string, checked?: boolean) =&gt; void</code></td><td>Memilih atau membatalkan pilihan satu baris berdasarkan <code class=\"docs-inline-code\">id</code>.</td></tr><tr><td><code class=\"docs-inline-code\">toggleAllVisible</code></td><td><code class=\"docs-inline-code\">(checked: boolean) =&gt; void</code></td><td>Memilih atau membatalkan pilihan seluruh baris yang sedang tampil pada halaman aktif (<code class=\"docs-inline-code\">visibleIds</code>).</td></tr><tr><td><code class=\"docs-inline-code\">clearSelection</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Mengosongkan seluruh <code class=\"docs-inline-code\">selectedIds</code> lintas halaman.</td></tr></tbody></table></div></div>\n<p><strong>Ekspansi &#x26; Merge</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">isExpanded</code></td><td><code class=\"docs-inline-code\">(id: string) =&gt; boolean</code></td><td>Memeriksa apakah baris <code class=\"docs-inline-code\">id</code> sedang terbuka (<code class=\"docs-inline-code\">expanded</code>).</td></tr><tr><td><code class=\"docs-inline-code\">toggleExpand</code></td><td><code class=\"docs-inline-code\">(id: string, expanded?: boolean) =&gt; void</code></td><td>Membuka atau menutup detail/sub-rows untuk baris <code class=\"docs-inline-code\">id</code>.</td></tr><tr><td><code class=\"docs-inline-code\">expandAll</code></td><td><code class=\"docs-inline-code\">(ids?: string[]) =&gt; void</code></td><td>Membuka seluruh baris yang dapat di-expand (atau daftar <code class=\"docs-inline-code\">ids</code> tertentu).</td></tr><tr><td><code class=\"docs-inline-code\">collapseAll</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Menutup seluruh baris yang sedang terbuka.</td></tr><tr><td><code class=\"docs-inline-code\">getCellRowSpan</code></td><td><code class=\"docs-inline-code\">(rowIndex: number, key: keyof T | string) =&gt; number</code></td><td>Mengembalikan nilai <code class=\"docs-inline-code\">rowSpan</code> untuk baris <code class=\"docs-inline-code\">rowIndex</code> pada kolom <code class=\"docs-inline-code\">key</code> (<code class=\"docs-inline-code\">&gt;= 1</code> untuk sel anchor yang dirender, <code class=\"docs-inline-code\">0</code> untuk sel tertutup yang dilewati).</td></tr></tbody></table></div></div>\n<p><strong>Virtual &#x26; Infinite</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">setScrollTop</code></td><td><code class=\"docs-inline-code\">(nextScrollTop: number) =&gt; void</code></td><td>Memperbarui posisi <code class=\"docs-inline-code\">scrollTop</code> virtual window secara manual.</td></tr><tr><td><code class=\"docs-inline-code\">setContainerHeight</code></td><td><code class=\"docs-inline-code\">(nextHeight: number) =&gt; void</code></td><td>Memperbarui tinggi viewport <code class=\"docs-inline-code\">containerHeight</code> secara manual.</td></tr><tr><td><code class=\"docs-inline-code\">setHasMore</code></td><td><code class=\"docs-inline-code\">(nextHasMore: boolean) =&gt; void</code></td><td>Mengatur status <code class=\"docs-inline-code\">hasMore</code> pada infinite scroll.</td></tr><tr><td><code class=\"docs-inline-code\">setLoadingMore</code></td><td><code class=\"docs-inline-code\">(loading: boolean) =&gt; void</code></td><td>Mengatur status <code class=\"docs-inline-code\">isLoadingMore</code> secara manual.</td></tr><tr><td><code class=\"docs-inline-code\">triggerLoadMore</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Memanggil <code class=\"docs-inline-code\">infinite.onLoadMore()</code> bila <code class=\"docs-inline-code\">hasMore === true</code> dan tidak sedang memuat batch lain.</td></tr></tbody></table></div></div>\n<p><strong>Lifecycle</strong></p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Metode</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">getState</code></td><td><code class=\"docs-inline-code\">() =&gt; TableSnapshot&lt;T&gt;</code></td><td>Mengambil snapshot state terbaru.</td></tr><tr><td><code class=\"docs-inline-code\">subscribe</code></td><td><code class=\"docs-inline-code\">(listener: () =&gt; void) =&gt; () =&gt; void</code></td><td>Mendaftarkan listener perubahan state; mengembalikan fungsi <code class=\"docs-inline-code\">unsubscribe</code>.</td></tr><tr><td><code class=\"docs-inline-code\">reset</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Mengembalikan <code class=\"docs-inline-code\">query</code>, <code class=\"docs-inline-code\">filters</code>, <code class=\"docs-inline-code\">sortKey</code>, <code class=\"docs-inline-code\">sortDirection</code>, <code class=\"docs-inline-code\">page</code>, <code class=\"docs-inline-code\">pageSize</code>, <code class=\"docs-inline-code\">selectedIds</code>, <code class=\"docs-inline-code\">expandedIds</code>, <code class=\"docs-inline-code\">scrollTop</code>, <code class=\"docs-inline-code\">hasMore</code>, dan <code class=\"docs-inline-code\">isLoadingMore</code> ke nilai awal <code class=\"docs-inline-code\">options</code>.</td></tr><tr><td><code class=\"docs-inline-code\">dispose</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Khusus nilai kembalian <code class=\"docs-inline-code\">useTable</code> di <strong>Vue 2</strong>: melepas langganan observer saat <code class=\"docs-inline-code\">beforeDestroy()</code>.</td></tr></tbody></table></div></div>\n<h3 id=\"fungsi-murni-core-table-core-virtual\">Fungsi Murni (<code>core-table</code> &#x26; <code>core-virtual</code>)</h3>\n<p>Ke-10 fungsi murni (<code>getTableCellValue</code>, <code>sortTableRows</code>, <code>filterTableRows</code>, <code>paginateTableRows</code>, <code>computeTableRowSpans</code>, <code>getSelectionState</code>, <code>toggleSelection</code>, <code>handleTableContainerScroll</code>, <code>getVirtualWindow</code>, dan <code>isNearScrollBottom</code>) bebas side-effect (SSR-safe) dan diekspor langsung dari <code>@komerce-design/{react,vue3,vue2,svelte,angular}</code>:</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Fungsi</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">getTableCellValue</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(row: T, keyPath: keyof T | string) =&gt; unknown</code></td><td>Mengambil nilai sel dari objek baris; mendukung properti langsung maupun <em>nested dot-path</em> (mis. <code class=\"docs-inline-code\">'partner.address.city'</code>) dengan aman terhadap <code class=\"docs-inline-code\">null</code>/<code class=\"docs-inline-code\">undefined</code>.</td></tr><tr><td><code class=\"docs-inline-code\">sortTableRows</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(rows: T[], sortKey: keyof T | string, direction?: 'asc' | 'desc', customComparator?: (a: T, b: T) =&gt; number) =&gt; T[]</code></td><td>Mengurutkan salinan array menggunakan <code class=\"docs-inline-code\">Intl.Collator</code> (<code class=\"docs-inline-code\">{ numeric: true, sensitivity: 'base' }</code>), mendukung nested key path, custom comparator, dan penempatan <code class=\"docs-inline-code\">null</code>/<code class=\"docs-inline-code\">undefined</code> di akhir.</td></tr><tr><td><code class=\"docs-inline-code\">filterTableRows</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(rows: T[], query: string, searchKeys?: Array&lt;keyof T | string&gt;, getSubRows?: (row: T) =&gt; T[] | undefined) =&gt; T[]</code></td><td>Memfilter array secara <em>case-insensitive</em> terhadap <code class=\"docs-inline-code\">query</code> (mendukung nested key path dan pencocokan rekursif pada <code class=\"docs-inline-code\">getSubRows</code>).</td></tr><tr><td><code class=\"docs-inline-code\">paginateTableRows</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(rows: T[], page?: number, pageSize?: number) =&gt; { data: T[]; totalPages: number; totalItems: number; currentPage: number; hasNext: boolean; hasPrev: boolean }</code></td><td>Memotong array sesuai halaman dan menghitung metadata paginasi dengan batas aman (<code class=\"docs-inline-code\">1..totalPages</code>).</td></tr><tr><td><code class=\"docs-inline-code\">computeTableRowSpans</code></td><td><code class=\"docs-inline-code\">&lt;T&gt;(rows: ReadonlyArray&lt;T&gt;, keys: ReadonlyArray&lt;keyof T | string&gt;) =&gt; Record&lt;string, number[]&gt;</code></td><td>Menghitung matriks <code class=\"docs-inline-code\">rowSpan</code> hierarkis (<code class=\"docs-inline-code\">&gt;= 1</code> untuk baris anchor, <code class=\"docs-inline-code\">0</code> untuk sel yang di-merge ke atas). Kolom anak di kanan tidak pernah melintasi batas grup kolom induk di kirinya.</td></tr><tr><td><code class=\"docs-inline-code\">getSelectionState</code></td><td><code class=\"docs-inline-code\">(ids: string[], selected: string[] | ReadonlySet&lt;string&gt;) =&gt; { checked: boolean; indeterminate: boolean; count: number }</code></td><td>Menghitung status checkbox header (<code class=\"docs-inline-code\">checked</code>, <code class=\"docs-inline-code\">indeterminate</code>, <code class=\"docs-inline-code\">count</code>) untuk sekumpulan ID baris yang tampil.</td></tr><tr><td><code class=\"docs-inline-code\">toggleSelection</code></td><td><code class=\"docs-inline-code\">(selected: string[], ids: string[], checked: boolean) =&gt; string[]</code></td><td>Menambahkan atau menghapus satu/banyak ID dari daftar seleksi tanpa duplikasi.</td></tr><tr><td><code class=\"docs-inline-code\">handleTableContainerScroll</code></td><td><code class=\"docs-inline-code\">(event: unknown, onScroll?: (event: unknown) =&gt; void, onReachEnd?: () =&gt; void, reachEndThreshold?: number) =&gt; void</code></td><td>Helper handler event <code class=\"docs-inline-code\">scroll</code> kontainer tabel yang meneruskan <code class=\"docs-inline-code\">onScroll(event)</code> dan memanggil <code class=\"docs-inline-code\">onReachEnd()</code> saat mendekati batas bawah.</td></tr><tr><td><code class=\"docs-inline-code\">getVirtualWindow</code></td><td><code class=\"docs-inline-code\">(options: VirtualWindowOptions) =&gt; VirtualWindowResult</code></td><td>Menghitung window baris yang terlihat (<code class=\"docs-inline-code\">startIndex</code>, <code class=\"docs-inline-code\">endIndex</code>, <code class=\"docs-inline-code\">virtualItems</code>, <code class=\"docs-inline-code\">paddingTop</code>, <code class=\"docs-inline-code\">paddingBottom</code>, <code class=\"docs-inline-code\">totalHeight</code>, <code class=\"docs-inline-code\">clampedScrollTop</code>) untuk tinggi baris seragam (<code class=\"docs-inline-code\">itemHeight</code>) maupun dinamis (<code class=\"docs-inline-code\">itemHeights</code>).</td></tr><tr><td><code class=\"docs-inline-code\">isNearScrollBottom</code></td><td><code class=\"docs-inline-code\">(metrics: ScrollBottomMetrics | null | undefined, threshold?: number) =&gt; boolean</code></td><td>Mendeteksi apakah <code class=\"docs-inline-code\">scrollHeight - (scrollTop + clientHeight) &lt;= threshold</code> (default <code class=\"docs-inline-code\">64px</code>).</td></tr></tbody></table></div></div>\n<div class=\"docs-code-card\"><div class=\"docs-code-card-header\"><span class=\"docs-code-card-lang\">TS</span></div><pre class=\"shiki github-dark\"><code>import {\n  getTableCellValue,\n  sortTableRows,\n  getVirtualWindow,\n  isNearScrollBottom,\n} from '@komerce-design/react';\n\n// 1. Ambil nilai nested keyPath dengan aman\nconst city = getTableCellValue({ partner: { city: 'Bandung' } }, 'partner.city'); // 'Bandung'\n\n// 2. Urutkan dengan custom comparator (mis. prioritas SLA)\nconst sorted = sortTableRows(orders, 'priority', 'asc', (a, b) => a.priorityRank - b.priorityRank);\n\n// 3. Hitung virtual window\nconst win = getVirtualWindow({\n  totalItems: 10000,\n  itemHeight: 33,\n  containerHeight: 220,\n  scrollTop: 660,\n  overscan: 2,\n});\n\n// 4. Cek apakah scroll sudah &#x3C;= 64px dari batas bawah\nconst shouldLoadNext = isNearScrollBottom({ scrollTop: 1700, clientHeight: 220, scrollHeight: 1980 }, 64); // true\n</code></pre></div>\n<h2 id=\"referensi-api-komponen\">Referensi API Komponen</h2>\n<p>Keluarga <code>Table</code> terdiri dari 18 komponen visual yang dikelompokkan ke dalam <strong>Struktur</strong> (<code>Table</code>, <code>TableHeader</code>, <code>TableBody</code>, <code>TableFooter</code>, <code>TableHeaderRow</code>, <code>TableBodyRow</code>), <strong>Sel</strong> (<code>TableHeaderCell</code>, <code>TableBodyCell</code>, <code>TableCellValue</code>, <code>TableNoHeaderCell</code>, <code>TableNoBodyCell</code>), <strong>Seleksi</strong> (<code>TableCheckboxHeaderCell</code>, <code>TableCheckboxBodyCell</code>), <strong>Ekspansi</strong> (<code>TableExpandCell</code>, <code>TableExpandableRow</code>), serta <strong>State &#x26; Virtual</strong> (<code>TableEmpty</code>, <code>TableLoading</code>, <code>TableVirtualSpacer</code>).</p>\n<p><strong>Prop Umum Sel &#x26; Sub-komponen</strong></p>\n<p>Prop berikut didukung oleh seluruh komponen sel (<code>TableHeaderCell</code>, <code>TableBodyCell</code>, <code>TableCheckboxHeaderCell</code>, <code>TableCheckboxBodyCell</code>, <code>TableNoHeaderCell</code>, <code>TableNoBodyCell</code>, <code>TableExpandCell</code>) serta elemen struktur sehingga tidak diulang pada setiap tabel di bawah:</p>\n<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Prop</th><th>Tipe</th><th>Default</th><th>Berlaku Pada</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">colSpan</code></td><td><code class=\"docs-inline-code\">number</code></td><td><code class=\"docs-inline-code\">undefined</code> (<code class=\"docs-inline-code\">5</code> pada <code class=\"docs-inline-code\">TableEmpty</code>, <code class=\"docs-inline-code\">TableLoading</code>, <code class=\"docs-inline-code\">TableVirtualSpacer</code>, <code class=\"docs-inline-code\">TableExpandableRow</code>)</td><td>Seluruh komponen sel, <code class=\"docs-inline-code\">TableEmpty</code>, <code class=\"docs-inline-code\">TableLoading</code>, <code class=\"docs-inline-code\">TableVirtualSpacer</code>, <code class=\"docs-inline-code\">TableExpandableRow</code></td><td>Jumlah kolom horizontal yang digabung. Pada <code class=\"docs-inline-code\">TableEmpty</code>, <code class=\"docs-inline-code\">TableLoading</code>, <code class=\"docs-inline-code\">TableVirtualSpacer</code>, dan <code class=\"docs-inline-code\">TableExpandableRow</code>, <strong>isi dengan jumlah total kolom tabel Anda</strong>.</td></tr><tr><td><code class=\"docs-inline-code\">rowSpan</code></td><td><code class=\"docs-inline-code\">number</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Seluruh komponen sel (<code class=\"docs-inline-code\">Table*Cell</code>)</td><td>Jumlah baris vertikal yang digabung (<code class=\"docs-inline-code\">rowspan</code> HTML).</td></tr><tr><td><code class=\"docs-inline-code\">sticky</code></td><td><code class=\"docs-inline-code\">'left' | 'right'</code></td><td><code class=\"docs-inline-code\">undefined</code></td><td>Seluruh komponen sel (<code class=\"docs-inline-code\">Table*Cell</code>)</td><td>Mengunci posisi kolom di tepi kiri (<code class=\"docs-inline-code\">left-0</code>) atau kanan (<code class=\"docs-inline-code\">right-0</code>) saat tabel di-scroll horizontal.</td></tr><tr><td><code class=\"docs-inline-code\">bordered</code></td><td><code class=\"docs-inline-code\">boolean</code></td><td><code class=\"docs-inline-code\">false</code></td><td>Seluruh komponen sel (<code class=\"docs-inline-code\">Table*Cell</code>)</td><td>Menampilkan garis batas vertikal di sisi kanan sel (berguna sebagai pemisah pada kolom <code class=\"docs-inline-code\">sticky=&quot;left&quot;</code> atau header bertingkat).</td></tr><tr><td><code class=\"docs-inline-code\">className</code></td><td><code class=\"docs-inline-code\">string</code></td><td><code class=\"docs-inline-code\">''</code></td><td>Seluruh 18 komponen <code class=\"docs-inline-code\">Table*</code></td><td>Kelas CSS tambahan untuk kustomisasi lebar, perataan, atau utilitas tampilan.</td></tr><tr><td><code class=\"docs-inline-code\">children</code></td><td><code class=\"docs-inline-code\"> unknown</code> / Slot</td><td><code class=\"docs-inline-code\">undefined</code></td><td><code class=\"docs-inline-code\">Table</code>, <code class=\"docs-inline-code\">TableHeader</code>, <code class=\"docs-inline-code\">TableBody</code>, <code class=\"docs-inline-code\">TableFooter</code>, <code class=\"docs-inline-code\">TableHeaderRow</code>, <code class=\"docs-inline-code\">TableBodyRow</code>, <code class=\"docs-inline-code\">TableHeaderCell</code>, <code class=\"docs-inline-code\">TableBodyCell</code>, <code class=\"docs-inline-code\">TableExpandCell</code>, <code class=\"docs-inline-code\">TableExpandableRow</code>, <code class=\"docs-inline-code\">TableCellValue</code>, <code class=\"docs-inline-code\">TableEmpty</code></td><td>Konten elemen anak atau slot di dalam komponen.</td></tr></tbody></table></div></div>\n<h3 id=\"struktur\">Struktur</h3>"
       },
       {
         "type": "api",
@@ -5566,84 +5553,52 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         ]
       },
       {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableHeaderCell</code>)</h2>"
-      },
-      {
         "type": "api",
-        "component": "TableHeaderCell",
+        "component": "TableHeader",
         "rows": [
           {
-            "name": "align",
-            "type": "'left' | 'center' | 'right'",
-            "default": "'left'",
-            "description": "Perataan teks horizontal di dalam sel header ('left' | 'center' | 'right')."
-          },
-          {
-            "name": "sortable",
-            "type": "boolean",
-            "default": "false",
-            "description": "Mengaktifkan tombol pemicu pengurutan kolom beserta atribut aria-sort."
-          },
-          {
-            "name": "sortDirection",
-            "type": "'asc' | 'desc' | 'none'",
-            "default": "'none'",
-            "description": "Arah urutan kolom saat ini ('asc' | 'desc' | 'none'). Ikon panah hanya muncul saat 'asc' atau 'desc'."
-          },
-          {
-            "name": "sortIcon",
-            "type": "any",
-            "default": "-",
-            "description": "Komponen atau slot ikon pengurutan kustom."
-          },
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
-          },
-          {
-            "name": "rowSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah baris header yang digabungkan secara vertikal (rowspan)."
-          },
-          {
-            "name": "scope",
-            "type": "'col' | 'row' | 'colgroup' | 'rowgroup'",
-            "default": "'col'",
-            "description": "Cakupan aksesibilitas sel header ('col' | 'row' | 'colgroup' | 'rowgroup')."
-          },
-          {
-            "name": "sticky",
-            "type": "'left' | 'right'",
-            "default": "-",
-            "description": "Menempelkan kolom di sisi kiri atau kanan saat tabel di-scroll horizontal ('left' | 'right')."
-          },
-          {
-            "name": "bordered",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menampilkan garis batas kanan pada sel header."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th."
-          },
-          {
-            "name": "onSort",
-            "type": "() => void",
-            "default": "-",
-            "description": "Callback yang dipanggil saat tombol header sortable diklik."
+            "name": "(Prop umum)",
+            "type": "—",
+            "default": "—",
+            "description": "Hanya menerima prop umum elemen/sel tabel (lihat tabel \"Prop Umum Sel & Sub-komponen\" di atas)."
           }
         ]
       },
       {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableBodyRow</code>)</h2>"
+        "type": "api",
+        "component": "TableBody",
+        "rows": [
+          {
+            "name": "(Prop umum)",
+            "type": "—",
+            "default": "—",
+            "description": "Hanya menerima prop umum elemen/sel tabel (lihat tabel \"Prop Umum Sel & Sub-komponen\" di atas)."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "TableFooter",
+        "rows": [
+          {
+            "name": "(Prop umum)",
+            "type": "—",
+            "default": "—",
+            "description": "Hanya menerima prop umum elemen/sel tabel (lihat tabel \"Prop Umum Sel & Sub-komponen\" di atas)."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "TableHeaderRow",
+        "rows": [
+          {
+            "name": "(Prop umum)",
+            "type": "—",
+            "default": "—",
+            "description": "Hanya menerima prop umum elemen/sel tabel (lihat tabel \"Prop Umum Sel & Sub-komponen\" di atas)."
+          }
+        ]
       },
       {
         "type": "api",
@@ -5674,12 +5629,6 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Nomor indeks baris (1-based) pada dataset penuh untuk aksesibilitas virtual scroll."
           },
           {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tr."
-          },
-          {
             "name": "onClick",
             "type": "(event: unknown) => void",
             "default": "-",
@@ -5689,7 +5638,49 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>TableBodyCell</code>)</h2>"
+        "html": "<h3 id=\"sel\">Sel</h3>"
+      },
+      {
+        "type": "api",
+        "component": "TableHeaderCell",
+        "rows": [
+          {
+            "name": "align",
+            "type": "'left' | 'center' | 'right'",
+            "default": "'left'",
+            "description": "Perataan teks horizontal di dalam sel header ('left' | 'center' | 'right')."
+          },
+          {
+            "name": "sortable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengaktifkan tombol pemicu pengurutan kolom beserta atribut aria-sort."
+          },
+          {
+            "name": "sortDirection",
+            "type": "'asc' | 'desc' | 'none'",
+            "default": "'none'",
+            "description": "Arah urutan kolom saat ini ('asc' | 'desc' | 'none'). Ikon panah hanya muncul saat 'asc' atau 'desc'."
+          },
+          {
+            "name": "sortIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau slot ikon pengurutan kustom."
+          },
+          {
+            "name": "scope",
+            "type": "'col' | 'row' | 'colgroup' | 'rowgroup'",
+            "default": "'col'",
+            "description": "Cakupan aksesibilitas sel header ('col' | 'row' | 'colgroup' | 'rowgroup')."
+          },
+          {
+            "name": "onSort",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol header sortable diklik."
+          }
+        ]
       },
       {
         "type": "api",
@@ -5700,336 +5691,8 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "\"left\" | \"center\" | \"right\"",
             "default": "'left'",
             "description": "Perataan teks horizontal di dalam sel data ('left' | 'center' | 'right')."
-          },
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
-          },
-          {
-            "name": "rowSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
-          },
-          {
-            "name": "sticky",
-            "type": "\"left\" | \"right\"",
-            "default": "-",
-            "description": "Menempelkan kolom di sisi kiri atau kanan saat tabel di-scroll horizontal ('left' | 'right')."
-          },
-          {
-            "name": "bordered",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menampilkan garis batas kanan pada sel data."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td."
           }
         ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableExpandCell</code>)</h2>"
-      },
-      {
-        "type": "api",
-        "component": "TableExpandCell",
-        "rows": [
-          {
-            "name": "expanded",
-            "type": "boolean",
-            "default": "false",
-            "description": "Status apakah detail baris atau sub-rows sedang terbuka."
-          },
-          {
-            "name": "defaultExpanded",
-            "type": "boolean",
-            "default": "-",
-            "description": "Status terbuka awal untuk penggunaan uncontrolled."
-          },
-          {
-            "name": "expandable",
-            "type": "boolean",
-            "default": "true",
-            "description": "Menentukan apakah tombol panah ekspansi ditampilkan pada baris ini (false menampilkan spacer 24px agar teks tetap rata)."
-          },
-          {
-            "name": "depth",
-            "type": "number",
-            "default": "0",
-            "description": "Kedalaman tingkat hierarki sub-row (0, 1, 2, ...) untuk indentasi otomatis (depth * 20px)."
-          },
-          {
-            "name": "ariaLabel",
-            "type": "string",
-            "default": "''",
-            "description": "Label aksesibilitas untuk tombol pemicu ekspansi."
-          },
-          {
-            "name": "ariaControls",
-            "type": "string",
-            "default": "-",
-            "description": "ID elemen baris detail yang dikendalikan oleh tombol ini."
-          },
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "1",
-            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
-          },
-          {
-            "name": "rowSpan",
-            "type": "number",
-            "default": "1",
-            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
-          },
-          {
-            "name": "sticky",
-            "type": "'left' | 'right'",
-            "default": "-",
-            "description": "Menempelkan sel secara horizontal di sisi 'left' atau 'right' saat tabel di-scroll."
-          },
-          {
-            "name": "bordered",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menampilkan garis batas kanan pada sel ekspansi."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td."
-          },
-          {
-            "name": "onToggle",
-            "type": "() => void",
-            "default": "-",
-            "description": "Callback yang dipanggil saat tombol ekspansi diklik (otomatis memanggil stopPropagation)."
-          },
-          {
-            "name": "onExpandedChange",
-            "type": "(expanded: boolean) => void",
-            "default": "-",
-            "description": "Callback yang dipanggil dengan nilai boolean expanded terbaru."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableExpandableRow</code>)</h2>"
-      },
-      {
-        "type": "api",
-        "component": "TableExpandableRow",
-        "rows": [
-          {
-            "name": "id",
-            "type": "string",
-            "default": "-",
-            "description": "ID opsional elemen tr untuk dihubungkan dengan aria-controls pada TableExpandCell (otomatis dibuat bila dikosongkan)."
-          },
-          {
-            "name": "expanded",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menampilkan baris panel detail ketika bernilai true."
-          },
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "5",
-            "description": "Jumlah kolom tabel yang direntangkan oleh sel detail (isi sesuai jumlah kolom tabel Anda; fallback default 5)."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td detail."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableCheckboxHeaderCell</code>)</h2>"
-      },
-      {
-        "type": "api",
-        "component": "TableCheckboxHeaderCell",
-        "rows": [
-          {
-            "name": "checked",
-            "type": "boolean",
-            "default": "false",
-            "description": "Status centang seluruh baris pada halaman aktif."
-          },
-          {
-            "name": "indeterminate",
-            "type": "boolean",
-            "default": "false",
-            "description": "Status terpilih sebagian (mixed) ketika hanya beberapa baris yang dicentang."
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menonaktifkan interaksi checkbox header."
-          },
-          {
-            "name": "ariaLabel",
-            "type": "string",
-            "default": "'Select all rows'",
-            "description": "Label aksesibilitas untuk tombol checkbox header."
-          },
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
-          },
-          {
-            "name": "rowSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th."
-          },
-          {
-            "name": "onCheckedChange",
-            "type": "(checked: boolean) => void",
-            "default": "-",
-            "description": "Callback yang dipanggil saat status centang header berubah."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableCheckboxBodyCell</code>)</h2>"
-      },
-      {
-        "type": "api",
-        "component": "TableCheckboxBodyCell",
-        "rows": [
-          {
-            "name": "checked",
-            "type": "boolean",
-            "default": "false",
-            "description": "Status centang baris saat ini."
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menonaktifkan interaksi checkbox pada baris ini."
-          },
-          {
-            "name": "ariaLabel",
-            "type": "string",
-            "default": "'Select row'",
-            "description": "Label aksesibilitas untuk checkbox baris."
-          },
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
-          },
-          {
-            "name": "rowSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td."
-          },
-          {
-            "name": "onCheckedChange",
-            "type": "(checked: boolean) => void",
-            "default": "-",
-            "description": "Callback yang dipanggil saat status centang baris berubah."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableNoHeaderCell</code>)</h2>"
-      },
-      {
-        "type": "api",
-        "component": "TableNoHeaderCell",
-        "rows": [
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
-          },
-          {
-            "name": "rowSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableNoBodyCell</code>)</h2>"
-      },
-      {
-        "type": "api",
-        "component": "TableNoBodyCell",
-        "rows": [
-          {
-            "name": "no",
-            "type": "number",
-            "default": "1",
-            "description": "Nomor urut baris yang ditampilkan."
-          },
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
-          },
-          {
-            "name": "rowSpan",
-            "type": "number",
-            "default": "-",
-            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableCellValue</code>)</h2>"
       },
       {
         "type": "api",
@@ -6076,94 +5739,182 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "string",
             "default": "''",
             "description": "Teks alternatif aksesibilitas untuk gambar thumbnail."
-          },
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "TableNoHeaderCell",
+        "rows": [
           {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus nilai sel."
+            "name": "(Prop umum)",
+            "type": "—",
+            "default": "—",
+            "description": "Hanya menerima prop umum elemen/sel tabel (lihat tabel \"Prop Umum Sel & Sub-komponen\" di atas)."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "TableNoBodyCell",
+        "rows": [
+          {
+            "name": "no",
+            "type": "number",
+            "default": "1",
+            "description": "Nomor urut baris yang ditampilkan."
           }
         ]
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>TableHeader</code>)</h2>"
+        "html": "<h3 id=\"seleksi\">Seleksi</h3>"
       },
       {
         "type": "api",
-        "component": "TableHeader",
+        "component": "TableCheckboxHeaderCell",
         "rows": [
           {
-            "name": "sticky",
+            "name": "checked",
             "type": "boolean",
             "default": "false",
-            "description": "Menempelkan elemen thead (position: sticky; top: 0) bila kontainer scroll dikelola di luar prop stickyHeader Table."
+            "description": "Status centang seluruh baris pada halaman aktif."
           },
           {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen thead."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableBody</code>)</h2>"
-      },
-      {
-        "type": "api",
-        "component": "TableBody",
-        "rows": [
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tbody."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableFooter</code>)</h2>"
-      },
-      {
-        "type": "api",
-        "component": "TableFooter",
-        "rows": [
-          {
-            "name": "sticky",
+            "name": "indeterminate",
             "type": "boolean",
             "default": "false",
-            "description": "Menempelkan bagian tfoot di bagian bawah saat tabel di-scroll secara vertikal."
+            "description": "Status terpilih sebagian (mixed) ketika hanya beberapa baris yang dicentang."
           },
           {
-            "name": "className",
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi checkbox header."
+          },
+          {
+            "name": "ariaLabel",
             "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tfoot."
+            "default": "'Select all rows'",
+            "description": "Label aksesibilitas untuk tombol checkbox header."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat status centang header berubah."
           }
         ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableHeaderRow</code>)</h2>"
       },
       {
         "type": "api",
-        "component": "TableHeaderRow",
+        "component": "TableCheckboxBodyCell",
         "rows": [
           {
-            "name": "className",
+            "name": "checked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Status centang baris saat ini."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi checkbox pada baris ini."
+          },
+          {
+            "name": "ariaLabel",
             "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tr header."
+            "default": "'Select row'",
+            "description": "Label aksesibilitas untuk checkbox baris."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat status centang baris berubah."
           }
         ]
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API (<code>TableEmpty</code>)</h2>"
+        "html": "<h3 id=\"ekspansi\">Ekspansi</h3>"
+      },
+      {
+        "type": "api",
+        "component": "TableExpandCell",
+        "rows": [
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Status apakah detail baris atau sub-rows sedang terbuka."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status terbuka awal untuk penggunaan uncontrolled."
+          },
+          {
+            "name": "expandable",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menentukan apakah tombol panah ekspansi ditampilkan pada baris ini (false menampilkan spacer 24px agar teks tetap rata)."
+          },
+          {
+            "name": "depth",
+            "type": "number",
+            "default": "0",
+            "description": "Kedalaman tingkat hierarki sub-row (0, 1, 2, ...) untuk indentasi otomatis (depth * 20px)."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas untuk tombol pemicu ekspansi."
+          },
+          {
+            "name": "ariaControls",
+            "type": "string",
+            "default": "-",
+            "description": "ID elemen baris detail yang dikendalikan oleh tombol ini."
+          },
+          {
+            "name": "onToggle",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol ekspansi diklik (otomatis memanggil stopPropagation)."
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(expanded: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan nilai boolean expanded terbaru."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "TableExpandableRow",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "ID opsional elemen tr untuk dihubungkan dengan aria-controls pada TableExpandCell (otomatis dibuat bila dikosongkan)."
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan baris panel detail ketika bernilai true."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h3 id=\"state-virtual\">State &#x26; Virtual</h3>"
       },
       {
         "type": "api",
@@ -6218,67 +5969,29 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Menampilkan tombol aksi (CTA) pada empty state."
           },
           {
-            "name": "colSpan",
-            "type": "number",
-            "default": "5",
-            "description": "Jumlah kolom tabel yang direntangkan (isi sesuai jumlah kolom tabel Anda; fallback default 5)."
-          },
-          {
             "name": "onCtaClick",
             "type": "() => void",
             "default": "-",
             "description": "Callback yang dipanggil saat tombol CTA diklik."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer empty state."
           }
         ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableLoading</code>)</h2>"
       },
       {
         "type": "api",
         "component": "TableLoading",
         "rows": [
           {
-            "name": "colSpan",
-            "type": "number",
-            "default": "5",
-            "description": "Jumlah kolom tabel yang direntangkan oleh baris skeleton loading (isi sesuai jumlah kolom tabel Anda; fallback default 5)."
-          },
-          {
             "name": "label",
             "type": "string",
             "default": "'Loading table data...'",
             "description": "Teks status aksesibilitas (role='status', aria-live='polite', aria-label & sr-only) saat data sedang dimuat."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada sel loading."
           }
         ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Referensi API (<code>TableVirtualSpacer</code>)</h2>"
       },
       {
         "type": "api",
         "component": "TableVirtualSpacer",
         "rows": [
-          {
-            "name": "colSpan",
-            "type": "number",
-            "default": "5",
-            "description": "Jumlah kolom tabel yang direntangkan oleh baris spacer virtual (isi sesuai jumlah kolom tabel Anda; fallback default 5)."
-          },
           {
             "name": "height",
             "type": "number",
@@ -6289,7 +6002,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas (WAI-ARIA Table Pattern)</h2>\n<p>Komponen <code>Table</code> mengimplementasikan spesifikasi <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/table/\">WAI-ARIA Table Pattern</a> (tabel data semantik, bukan * ARIA Grid / Spreadsheet*):</p>\n<ul>\n<li><strong>Urutan Fokus <code>Tab</code> &#x26; Kolom Sticky</strong>: Fokus keyboard (<code>Tab</code> / <code>Shift + Tab</code>) bergerak mengikuti urutan elemen interaktif di dalam DOM (<code>&#x3C;TableCheckboxHeaderCell></code>, <code>&#x3C;TableHeaderCell sortable></code>, <code>&#x3C;TableExpandCell></code>, <code>&#x3C;TableCheckboxBodyCell></code>, dan tombol aksi di dalam sel). Pengaturan <code>sticky=\"left\"</code> atau <code>sticky=\"right\"</code> hanya mengubah posisi visual CSS (<code>position: sticky</code>) tanpa mengubah urutan fokus tabulasi. Tombol panah (<code>ArrowUp</code> / <code>ArrowDown</code> / <code>PageUp</code> / <code>PageDown</code>) sengaja tidak dibajak untuk navigasi antar sel agar tetap berfungsi alami menggulir halaman maupun viewport virtual scroll.</li>\n<li><strong>Pengumuman Screen Reader (ARIA)</strong>:\n<ul>\n<li><code>caption</code> pada <code>&#x3C;Table caption=\"...\"></code> dirender sebagai <code>&#x3C;caption class=\"kd:sr-only\"></code> — tersembunyi secara visual agar tampilan tabel tetap bersih, namun selalu diumumkan sebagai nama aksesibel tabel saat pembaca layar memasuki <code>&#x3C;table></code>.</li>\n<li><code>&#x3C;TableHeaderCell sortable></code> menyetel <code>aria-sort=\"ascending\"</code>, <code>\"descending\"</code>, atau <code>\"none\"</code> pada elemen <code>&#x3C;th></code> (serta otomatis mengatur <code>scope=\"colgroup\"</code> saat <code>colSpan > 1</code> dan <code>scope=\"col\"</code> untuk kolom tunggal).</li>\n<li><code>&#x3C;TableBodyRow></code> menyetel <code>aria-selected=\"true\" | \"false\"</code>, <code>aria-disabled=\"true\"</code> (ketika <code>disabled={true}</code>), <code>data-expanded=\"true\" | \"false\"</code>, serta <code>aria-rowindex</code> (1-based) yang berpasangan dengan <code>aria-rowcount</code> pada <code>&#x3C;Table></code> saat virtual scroll aktif (<code>ariaRowCount={-1}</code> ketika <code>hasMore === true</code>).</li>\n<li><code>&#x3C;TableCheckboxHeaderCell></code> menggunakan <code>&#x3C;button role=\"checkbox\" aria-checked=\"true\" | \"false\" | \"mixed\"></code> sehingga status <em>indeterminate</em> selalu diumumkan sebagai <code>\"mixed\"</code> sesuai aturan WAI-ARIA.</li>\n<li><code>&#x3C;TableLoading></code> merender kontainer <code>role=\"status\" aria-live=\"polite\"</code> dengan teks <code>label</code> untuk pembaca layar.</li>\n</ul>\n</li>\n</ul>"
+        "html": "<h2 id=\"aksesibilitas-keyboard\">Aksesibilitas &#x26; Keyboard</h2>\n<p>Komponen <code>Table</code> mengimplementasikan spesifikasi <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/table/\">WAI-ARIA Table Pattern</a> (tabel data semantik, bukan <em>ARIA Grid / Spreadsheet</em>):</p>\n<ul>\n<li><strong>Urutan Fokus <code>Tab</code> &#x26; Kolom Sticky</strong>: Fokus keyboard (<code>Tab</code> / <code>Shift + Tab</code>) bergerak mengikuti urutan elemen interaktif di dalam DOM (<code>&#x3C;TableCheckboxHeaderCell></code>, <code>&#x3C;TableHeaderCell sortable></code>, <code>&#x3C;TableExpandCell></code>, <code>&#x3C;TableCheckboxBodyCell></code>, dan tombol aksi di dalam sel). Pengaturan <code>sticky=\"left\"</code> atau <code>sticky=\"right\"</code> hanya mengubah posisi visual tanpa mengubah urutan fokus tabulasi. Tombol panah (<code>ArrowUp</code> / <code>ArrowDown</code> / <code>PageUp</code> / <code>PageDown</code>) sengaja tidak dibajak untuk navigasi antar sel agar tetap berfungsi alami menggulir halaman maupun viewport virtual scroll.</li>\n<li><strong>Atribut &#x26; Pengumuman Screen Reader</strong>:\n<ul>\n<li><code>caption</code> pada <code>&#x3C;Table caption=\"...\"></code> dirender sebagai <code>&#x3C;caption class=\"kd:sr-only\"></code> — tersembunyi secara visual agar tampilan tetap bersih, namun selalu diumumkan sebagai nama tabel saat pembaca layar memasuki <code>&#x3C;table></code>.</li>\n<li><code>&#x3C;TableHeaderCell sortable></code> menyetel <code>aria-sort=\"ascending\"</code>, <code>\"descending\"</code>, atau <code>\"none\"</code> pada elemen <code>&#x3C;th></code> (serta otomatis mengatur <code>scope=\"colgroup\"</code> saat <code>colSpan > 1</code> dan <code>scope=\"col\"</code> untuk kolom tunggal).</li>\n<li><code>&#x3C;TableBodyRow></code> menyetel <code>aria-selected=\"true\" | \"false\"</code>, <code>aria-disabled=\"true\"</code> (ketika <code>disabled={true}</code>), <code>data-expanded=\"true\" | \"false\"</code>, serta <code>aria-rowindex</code> (1-based) yang berpasangan dengan <code>aria-rowcount</code> pada <code>&#x3C;Table></code> saat virtual scroll aktif (<code>ariaRowCount={-1}</code> ketika <code>hasMore === true</code>).</li>\n<li><code>&#x3C;TableCheckboxHeaderCell></code> menggunakan <code>&#x3C;button role=\"checkbox\" aria-checked=\"true\" | \"false\" | \"mixed\"></code> sehingga status <em>indeterminate</em> selalu diumumkan sebagai <code>\"mixed\"</code>.</li>\n<li><code>&#x3C;TableLoading></code> merender kontainer <code>role=\"status\" aria-live=\"polite\"</code> dengan teks <code>label</code> untuk pembaca layar.</li>\n</ul>\n</li>\n</ul>"
       },
       {
         "type": "keyboard",
@@ -6311,19 +6024,6 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "test": "Table: mendukung tree getSubRows, sticky left/right, TableLoading/TableEmpty, dan bulk action clearSelection"
           }
         ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
-      },
-      {
-        "type": "status",
-        "component": "table",
-        "status": {
-          "Table: merender baris data, seleksi checkbox, dan pengurutan kolom": "passed",
-          "Table: mendukung createTableController, collapsible row, merge cell (colSpan/rowSpan), serta virtual dan infinite scroll": "passed",
-          "Table: mendukung tree getSubRows, sticky left/right, TableLoading/TableEmpty, dan bulk action clearSelection": "passed"
-        }
       }
     ]
   },
@@ -6336,7 +6036,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Topbar (Bilah Header Aplikasi)</h1>\n<p>Komponen <code>Topbar</code> bersama <code>TopbarTrigger</code> dan <code>TopbarContent</code> membentuk bilah navigasi atas aplikasi.</p>\n<h2>1. Pemakaian Dasar (<code>topbar/basic</code>)</h2>\n<p>Klik <code>TopbarTrigger</code> untuk memicu aksi buka/tutup menu navigasi.</p>"
+        "html": "<h1>Topbar (Bilah Header Aplikasi)</h1>\n<p>Komponen <code>Topbar</code> bersama <code>TopbarTrigger</code> dan <code>TopbarContent</code> membentuk bilah navigasi atas aplikasi.</p>\n<h2 id=\"1-pemakaian-dasar-topbar-basic\">1. Pemakaian Dasar (<code>topbar/basic</code>)</h2>\n<p>Klik <code>TopbarTrigger</code> untuk memicu aksi buka/tutup menu navigasi.</p>"
       },
       {
         "type": "scenario",
@@ -6346,7 +6046,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -6368,7 +6068,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -6383,7 +6083,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -6401,7 +6101,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Chart (Visualisasi Grafik)</h1>\n<p>Komponen <code>Chart</code> menjadi wadah bagi 9 tipe visualisasi (<code>ChartBar</code>, <code>ChartLine</code>, <code>ChartPie</code>, <code>ChartHorizontalBar</code>, <code>ChartScatter</code>, <code>ChartRadar</code>, <code>ChartGauge</code>, <code>ChartFunnel</code>, <code>ChartWaterfall</code>) lengkap dengan <code>ChartLegend</code> dan <code>ChartLegendItem</code>.</p>\n<h2>1. Grafik Batang (<code>chart/basic</code>)</h2>\n<p>Gabungkan <code>Chart</code>, <code>ChartBar</code>, dan <code>ChartLegend</code> untuk menyajikan tren data harian.</p>"
+        "html": "<h1>Chart (Visualisasi Grafik)</h1>\n<p>Komponen <code>Chart</code> menjadi wadah bagi 9 tipe visualisasi (<code>ChartBar</code>, <code>ChartLine</code>, <code>ChartPie</code>, <code>ChartHorizontalBar</code>, <code>ChartScatter</code>, <code>ChartRadar</code>, <code>ChartGauge</code>, <code>ChartFunnel</code>, <code>ChartWaterfall</code>) lengkap dengan <code>ChartLegend</code> dan <code>ChartLegendItem</code>.</p>\n<h2 id=\"1-grafik-batang-chart-basic\">1. Grafik Batang (<code>chart/basic</code>)</h2>\n<p>Gabungkan <code>Chart</code>, <code>ChartBar</code>, dan <code>ChartLegend</code> untuk menyajikan tren data harian.</p>"
       },
       {
         "type": "scenario",
@@ -6411,7 +6111,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -6439,7 +6139,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -6454,7 +6154,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -6472,7 +6172,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>InputFileDropZone (Zona Tarik &#x26; Lepas Berkas)</h1>\n<p>Komponen <code>InputFileDropZone</code> menyediakan area <em>drag-and-drop</em> serta tombol jelajah berkas untuk mengunggah dokumen berukuran besar.</p>\n<h2>1. Pemakaian Dasar (<code>input-file-drop-zone/basic</code>)</h2>\n<p>Tarik berkas ke area drop zone atau klik tombol pilih berkas.</p>"
+        "html": "<h1>InputFileDropZone (Zona Tarik &#x26; Lepas Berkas)</h1>\n<p>Komponen <code>InputFileDropZone</code> menyediakan area <em>drag-and-drop</em> serta tombol jelajah berkas untuk mengunggah dokumen berukuran besar.</p>\n<h2 id=\"1-pemakaian-dasar-input-file-drop-zone-basic\">1. Pemakaian Dasar (<code>input-file-drop-zone/basic</code>)</h2>\n<p>Tarik berkas ke area drop zone atau klik tombol pilih berkas.</p>"
       },
       {
         "type": "scenario",
@@ -6482,7 +6182,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -6672,7 +6372,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -6687,7 +6387,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -6705,7 +6405,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>InputImageUploader (Pengunggah Gambar)</h1>\n<p>Komponen <code>InputImageUploader</code> dirancang khusus untuk memilih dan menampilkan pratinjau gambar produk atau profil.</p>\n<h2>1. Pemakaian Dasar (<code>input-image-uploader/basic</code>)</h2>\n<p>Klik area unggah atau tombol pilih gambar untuk melampirkan berkas gambar.</p>"
+        "html": "<h1>InputImageUploader (Pengunggah Gambar)</h1>\n<p>Komponen <code>InputImageUploader</code> dirancang khusus untuk memilih dan menampilkan pratinjau gambar produk atau profil.</p>\n<h2 id=\"1-pemakaian-dasar-input-image-uploader-basic\">1. Pemakaian Dasar (<code>input-image-uploader/basic</code>)</h2>\n<p>Klik area unggah atau tombol pilih gambar untuk melampirkan berkas gambar.</p>"
       },
       {
         "type": "scenario",
@@ -6715,7 +6415,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -6923,7 +6623,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -6938,7 +6638,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",
@@ -6956,7 +6656,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>InputMultipleFileUpload (Unggah Banyak Berkas)</h1>\n<p>Komponen <code>InputMultipleFileUpload</code> bersama <code>InputMultipleFileUploadItem</code> mendukung lampiran beberapa berkas sekaligus lengkap dengan daftar item dan hitungan berkas.</p>\n<h2>1. Pemakaian Dasar (<code>input-multiple-file-upload/basic</code>)</h2>\n<p>Tampilkan daftar berkas terlampir menggunakan <code>InputMultipleFileUploadItem</code> di dalam <code>InputMultipleFileUpload</code>.</p>"
+        "html": "<h1>InputMultipleFileUpload (Unggah Banyak Berkas)</h1>\n<p>Komponen <code>InputMultipleFileUpload</code> bersama <code>InputMultipleFileUploadItem</code> mendukung lampiran beberapa berkas sekaligus lengkap dengan daftar item dan hitungan berkas.</p>\n<h2 id=\"1-pemakaian-dasar-input-multiple-file-upload-basic\">1. Pemakaian Dasar (<code>input-multiple-file-upload/basic</code>)</h2>\n<p>Tampilkan daftar berkas terlampir menggunakan <code>InputMultipleFileUploadItem</code> di dalam <code>InputMultipleFileUpload</code>.</p>"
       },
       {
         "type": "scenario",
@@ -6966,7 +6666,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
         "type": "api",
@@ -7102,7 +6802,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
@@ -7117,7 +6817,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
-        "html": "<h2>Status Verifikasi E2E</h2>"
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",

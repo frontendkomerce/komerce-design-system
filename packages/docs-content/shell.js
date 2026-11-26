@@ -121,29 +121,57 @@ export function toAnchorId(prefix, value) {
   return `${prefix}-${slugifyId(value)}`;
 }
 
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&#([0-9]+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim();
+}
+
 export function buildComponentToc(page, scenarioMap) {
   if (typeof document !== 'undefined' && page?.title) {
     document.title = `${page.title} — Komerce Design System`;
   }
   if (!page || !Array.isArray(page.blocks)) return [];
   const items = [];
+  const isTablePage = page.slug === 'table';
+
   for (const block of page.blocks) {
-    if (block.type === 'scenario' && block.id && scenarioMap?.[block.id]) {
+    if (block.type === 'prose' && block.html && isTablePage) {
+      const headingRegex = /<(h2|h3)\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g;
+      let match;
+      while ((match = headingRegex.exec(block.html)) !== null) {
+        const tag = match[1];
+        const id = match[2];
+        const plain = decodeHtmlEntities(match[3]);
+        if (!plain) continue;
+        items.push({
+          id,
+          text: tag === 'h3' ? `· ${plain}` : plain,
+        });
+      }
+    } else if (block.type === 'scenario' && block.id && scenarioMap?.[block.id]) {
       items.push({
         id: toAnchorId('scenario', block.id),
-        text: block.title || scenarioMap[block.id].title,
+        text: isTablePage ? `· ${block.title || scenarioMap[block.id].title}` : block.title || scenarioMap[block.id].title,
       });
-    } else if (block.type === 'api') {
+    } else if (block.type === 'api' && !isTablePage) {
       items.push({
         id: toAnchorId('api', block.component || page.slug),
-        text: block.component ? `Referensi API (${block.component})` : 'Referensi API',
+        text: 'Referensi API',
       });
-    } else if (block.type === 'keyboard') {
+    } else if (block.type === 'keyboard' && !isTablePage) {
       items.push({
         id: toAnchorId('keyboard', block.component || page.slug),
         text: 'Interaksi Keyboard',
       });
-    } else if (block.type === 'status') {
+    } else if (block.type === 'status' && !isTablePage) {
       items.push({
         id: toAnchorId('status', block.component || page.slug),
         text: 'Status Verifikasi E2E',

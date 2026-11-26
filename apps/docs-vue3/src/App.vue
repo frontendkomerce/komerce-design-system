@@ -35,6 +35,9 @@ const activeTocId = ref('');
 let stopTocSpy = null;
 
 function isCodeExpanded(id) {
+  if (String(id || '').startsWith('table/')) {
+    return Boolean(collapsedCodeMap.value[id]);
+  }
   return !collapsedCodeMap.value[id];
 }
 
@@ -333,7 +336,7 @@ function getStatusEntries(slug) {
                     <h3 class="docs-scenario-title">
                       {{ block.title || getScenario(block.id).title }}
                     </h3>
-                    <Badge variant="secondary">
+                    <Badge v-if="!String(block.id).startsWith('table/')" variant="secondary">
                       <span
                         :data-testid="'scenario-meta-' + block.id"
                         :data-lines="getScenario(block.id).lineCount"
@@ -351,6 +354,12 @@ function getStatusEntries(slug) {
                     @click="handleNavigate('/vue3/scenarios/' + block.id, $event)"
                   >Buka layar penuh</a>
                 </div>
+
+                <div
+                  v-if="block.descriptionHtml"
+                  class="docs-prose docs-scenario-desc"
+                  v-html="block.descriptionHtml"
+                />
 
                 <div :data-testid="'demo-box-' + block.id" class="docs-demo-box">
                   <component :is="getScenario(block.id).component" />
@@ -396,7 +405,10 @@ function getStatusEntries(slug) {
                 :data-testid="'api-block-' + (block.component || activeDoc.slug)"
                 class="docs-section"
               >
-                <h2 class="docs-section-title">
+                <h4 v-if="activeDoc.slug === 'table'" class="docs-section-title">
+                  <code class="docs-inline-code">{{ block.component }}</code>
+                </h4>
+                <h2 v-else class="docs-section-title">
                   Referensi API — <code class="docs-inline-code">{{ block.component }}</code>
                 </h2>
                 <div class="docs-table-wrap">
@@ -433,7 +445,7 @@ function getStatusEntries(slug) {
                 :data-testid="'keyboard-block-' + (block.component || activeDoc.slug)"
                 class="docs-section"
               >
-                <h2 class="docs-section-title">Interaksi Keyboard</h2>
+                <h2 v-if="activeDoc.slug !== 'table'" class="docs-section-title">Interaksi Keyboard</h2>
                 <div class="docs-table-wrap">
                   <div class="docs-table-scroll">
                     <table data-testid="keyboard-table" class="docs-table">
@@ -441,7 +453,7 @@ function getStatusEntries(slug) {
                         <tr>
                           <th>Tombol</th>
                           <th>Perilaku</th>
-                          <th>Pengujian</th>
+                          <th v-if="activeDoc.slug !== 'table'">Pengujian</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -452,7 +464,7 @@ function getStatusEntries(slug) {
                         >
                           <td><code>{{ formatKeyboardKeys(row.keys ?? row.key) }}</code></td>
                           <td>{{ row.description }}</td>
-                          <td><code>{{ row.test }}</code></td>
+                          <td v-if="activeDoc.slug !== 'table'"><code>{{ row.test }}</code></td>
                         </tr>
                       </tbody>
                     </table>

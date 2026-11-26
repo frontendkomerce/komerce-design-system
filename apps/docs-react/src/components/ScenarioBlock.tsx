@@ -6,14 +6,16 @@ import type { ScenarioEntry } from '../lib/router';
 export interface ScenarioBlockProps {
   scenario: ScenarioEntry;
   customTitle?: string;
+  descriptionHtml?: string;
   codeHtml?: string;
   onNavigate?: (href: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export function ScenarioBlock({ scenario, customTitle, codeHtml, onNavigate }: ScenarioBlockProps) {
+export function ScenarioBlock({ scenario, customTitle, descriptionHtml, codeHtml, onNavigate }: ScenarioBlockProps) {
   const ScenarioComp = scenario.component;
   const fsHref = `/react/scenarios/${scenario.id}`;
-  const [codeExpanded, setCodeExpanded] = useState(true);
+  const isTableScenario = scenario.id.startsWith('table/');
+  const [codeExpanded, setCodeExpanded] = useState(() => !isTableScenario);
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -33,15 +35,17 @@ export function ScenarioBlock({ scenario, customTitle, codeHtml, onNavigate }: S
       <div className="docs-scenario-header">
         <div className="docs-scenario-title-group">
           <h3 className="docs-scenario-title">{customTitle || scenario.title}</h3>
-          <Badge variant="secondary">
-            <span
-              data-testid={`scenario-meta-${scenario.id}`}
-              data-lines={scenario.lineCount}
-              data-props={scenario.propCount}
-            >
-              {scenario.lineCount} baris · {scenario.propCount} props
-            </span>
-          </Badge>
+          {!isTableScenario ? (
+            <Badge variant="secondary">
+              <span
+                data-testid={`scenario-meta-${scenario.id}`}
+                data-lines={scenario.lineCount}
+                data-props={scenario.propCount}
+              >
+                {scenario.lineCount} baris · {scenario.propCount} props
+              </span>
+            </Badge>
+          ) : null}
         </div>
 
         <a
@@ -53,6 +57,13 @@ export function ScenarioBlock({ scenario, customTitle, codeHtml, onNavigate }: S
           Buka layar penuh
         </a>
       </div>
+
+      {descriptionHtml ? (
+        <div
+          className="docs-prose docs-scenario-desc"
+          dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+        />
+      ) : null}
 
       <div data-testid={`demo-box-${scenario.id}`} className="docs-demo-box">
         <ScenarioComp />

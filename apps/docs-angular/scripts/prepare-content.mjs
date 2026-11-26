@@ -107,6 +107,7 @@ export interface KeyboardRow {
 export interface ContentBlock {
   type: 'prose' | 'scenario' | 'api' | 'keyboard' | 'status';
   html?: string;
+  descriptionHtml?: string;
   codeHtml?: string;
   id?: string;
   title?: string;

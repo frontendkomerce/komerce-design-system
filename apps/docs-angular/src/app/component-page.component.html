@@ -31,7 +31,7 @@
         <div class="docs-scenario-header">
           <div class="docs-scenario-title-group">
             <h3 class="docs-scenario-title">{{ block.title || meta.title }}</h3>
-            <kd-badge variant="secondary">
+            <kd-badge *ngIf="!block.id.startsWith('table/')" variant="secondary">
               <span
                 [attr.data-testid]="'scenario-meta-' + block.id"
                 [attr.data-lines]="meta.lineCount"
@@ -51,6 +51,12 @@
             Buka layar penuh
           </a>
         </div>
+
+        <div
+          *ngIf="block.descriptionHtml"
+          class="docs-prose docs-scenario-desc"
+          [innerHTML]="trustHtml(block.descriptionHtml)"
+        ></div>
 
         <div [attr.data-testid]="'demo-box-' + block.id" class="docs-demo-box">
           <ng-container *ngComponentOutlet="meta.component"></ng-container>
@@ -96,7 +102,10 @@
         [attr.data-testid]="'api-block-' + (block.component || page.slug)"
         class="docs-section"
       >
-        <h2 class="docs-section-title">
+        <h4 *ngIf="page.slug === 'table'" class="docs-section-title">
+          <code class="docs-inline-code">{{ block.component }}</code>
+        </h4>
+        <h2 *ngIf="page.slug !== 'table'" class="docs-section-title">
           Referensi API — <code class="docs-inline-code">{{ block.component }}</code>
         </h2>
         <div class="docs-table-wrap">
@@ -132,7 +141,7 @@
         [attr.data-testid]="'keyboard-block-' + (block.component || page.slug)"
         class="docs-section"
       >
-        <h2 class="docs-section-title">Interaksi Keyboard</h2>
+        <h2 *ngIf="page.slug !== 'table'" class="docs-section-title">Interaksi Keyboard</h2>
         <div class="docs-table-wrap">
           <div class="docs-table-scroll">
             <table data-testid="keyboard-table" class="docs-table">
@@ -140,7 +149,7 @@
                 <tr>
                   <th>Tombol</th>
                   <th>Perilaku</th>
-                  <th>Pengujian</th>
+                  <th *ngIf="page.slug !== 'table'">Pengujian</th>
                 </tr>
               </thead>
               <tbody>
@@ -150,7 +159,7 @@
                 >
                   <td><code>{{ row.keys }}</code></td>
                   <td>{{ row.description }}</td>
-                  <td><code>{{ row.test }}</code></td>
+                  <td *ngIf="page.slug !== 'table'"><code>{{ row.test }}</code></td>
                 </tr>
               </tbody>
             </table>

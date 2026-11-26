@@ -261,6 +261,16 @@ body:not([data-v0-probe]) {
   line-height: 1.4;
   margin: 26px 0 10px 0;
   color: var(--kd-color-foreground-default, rgb(10, 10, 10));
+  scroll-margin-top: 80px;
+}
+
+.docs-prose h4 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 18px 0 8px 0;
+  color: var(--kd-color-foreground-default, rgb(10, 10, 10));
+  scroll-margin-top: 80px;
 }
 
 .docs-prose p {
@@ -401,6 +411,16 @@ body:not([data-v0-probe]) {
   font-size: 16px;
   font-weight: 600;
   color: var(--kd-color-foreground-default, rgb(10, 10, 10));
+}
+
+.docs-scenario-desc {
+  margin: -4px 0 14px 0;
+  max-width: none;
+  color: var(--kd-color-foreground-muted, rgb(113, 113, 122));
+}
+
+.docs-scenario-desc p:last-child {
+  margin-bottom: 0;
 }
 
 .docs-fullscreen-link {
@@ -1041,8 +1061,11 @@ body:not([data-v0-probe]) {
 .docs-guide-toc {
   position: sticky;
   top: 84px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
   border-left: 1px solid var(--kd-color-border-default, rgb(228, 228, 231));
   padding-left: 16px;
+  padding-right: 4px;
 }
 
 .docs-guide-toc-title {

@@ -36,7 +36,11 @@ export class ComponentDocsPage {
     await expect(this.page.locator('iframe')).toHaveCount(0);
     for (const id of scenarioIds) {
       await expect(this.demoBox(id), `Missing demo-box-${id}`).toBeVisible();
-      await expect(this.scenarioMeta(id), `Missing scenario-meta-${id}`).toBeVisible();
+      if (this.slug === 'table') {
+        await expect(this.scenarioMeta(id), `scenario-meta-${id} should be hidden on table`).toHaveCount(0);
+      } else {
+        await expect(this.scenarioMeta(id), `Missing scenario-meta-${id}`).toBeVisible();
+      }
     }
   }
 }

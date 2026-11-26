@@ -192,10 +192,31 @@ export function generateAndCheckComponentApi(componentName, options = {}) {
     }
   }
 
+  const TABLE_SUBCOMPONENTS = new Set([
+    'TableHeader',
+    'TableBody',
+    'TableFooter',
+    'TableHeaderRow',
+    'TableBodyRow',
+    'TableHeaderCell',
+    'TableBodyCell',
+    'TableCellValue',
+    'TableNoHeaderCell',
+    'TableNoBodyCell',
+    'TableCheckboxHeaderCell',
+    'TableCheckboxBodyCell',
+    'TableExpandCell',
+    'TableExpandableRow',
+    'TableEmpty',
+    'TableLoading',
+    'TableVirtualSpacer',
+  ]);
+  const TABLE_COMMON_CELL_PROPS = new Set(['colSpan', 'rowSpan', 'sticky', 'bordered', 'className', 'children']);
+
   const result = {};
   for (const fw of FRAMEWORKS) {
     const props = byFramework.get(fw);
-    const rows = props.map((p) => {
+    const allRows = props.map((p) => {
       const description = (p.jsdocDescription || descriptions[p.name] || '').trim();
       if (!description) {
         throw new Error(
@@ -204,6 +225,22 @@ export function generateAndCheckComponentApi(componentName, options = {}) {
       }
       return { name: p.name, type: p.type, default: p.defaultValue, description };
     });
+    let rows = allRows;
+    if (TABLE_SUBCOMPONENTS.has(componentName)) {
+      const specificRows = allRows.filter((r) => !TABLE_COMMON_CELL_PROPS.has(r.name));
+      rows =
+        specificRows.length > 0
+          ? specificRows
+          : [
+              {
+                name: '(Prop umum)',
+                type: '—',
+                default: '—',
+                description:
+                  'Hanya menerima prop umum elemen/sel tabel (lihat tabel "Prop Umum Sel & Sub-komponen" di atas).',
+              },
+            ];
+    }
     result[fw] = rows;
     if (!options.checkOnly) {
       const fwDir = path.join(outBaseDir, fw);

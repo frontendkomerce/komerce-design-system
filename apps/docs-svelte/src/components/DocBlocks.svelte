@@ -55,6 +55,7 @@
         <ScenarioBlock
           scenario={SCENARIO_MAP[block.id]}
           customTitle={block.title}
+          descriptionHtml={block.descriptionHtml || ''}
           codeHtml={block.codeHtml || ''}
           {onNavigate}
         />
@@ -64,9 +65,15 @@
           data-testid={'api-block-' + (block.component || page.slug)}
           class="docs-section"
         >
-          <h2 class="docs-section-title">
-            Referensi API — <code class="docs-inline-code">{block.component}</code>
-          </h2>
+          {#if page.slug === 'table'}
+            <h4 class="docs-section-title">
+              <code class="docs-inline-code">{block.component}</code>
+            </h4>
+          {:else}
+            <h2 class="docs-section-title">
+              Referensi API — <code class="docs-inline-code">{block.component}</code>
+            </h2>
+          {/if}
           <div class="docs-table-wrap">
             <div class="docs-table-scroll">
               <table data-testid="api-table" class="docs-table">
@@ -98,7 +105,9 @@
           data-testid={'keyboard-block-' + (block.component || page.slug)}
           class="docs-section"
         >
-          <h2 class="docs-section-title">Interaksi Keyboard</h2>
+          {#if page.slug !== 'table'}
+            <h2 class="docs-section-title">Interaksi Keyboard</h2>
+          {/if}
           <div class="docs-table-wrap">
             <div class="docs-table-scroll">
               <table data-testid="keyboard-table" class="docs-table">
@@ -106,7 +115,9 @@
                   <tr>
                     <th>Tombol</th>
                     <th>Perilaku</th>
-                    <th>Pengujian</th>
+                    {#if page.slug !== 'table'}
+                      <th>Pengujian</th>
+                    {/if}
                   </tr>
                 </thead>
                 <tbody>
@@ -114,7 +125,9 @@
                     <tr data-testid={'keyboard-row-' + rIdx}>
                       <td><code>{row.keys}</code></td>
                       <td>{row.description}</td>
-                      <td><code>{row.test}</code></td>
+                      {#if page.slug !== 'table'}
+                        <td><code>{row.test}</code></td>
+                      {/if}
                     </tr>
                   {/each}
                 </tbody>

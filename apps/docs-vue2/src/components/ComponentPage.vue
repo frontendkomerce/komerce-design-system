@@ -95,6 +95,7 @@ export default {
           :key="'scenario-' + block.id + '-' + idx"
           :scenario="getScenario(block.id)"
           :custom-title="block.title || ''"
+          :description-html="block.descriptionHtml || ''"
           :code-html="block.codeHtml || ''"
           @navigate="forwardNavigate"
         />
@@ -106,7 +107,10 @@ export default {
           :data-testid="'api-block-' + (block.component || page.slug)"
           class="docs-section"
         >
-          <h2 class="docs-section-title">
+          <h4 v-if="page.slug === 'table'" class="docs-section-title">
+            <code class="docs-inline-code">{{ block.component }}</code>
+          </h4>
+          <h2 v-else class="docs-section-title">
             Referensi API — <code class="docs-inline-code">{{ block.component }}</code>
           </h2>
           <div class="docs-table-wrap">
@@ -144,7 +148,7 @@ export default {
           :data-testid="'keyboard-block-' + (block.component || page.slug)"
           class="docs-section"
         >
-          <h2 class="docs-section-title">Interaksi Keyboard</h2>
+          <h2 v-if="page.slug !== 'table'" class="docs-section-title">Interaksi Keyboard</h2>
           <div class="docs-table-wrap">
             <div class="docs-table-scroll">
               <table data-testid="keyboard-table" class="docs-table">
@@ -152,7 +156,7 @@ export default {
                   <tr>
                     <th>Tombol</th>
                     <th>Perilaku</th>
-                    <th>Pengujian</th>
+                    <th v-if="page.slug !== 'table'">Pengujian</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -163,7 +167,7 @@ export default {
                   >
                     <td><code>{{ row.keys }}</code></td>
                     <td>{{ row.description }}</td>
-                    <td><code>{{ row.test }}</code></td>
+                    <td v-if="page.slug !== 'table'"><code>{{ row.test }}</code></td>
                   </tr>
                 </tbody>
               </table>

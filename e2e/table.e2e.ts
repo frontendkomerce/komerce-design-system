@@ -143,11 +143,38 @@ test.describe(`Table docs (${FRAMEWORK})`, () => {
     await expect(treeBox.locator('[data-testid="table-tree-summary"]')).toContainText('Baris Tampil: 6 · Terbuka: 2');
     await expect(treeBox).toContainText('Hub Bandung Raya');
 
-    // Verify headless API reference tables and keyboard table are rendered in prose/blocks
+    // Verify headless API reference tables, new structured sections, collapsed-by-default code, TOC, and keyboard table
+    await expect(docs.main).toContainText('Pilih Pendekatan');
+    await expect(docs.main).toContainText('Mulai Cepat');
+    await expect(docs.main).toContainText('Pola Umum');
     await expect(docs.main).toContainText('TableControllerOptions');
     await expect(docs.main).toContainText('TableSnapshot');
     await expect(docs.main).toContainText('bindExpandTrigger');
     await expect(docs.main).toContainText('Enter / Space (Chevron TableExpandCell)');
+
+    // Code blocks in scenarios are collapsed by default and expand on click
+    await expect(page.locator('[data-testid="code-block-table/basic"]')).toHaveCount(0);
+    await page.locator('[data-testid="code-toggle-table/basic"]').click();
+    await expect(page.locator('[data-testid="code-block-table/basic"]')).toBeVisible();
+
+    // Verify "Di Halaman Ini" TOC includes the new structure and subsections
+    const toc = page.locator('[aria-label="Di Halaman Ini"]');
+    await expect(toc).toContainText('Pilih Pendekatan');
+    await expect(toc).toContainText('Mulai Cepat');
+    await expect(toc).toContainText('Pola Umum');
+    await expect(toc).toContainText('Referensi API Controller');
+    await expect(toc).toContainText('Referensi API Komponen');
+    await expect(toc).toContainText('Aksesibilitas & Keyboard');
+
+    // Verify keyboard table has no "Pengujian" column and Status Verifikasi E2E is removed
+    await expect(page.locator('[data-testid="keyboard-table"] th')).toHaveCount(2);
+    await expect(page.locator('#status-table')).toHaveCount(0);
+
+    // Verify legacy anchors remain intact
+    await expect(page.locator('#scenario-table-basic')).toHaveCount(1);
+    await expect(page.locator('#api-table')).toHaveCount(1);
+    await expect(page.locator('#api-tableheadercell')).toHaveCount(1);
+    await expect(page.locator('#keyboard-table')).toHaveCount(1);
 
     expect(errors).toEqual([]);
   });

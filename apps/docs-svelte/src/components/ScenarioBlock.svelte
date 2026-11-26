@@ -6,17 +6,20 @@
   let {
     scenario,
     customTitle,
+    descriptionHtml = '',
     codeHtml = '',
     onNavigate,
   }: {
     scenario: ScenarioEntry;
     customTitle?: string;
+    descriptionHtml?: string;
     codeHtml?: string;
     onNavigate?: (href: string, e: MouseEvent) => void;
   } = $props();
 
   let ScenarioComp = $derived(scenario.component);
-  let codeExpanded = $state(true);
+  let isTableScenario = $derived(scenario.id.startsWith('table/'));
+  let codeExpanded = $state(!scenario.id.startsWith('table/'));
   let copied = $state(false);
 
   function handleCopy() {
@@ -38,15 +41,17 @@
   <div class="docs-scenario-header">
     <div class="docs-scenario-title-group">
       <h3 class="docs-scenario-title">{customTitle || scenario.title}</h3>
-      <Badge variant="secondary">
-        <span
-          data-testid={'scenario-meta-' + scenario.id}
-          data-lines={scenario.lineCount}
-          data-props={scenario.propCount}
-        >
-          {scenario.lineCount} baris · {scenario.propCount} props
-        </span>
-      </Badge>
+      {#if !isTableScenario}
+        <Badge variant="secondary">
+          <span
+            data-testid={'scenario-meta-' + scenario.id}
+            data-lines={scenario.lineCount}
+            data-props={scenario.propCount}
+          >
+            {scenario.lineCount} baris · {scenario.propCount} props
+          </span>
+        </Badge>
+      {/if}
     </div>
 
     <a
@@ -58,6 +63,12 @@
       Buka layar penuh
     </a>
   </div>
+
+  {#if descriptionHtml}
+    <div class="docs-prose docs-scenario-desc">
+      {@html descriptionHtml}
+    </div>
+  {/if}
 
   <div data-testid={'demo-box-' + scenario.id} class="docs-demo-box">
     <ScenarioComp />

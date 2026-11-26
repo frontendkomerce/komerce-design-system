@@ -1,66 +1,39 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import {
-  ButtonModule,
-  ToastModule,
-  ToastViewportModule,
-  createOverlayController,
-} from '@komerce-design/angular';
+import { Component } from '@angular/core';
+import { ButtonModule, ToasterModule, toast } from '@komerce-design/angular';
 
-const overlay = createOverlayController({
-  defaultPlacement: 'top-right',
-  defaultDuration: 0,
-  defaultShowClose: true,
-});
+const TYPES = ['success', 'info', 'warning', 'error'] as const;
 
 @Component({
   selector: 'scenario-toast-basic',
   standalone: true,
-  imports: [ButtonModule, ToastModule, ToastViewportModule],
+  imports: [ButtonModule, ToasterModule],
   template: `
-    <div data-testid="scenario-toast-basic" class="kd:flex kd:items-center kd:gap-4">
+    <div data-testid="scenario-toast-basic" class="kd:flex kd:flex-wrap kd:items-center kd:gap-3">
       <kd-button variant="primary" (onClick)="showToast()">
         Tampilkan Toast
       </kd-button>
-      <kd-toast-viewport placement="top-right">
-        <kd-toast
-          [id]="toast.id"
-          [open]="toast.open"
-          [type]="toast.type"
-          placement="inline"
-          [title]="toast.title"
-          [description]="toast.description"
-          [showDescription]="toast.showDescription"
-          [showClose]="toast.showClose"
-          (onClose)="closeToast()"
-        ></kd-toast>
-      </kd-toast-viewport>
+      <kd-button variant="secondary" (onClick)="dismissAll()">
+        Tutup Semua
+      </kd-button>
+      <kd-toaster placement="top-right" [closeButton]="true"></kd-toaster>
     </div>
   `,
 })
-export class ToastBasicScenarioComponent implements OnInit, OnDestroy {
-  toast = overlay.getToastSnapshot();
-  private unsub: (() => void) | null = null;
-
-  ngOnInit() {
-    this.unsub = overlay.subscribeToast((next) => {
-      this.toast = { ...next };
-    });
-  }
-
-  ngOnDestroy() {
-    this.unsub?.();
-  }
+export class ToastBasicScenarioComponent {
+  private seq = 0;
 
   showToast() {
-    overlay.success('Perubahan Disimpan', {
-      description: 'Data produk berhasil diperbarui.',
-      duration: 0,
+    this.seq += 1;
+    const type = TYPES[(this.seq - 1) % TYPES.length];
+    toast[type](`Perubahan Disimpan #${this.seq}`, {
+      description: 'Geser kiri/kanan untuk dismiss, atau hover / Alt+T untuk expand daftar.',
+      duration: 5000,
       showClose: true,
     });
   }
 
-  closeToast() {
-    overlay.dismissToast(this.toast.id);
+  dismissAll() {
+    toast.dismissAll();
   }
 }
 export default ToastBasicScenarioComponent;

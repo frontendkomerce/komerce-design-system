@@ -1,50 +1,26 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
-  import { Button, Toast, ToastViewport, createOverlayController } from '@komerce-design/svelte';
+  import { Button, Toaster, toast } from '@komerce-design/svelte';
 
-  const overlay = createOverlayController({
-    defaultPlacement: 'top-right',
-    defaultDuration: 0,
-    defaultShowClose: true,
-  });
-
-  let toast = $state(overlay.getToastSnapshot());
-  let unsub: (() => void) | null = null;
-
-  onMount(() => {
-    unsub = overlay.subscribeToast((next) => {
-      toast = { ...next };
-    });
-  });
-
-  onDestroy(() => {
-    unsub?.();
-  });
+  const TYPES = ['success', 'info', 'warning', 'error'] as const;
+  let seq = 0;
 
   function showToast() {
-    overlay.success('Perubahan Disimpan', {
-      description: 'Data produk berhasil diperbarui.',
-      duration: 0,
+    seq += 1;
+    const type = TYPES[(seq - 1) % TYPES.length];
+    toast[type](`Perubahan Disimpan #${seq}`, {
+      description: 'Geser kiri/kanan untuk dismiss, atau hover / Alt+T untuk expand daftar.',
+      duration: 5000,
       showClose: true,
     });
   }
 </script>
 
-<div data-testid="scenario-toast-basic" class="kd:flex kd:items-center kd:gap-4">
+<div data-testid="scenario-toast-basic" class="kd:flex kd:flex-wrap kd:items-center kd:gap-3">
   <Button variant="primary" onClick={showToast}>
     Tampilkan Toast
   </Button>
-  <ToastViewport placement="top-right">
-    <Toast
-      id={toast.id}
-      open={toast.open}
-      type={toast.type}
-      placement="inline"
-      title={toast.title}
-      description={toast.description}
-      showDescription={toast.showDescription}
-      showClose={toast.showClose}
-      onClose={() => overlay.dismissToast(toast.id)}
-    />
-  </ToastViewport>
+  <Button variant="secondary" onClick={() => toast.dismissAll()}>
+    Tutup Semua
+  </Button>
+  <Toaster placement="top-right" closeButton={true} />
 </div>

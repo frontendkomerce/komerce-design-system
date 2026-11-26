@@ -134,6 +134,11 @@ function normalizeBooleanAttributes(code: string): string {
         .replace(re, (_m, name: string, expr: string) => `[attr.${name.toLowerCase()}]="(${expr}) ? '' : null"`)
         .replace(/\[attr\.colSpan\]="([^"]*)"/g, (_m, expr: string) => `[attr.colspan]="(${expr}) && (${expr}) > 1 ? (${expr}) : null"`)
         .replace(/\[attr\.rowSpan\]="([^"]*)"/g, (_m, expr: string) => `[attr.rowspan]="(${expr}) && (${expr}) > 1 ? (${expr}) : null"`)
+        .replace(/<(input|textarea|select)\b[^>]*>/gi, (tag) =>
+          /\btype="hidden"/i.test(tag)
+            ? tag
+            : tag.replace(/\[attr\.value\]="([^"]*)"/g, (_m, expr: string) => `[value]="(${expr}) ?? ''"`)
+        )
     )
   );
 }

@@ -136,4 +136,12 @@ describe('Angular template structure', () => {
       assert.match(code, /\[attr\.readonly\]="\(readOnly\) \? '' : null"/, `${name} must normalize readOnly to [attr.readonly]`);
     }
   });
+
+  it('binds native form control value as DOM property [value] instead of [attr.value] so form.reset() clears typed inputs on Angular', async () => {
+    for (const name of ['InputText', 'InputTextArea']) {
+      const code = await compileAngular(name);
+      assert.doesNotMatch(code, /\[attr\.value\]="value"/, `${name} must not emit [attr.value] on native input/textarea`);
+      assert.match(code, /\[value\]="\(value\) \?\? ''"/, `${name} must bind live DOM [value] property`);
+    }
+  });
 });

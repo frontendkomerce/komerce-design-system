@@ -3,5 +3,10 @@
     "keys": "Enter / Escape",
     "description": "Membuka popup kalender DatePicker, memilih tanggal, dan menutup kalender dengan Escape.",
     "test": "DatePicker: membuka kalender, memilih tanggal, dan menutup popup"
+  },
+  {
+    "keys": "Arrow / Natural Language Input",
+    "description": "Memilih rentang tanggal dua panel, bulan/tahun, input bahasa alami ID/EN ('besok', '3 hari lagi'), serta format kustom & pendamping waktu.",
+    "test": "DatePicker: mendukung mode range, month/year, natural-language ID/EN, dan custom format + showTime"
   }
 ]

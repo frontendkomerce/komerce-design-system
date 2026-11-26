@@ -1,0 +1,73 @@
+import { expect, test } from '@playwright/test';
+import { attachErrorCollector, ComponentDocsPage, type FrameworkId } from './pages/component.page.js';
+
+const FRAMEWORK = (process.env.FRAMEWORK || 'vue2').trim() as FrameworkId;
+const SCENARIOS = [
+  'date-picker/basic',
+  'date-picker/range',
+  'date-picker/month-year',
+  'date-picker/natural-language',
+  'date-picker/custom-format-time',
+] as const;
+
+test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
+  test('DatePicker: membuka kalender, memilih tanggal, dan menutup popup', async ({ page }) => {
+    const errors = attachErrorCollector(page);
+    const docs = new ComponentDocsPage(page, FRAMEWORK, 'date-picker');
+    await docs.goto();
+    await docs.assertScenariosAndMeta(SCENARIOS);
+
+    const box = docs.demoBox('date-picker/basic');
+    const trigger = box.locator('button').first();
+    await trigger.click();
+
+    const dialog = box.locator('[role="dialog"]').first();
+    await expect(dialog).toBeVisible();
+    await dialog.locator('button').filter({ hasText: /^\s*15\s*$/ }).first().click();
+    await expect(box.locator('[data-testid="datepicker-value"]')).not.toContainText('(belum dipilih)');
+    expect(errors).toEqual([]);
+  });
+
+  test('DatePicker: mendukung mode range, month/year, natural-language ID/EN, dan custom format + showTime', async ({
+    page,
+  }) => {
+    const errors = attachErrorCollector(page);
+    const docs = new ComponentDocsPage(page, FRAMEWORK, 'date-picker');
+    await docs.goto();
+
+    // 1. Mode range
+    const rangeBox = docs.demoBox('date-picker/range');
+    await expect(rangeBox.locator('[data-testid="datepicker-range-value"]')).toContainText('2026-08-10 – 2026-08-17');
+    await rangeBox.locator('button').filter({ hasText: '10–20 Agu 2026' }).click();
+    await expect(rangeBox.locator('[data-testid="datepicker-range-value"]')).toContainText('2026-08-10 – 2026-08-20');
+
+    // 2. Mode month & year
+    const myBox = docs.demoBox('date-picker/month-year');
+    await expect(myBox.locator('[data-testid="datepicker-month-value"]')).toContainText('2026-08');
+    await expect(myBox.locator('[data-testid="datepicker-year-value"]')).toContainText('2026');
+    const monthTrigger = myBox.locator('[data-floating-anchor]').first();
+    await monthTrigger.click();
+    const monthDialog = myBox.locator('[role="dialog"]').first();
+    await expect(monthDialog).toBeVisible();
+    await monthDialog.locator('button').filter({ hasText: 'Oct' }).first().click();
+    await expect(myBox.locator('[data-testid="datepicker-month-value"]')).toContainText('2026-10');
+
+    // 3. Natural language ID/EN editable input
+    const nlBox = docs.demoBox('date-picker/natural-language');
+    const nlInput = nlBox.locator('input[type="text"]').first();
+    await nlInput.fill('besok');
+    await expect(nlBox.locator('[data-testid="datepicker-nl-value"]')).toContainText('2026-08-18');
+    await nlBox.locator('button').filter({ hasText: '3 hari lagi' }).click();
+    await expect(nlBox.locator('[data-testid="datepicker-nl-value"]')).toContainText('2026-08-20');
+
+    // 4. Custom format (displayValue & hint callback) + showTime
+    const fmtBox = docs.demoBox('date-picker/custom-format-time');
+    await expect(fmtBox).toContainText('17/08/2026');
+    await expect(fmtBox.locator('[data-testid="datepicker-format-value"]')).toContainText('2026-08-17 14:30 WIB');
+    const switchBtn = fmtBox.locator('[role="switch"]').first();
+    await switchBtn.click();
+    await expect(fmtBox.locator('[data-testid="datepicker-format-value"]')).not.toContainText('14:30 WIB');
+
+    expect(errors).toEqual([]);
+  });
+});

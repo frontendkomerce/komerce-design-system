@@ -1,0 +1,33 @@
+<script lang="ts">
+  import { DatePicker } from '@komerce-design/svelte';
+
+  let monthVal = $state('2026-08');
+  let yearVal = $state('2026');
+</script>
+
+<div class="kd:flex kd:flex-col kd:gap-3">
+  <div class="kd:flex kd:flex-wrap kd:items-start kd:gap-4">
+    <DatePicker
+      mode="month"
+      label="Periode Bulan Rekap"
+      year={2026}
+      value={monthVal}
+      showHint={true}
+      onValueChange={(v) => (monthVal = v)}
+    />
+    <DatePicker
+      mode="year"
+      label="Tahun Fiskal"
+      minYear={2020}
+      maxYear={2029}
+      yearGridTitle="Pilih Tahun Fiskal"
+      value={yearVal}
+      showHint={true}
+      onValueChange={(v) => (yearVal = v)}
+    />
+  </div>
+  <div class="kd:flex kd:flex-wrap kd:gap-4 kd:text-sm kd:text-foreground-muted">
+    <span data-testid="datepicker-month-value">Bulan: {monthVal}</span>
+    <span data-testid="datepicker-year-value">Tahun: {yearVal}</span>
+  </div>
+</div>

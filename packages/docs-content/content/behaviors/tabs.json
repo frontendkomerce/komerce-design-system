@@ -3,5 +3,10 @@
     "keys": "ArrowRight / ArrowLeft",
     "description": "Memindahkan fokus keyboard antar TabItem di dalam role='tablist'.",
     "test": "Tabs: klik mengganti panel aktif dan ArrowRight memindahkan fokus tab"
+  },
+  {
+    "keys": "ArrowRight (Skip Disabled) / Home / End",
+    "description": "Melewati tab berstatus disabled secara otomatis saat navigasi panah dan menyinkronkan state controlled createTabsState.",
+    "test": "Tabs: melewati tab disabled saat navigasi panah dan mendukung controlled createTabsState"
   }
 ]

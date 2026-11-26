@@ -44,6 +44,16 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
     await rangeDialog.locator('[role="grid"]').first().locator('button[data-day="5"]').click();
     await rangeDialog.locator('[role="grid"]').nth(1).locator('button[data-day="18"]').click();
     await expect(rangeBox.locator('[data-testid="datepicker-range-value"]')).toContainText('2026-08-05 – 2026-09-18');
+    // Middle range cell (e.g. day 11, Tuesday) must form a continuous flat ribbon (0px border-radius on button)
+    const midRadii = await rangeDialog
+      .locator('[role="grid"]')
+      .first()
+      .locator('button[data-day="11"]')
+      .evaluate((el) => {
+        const cs = window.getComputedStyle(el);
+        return [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius];
+      });
+    expect(midRadii).toEqual(['0px', '0px', '0px', '0px']);
     await rangeBox.locator('button').filter({ hasText: '10–20 Agu 2026' }).click();
     await expect(rangeBox.locator('[data-testid="datepicker-range-value"]')).toContainText('2026-08-10 – 2026-08-20');
 

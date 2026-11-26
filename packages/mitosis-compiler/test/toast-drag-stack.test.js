@@ -165,17 +165,69 @@ describe('Toast drag physics, anti-stuck, and floating region stack fixes', () =
     toast.dismissAll();
   });
 
-  it('toasterController supports isolated controller prop and cleans up on dispose', () => {
-    const isolated = createOverlayController({ defaultPlacement: 'bottom-right', defaultDuration: 0 });
-    const ctrl = makeController(toasterController);
-    isolated.info('Isolated 1', { id: 'iso-1' });
-    isolated.success('Isolated 2', { id: 'iso-2' });
-    let p = ctrl.bind({ controller: isolated, expand: true });
-    assert.strictEqual(p.regions.length, 1);
-    assert.strictEqual(p.regions[0].placement, 'bottom-right');
-    assert.strictEqual(p.regions[0].expanded, true);
-    assert.strictEqual(p.regions[0].cards.length, 2);
-    ctrl.dispose();
+  it('keeps expanded list locked when pointer leaves viewport mid-drag and unlocks after drag ends', () => {
+    const isolated = createOverlayController({ defaultPlacement: 'top-right', defaultDuration: 0 });
+    const toaster = makeController(toasterController);
+    const cardCtrl = makeController(toastController);
+    isolated.info('Card 1', { id: 'lock-1' });
+    isolated.success('Card 2', { id: 'lock-2' });
+
+    let tp = toaster.bind({ controller: isolated });
+    tp.onRegionEnter('top-right');
+    tp = toaster.bind({ controller: isolated });
+    assert.strictEqual(tp.regions[0].expanded, true);
+
+    // Start dragging Card 2
+    let cp = cardCtrl.bind({ id: 'lock-2', placement: 'inline', draggable: true });
+    cp.onDragStart({ button: 0, buttons: 1, pointerType: 'mouse', clientX: 200, clientY: 120, pointerId: 1 });
+
+    // Mouse leaves region mid-drag -> expanded MUST remain locked true!
+    tp.onRegionLeave('top-right');
+    tp = toaster.bind({ controller: isolated });
+    assert.strictEqual(tp.regions[0].expanded, true, 'expanded list must stay locked while dragging a toast');
+
+    // End drag (cancel/snap-back) -> now region collapses cleanly
+    cp = cardCtrl.bind({ id: 'lock-2', placement: 'inline', draggable: true });
+    cp.onDragEnd({ pointerId: 1 });
+    tp = toaster.bind({ controller: isolated });
+    assert.strictEqual(tp.regions[0].expanded, false, 'expanded list unlocks once drag ends');
+
+    cardCtrl.dispose();
+    toaster.dispose();
+    isolated.dispose();
+  });
+
+  it('starts collapsed when new toasts are triggered after previous toasts were cleared while hovered/focused', () => {
+    const isolated = createOverlayController({ defaultPlacement: 'top-right', defaultDuration: 0 });
+    const toaster = makeController(toasterController);
+    isolated.info('Old 1', { id: 'old-1' });
+    isolated.success('Old 2', { id: 'old-2' });
+
+    let tp = toaster.bind({ controller: isolated });
+    tp.onRegionEnter('top-right');
+    tp.onRegionFocus('top-right');
+    tp = toaster.bind({ controller: isolated });
+    assert.strictEqual(tp.regions[0].expanded, true);
+
+    // Clear all while hovered/focused (region unmounts, so mouseleave/blur never fire)
+    tp.onDismissAll();
+
+    // Trigger 2 fresh toasts -> MUST start collapsed, NOT expanded!
+    isolated.info('New 1', { id: 'new-1' });
+    isolated.warning('New 2', { id: 'new-2' });
+    tp = toaster.bind({ controller: isolated });
+    assert.strictEqual(tp.regions[0].activeCount, 2);
+    assert.strictEqual(tp.regions[0].expanded, false, 'fresh multi-toast trigger must start collapsed until hovered/focused');
+
+    // Expand via focus/hover, then collapseAll (click outside) -> collapses cleanly
+    tp.onRegionFocus('top-right');
+    tp = toaster.bind({ controller: isolated });
+    assert.strictEqual(tp.regions[0].expanded, true);
+    toaster.state.__toasterHost.collapseAll();
+    tp = toaster.bind({ controller: isolated });
+    assert.strictEqual(tp.regions[0].expanded, false, 'collapseAll (click outside) must collapse expanded list');
+
+    toaster.dispose();
     isolated.dispose();
   });
 });

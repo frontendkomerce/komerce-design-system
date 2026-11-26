@@ -26,7 +26,7 @@ function closeToast(bag: ToastBagWithCtx, direction?: SwipeDirection | null): vo
   stopBagTimer(bag);
   stopBagDrag(bag);
   recordToastSwipeDirection(ctx.resolved.id, direction);
-  ctx.update({ open: false, isDragging: false, dragX: 0, dragY: 0 });
+  ctx.update({ open: false, isDragging: false, dragX: 0, dragY: 0, dismissedDir: direction ?? null });
   ctx.raw.onClose?.(direction ?? undefined);
   ctx.raw.onOpenChange?.(false);
 }
@@ -46,7 +46,7 @@ function finishDrag(bag: ToastBagWithCtx, e: PointerLike | undefined, cancelled:
 }
 
 export const toastDragField: ControllerSpec = {
-  keys: ['isDragging', 'dragX', 'dragY'],
+  keys: ['isDragging', 'dragX', 'dragY', 'dismissedDir'],
   resolve: (ctx) => {
     const bag = bagOf(ctx.state);
     bag.__ctx = ctx;
@@ -76,7 +76,7 @@ export const toastDragField: ControllerSpec = {
       onToastLeave: () => { if (ctx.resolved.pauseOnHover !== false) resumeBagTimer(bag, ctx.resolved.open, () => closeToast(bag)); },
       onDragStart: (e: PointerLike) => {
         if (startBagDrag(bag, e, ctx.resolved.draggable, forcedEnd)) {
-          ctx.update({ isDragging: true, dragX: 0, dragY: 0 });
+          ctx.update({ isDragging: true, dragX: 0, dragY: 0, dismissedDir: null });
         }
       },
       onDragMove: (e: PointerLike) => {
@@ -158,8 +158,19 @@ function ensureToasterHost(ctx: ControllerContext) {
       const firstItem = doc?.querySelector?.('[data-toaster-region] [data-toast-item]') || doc?.querySelector?.('[data-toaster-region]');
       focusElementSafely(firstItem);
     };
+    const onOutsidePointerDown = (e: Event) => {
+      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+      if (!host) return;
+      const target = e.target as { closest?: (sel: string) => Element | null } | null;
+      if (target && typeof target.closest === 'function' && target.closest('[data-toaster-region]')) return;
+      host.collapseAll();
+    };
     window.addEventListener('keydown', onKeyDown);
-    ctx.state.__toasterHotkeyBound = () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onOutsidePointerDown, true);
+    ctx.state.__toasterHotkeyBound = () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onOutsidePointerDown, true);
+    };
   }
   return ctx.state.__toasterHost as ReturnType<typeof createToastHostController>;
 }

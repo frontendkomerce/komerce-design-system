@@ -1,6 +1,6 @@
 import { focusElementSafely, getNextRovingIndex, resolveId } from './core-a11y.js';
 import { setFloatingTriggerState } from './core-floating-dom.js';
-import { buildFloatingRegions, consumeToastSwipeDirection, parseFloatingPlacement, type FloatingPlacement, type FloatingRegion, type SwipeDirection } from './core-floating.js';
+import { buildFloatingRegions, consumeToastSwipeDirection, parseFloatingPlacement, subscribeToastDragState, type FloatingPlacement, type FloatingRegion, type SwipeDirection } from './core-floating.js';
 
 export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
 
@@ -554,6 +554,8 @@ export function createToastHostController(
   let displayQueue: OverlayToastEntry[] = [...controller.getToastQueueSnapshot()];
   const hoveredByPlacement: Record<string, boolean> = {};
   const focusedByPlacement: Record<string, boolean> = {};
+  const dragLockedByPlacement: Record<string, boolean> = {};
+  let isAnyDragging = false;
   const heights: Record<string, number> = {};
   const dismissingMap: Record<string, boolean> = {};
   const dismissDirections: Record<string, SwipeDirection> = {};
@@ -568,16 +570,44 @@ export function createToastHostController(
     const map: Record<string, boolean> = {};
     for (const key of Object.keys(hoveredByPlacement)) if (hoveredByPlacement[key]) map[key] = true;
     for (const key of Object.keys(focusedByPlacement)) if (focusedByPlacement[key]) map[key] = true;
+    for (const key of Object.keys(dragLockedByPlacement)) if (dragLockedByPlacement[key]) map[key] = true;
     return map;
   };
 
   const syncPauseState = () => {
-    const anyActive = Object.values(hoveredByPlacement).some(Boolean) || Object.values(focusedByPlacement).some(Boolean);
+    const anyActive = isAnyDragging || Object.values(hoveredByPlacement).some(Boolean) || Object.values(focusedByPlacement).some(Boolean);
     if (anyActive) controller.pauseToast();
     else controller.resumeToast();
   };
 
+  const unsubDrag = subscribeToastDragState((dragging) => {
+    isAnyDragging = dragging;
+    if (dragging) {
+      for (const r of regions) if (r.expanded) dragLockedByPlacement[r.placement] = true;
+      syncPauseState();
+    } else {
+      for (const key of Object.keys(dragLockedByPlacement)) delete dragLockedByPlacement[key];
+      syncPauseState();
+      recompute();
+    }
+  });
+
   const recompute = () => {
+    const activeByPlacement = new Set<string>();
+    for (const item of displayQueue) {
+      if (!dismissingMap[item.id]) activeByPlacement.add(item.placement || 'top-right');
+    }
+    let cleared = false;
+    for (const key of Object.keys(hoveredByPlacement)) {
+      if (hoveredByPlacement[key] && !activeByPlacement.has(key)) { delete hoveredByPlacement[key]; cleared = true; }
+    }
+    for (const key of Object.keys(focusedByPlacement)) {
+      if (focusedByPlacement[key] && !activeByPlacement.has(key)) { delete focusedByPlacement[key]; cleared = true; }
+    }
+    for (const key of Object.keys(dragLockedByPlacement)) {
+      if (dragLockedByPlacement[key] && !activeByPlacement.has(key)) { delete dragLockedByPlacement[key]; cleared = true; }
+    }
+    if (cleared) syncPauseState();
     regions = buildFloatingRegions({
       items: displayQueue,
       dismissingMap,
@@ -713,6 +743,19 @@ export function createToastHostController(
       syncPauseState();
       recompute();
     },
+    collapseAll: () => {
+      let changed = false;
+      for (const key of Object.keys(hoveredByPlacement)) {
+        if (hoveredByPlacement[key]) { delete hoveredByPlacement[key]; changed = true; }
+      }
+      for (const key of Object.keys(focusedByPlacement)) {
+        if (focusedByPlacement[key]) { delete focusedByPlacement[key]; changed = true; }
+      }
+      if (changed) {
+        syncPauseState();
+        recompute();
+      }
+    },
     setCardHeight: (id: string, height: number) => {
       if (id && height > 0 && heights[id] !== height) {
         heights[id] = height;
@@ -724,9 +767,15 @@ export function createToastHostController(
       startExit(id, direction ?? consumeToastSwipeDirection(id));
       controller.dismissToast(id);
     },
-    dismissAll: () => { controller.dismissAllToasts(); },
+    dismissAll: () => {
+      for (const key of Object.keys(hoveredByPlacement)) delete hoveredByPlacement[key];
+      for (const key of Object.keys(focusedByPlacement)) delete focusedByPlacement[key];
+      for (const key of Object.keys(dragLockedByPlacement)) delete dragLockedByPlacement[key];
+      controller.dismissAllToasts();
+    },
     triggerAction: (id: string) => { controller.triggerToastAction(id); },
     destroy: () => {
+      unsubDrag();
       unsubQueue();
       dismissTimers.forEach((t) => clearTimeout(t));
       dismissTimers.clear();

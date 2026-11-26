@@ -1,4 +1,4 @@
-import { useDefaultProps } from '@builder.io/mitosis';
+import { useDefaultProps, Show } from '@builder.io/mitosis';
 import { cn, cva } from './utils';
 
 export interface ToastViewportProps {
@@ -38,14 +38,14 @@ export default function ToastViewport(props: ToastViewportProps) {
       onBlur={(event) => props.onBlur && props.onBlur(event)}
       onKeyDown={(event) => props.onKeyDown && props.onKeyDown(event)}
       class={cn(
-        'kd:flex kd:w-full kd:max-w-md kd:gap-2.5 kd:transition-all kd:motion-reduce:transition-none kd:duration-200 kd:ease-out',
+        'kd:flex kd:gap-2.5 kd:transition-all kd:motion-reduce:transition-none kd:duration-200 kd:ease-out',
+        props.inline ? 'kd:relative kd:w-full kd:max-w-md' : 'kd:fixed kd:z-50 kd:w-[min(calc(100vw-2rem),26rem)]',
         props.expanded
-          ? 'kd:rounded-kd-2xl kd:bg-background-default/30 kd:p-2 kd:backdrop-blur-md kd:pointer-events-auto'
+          ? 'kd:rounded-kd-2xl kd:bg-background-default/40 kd:p-2.5 kd:shadow-lg kd:backdrop-blur-md kd:pointer-events-auto'
           : 'kd:bg-transparent kd:p-0 kd:pointer-events-none kd:[&>*]:pointer-events-auto',
         props.expanded && props.scrollable
-          ? 'kd:max-h-[calc(100vh-2.5rem)] kd:overflow-y-auto kd:overflow-x-hidden kd:overscroll-contain'
+          ? 'kd:max-h-[min(75vh,460px)] kd:overflow-y-auto kd:overflow-x-hidden kd:overscroll-contain'
           : 'kd:overflow-visible',
-        props.inline ? 'kd:relative' : 'kd:fixed kd:z-50',
         !props.inline && cva(props.placement, {
           'top-left': 'kd:top-4 kd:left-4 kd:flex-col kd:items-start',
           'top-center': 'kd:top-4 kd:left-1/2 kd:-translate-x-1/2 kd:flex-col kd:items-center',
@@ -66,6 +66,9 @@ export default function ToastViewport(props: ToastViewportProps) {
       )}
     >
       {props.children}
+      <Show when={props.expanded && props.scrollable}>
+        <div aria-hidden="true" class="kd:pointer-events-none kd:sticky kd:bottom-0 kd:z-20 kd:-mt-8 kd:h-8 kd:w-full kd:shrink-0 kd:rounded-b-kd-xl kd:bg-gradient-to-t kd:from-background-default/90 kd:via-background-default/45 kd:to-transparent" />
+      </Show>
     </div>
   );
 }

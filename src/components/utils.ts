@@ -633,6 +633,24 @@ export const DEFAULT_SWIPE_THRESHOLD = 56;
 export const SWIPE_FLICK_VELOCITY = 0.11;
 
 const lastSwipeDirections = new Map<string, SwipeDirection>();
+let activeToastDragCount = 0;
+const toastDragListeners = new Set<(dragging: boolean) => void>();
+
+export function notifyToastDragState(active: boolean): void {
+  const prev = activeToastDragCount > 0;
+  activeToastDragCount = Math.max(0, activeToastDragCount + (active ? 1 : -1));
+  const next = activeToastDragCount > 0;
+  if (prev !== next) toastDragListeners.forEach((fn) => fn(next));
+}
+
+export function subscribeToastDragState(listener: (dragging: boolean) => void): () => void {
+  toastDragListeners.add(listener);
+  return () => { toastDragListeners.delete(listener); };
+}
+
+export function isToastDragActive(): boolean {
+  return activeToastDragCount > 0;
+}
 
 export function recordToastSwipeDirection(id?: string, direction?: SwipeDirection | null): void {
   if (!id || !direction) return;
@@ -739,8 +757,20 @@ export function mergeDragStyle(
   deltaY: number,
   placement?: string,
   threshold = DEFAULT_SWIPE_THRESHOLD,
-  swipeDirections?: readonly SwipeDirection[]
+  swipeDirections?: readonly SwipeDirection[],
+  dismissedDirection?: SwipeDirection | null
 ): Record<string, string> | undefined {
+  if (dismissedDirection) {
+    const tx = dismissedDirection === 'left' ? '-120%' : dismissedDirection === 'right' ? '120%' : '0px';
+    const ty = dismissedDirection === 'up' ? '-120%' : dismissedDirection === 'down' ? '120%' : '0px';
+    return {
+      ...(baseStyle || {}),
+      transform: `translate3d(${tx}, ${ty}, 0)`,
+      opacity: '0',
+      pointerEvents: 'none',
+      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out',
+    };
+  }
   if (!dragging && deltaX === 0 && deltaY === 0) return baseStyle;
   const swipe = computeSwipeDisplacement(deltaX, deltaY, placement, threshold, swipeDirections);
   if (!dragging && swipe.offsetX === 0 && swipe.offsetY === 0) return baseStyle;
@@ -806,12 +836,14 @@ function detachWindowDragListeners(bag: DragTimerBag): void {
 }
 
 export function stopBagDrag(bag: DragTimerBag): void {
+  const wasDragging = bag.isDragging;
   detachWindowDragListeners(bag);
   bag.isDragging = false;
   bag.deltaX = 0;
   bag.deltaY = 0;
   bag.pointerId = null;
   bag.hasMoved = false;
+  if (wasDragging) notifyToastDragState(false);
 }
 
 export function stopBagTimer(bag: DragTimerBag): void {
@@ -852,7 +884,7 @@ export function startBagDrag(
   onForcedEnd?: (ev: unknown, cancelled: boolean) => void
 ): boolean {
   if (draggable === false || (typeof e.button === 'number' && e.button !== 0) || isInteractiveDragTarget(e.target)) return false;
-  detachWindowDragListeners(bag);
+  if (bag.isDragging) stopBagDrag(bag);
   pauseBagTimer(bag);
   bag.isDragging = true;
   bag.startX = e.clientX || 0;
@@ -863,6 +895,8 @@ export function startBagDrag(
   bag.pointerId = typeof e.pointerId === 'number' ? e.pointerId : null;
   bag.hasMoved = false;
   bag.lastSwipeDirection = null;
+  setPointerCaptureSafe(e.currentTarget, bag.pointerId ?? undefined, true);
+  notifyToastDragState(true);
   const targetEl = e.currentTarget as { ownerDocument?: { defaultView?: Window | null } } | null | undefined;
   const win = targetEl?.ownerDocument?.defaultView || (typeof window !== 'undefined' ? window : null);
   if (win && typeof win.addEventListener === 'function' && onForcedEnd) {
@@ -896,7 +930,6 @@ export function moveBagDrag(
   if (!bag.hasMoved) {
     if (Math.hypot(dx, dy) < 4) return false;
     bag.hasMoved = true;
-    setPointerCaptureSafe(e.currentTarget, bag.pointerId ?? e.pointerId, true);
   }
   bag.deltaX = dx;
   bag.deltaY = dy;
@@ -923,6 +956,7 @@ export function endBagDrag(
   bag.deltaY = 0;
   bag.pointerId = null;
   bag.hasMoved = false;
+  notifyToastDragState(false);
   return hit;
 }
 
@@ -951,16 +985,18 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
     const dir = opts.dismissDirection;
     const slideX = dir === 'left' ? '-120%' : dir === 'right' ? '120%' : dir === 'up' || dir === 'down' ? '0px'
       : opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
-    const targetY = dir === 'up' ? '-120%' : dir === 'down' ? '120%'
-      : !dir && opts.horizontal === 'center' ? (opts.vertical === 'bottom' ? '120%' : '-120%') : `${opts.offsetY || 0}px`;
+    const targetY = opts.expanded
+      ? (dir === 'up' ? '-120%' : dir === 'down' ? '120%' : '0px')
+      : (dir === 'up' ? '-120%' : dir === 'down' ? '120%'
+        : !dir && opts.horizontal === 'center' ? (opts.vertical === 'bottom' ? '120%' : '-120%') : `${opts.offsetY || 0}px`);
     return {
-      ...base,
-      transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.92)`,
+      ...(opts.expanded ? { position: 'relative', width: '100%' } : base),
+      transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.95)`,
       opacity: '0',
       visibility: 'visible',
       zIndex: '100',
       pointerEvents: 'none',
-      transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out',
+      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out',
     };
   }
 
@@ -993,13 +1029,14 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
 
   const stack = computeStackOffset(opts.slot, opts.heights, opts.vertical, gap);
   return {
-    ...base,
-    transform: `translate3d(0, ${stack.offsetY}px, 0) scale(1)`,
+    position: 'relative',
+    width: '100%',
+    transform: 'translate3d(0, 0, 0) scale(1)',
     opacity: '1',
     visibility: 'visible',
     zIndex: String(stack.zIndex),
     pointerEvents: 'auto',
-    transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+    transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease',
   };
 }
 
@@ -1965,6 +2002,8 @@ export function createToastHostController(
   let displayQueue: OverlayToastEntry[] = [...controller.getToastQueueSnapshot()];
   const hoveredByPlacement: Record<string, boolean> = {};
   const focusedByPlacement: Record<string, boolean> = {};
+  const dragLockedByPlacement: Record<string, boolean> = {};
+  let isAnyDragging = false;
   const heights: Record<string, number> = {};
   const dismissingMap: Record<string, boolean> = {};
   const dismissDirections: Record<string, SwipeDirection> = {};
@@ -1979,16 +2018,44 @@ export function createToastHostController(
     const map: Record<string, boolean> = {};
     for (const key of Object.keys(hoveredByPlacement)) if (hoveredByPlacement[key]) map[key] = true;
     for (const key of Object.keys(focusedByPlacement)) if (focusedByPlacement[key]) map[key] = true;
+    for (const key of Object.keys(dragLockedByPlacement)) if (dragLockedByPlacement[key]) map[key] = true;
     return map;
   };
 
   const syncPauseState = () => {
-    const anyActive = Object.values(hoveredByPlacement).some(Boolean) || Object.values(focusedByPlacement).some(Boolean);
+    const anyActive = isAnyDragging || Object.values(hoveredByPlacement).some(Boolean) || Object.values(focusedByPlacement).some(Boolean);
     if (anyActive) controller.pauseToast();
     else controller.resumeToast();
   };
 
+  const unsubDrag = subscribeToastDragState((dragging) => {
+    isAnyDragging = dragging;
+    if (dragging) {
+      for (const r of regions) if (r.expanded) dragLockedByPlacement[r.placement] = true;
+      syncPauseState();
+    } else {
+      for (const key of Object.keys(dragLockedByPlacement)) delete dragLockedByPlacement[key];
+      syncPauseState();
+      recompute();
+    }
+  });
+
   const recompute = () => {
+    const activeByPlacement = new Set<string>();
+    for (const item of displayQueue) {
+      if (!dismissingMap[item.id]) activeByPlacement.add(item.placement || 'top-right');
+    }
+    let cleared = false;
+    for (const key of Object.keys(hoveredByPlacement)) {
+      if (hoveredByPlacement[key] && !activeByPlacement.has(key)) { delete hoveredByPlacement[key]; cleared = true; }
+    }
+    for (const key of Object.keys(focusedByPlacement)) {
+      if (focusedByPlacement[key] && !activeByPlacement.has(key)) { delete focusedByPlacement[key]; cleared = true; }
+    }
+    for (const key of Object.keys(dragLockedByPlacement)) {
+      if (dragLockedByPlacement[key] && !activeByPlacement.has(key)) { delete dragLockedByPlacement[key]; cleared = true; }
+    }
+    if (cleared) syncPauseState();
     regions = buildFloatingRegions({
       items: displayQueue,
       dismissingMap,
@@ -2124,6 +2191,19 @@ export function createToastHostController(
       syncPauseState();
       recompute();
     },
+    collapseAll: () => {
+      let changed = false;
+      for (const key of Object.keys(hoveredByPlacement)) {
+        if (hoveredByPlacement[key]) { delete hoveredByPlacement[key]; changed = true; }
+      }
+      for (const key of Object.keys(focusedByPlacement)) {
+        if (focusedByPlacement[key]) { delete focusedByPlacement[key]; changed = true; }
+      }
+      if (changed) {
+        syncPauseState();
+        recompute();
+      }
+    },
     setCardHeight: (id: string, height: number) => {
       if (id && height > 0 && heights[id] !== height) {
         heights[id] = height;
@@ -2135,9 +2215,15 @@ export function createToastHostController(
       startExit(id, direction ?? consumeToastSwipeDirection(id));
       controller.dismissToast(id);
     },
-    dismissAll: () => { controller.dismissAllToasts(); },
+    dismissAll: () => {
+      for (const key of Object.keys(hoveredByPlacement)) delete hoveredByPlacement[key];
+      for (const key of Object.keys(focusedByPlacement)) delete focusedByPlacement[key];
+      for (const key of Object.keys(dragLockedByPlacement)) delete dragLockedByPlacement[key];
+      controller.dismissAllToasts();
+    },
     triggerAction: (id: string) => { controller.triggerToastAction(id); },
     destroy: () => {
+      unsubDrag();
       unsubQueue();
       dismissTimers.forEach((t) => clearTimeout(t));
       dismissTimers.clear();
@@ -6352,7 +6438,7 @@ function closeToast(bag: ToastBagWithCtx, direction?: SwipeDirection | null): vo
   stopBagTimer(bag);
   stopBagDrag(bag);
   recordToastSwipeDirection(ctx.resolved.id, direction);
-  ctx.update({ open: false, isDragging: false, dragX: 0, dragY: 0 });
+  ctx.update({ open: false, isDragging: false, dragX: 0, dragY: 0, dismissedDir: direction ?? null });
   ctx.raw.onClose?.(direction ?? undefined);
   ctx.raw.onOpenChange?.(false);
 }
@@ -6372,7 +6458,7 @@ function finishDrag(bag: ToastBagWithCtx, e: PointerLike | undefined, cancelled:
 }
 
 export const toastDragField: ControllerSpec = {
-  keys: ['isDragging', 'dragX', 'dragY'],
+  keys: ['isDragging', 'dragX', 'dragY', 'dismissedDir'],
   resolve: (ctx) => {
     const bag = bagOf(ctx.state);
     bag.__ctx = ctx;
@@ -6402,7 +6488,7 @@ export const toastDragField: ControllerSpec = {
       onToastLeave: () => { if (ctx.resolved.pauseOnHover !== false) resumeBagTimer(bag, ctx.resolved.open, () => closeToast(bag)); },
       onDragStart: (e: PointerLike) => {
         if (startBagDrag(bag, e, ctx.resolved.draggable, forcedEnd)) {
-          ctx.update({ isDragging: true, dragX: 0, dragY: 0 });
+          ctx.update({ isDragging: true, dragX: 0, dragY: 0, dismissedDir: null });
         }
       },
       onDragMove: (e: PointerLike) => {
@@ -6484,8 +6570,19 @@ function ensureToasterHost(ctx: ControllerContext) {
       const firstItem = doc?.querySelector?.('[data-toaster-region] [data-toast-item]') || doc?.querySelector?.('[data-toaster-region]');
       focusElementSafely(firstItem);
     };
+    const onOutsidePointerDown = (e: Event) => {
+      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+      if (!host) return;
+      const target = e.target as { closest?: (sel: string) => Element | null } | null;
+      if (target && typeof target.closest === 'function' && target.closest('[data-toaster-region]')) return;
+      host.collapseAll();
+    };
     window.addEventListener('keydown', onKeyDown);
-    ctx.state.__toasterHotkeyBound = () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onOutsidePointerDown, true);
+    ctx.state.__toasterHotkeyBound = () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onOutsidePointerDown, true);
+    };
   }
   return ctx.state.__toasterHost as ReturnType<typeof createToastHostController>;
 }

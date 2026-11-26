@@ -15,6 +15,7 @@ export interface ToastProps {
   /** @internal */ isDragging?: boolean;
   /** @internal */ dragX?: number;
   /** @internal */ dragY?: number;
+  /** @internal */ dismissedDir?: SwipeDirection | null;
   /** @internal */ onToastEnter?: () => void;
   /** @internal */ onToastLeave?: () => void;
   /** @internal */ onDragStart?: (event: unknown) => void;
@@ -36,7 +37,7 @@ export default function Toast(props: ToastProps) {
         id={props.id || undefined}
         data-toast-item=""
         tabIndex={0}
-        style={mergeDragStyle(props.inlineStyle, Boolean(props.isDragging), props.dragX || 0, props.dragY || 0, props.placement, props.swipeThreshold, props.swipeDirections)}
+        style={mergeDragStyle(props.inlineStyle, Boolean(props.isDragging), props.dragX || 0, props.dragY || 0, props.placement, props.swipeThreshold, props.swipeDirections, props.dismissedDir)}
         role={props.type === 'error' || props.type === 'warning' ? 'alert' : 'status'} aria-live={props.type === 'error' || props.type === 'warning' ? 'assertive' : 'polite'}
         onMouseEnter={() => props.onToastEnter && props.onToastEnter()} onMouseLeave={() => props.onToastLeave && props.onToastLeave()}
         onPointerDown={(event) => props.onDragStart && props.onDragStart(event)} onPointerMove={(event) => props.onDragMove && props.onDragMove(event)}

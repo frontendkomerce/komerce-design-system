@@ -29,7 +29,7 @@
   const table = createTableController({
     rows: createBatch(0, 60),
     getRowId: (r) => r.id,
-    virtual: { enabled: true, itemHeight: 44, containerHeight: 220, overscan: 2 },
+    virtual: { enabled: true, itemHeight: 33, containerHeight: 220, overscan: 2 },
     infinite: {
       enabled: true,
       hasMore: true,
@@ -71,11 +71,11 @@
     caption="Virtual & infinite scroll manifest"
     striped={true}
     compact={true}
-    ariaRowCount={snap.visibleRows.length}
+    ariaRowCount={snap.hasMore ? -1 : snap.visibleRows.length}
     {...table.bindVirtualScroll()}
     onReachEnd={() => void table.triggerLoadMore()}
   >
-    <TableHeader sticky={true}>
+    <TableHeader>
       <TableHeaderRow>
         <TableHeaderCell>Resi AWB</TableHeaderCell>
         <TableHeaderCell>Merchant</TableHeaderCell>

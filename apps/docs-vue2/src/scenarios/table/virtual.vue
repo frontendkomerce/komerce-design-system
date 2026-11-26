@@ -1,6 +1,7 @@
 <script>
 import {
   createTableController,
+  useTable,
   Badge,
   Button,
   Table,
@@ -40,11 +41,10 @@ export default {
     TableVirtualSpacer,
   },
   data() {
-    let ctrl;
-    ctrl = createTableController({
+    const ctrl = createTableController({
       rows: createBatch(0, 60),
       getRowId: (r) => r.id,
-      virtual: { enabled: true, itemHeight: 44, containerHeight: 220, overscan: 2 },
+      virtual: { enabled: true, itemHeight: 33, containerHeight: 220, overscan: 2 },
       infinite: {
         enabled: true,
         hasMore: true,
@@ -59,15 +59,11 @@ export default {
         },
       },
     });
-    return { table: ctrl, snap: ctrl.getState() };
-  },
-  mounted() {
-    this.unsub = this.table.subscribe(() => {
-      this.snap = this.table.getState();
-    });
+    const table = useTable(ctrl);
+    return { table };
   },
   beforeDestroy() {
-    if (this.unsub) this.unsub();
+    this.table.dispose();
   },
 };
 </script>
@@ -76,12 +72,12 @@ export default {
   <div data-testid="scenario-table-virtual" class="kd:flex kd:flex-col kd:gap-2">
     <div class="kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2">
       <div class="kd:flex kd:items-center kd:gap-2">
-        <Badge variant="primary">DOM Aktif: {{ snap.virtualRows.length }} baris</Badge>
+        <Badge variant="primary">DOM Aktif: {{ table.state.virtualRows.length }} baris</Badge>
         <span data-testid="table-virtual-total" class="kd:text-xs kd:text-foreground-muted">
-          Dataset: {{ snap.allRows.length }} baris (Window #{{ snap.virtualWindow.startIndex + 1 }}–#{{ snap.virtualWindow.endIndex }})
+          Dataset: {{ table.state.allRows.length }} baris (Window #{{ table.state.virtualWindow.startIndex + 1 }}–#{{ table.state.virtualWindow.endIndex }})
         </span>
       </div>
-      <Button v-if="snap.hasMore" size="mini" variant="outline" :on-click="() => table.triggerLoadMore()">
+      <Button v-if="table.state.hasMore" size="mini" variant="outline" :on-click="() => table.triggerLoadMore()">
         + Muat 30 Baris Lagi
       </Button>
     </div>
@@ -90,11 +86,11 @@ export default {
       caption="Virtual & infinite scroll manifest"
       :striped="true"
       :compact="true"
-      :aria-row-count="snap.visibleRows.length"
+      :aria-row-count="table.state.hasMore ? -1 : table.state.visibleRows.length"
       v-bind="table.bindVirtualScroll()"
       :on-reach-end="() => table.triggerLoadMore()"
     >
-      <TableHeader :sticky="true">
+      <TableHeader>
         <TableHeaderRow>
           <TableHeaderCell>Resi AWB</TableHeaderCell>
           <TableHeaderCell>Merchant</TableHeaderCell>
@@ -103,14 +99,14 @@ export default {
         </TableHeaderRow>
       </TableHeader>
       <TableBody>
-        <TableVirtualSpacer :col-span="4" :height="snap.virtualWindow.paddingTop" />
-        <TableBodyRow v-for="(row, idx) in snap.virtualRows" :key="row.id" :aria-row-index="snap.virtualWindow.startIndex + idx + 1">
+        <TableVirtualSpacer :col-span="4" :height="table.state.virtualWindow.paddingTop" />
+        <TableBodyRow v-for="(row, idx) in table.state.virtualRows" :key="row.id" :aria-row-index="table.state.virtualWindow.startIndex + idx + 1">
           <TableBodyCell class-name="kd:font-mono kd:text-xs">{{ row.id }}</TableBodyCell>
           <TableBodyCell>{{ row.merchant }}</TableBodyCell>
           <TableBodyCell>{{ row.courier }}</TableBodyCell>
           <TableBodyCell align="right">{{ row.amountText }}</TableBodyCell>
         </TableBodyRow>
-        <TableVirtualSpacer :col-span="4" :height="snap.virtualWindow.paddingBottom" />
+        <TableVirtualSpacer :col-span="4" :height="table.state.virtualWindow.paddingBottom" />
       </TableBody>
     </Table>
   </div>

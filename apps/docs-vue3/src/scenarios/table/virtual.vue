@@ -1,7 +1,7 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   createTableController,
+  useTable,
   Badge,
   Button,
   Table,
@@ -26,33 +26,26 @@ function createBatch(start, count) {
   });
 }
 
-const table = createTableController({
+const ctrl = createTableController({
   rows: createBatch(0, 60),
   getRowId: (r) => r.id,
-  virtual: { enabled: true, itemHeight: 44, containerHeight: 220, overscan: 2 },
+  virtual: { enabled: true, itemHeight: 33, containerHeight: 220, overscan: 2 },
   infinite: {
     enabled: true,
     hasMore: true,
     threshold: 48,
     onLoadMore: () => {
-      const cur = table.getState().allRows.length;
+      const cur = ctrl.getState().allRows.length;
       if (cur >= 120) {
-        table.setHasMore(false);
+        ctrl.setHasMore(false);
         return;
       }
-      table.appendRows(createBatch(cur, 30), { hasMore: cur + 30 < 120 });
+      ctrl.appendRows(createBatch(cur, 30), { hasMore: cur + 30 < 120 });
     },
   },
 });
 
-const snap = ref(table.getState());
-let unsub;
-onMounted(() => {
-  unsub = table.subscribe(() => {
-    snap.value = table.getState();
-  });
-});
-onBeforeUnmount(() => unsub && unsub());
+const { state: snap, ...table } = useTable(ctrl);
 </script>
 
 <template>
@@ -73,11 +66,11 @@ onBeforeUnmount(() => unsub && unsub());
       caption="Virtual & infinite scroll manifest"
       :striped="true"
       :compact="true"
-      :aria-row-count="snap.visibleRows.length"
+      :aria-row-count="snap.hasMore ? -1 : snap.visibleRows.length"
       v-bind="table.bindVirtualScroll()"
       @reach-end="() => table.triggerLoadMore()"
     >
-      <TableHeader :sticky="true">
+      <TableHeader>
         <TableHeaderRow>
           <TableHeaderCell>Resi AWB</TableHeaderCell>
           <TableHeaderCell>Merchant</TableHeaderCell>

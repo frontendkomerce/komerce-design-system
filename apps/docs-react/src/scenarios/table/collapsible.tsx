@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
-  createTableController,
+  useTable,
   Table,
   TableHeader,
   TableBody,
@@ -20,15 +20,11 @@ const BUNDLES = [
 ];
 
 export default function ReactTableCollapsibleScenario() {
-  const [table] = useState(() =>
-    createTableController({
-      rows: BUNDLES,
-      getRowId: (r) => r.id,
-      initialExpandedIds: ['BND-01'],
-    })
-  );
-  const [snap, setSnap] = useState(() => table.getState());
-  useEffect(() => table.subscribe(() => setSnap(table.getState())), [table]);
+  const table = useTable({
+    rows: BUNDLES,
+    getRowId: (r) => r.id,
+    initialExpandedIds: ['BND-01'],
+  });
 
   return (
     <div data-testid="scenario-table-collapsible" className="kd:flex kd:flex-col kd:gap-2">
@@ -43,7 +39,7 @@ export default function ReactTableCollapsibleScenario() {
           </TableHeaderRow>
         </TableHeader>
         <TableBody>
-          {snap.visibleRows.map((row) => (
+          {table.visibleRows.map((row) => (
             <React.Fragment key={row.id}>
               <TableBodyRow {...table.bindRow(row.id)}>
                 <TableExpandCell {...table.bindExpandTrigger(row.id)} />

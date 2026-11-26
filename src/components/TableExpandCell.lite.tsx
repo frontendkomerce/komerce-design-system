@@ -10,6 +10,8 @@ export interface TableExpandCellProps {
   ariaControls?: string;
   colSpan?: number;
   rowSpan?: number;
+  sticky?: 'left' | 'right';
+  bordered?: boolean;
   className?: string;
   children?: any;
   onToggle?: () => void;
@@ -24,6 +26,7 @@ export default function TableExpandCell(props: TableExpandCellProps) {
     ariaLabel: '',
     colSpan: 1,
     rowSpan: 1,
+    bordered: false,
     className: '',
   });
 
@@ -33,6 +36,9 @@ export default function TableExpandCell(props: TableExpandCellProps) {
       rowSpan={props.rowSpan}
       class={cn(
         'kd:border-t kd:border-border-default kd:px-3 kd:py-3 kd:align-middle kd:text-sm kd:text-foreground-default',
+        props.sticky === 'left' && 'kd:sticky kd:left-0 kd:z-10 kd:bg-inherit',
+        props.sticky === 'right' && 'kd:sticky kd:right-0 kd:z-10 kd:bg-inherit',
+        props.bordered && 'kd:border-r kd:border-border-default',
         props.className
       )}
     >

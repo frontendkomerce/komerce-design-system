@@ -837,6 +837,26 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(infTable.getState().isLoadingMore, false);
     assert.strictEqual(infTable.getState().hasMore, false);
     assert.deepStrictEqual(infTable.getState().selectedIds, ['1']);
+
+    // 7. Regression: bindVirtualScroll maxHeight must never shrink across repeated scroll events
+    // when clientHeight is smaller than maxHeight due to border-box 1px top/bottom borders.
+    const virtCtrl = createTableController({
+      rows: Array.from({ length: 60 }, (_, i) => ({ id: `R-${i + 1}` })),
+      virtual: { enabled: true, itemHeight: 44, containerHeight: 220, overscan: 2 },
+    });
+    for (let step = 1; step <= 40; step++) {
+      const bind = virtCtrl.bindVirtualScroll();
+      const currentMaxH = Number.parseInt(bind.maxHeight, 10);
+      bind.onScroll({
+        currentTarget: {
+          scrollTop: step * 25,
+          clientHeight: currentMaxH - 2, // 2px top+bottom border
+          scrollHeight: 2640,
+        },
+      });
+    }
+    assert.strictEqual(virtCtrl.bindVirtualScroll().maxHeight, '220px');
+    assert.strictEqual(virtCtrl.getState().containerHeight, 220);
   });
 
   it('core-views-data normalizes mixed string and TableCellConfig cells and pageSizeOptions', () => {

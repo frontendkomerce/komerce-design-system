@@ -43,7 +43,7 @@ function extractMemberJsDoc(member, sf) {
 function formatDefaultLiteral(raw) {
   if (raw === undefined || raw === 'undefined') return '-';
   const trimmed = String(raw).trim();
-  if (!trimmed || trimmed === 'undefined') return '-';
+  if (!trimmed || trimmed === 'undefined' || trimmed === '__autoId') return '-';
   if (/^"[^"\\]*"$/.test(trimmed)) return `'${trimmed.slice(1, -1)}'`;
   return trimmed;
 }

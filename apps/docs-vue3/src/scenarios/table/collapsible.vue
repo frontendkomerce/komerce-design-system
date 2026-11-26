@@ -1,7 +1,6 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
 import {
-  createTableController,
+  useTable,
   Table,
   TableHeader,
   TableBody,
@@ -20,19 +19,11 @@ const BUNDLES = [
   { id: 'BND-02', customer: 'Sari Wulandari', courier: 'SiCepat BEST', amount: 'Rp 850.000', detail: '1x Jaket Windbreaker Outdoor + 1x Topi Rimba (Resi: SCP-991023)' },
 ];
 
-const table = createTableController({
+const { state: snap, ...table } = useTable({
   rows: BUNDLES,
   getRowId: (r) => r.id,
   initialExpandedIds: ['BND-01'],
 });
-const snap = ref(table.getState());
-let unsub;
-onMounted(() => {
-  unsub = table.subscribe(() => {
-    snap.value = table.getState();
-  });
-});
-onBeforeUnmount(() => unsub && unsub());
 </script>
 
 <template>

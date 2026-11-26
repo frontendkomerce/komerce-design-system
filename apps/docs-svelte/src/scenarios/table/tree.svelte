@@ -81,8 +81,10 @@
   <Table caption="Hierarki gudang regional dengan sub-rows dan sticky columns" bordered={true}>
     <TableHeader>
       <TableHeaderRow>
-        <TableHeaderCell {...table.bindHeaderSort('name')}>Wilayah / Hub</TableHeaderCell>
-        <TableHeaderCell sticky="left" bordered={true}>Kode Hub</TableHeaderCell>
+        <TableHeaderCell sticky="left" bordered={true} {...table.bindHeaderSort('name')}>
+          Wilayah / Hub
+        </TableHeaderCell>
+        <TableHeaderCell bordered={true}>Kode Hub</TableHeaderCell>
         <TableHeaderCell bordered={true}>Performa SLA</TableHeaderCell>
         <TableHeaderCell sticky="right" align="right" {...table.bindHeaderSort('parcels')}>
           Volume Harian
@@ -92,10 +94,10 @@
     <TableBody>
       {#each snap.visibleRows as row (row.id)}
         <TableBodyRow {...table.bindRow(row.id)}>
-          <TableExpandCell {...table.bindExpandTrigger(row.id)}>
+          <TableExpandCell sticky="left" bordered={true} {...table.bindExpandTrigger(row.id)}>
             <span class={snap.rowMeta[row.id]?.hasChildren ? 'kd:font-semibold' : ''}>{row.name}</span>
           </TableExpandCell>
-          <TableBodyCell sticky="left" bordered={true} className="kd:font-mono kd:text-xs">
+          <TableBodyCell bordered={true} className="kd:font-mono kd:text-xs">
             {row.id}
           </TableBodyCell>
           <TableBodyCell bordered={true}>

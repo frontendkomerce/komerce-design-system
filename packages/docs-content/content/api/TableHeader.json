@@ -1,5 +1,5 @@
 {
-  "sticky": "Menempelkan bagian thead di bagian atas saat tabel di-scroll secara vertikal.",
+  "sticky": "Menempelkan elemen thead (position: sticky; top: 0) bila kontainer scroll dikelola di luar prop stickyHeader Table.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen thead.",
   "children": "Baris header tabel (TableHeaderRow)."
 }

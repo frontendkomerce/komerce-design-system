@@ -1,13 +1,13 @@
 {
-  "title": "Judul utama pada tampilan kosong (empty state).",
-  "description": "Deskripsi penjelas di bawah judul empty state.",
-  "ctaLabel": "Teks tombol aksi pemulihan (mis. 'Reset Filter').",
+  "title": "Judul utama pada tampilan kosong (empty state) atau error state.",
+  "description": "Deskripsi penjelas di bawah judul empty/error state.",
+  "ctaLabel": "Teks tombol aksi pemulihan (mis. 'Reset Filter' atau 'Coba Lagi').",
   "showIcon": "Menampilkan ikon ilustrasi pencarian kosong.",
-  "icon": "Komponen atau slot ikon kustom untuk empty state.",
+  "icon": "Komponen atau slot ikon kustom untuk empty/error state.",
   "showTitle": "Menampilkan elemen judul empty state.",
   "showDescription": "Menampilkan elemen deskripsi empty state.",
   "showCTA": "Menampilkan tombol aksi (CTA) pada empty state.",
-  "colSpan": "Jumlah kolom tabel yang direntangkan oleh baris empty state.",
+  "colSpan": "Jumlah kolom tabel yang direntangkan (isi sesuai jumlah kolom tabel Anda; fallback default 5).",
   "onCtaClick": "Callback yang dipanggil saat tombol CTA diklik.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer empty state.",
   "children": "Konten tambahan kustom di dalam tampilan kosong."

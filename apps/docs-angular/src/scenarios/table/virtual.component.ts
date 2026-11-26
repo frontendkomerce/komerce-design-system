@@ -62,11 +62,11 @@ function createBatch(start: number, count: number) {
         [compact]="true"
         [stickyHeader]="true"
         maxHeight="220px"
-        [ariaRowCount]="snap.visibleRows.length"
+        [ariaRowCount]="snap.hasMore ? -1 : snap.visibleRows.length"
         (onScroll)="handleScroll($event)"
         (onReachEnd)="table.triggerLoadMore()"
       >
-        <kd-table-header [sticky]="true">
+        <kd-table-header>
           <kd-table-header-row>
             <kd-table-header-cell>Resi AWB</kd-table-header-cell>
             <kd-table-header-cell>Merchant</kd-table-header-cell>
@@ -95,7 +95,7 @@ export class TableVirtualScenarioComponent implements OnDestroy {
   table = createTableController({
     rows: createBatch(0, 60),
     getRowId: (r) => r.id,
-    virtual: { enabled: true, itemHeight: 44, containerHeight: 220, overscan: 2 },
+    virtual: { enabled: true, itemHeight: 33, containerHeight: 220, overscan: 2 },
     infinite: {
       enabled: true,
       hasMore: true,
@@ -116,9 +116,10 @@ export class TableVirtualScenarioComponent implements OnDestroy {
   });
 
   handleScroll(e: unknown) {
-    const target = (e as { currentTarget?: { scrollTop?: number } })?.currentTarget;
-    if (target && typeof target.scrollTop === 'number') {
-      this.table.setScrollTop(target.scrollTop);
+    const ev = e as { currentTarget?: { scrollTop?: number }; target?: { scrollTop?: number } } | null;
+    const el = ev?.currentTarget ?? ev?.target;
+    if (el && typeof el.scrollTop === 'number') {
+      this.table.setScrollTop(el.scrollTop);
     }
   }
 

@@ -1,14 +1,16 @@
 {
   "expanded": "Status apakah detail baris atau sub-rows sedang terbuka.",
   "defaultExpanded": "Status terbuka awal untuk penggunaan uncontrolled.",
-  "expandable": "Menentukan apakah tombol panah ekspansi ditampilkan pada baris ini.",
-  "depth": "Kedalaman tingkat hierarki sub-row (0, 1, 2, ...) untuk indentasi otomatis.",
+  "expandable": "Menentukan apakah tombol panah ekspansi ditampilkan pada baris ini (false menampilkan spacer 24px agar teks tetap rata).",
+  "depth": "Kedalaman tingkat hierarki sub-row (0, 1, 2, ...) untuk indentasi otomatis (depth * 20px).",
   "ariaLabel": "Label aksesibilitas untuk tombol pemicu ekspansi.",
   "ariaControls": "ID elemen baris detail yang dikendalikan oleh tombol ini.",
   "colSpan": "Jumlah kolom yang digabungkan secara horizontal (colspan).",
   "rowSpan": "Jumlah baris yang digabungkan secara vertikal (rowspan).",
+  "sticky": "Menempelkan sel secara horizontal di sisi 'left' atau 'right' saat tabel di-scroll.",
+  "bordered": "Menampilkan garis batas kanan pada sel ekspansi.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td.",
-  "children": "Konten opsional di sebelah kanan tombol chevron ekspansi.",
-  "onToggle": "Callback yang dipanggil saat tombol ekspansi diklik.",
+  "children": "Konten opsional di sebelah kanan tombol chevron ekspansi (mis. nama wilayah/kategori pada tree table).",
+  "onToggle": "Callback yang dipanggil saat tombol ekspansi diklik (otomatis memanggil stopPropagation).",
   "onExpandedChange": "Callback yang dipanggil dengan nilai boolean expanded terbaru."
 }

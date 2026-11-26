@@ -86,11 +86,13 @@ const REGIONS: RegionNode[] = [
         <kd-table-header>
           <kd-table-header-row>
             <kd-table-header-cell
+              sticky="left"
+              [bordered]="true"
               [sortable]="true"
               [sortDirection]="snap.sortKey === 'name' ? snap.sortDirection : 'none'"
               (onSort)="table.toggleSort('name')"
             >Wilayah / Hub</kd-table-header-cell>
-            <kd-table-header-cell sticky="left" [bordered]="true">Kode Hub</kd-table-header-cell>
+            <kd-table-header-cell [bordered]="true">Kode Hub</kd-table-header-cell>
             <kd-table-header-cell [bordered]="true">Performa SLA</kd-table-header-cell>
             <kd-table-header-cell
               sticky="right"
@@ -107,6 +109,8 @@ const REGIONS: RegionNode[] = [
             [expanded]="table.isExpanded(row.id)"
           >
             <kd-table-expand-cell
+              sticky="left"
+              [bordered]="true"
               [expanded]="table.isExpanded(row.id)"
               [expandable]="snap.rowMeta[row.id].hasChildren"
               [depth]="snap.rowMeta[row.id].depth"
@@ -114,7 +118,7 @@ const REGIONS: RegionNode[] = [
             >
               <span [class]="snap.rowMeta[row.id].hasChildren ? 'kd:font-semibold' : ''">{{ row.name }}</span>
             </kd-table-expand-cell>
-            <kd-table-body-cell sticky="left" [bordered]="true" className="kd:font-mono kd:text-xs">
+            <kd-table-body-cell [bordered]="true" className="kd:font-mono kd:text-xs">
               {{ row.id }}
             </kd-table-body-cell>
             <kd-table-body-cell [bordered]="true">

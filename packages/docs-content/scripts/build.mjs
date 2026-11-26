@@ -14,7 +14,98 @@ const defaultPkgRoot = path.resolve(__dirname, '..');
 
 const KNOWN_DIRECTIVES = new Set(['scenario', 'api', 'keyboard', 'status']);
 const parser = unified().use(remarkParse).use(remarkDirective);
-const htmlRenderer = unified().use(remarkRehype).use(rehypeStringify);
+const htmlRenderer = unified()
+  .use(remarkRehype, { allowDangerousHtml: true })
+  .use(rehypeStringify, { allowDangerousHtml: true });
+
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderInlineCell(cell) {
+  const escaped = escapeHtml(cell.trim());
+  return escaped
+    .replace(/`([^`]+)`/g, '<code class="docs-inline-code">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+}
+
+function splitPipeRow(line) {
+  const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+  const cells = [];
+  let cur = '';
+  let inCode = false;
+  for (let i = 0; i < trimmed.length; i++) {
+    const ch = trimmed[i];
+    if (ch === '`') {
+      inCode = !inCode;
+      cur += ch;
+    } else if (ch === '\\' && trimmed[i + 1] === '|') {
+      cur += '|';
+      i++;
+    } else if (ch === '|' && !inCode) {
+      cells.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  cells.push(cur);
+  return cells;
+}
+
+function isTableSeparator(line) {
+  const trimmed = line.trim();
+  if (!trimmed.includes('|') || !trimmed.includes('-')) return false;
+  const cells = splitPipeRow(trimmed);
+  return cells.length > 0 && cells.every((c) => /^\s*:?-{2,}:?\s*$/.test(c));
+}
+
+function buildHtmlTable(headerLine, bodyLines) {
+  const headers = splitPipeRow(headerLine);
+  const thead = `<thead><tr>${headers.map((h) => `<th>${renderInlineCell(h)}</th>`).join('')}</tr></thead>`;
+  const rows = bodyLines
+    .map((line) => {
+      const cells = splitPipeRow(line);
+      return `<tr>${headers.map((_, idx) => `<td>${renderInlineCell(cells[idx] || '')}</td>`).join('')}</tr>`;
+    })
+    .join('');
+  return `<div class="docs-table-wrap"><div class="docs-table-scroll"><table class="docs-table">${thead}<tbody>${rows}</tbody></table></div></div>`;
+}
+
+function preprocessComponentMarkdown(markdownSource) {
+  const lines = String(markdownSource || '').split(/\r?\n/);
+  const out = [];
+  let inFence = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*(```+|~~~+)/.test(line)) {
+      inFence = !inFence;
+      out.push(line);
+      continue;
+    }
+    if (!inFence && line.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      const bodyLines = [];
+      let j = i + 2;
+      while (j < lines.length && lines[j].trim().includes('|') && !/^\s*$/.test(lines[j])) {
+        bodyLines.push(lines[j]);
+        j++;
+      }
+      out.push('');
+      out.push(buildHtmlTable(line, bodyLines));
+      out.push('');
+      i = j - 1;
+      continue;
+    }
+    out.push(line);
+  }
+  return out.join('\n');
+}
 
 export function parseFrontMatter(rawSource) {
   const match = rawSource.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -92,7 +183,7 @@ function resolveDirectiveBlock(node, { pkgRoot, distDir }) {
 export function compileMarkdownToBlocks(markdownSource, options = {}) {
   const pkgRoot = options.pkgRoot || defaultPkgRoot;
   const distDir = options.distDir || path.join(pkgRoot, 'dist');
-  const tree = parser.parse(markdownSource);
+  const tree = parser.parse(preprocessComponentMarkdown(markdownSource));
   const blocks = [];
   let proseBuffer = [];
 

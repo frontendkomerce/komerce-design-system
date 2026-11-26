@@ -30,7 +30,7 @@ export default function Table(props: TableProps) {
 
   return (
     <div data-kd
-      style={props.maxHeight ? { maxHeight: props.maxHeight } : undefined}
+      style={props.maxHeight ? { maxHeight: props.maxHeight, overflowAnchor: 'none' } : undefined}
       onScroll={(event) => {
         props.onScroll && props.onScroll(event);
         props.onReachEnd && isNearScrollBottom(event?.currentTarget, props.reachEndThreshold) && props.onReachEnd();

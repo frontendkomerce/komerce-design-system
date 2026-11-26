@@ -1,6 +1,6 @@
 <script>
 import {
-  createTableController,
+  useTable,
   Table,
   TableHeader,
   TableBody,
@@ -35,20 +35,15 @@ export default {
     Badge,
   },
   data() {
-    const table = createTableController({
+    const table = useTable({
       rows: BUNDLES,
       getRowId: (r) => r.id,
       initialExpandedIds: ['BND-01'],
     });
-    return { table, snap: table.getState() };
-  },
-  mounted() {
-    this.unsub = this.table.subscribe(() => {
-      this.snap = this.table.getState();
-    });
+    return { table };
   },
   beforeDestroy() {
-    if (this.unsub) this.unsub();
+    this.table.dispose();
   },
 };
 </script>
@@ -66,7 +61,7 @@ export default {
         </TableHeaderRow>
       </TableHeader>
       <TableBody>
-        <template v-for="row in snap.visibleRows">
+        <template v-for="row in table.state.visibleRows">
           <TableBodyRow :key="row.id" v-bind="table.bindRow(row.id)">
             <TableExpandCell v-bind="table.bindExpandTrigger(row.id)" />
             <TableBodyCell class-name="kd:font-medium">{{ row.id }}</TableBodyCell>

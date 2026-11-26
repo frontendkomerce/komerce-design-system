@@ -8,6 +8,7 @@ test.describe(`Table docs (${FRAMEWORK})`, () => {
     const errors = attachErrorCollector(page);
     const docs = new ComponentDocsPage(page, FRAMEWORK, 'table');
     await docs.goto();
+    await expect(page).toHaveTitle(/Table — Komerce Design System/);
     await docs.assertScenariosAndMeta(['table/basic']);
 
     const box = docs.demoBox('table/basic');
@@ -67,11 +68,28 @@ test.describe(`Table docs (${FRAMEWORK})`, () => {
     await expect(spanBox.locator('tbody td[rowspan="2"]')).toHaveCount(1);
     await expect(spanBox.locator('tfoot td[colspan="3"]')).toHaveCount(1);
 
-    // 4. Virtual scroll & infinite scroll (appendRows)
+    // 4. Virtual scroll & infinite scroll (appendRows + repeated scroll stability without height collapse)
     const virtBox = docs.demoBox('table/virtual');
     await expect(virtBox.locator('[data-testid="table-virtual-total"]')).toContainText('Dataset: 60 baris');
     const renderedCount = await virtBox.locator('tbody tr').count();
     expect(renderedCount).toBeLessThan(20);
+
+    const scrollContainer = virtBox.locator('table').locator('..');
+    const initialClientHeight = await scrollContainer.evaluate((el) => el.clientHeight);
+    for (let step = 1; step <= 15; step++) {
+      await scrollContainer.evaluate((el, st) => {
+        el.scrollTop = st;
+        el.dispatchEvent(new Event('scroll', { bubbles: true }));
+      }, step * 40);
+    }
+    const afterScroll = await scrollContainer.evaluate((el) => ({
+      clientHeight: el.clientHeight,
+      scrollTop: el.scrollTop,
+    }));
+    expect(afterScroll.clientHeight).toBe(initialClientHeight);
+    expect(afterScroll.scrollTop).toBe(600);
+    await expect(virtBox.locator('[data-testid="table-virtual-total"]')).toContainText('Window #17');
+
     await virtBox.locator('button').filter({ hasText: 'Muat 30 Baris Lagi' }).click();
     await expect(virtBox.locator('[data-testid="table-virtual-total"]')).toContainText('Dataset: 90 baris');
 
@@ -124,6 +142,12 @@ test.describe(`Table docs (${FRAMEWORK})`, () => {
     await treeBox.locator('button').filter({ hasText: 'Buka Semua' }).click();
     await expect(treeBox.locator('[data-testid="table-tree-summary"]')).toContainText('Baris Tampil: 6 · Terbuka: 2');
     await expect(treeBox).toContainText('Hub Bandung Raya');
+
+    // Verify headless API reference tables and keyboard table are rendered in prose/blocks
+    await expect(docs.main).toContainText('TableControllerOptions');
+    await expect(docs.main).toContainText('TableSnapshot');
+    await expect(docs.main).toContainText('bindExpandTrigger');
+    await expect(docs.main).toContainText('Enter / Space (Chevron TableExpandCell)');
 
     expect(errors).toEqual([]);
   });

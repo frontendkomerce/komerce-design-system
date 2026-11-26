@@ -699,9 +699,6 @@ export function createTableController<T extends Record<string, any>>(options: Ta
       onScroll: (event: { currentTarget?: ScrollBottomMetrics; target?: ScrollBottomMetrics }) => {
         const el = event?.currentTarget ?? event?.target;
         if (!el) return;
-        if (typeof el.clientHeight === 'number' && el.clientHeight > 0 && el.clientHeight !== containerHeight) {
-          containerHeight = el.clientHeight;
-        }
         setScrollTop(el.scrollTop);
         if (options.infinite?.enabled && isNearScrollBottom(el, options.infinite.threshold ?? 64)) {
           triggerLoadMore();

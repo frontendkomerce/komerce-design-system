@@ -122,6 +122,9 @@ export function toAnchorId(prefix, value) {
 }
 
 export function buildComponentToc(page, scenarioMap) {
+  if (typeof document !== 'undefined' && page?.title) {
+    document.title = `${page.title} — Komerce Design System`;
+  }
   if (!page || !Array.isArray(page.blocks)) return [];
   const items = [];
   for (const block of page.blocks) {
@@ -133,7 +136,7 @@ export function buildComponentToc(page, scenarioMap) {
     } else if (block.type === 'api') {
       items.push({
         id: toAnchorId('api', block.component || page.slug),
-        text: 'Referensi API',
+        text: block.component ? `Referensi API (${block.component})` : 'Referensi API',
       });
     } else if (block.type === 'keyboard') {
       items.push({

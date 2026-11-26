@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   createTableController,
+  useTable,
   Badge,
   Button,
   Table,
@@ -26,39 +27,38 @@ function createBatch(start: number, count: number) {
 }
 
 export default function ReactTableVirtualScenario() {
-  const [table] = useState(() =>
+  const [ctrl] = useState(() =>
     createTableController({
       rows: createBatch(0, 60),
       getRowId: (r) => r.id,
-      virtual: { enabled: true, itemHeight: 44, containerHeight: 220, overscan: 2 },
+      virtual: { enabled: true, itemHeight: 33, containerHeight: 220, overscan: 2 },
       infinite: {
         enabled: true,
         hasMore: true,
         threshold: 48,
         onLoadMore: () => {
-          const cur = table.getState().allRows.length;
+          const cur = ctrl.getState().allRows.length;
           if (cur >= 120) {
-            table.setHasMore(false);
+            ctrl.setHasMore(false);
             return;
           }
-          table.appendRows(createBatch(cur, 30), { hasMore: cur + 30 < 120 });
+          ctrl.appendRows(createBatch(cur, 30), { hasMore: cur + 30 < 120 });
         },
       },
     })
   );
-  const [snap, setSnap] = useState(() => table.getState());
-  useEffect(() => table.subscribe(() => setSnap(table.getState())), [table]);
+  const table = useTable(ctrl);
 
   return (
     <div data-testid="scenario-table-virtual" className="kd:flex kd:flex-col kd:gap-2">
       <div className="kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2">
         <div className="kd:flex kd:items-center kd:gap-2">
-          <Badge variant="primary">DOM Aktif: {snap.virtualRows.length} baris</Badge>
+          <Badge variant="primary">DOM Aktif: {table.virtualRows.length} baris</Badge>
           <span data-testid="table-virtual-total" className="kd:text-xs kd:text-foreground-muted">
-            Dataset: {snap.allRows.length} baris (Window #{snap.virtualWindow.startIndex + 1}–#{snap.virtualWindow.endIndex})
+            Dataset: {table.allRows.length} baris (Window #{table.virtualWindow.startIndex + 1}–#{table.virtualWindow.endIndex})
           </span>
         </div>
-        {snap.hasMore && (
+        {table.hasMore && (
           <Button size="mini" variant="outline" onClick={() => void table.triggerLoadMore()}>
             + Muat 30 Baris Lagi
           </Button>
@@ -69,11 +69,11 @@ export default function ReactTableVirtualScenario() {
         caption="Virtual & infinite scroll manifest"
         striped
         compact
-        ariaRowCount={snap.visibleRows.length}
+        ariaRowCount={table.hasMore ? -1 : table.visibleRows.length}
         {...table.bindVirtualScroll()}
         onReachEnd={() => void table.triggerLoadMore()}
       >
-        <TableHeader sticky>
+        <TableHeader>
           <TableHeaderRow>
             <TableHeaderCell>Resi AWB</TableHeaderCell>
             <TableHeaderCell>Merchant</TableHeaderCell>
@@ -82,16 +82,16 @@ export default function ReactTableVirtualScenario() {
           </TableHeaderRow>
         </TableHeader>
         <TableBody>
-          <TableVirtualSpacer colSpan={4} height={snap.virtualWindow.paddingTop} />
-          {snap.virtualRows.map((row, idx) => (
-            <TableBodyRow key={row.id} ariaRowIndex={snap.virtualWindow.startIndex + idx + 1}>
+          <TableVirtualSpacer colSpan={4} height={table.virtualWindow.paddingTop} />
+          {table.virtualRows.map((row, idx) => (
+            <TableBodyRow key={row.id} ariaRowIndex={table.virtualWindow.startIndex + idx + 1}>
               <TableBodyCell className="kd:font-mono kd:text-xs">{row.id}</TableBodyCell>
               <TableBodyCell>{row.merchant}</TableBodyCell>
               <TableBodyCell>{row.courier}</TableBodyCell>
               <TableBodyCell align="right">{row.amountText}</TableBodyCell>
             </TableBodyRow>
           ))}
-          <TableVirtualSpacer colSpan={4} height={snap.virtualWindow.paddingBottom} />
+          <TableVirtualSpacer colSpan={4} height={table.virtualWindow.paddingBottom} />
         </TableBody>
       </Table>
     </div>

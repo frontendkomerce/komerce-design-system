@@ -75,8 +75,10 @@ export default function ReactTableTreeScenario() {
       <Table caption="Hierarki gudang regional dengan sub-rows dan sticky columns" bordered>
         <TableHeader>
           <TableHeaderRow>
-            <TableHeaderCell {...table.bindHeaderSort('name')}>Wilayah / Hub</TableHeaderCell>
-            <TableHeaderCell sticky="left" bordered>Kode Hub</TableHeaderCell>
+            <TableHeaderCell sticky="left" bordered {...table.bindHeaderSort('name')}>
+              Wilayah / Hub
+            </TableHeaderCell>
+            <TableHeaderCell bordered>Kode Hub</TableHeaderCell>
             <TableHeaderCell bordered>Performa SLA</TableHeaderCell>
             <TableHeaderCell sticky="right" align="right" {...table.bindHeaderSort('parcels')}>
               Volume Harian
@@ -88,10 +90,10 @@ export default function ReactTableTreeScenario() {
             const meta = table.rowMeta[row.id];
             return (
               <TableBodyRow key={row.id} {...table.bindRow(row.id)}>
-                <TableExpandCell {...table.bindExpandTrigger(row.id)}>
+                <TableExpandCell sticky="left" bordered {...table.bindExpandTrigger(row.id)}>
                   <span className={meta?.hasChildren ? 'kd:font-semibold' : ''}>{row.name}</span>
                 </TableExpandCell>
-                <TableBodyCell sticky="left" bordered className="kd:font-mono kd:text-xs">
+                <TableBodyCell bordered className="kd:font-mono kd:text-xs">
                   {row.id}
                 </TableBodyCell>
                 <TableBodyCell bordered>

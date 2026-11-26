@@ -88,8 +88,10 @@ export default {
     <Table caption="Hierarki gudang regional dengan sub-rows dan sticky columns" :bordered="true">
       <TableHeader>
         <TableHeaderRow>
-          <TableHeaderCell v-bind="table.bindHeaderSort('name')">Wilayah / Hub</TableHeaderCell>
-          <TableHeaderCell sticky="left" :bordered="true">Kode Hub</TableHeaderCell>
+          <TableHeaderCell sticky="left" :bordered="true" v-bind="table.bindHeaderSort('name')">
+            Wilayah / Hub
+          </TableHeaderCell>
+          <TableHeaderCell :bordered="true">Kode Hub</TableHeaderCell>
           <TableHeaderCell :bordered="true">Performa SLA</TableHeaderCell>
           <TableHeaderCell sticky="right" align="right" v-bind="table.bindHeaderSort('parcels')">
             Volume Harian
@@ -98,10 +100,10 @@ export default {
       </TableHeader>
       <TableBody>
         <TableBodyRow v-for="row in table.state.visibleRows" :key="row.id" v-bind="table.bindRow(row.id)">
-          <TableExpandCell v-bind="table.bindExpandTrigger(row.id)">
+          <TableExpandCell sticky="left" :bordered="true" v-bind="table.bindExpandTrigger(row.id)">
             <span :class="table.state.rowMeta[row.id] && table.state.rowMeta[row.id].hasChildren ? 'kd:font-semibold' : ''">{{ row.name }}</span>
           </TableExpandCell>
-          <TableBodyCell sticky="left" :bordered="true" class-name="kd:font-mono kd:text-xs">
+          <TableBodyCell :bordered="true" class-name="kd:font-mono kd:text-xs">
             {{ row.id }}
           </TableBodyCell>
           <TableBodyCell :bordered="true">

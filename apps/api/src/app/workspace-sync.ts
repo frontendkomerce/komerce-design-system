@@ -174,7 +174,7 @@ export async function buildAndSyncWorkspaceLocal(
     if (filterSet && !filterSet.has(compName)) continue;
     const prevSnap = snapshots[compName];
     const spec = specsByName.get(compName) || prevSnap?.spec;
-    let derivedFrom = inferCompoundParent(compName) || prevSnap?.derivedFrom;
+    let derivedFrom = inferCompoundParent(compName) || prevSnap?.derivedFrom || (compName === 'List' ? 'ListItem' : undefined);
     if (!spec && !derivedFrom) {
       const sortedPrimaries = [...specsByName.keys()].sort((a, b) => b.length - a.length);
       for (const primaryName of sortedPrimaries) {

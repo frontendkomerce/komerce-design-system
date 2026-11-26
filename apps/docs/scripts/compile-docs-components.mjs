@@ -356,10 +356,16 @@ async function main() {
   const secondary = await buildSecondaryFrameworks(utilsContent);
   console.log('[compile-docs-components] Wrote canonical utils.ts into .vitepress/theme/preview/utils.ts.');
 
-  // Copy canonical tokens (theme.css and tokens.css with Figma :root + .dark blocks)
+  // Copy canonical tokens (theme.css and tokens.css with Figma :root + .dark blocks + shared motion/list CSS)
   const rawThemeCss = await fs.readFile(path.join(tokensSrcDir, 'theme.css'), 'utf-8');
   await fs.writeFile(path.join(targetTokensDir, 'theme.css'), normalizeTokenCssValues(rawThemeCss), 'utf-8');
-  const rawTokensCss = normalizeTokenCssValues(await fs.readFile(path.join(tokensSrcDir, 'tokens.css'), 'utf-8'));
+  let rawTokensCss = normalizeTokenCssValues(await fs.readFile(path.join(tokensSrcDir, 'tokens.css'), 'utf-8'));
+  try {
+    const motionCss = await fs.readFile(path.resolve(repoRoot, 'scripts/tokens-motion.css'), 'utf-8');
+    rawTokensCss = `${rawTokensCss}\n${motionCss}`;
+  } catch {
+    // Ignore missing optional motion CSS
+  }
   await fs.writeFile(path.join(targetTokensDir, 'tokens.css'), rawTokensCss, 'utf-8');
   console.log('[compile-docs-components] Copied theme.css and tokens.css into .vitepress/theme/tokens/.');
 

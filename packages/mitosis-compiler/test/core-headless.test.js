@@ -1305,4 +1305,63 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(sw.checked, false);
     form.dispose();
   });
+
+  it('formatListMarker & getListItemState support unordered bullets, ordered numbering (123/alpha/roman), custom emoji/node markers, and precedence', async () => {
+    const { formatListMarker, getListItemState } = await import('../dist/index.js');
+
+    assert.strictEqual(formatListMarker('decimal', 1), '1.');
+    assert.strictEqual(formatListMarker('decimal', 12), '12.');
+    assert.strictEqual(formatListMarker('decimal'), '1.');
+    assert.strictEqual(formatListMarker('decimal', -5), '1.');
+    assert.strictEqual(formatListMarker('decimal', 2.9), '2.');
+    assert.strictEqual(formatListMarker('lower-alpha', 1), 'a.');
+    assert.strictEqual(formatListMarker('lower-alpha', 26), 'z.');
+    assert.strictEqual(formatListMarker('lower-alpha', 27), 'aa.');
+    assert.strictEqual(formatListMarker('upper-alpha', 3), 'C.');
+    assert.strictEqual(formatListMarker('lower-roman', 4), 'iv.');
+    assert.strictEqual(formatListMarker('upper-roman', 9), 'IX.');
+    assert.strictEqual(formatListMarker('upper-roman', 4000), '4000.');
+    assert.strictEqual(formatListMarker('disc'), '•');
+    assert.strictEqual(formatListMarker('circle'), '◦');
+    assert.strictEqual(formatListMarker('square'), '▪');
+    assert.strictEqual(formatListMarker('dash'), '–');
+    assert.strictEqual(formatListMarker('check'), '✓');
+    assert.strictEqual(formatListMarker('dot'), '');
+    assert.strictEqual(formatListMarker('none'), '');
+
+    // Default state: dot + series-1 + sm
+    const def = getListItemState({});
+    assert.strictEqual(def.isDot, true);
+    assert.strictEqual(def.dotBgClass, 'kd:bg-chart-series-1');
+    assert.strictEqual(def.titleTextClass, 'kd:text-xs');
+
+    // Ordered without explicit index enables CSS counter fallback and still produces deterministic markerText
+    const ordNoIdx = getListItemState({ markerType: 'decimal' });
+    assert.strictEqual(ordNoIdx.isOrdered, true);
+    assert.strictEqual(ordNoIdx.useCssCounter, true);
+    assert.strictEqual(ordNoIdx.markerText, '1.');
+
+    // Ordered with explicit index disables CSS counter and uses formatted index
+    const ordWithIdx = getListItemState({ markerType: 'lower-roman', index: 3 });
+    assert.strictEqual(ordWithIdx.useCssCounter, false);
+    assert.strictEqual(ordWithIdx.markerText, 'iii.');
+
+    // Custom marker (emoji or 0) overrides badge and markerType
+    const emojiState = getListItemState({ marker: '🔥', badge: '#1', markerType: 'decimal' });
+    assert.strictEqual(emojiState.hasCustomMarker, true);
+    assert.strictEqual(emojiState.hasBadge, false);
+    assert.strictEqual(emojiState.isDot, false);
+    assert.strictEqual(getListItemState({ marker: 0 }).hasCustomMarker, true);
+    assert.strictEqual(getListItemState({ marker: '' }).hasCustomMarker, false);
+
+    // Badge overrides markerType when marker is empty
+    const badgeState = getListItemState({ badge: '#1', markerType: 'disc' });
+    assert.strictEqual(badgeState.hasBadge, true);
+    assert.strictEqual(badgeState.isDot, false);
+    assert.strictEqual(badgeState.markerText, '');
+
+    // Hidden when markerType="none" or dotTone="none"
+    assert.strictEqual(getListItemState({ markerType: 'none' }).isHidden, true);
+    assert.strictEqual(getListItemState({ dotTone: 'none' }).isHidden, true);
+  });
 });

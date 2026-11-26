@@ -856,7 +856,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         "type": "scenario",
         "id": "dialog/confirm",
         "title": "Mode Default & Konfirmasi",
-        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { DialogModule, ButtonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-dialog-confirm'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [DialogModule, ButtonModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-dialog-confirm\" class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-button variant=\"destructive\" (onClick)=\"open = true\">Hapus Produk&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"dialog-confirm-result\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        {{ result }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-dialog</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        id=\"confirm-delete-dialog\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        role=\"alertdialog\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showFooter]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [closeOnBackdropClick]=\"false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        heading=\"Hapus produk dari katalog?\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        description=\"Tindakan ini tidak dapat dibatalkan dan data produk akan dihapus permanen.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        cancelLabel=\"Batal\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        confirmLabel=\"Ya, Hapus\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [destructive]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"open = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onCancel)=\"handleCancel()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onConfirm)=\"handleConfirm()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-dialog></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> DialogConfirmScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  open</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  result</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'Belum ada aksi'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  handleCancel</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.result </span><span style=\"color:#F97583\">=</span><span style=\"color:#9ECBFF\"> 'Dibatalkan'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.open </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  handleConfirm</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.result </span><span style=\"color:#F97583\">=</span><span style=\"color:#9ECBFF\"> 'Dihapus'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.open </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> DialogConfirmScenarioComponent;</span></span></code></pre>"
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { DialogModule, ButtonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-dialog-confirm'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [DialogModule, ButtonModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-dialog-confirm\" class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-button variant=\"destructive\" (onClick)=\"open = true\">Hapus Produk&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"dialog-confirm-result\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        {{ result }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-dialog</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        id=\"confirm-delete-dialog\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [role]=\"'alertdialog'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showFooter]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [closeOnBackdropClick]=\"false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        heading=\"Hapus produk dari katalog?\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        description=\"Tindakan ini tidak dapat dibatalkan dan data produk akan dihapus permanen.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        cancelLabel=\"Batal\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        confirmLabel=\"Ya, Hapus\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [destructive]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"open = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onCancel)=\"handleCancel()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onConfirm)=\"handleConfirm()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-dialog></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> DialogConfirmScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  open</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  result</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'Belum ada aksi'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  handleCancel</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.result </span><span style=\"color:#F97583\">=</span><span style=\"color:#9ECBFF\"> 'Dibatalkan'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.open </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  handleConfirm</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.result </span><span style=\"color:#F97583\">=</span><span style=\"color:#9ECBFF\"> 'Dihapus'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.open </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> DialogConfirmScenarioComponent;</span></span></code></pre>"
       },
       {
         "type": "prose",
@@ -4576,16 +4576,118 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Teks lencana singkat di sisi kiri yang menggantikan titik indikator."
           },
           {
+            "name": "description",
+            "type": "string",
+            "default": "''",
+            "description": "Teks deskripsi sekunder di bawah label utama."
+          },
+          {
+            "name": "markerType",
+            "type": "ListMarkerType | string",
+            "default": "'dot'",
+            "description": "Gaya penanda daftar ('dot', 'disc', 'circle', 'square', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman', 'check', 'dash', atau 'none')."
+          },
+          {
+            "name": "marker",
+            "type": "any",
+            "default": "-",
+            "description": "Penanda kustom (emoji, teks, ikon, atau node/slot #marker) yang menggantikan markerType bawaan."
+          },
+          {
+            "name": "trailing",
+            "type": "any",
+            "default": "-",
+            "description": "Konten tambahan di sisi kanan setelah value (atau lewat named slot #trailing)."
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "default": "0",
+            "description": "Nomor urut eksplisit (1-based) untuk markerType bernomor; jika 0/kosong di dalam <List>, penomoran dihitung otomatis lewat CSS counter."
+          },
+          {
             "name": "dotTone",
-            "type": "\"series-1\" | \"series-2\" | \"series-3\" | \"muted\" | \"none\"",
+            "type": "ListDotTone | string",
             "default": "'series-1'",
-            "description": "Warna titik indikator di sisi kiri ('series-1', 'series-2', 'series-3', 'muted', atau 'none')."
+            "description": "Warna semantik penanda di sisi kiri ('series-1', 'series-2', 'series-3', 'primary', 'success', 'warning', 'destructive', 'muted', atau 'none')."
+          },
+          {
+            "name": "size",
+            "type": "ListSize | string",
+            "default": "'sm'",
+            "description": "Ukuran kepadatan baris dan tipografi ('sm', 'md', atau 'lg')."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "default": "''",
+            "description": "URL tujuan jika baris daftar berfungsi sebagai tautan navigasi (disanitasi otomatis lewat sanitizeHref)."
+          },
+          {
+            "name": "selected",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai baris daftar dalam keadaan terpilih (aria-current=\"true\")."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan tautan pada baris daftar."
+          },
+          {
+            "name": "divider",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan garis pemisah di bagian bawah baris daftar."
           },
           {
             "name": "className",
             "type": "string",
             "default": "''",
             "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada baris ListItem."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat baris daftar interaktif diklik atau ditekan Enter/Space."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "List",
+        "rows": [
+          {
+            "name": "ordered",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai daftar sebagai daftar berurutan (data-kd-list=\"ordered\")."
+          },
+          {
+            "name": "gap",
+            "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+            "default": "'sm'",
+            "description": "Jarak vertikal antar item di dalam daftar ('none', 'sm', 'md', atau 'lg')."
+          },
+          {
+            "name": "divided",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan garis pemisah otomatis di antara baris anak."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas (aria-label) untuk kontainer role=\"list\"."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer List."
           }
         ]
       },

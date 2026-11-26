@@ -5842,6 +5842,162 @@ export function getAvatarState(props: { showStatus?: boolean; status?: string; a
   return { accessibleName };
 }
 
+export type ListMarkerType =
+  | 'dot'
+  | 'disc'
+  | 'circle'
+  | 'square'
+  | 'decimal'
+  | 'lower-alpha'
+  | 'upper-alpha'
+  | 'lower-roman'
+  | 'upper-roman'
+  | 'check'
+  | 'dash'
+  | 'none';
+
+export type ListDotTone =
+  | 'series-1'
+  | 'series-2'
+  | 'series-3'
+  | 'primary'
+  | 'success'
+  | 'warning'
+  | 'destructive'
+  | 'muted'
+  | 'none';
+
+export type ListSize = 'sm' | 'md' | 'lg';
+
+const ROMAN_PAIRS: ReadonlyArray<readonly [number, string]> = [
+  [1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'],
+  [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'],
+  [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i'],
+];
+
+function toAlphaMarker(n: number): string {
+  let num = Math.max(1, Math.floor(n));
+  let out = '';
+  while (num > 0) {
+    num -= 1;
+    out = String.fromCharCode(97 + (num % 26)) + out;
+    num = Math.floor(num / 26);
+  }
+  return out;
+}
+
+function toRomanMarker(n: number): string {
+  const num = Math.max(1, Math.floor(n));
+  if (num > 3999) return String(num);
+  let rem = num;
+  let out = '';
+  for (const [val, sym] of ROMAN_PAIRS) {
+    while (rem >= val) {
+      out += sym;
+      rem -= val;
+    }
+  }
+  return out;
+}
+
+export function formatListMarker(markerType?: ListMarkerType | string, index?: number): string {
+  const rawIdx = typeof index === 'number' && Number.isFinite(index) ? Math.max(1, Math.floor(index)) : 1;
+  switch (markerType) {
+    case 'decimal':
+      return `${rawIdx}.`;
+    case 'lower-alpha':
+      return `${toAlphaMarker(rawIdx)}.`;
+    case 'upper-alpha':
+      return `${toAlphaMarker(rawIdx).toUpperCase()}.`;
+    case 'lower-roman':
+      return `${toRomanMarker(rawIdx)}.`;
+    case 'upper-roman':
+      return `${toRomanMarker(rawIdx).toUpperCase()}.`;
+    case 'disc':
+      return '•';
+    case 'circle':
+      return '◦';
+    case 'square':
+      return '▪';
+    case 'dash':
+      return '–';
+    case 'check':
+      return '✓';
+    default:
+      return '';
+  }
+}
+
+const DOT_TONE_BG: Record<string, string> = {
+  'series-1': 'kd:bg-chart-series-1',
+  'series-2': 'kd:bg-chart-series-2',
+  'series-3': 'kd:bg-chart-series-3',
+  primary: 'kd:bg-primary-default',
+  success: 'kd:bg-success-default',
+  warning: 'kd:bg-warning-default',
+  destructive: 'kd:bg-destructive-default',
+  muted: 'kd:bg-foreground-muted',
+};
+
+const DOT_TONE_TEXT: Record<string, string> = {
+  'series-1': 'kd:text-foreground-default',
+  'series-2': 'kd:text-foreground-muted',
+  'series-3': 'kd:text-foreground-subtle',
+  primary: 'kd:text-primary-default',
+  success: 'kd:text-success-default',
+  warning: 'kd:text-warning-default',
+  destructive: 'kd:text-destructive-default',
+  muted: 'kd:text-foreground-muted',
+};
+
+export function getListItemState(props: {
+  markerType?: ListMarkerType | string;
+  marker?: unknown;
+  index?: number;
+  badge?: string;
+  dotTone?: ListDotTone | string;
+  size?: ListSize | string;
+}) {
+  const markerType = (props.markerType || 'dot') as ListMarkerType;
+  const dotTone = (props.dotTone || 'series-1') as ListDotTone;
+  const size: ListSize = props.size === 'md' || props.size === 'lg' ? props.size : 'sm';
+  const hasCustomMarker = props.marker !== undefined && props.marker !== null && props.marker !== '';
+  const hasBadge = Boolean(!hasCustomMarker && props.badge && props.badge !== '');
+  const isHidden = !hasCustomMarker && !hasBadge && (markerType === 'none' || dotTone === 'none');
+  const isDot = !hasCustomMarker && !hasBadge && !isHidden && markerType === 'dot';
+  const isCheck = !hasCustomMarker && !hasBadge && !isHidden && markerType === 'check';
+  const isOrdered =
+    markerType === 'decimal' ||
+    markerType === 'lower-alpha' ||
+    markerType === 'upper-alpha' ||
+    markerType === 'lower-roman' ||
+    markerType === 'upper-roman';
+  const hasExplicitIndex = typeof props.index === 'number' && Number.isFinite(props.index) && props.index > 0;
+  const useCssCounter = !hasCustomMarker && !hasBadge && !isHidden && isOrdered && !hasExplicitIndex;
+  const markerText = !hasCustomMarker && !hasBadge && !isHidden && !isDot ? formatListMarker(markerType, props.index) : '';
+  return {
+    markerType,
+    dotTone,
+    size,
+    hasCustomMarker,
+    hasBadge,
+    isHidden,
+    isDot,
+    isCheck,
+    isOrdered,
+    hasExplicitIndex,
+    useCssCounter,
+    markerText,
+    dotBgClass: DOT_TONE_BG[dotTone] || 'kd:bg-chart-series-1',
+    toneTextClass: DOT_TONE_TEXT[dotTone] || 'kd:text-foreground-default',
+    dotSizeClass: size === 'lg' ? 'kd:h-2.5 kd:w-2.5' : size === 'md' ? 'kd:h-2 kd:w-2' : 'kd:h-1.5 kd:w-1.5',
+    titleTextClass: size === 'lg' ? 'kd:text-base' : size === 'md' ? 'kd:text-sm' : 'kd:text-xs',
+    descTextClass: size === 'lg' ? 'kd:text-sm' : 'kd:text-xs',
+    badgeSizeClass: size === 'lg' ? 'kd:h-6 kd:px-2 kd:text-sm' : size === 'md' ? 'kd:h-5 kd:px-1.5 kd:text-xs' : 'kd:h-5 kd:px-1 kd:py-0.5 kd:text-xs',
+    rowGapClass: size === 'lg' ? 'kd:gap-3' : size === 'md' ? 'kd:gap-2.5' : 'kd:gap-2',
+  };
+}
+
 export interface TableColItem { id: string; label: string; align?: 'left' | 'center' | 'right'; }
 export interface TableCellConfig {
   value?: string;

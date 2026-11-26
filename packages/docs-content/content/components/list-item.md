@@ -19,6 +19,8 @@ Gunakan `dotTone` (`series-1`, `series-2`, `series-3`, `muted`, `none`) atau `ba
 
 ::api{component="ListItem"}
 
+::api{component="List"}
+
 ## Interaksi Keyboard & Aksesibilitas
 
 ::keyboard{component="list-item"}

@@ -15,10 +15,10 @@ const SLOT_REF: Record<SlotTarget, (name: string) => string> = {
   angular: (n) => `__hasSlot_${n}`,
 };
 const PLACEHOLDER: Record<SlotTarget, RegExp> = {
-  vue3: /\{\{\s*(icon|[a-zA-Z0-9_]+Icon|content)\s*\}\}/g,
-  vue2: /\{\{\s*(icon|[a-zA-Z0-9_]+Icon|content)\s*\}\}/g,
-  svelte: /(?<!=)\{(icon|[a-zA-Z0-9_]+Icon|content)\}/g,
-  angular: /\{\{\s*(icon|[a-zA-Z0-9_]+Icon|content)\s*\}\}/g,
+  vue3: /\{\{\s*(icon|[a-zA-Z0-9_]+Icon|content|marker|trailing)\s*\}\}/g,
+  vue2: /\{\{\s*(icon|[a-zA-Z0-9_]+Icon|content|marker|trailing)\s*\}\}/g,
+  svelte: /(?<!=)\{(icon|[a-zA-Z0-9_]+Icon|content|marker|trailing)\}/g,
+  angular: /\{\{\s*(icon|[a-zA-Z0-9_]+Icon|content|marker|trailing)\s*\}\}/g,
 };
 const CONDITION: Record<SlotTarget, RegExp> = {
   vue3: /(\sv-(?:else-)?if=")([^"]*)(")/g,

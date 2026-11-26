@@ -46,7 +46,7 @@ export default function CardExample() {
       <Card>
         <CardHeader title="Top Channels" subtitle="12,480 total" />
         <ChartHorizontalBar stacked={true} data={[{ label: 'Organic', value: 54 }, { label: 'Direct', value: 31 }, { label: 'Referral', value: 15 }]} barClassName="kd:h-2" />
-        <div class="kd:flex kd:flex-col kd:gap-1.5">
+        <div role="list" class="kd:flex kd:flex-col kd:gap-1.5">
           <ListItem badge="#1" value="5,420">Organic Search</ListItem>
           <ListItem dotTone="series-2" value="4,110">Direct Traffic</ListItem>
         </div>

@@ -1,7 +1,18 @@
 {
   "value": "Teks nilai atau angka di sisi kanan baris daftar.",
   "badge": "Teks lencana singkat di sisi kiri yang menggantikan titik indikator.",
-  "dotTone": "Warna titik indikator di sisi kiri ('series-1', 'series-2', 'series-3', 'muted', atau 'none').",
+  "description": "Teks deskripsi sekunder di bawah label utama.",
+  "markerType": "Gaya penanda daftar ('dot', 'disc', 'circle', 'square', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman', 'check', 'dash', atau 'none').",
+  "marker": "Penanda kustom (emoji, teks, ikon, atau node/slot #marker) yang menggantikan markerType bawaan.",
+  "trailing": "Konten tambahan di sisi kanan setelah value (atau lewat named slot #trailing).",
+  "index": "Nomor urut eksplisit (1-based) untuk markerType bernomor; jika 0/kosong di dalam <List>, penomoran dihitung otomatis lewat CSS counter.",
+  "dotTone": "Warna semantik penanda di sisi kiri ('series-1', 'series-2', 'series-3', 'primary', 'success', 'warning', 'destructive', 'muted', atau 'none').",
+  "size": "Ukuran kepadatan baris dan tipografi ('sm', 'md', atau 'lg').",
+  "href": "URL tujuan jika baris daftar berfungsi sebagai tautan navigasi (disanitasi otomatis lewat sanitizeHref).",
+  "selected": "Menandai baris daftar dalam keadaan terpilih (aria-current=\"true\").",
+  "disabled": "Menonaktifkan interaksi klik dan tautan pada baris daftar.",
+  "divider": "Menampilkan garis pemisah di bagian bawah baris daftar.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada baris ListItem.",
-  "children": "Teks label utama di sisi kiri baris daftar."
+  "children": "Teks atau konten label utama di sisi kiri baris daftar.",
+  "onClick": "Callback yang dipanggil saat baris daftar interaktif diklik atau ditekan Enter/Space."
 }

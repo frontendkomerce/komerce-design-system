@@ -1,14 +1,13 @@
 import type { Component } from 'svelte';
-import ButtonBasic from '../scenarios/button/basic.svelte';
-import buttonBasicRaw from '../scenarios/button/basic.svelte?raw';
-import ButtonVariants from '../scenarios/button/variants.svelte';
-import buttonVariantsRaw from '../scenarios/button/variants.svelte?raw';
-import ButtonDisabled from '../scenarios/button/disabled.svelte';
-import buttonDisabledRaw from '../scenarios/button/disabled.svelte?raw';
-import ToastBasic from '../scenarios/toast/basic.svelte';
-import toastBasicRaw from '../scenarios/toast/basic.svelte?raw';
-import AlertDialogBasic from '../scenarios/alert-dialog/basic.svelte';
-import alertDialogBasicRaw from '../scenarios/alert-dialog/basic.svelte?raw';
+
+const scenarioModules = import.meta.glob<{ default: Component }>('../scenarios/*/*.svelte', {
+  eager: true,
+});
+const scenarioRawModules = import.meta.glob<string>('../scenarios/*/*.svelte', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 export interface ScenarioEntry {
   id: string;
@@ -70,43 +69,21 @@ function createScenario(
   return { id, title, relPath, component, code, lineCount, propCount };
 }
 
-export const SCENARIO_MAP: Record<string, ScenarioEntry> = {
-  'button/basic': createScenario(
-    'button/basic',
-    'Tombol Dasar & Event Handler',
-    'src/scenarios/button/basic.svelte',
-    ButtonBasic,
-    buttonBasicRaw
-  ),
-  'button/variants': createScenario(
-    'button/variants',
-    'Variasi Visual Button',
-    'src/scenarios/button/variants.svelte',
-    ButtonVariants,
-    buttonVariantsRaw
-  ),
-  'button/disabled': createScenario(
-    'button/disabled',
-    'Tombol Nonaktif (Disabled)',
-    'src/scenarios/button/disabled.svelte',
-    ButtonDisabled,
-    buttonDisabledRaw
-  ),
-  'toast/basic': createScenario(
-    'toast/basic',
-    'Pemicu Toast (Top-Right Viewport)',
-    'src/scenarios/toast/basic.svelte',
-    ToastBasic,
-    toastBasicRaw
-  ),
-  'alert-dialog/basic': createScenario(
-    'alert-dialog/basic',
-    'Pemicu AlertDialog (Focus Trap & Escape)',
-    'src/scenarios/alert-dialog/basic.svelte',
-    AlertDialogBasic,
-    alertDialogBasicRaw
-  ),
-};
+export const SCENARIO_MAP: Record<string, ScenarioEntry> = {};
+
+for (const [filePath, mod] of Object.entries(scenarioModules)) {
+  const match = filePath.match(/^\.\.\/scenarios\/([^/]+)\/([^/]+)\.svelte$/);
+  if (!match) continue;
+  const id = `${match[1]}/${match[2]}`;
+  const raw = scenarioRawModules[filePath] || '';
+  SCENARIO_MAP[id] = createScenario(
+    id,
+    id,
+    `src/scenarios/${id}.svelte`,
+    mod.default,
+    raw
+  );
+}
 
 export function slugifyId(id: string): string {
   return id.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();

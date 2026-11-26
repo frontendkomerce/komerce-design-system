@@ -1,0 +1,12 @@
+[
+  {
+    "keys": "Escape",
+    "description": "Menutup AlertDialog yang sedang terbuka dan mengembalikan fokus ke tombol pemicu.",
+    "test": "AlertDialog: tombol Escape menutup dialog dan mengembalikan fokus"
+  },
+  {
+    "keys": "Tab",
+    "description": "Menjebak fokus keyboard di dalam tombol aksi AlertDialog selama dialog terbuka.",
+    "test": "AlertDialog: tombol konfirmasi memperbarui hasil dan menutup dialog"
+  }
+]

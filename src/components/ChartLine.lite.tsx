@@ -1,5 +1,5 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, formatChartValue, resolveChartYScale, getChartLineState, getChartLineAxisPoints, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, bindControllerProps, type ChartTooltipContext, type ChartZoomRange } from './utils';
+import { cn, formatChartValue, resolveChartYScale, getChartLineState, getChartLineAxisPoints, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, handleTooltipFocus, handleTooltipLeave, getTooltipPlacement, bindControllerProps, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
 import Tooltip from './Tooltip.lite';
 import ChartDataTable from './ChartDataTable.lite';
 
@@ -10,7 +10,7 @@ export interface ChartLineProps {
   seriesNames?: string[]; seriesColors?: string[]; mutedSeries?: number[]; sharedTooltip?: boolean; hideZeroDataLabels?: boolean; dataLabelBadge?: boolean;
   showGridLines?: boolean; showDataLabels?: boolean; showAxisLabels?: boolean; showDots?: boolean;
   showTooltip?: boolean; tooltipPosition?: 'top' | 'bottom' | 'left' | 'right'; tooltipClassName?: string;
-  formatTooltip?: (ctx: ChartTooltipContext) => string; formatValue?: (value: number) => string; formatYTick?: (value: number) => string;
+  formatTooltip?: (ctx: ChartTooltipContext) => string; formatValue?: (value: number) => string; formatYTick?: (value: number) => string; onPointHover?: (event: ChartPointHoverEvent | null) => void;
   onZoomRangeChange?: (range: ChartZoomRange | undefined) => void; strokeClass?: string; fillClass?: string; chartClassName?: string; ariaLabel?: string; className?: string;
 }
 
@@ -51,22 +51,22 @@ export default function ChartLine(props: ChartLineProps) {
             {(dot) => (
               <div key={dot.key} class={cn('kd:absolute kd:z-10 kd:-translate-x-1/2 kd:-translate-y-1/2 kd:transition-all kd:motion-reduce:transition-none kd:duration-500 kd:ease-out', dot.muted ? 'kd:pointer-events-none kd:scale-75 kd:opacity-0' : 'kd:scale-100 kd:opacity-100')} style={{ left: `${dot.x}%`, top: `${dot.y}%` }}>
                 <Show when={props.showDataLabels && dot.showDataLabel}><span class={cn('kd:pointer-events-none kd:absolute kd:left-1/2 kd:-translate-x-1/2 kd:whitespace-nowrap kd:transition-transform kd:motion-reduce:transition-none kd:duration-200', props.dataLabelBadge ? cn('kd:top-1/2 kd:-translate-y-1/2 kd:rounded kd:border kd:border-white kd:px-1.5 kd:py-0.5 kd:text-xs kd:leading-tight kd:font-semibold kd:text-kd-primary-foreground kd:shadow-xs', dot.colorClass) : 'kd:bottom-full kd:mb-1 kd:text-xs kd:font-medium kd:text-foreground-default')} style={props.dataLabelBadge && dot.bgStyle ? { backgroundColor: dot.bgStyle } : undefined}>{dot.displayValue}</span></Show>
-                <Tooltip focusable={false} text={dot.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
+                <Tooltip focusable={false} text={dot.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip && !props.onPointHover ? undefined : false} contentClassName={props.tooltipClassName}>
                   <div class="kd:flex kd:h-5 kd:w-5 kd:items-center kd:justify-center"><Show when={props.showDots && !props.dataLabelBadge}><span class={cn('kd:h-2 kd:w-2 kd:origin-center kd:rounded-full kd:transition-transform kd:motion-reduce:transition-none kd:duration-150 kd:group-hover:scale-150', dot.colorClass)} style={dot.bgStyle ? { backgroundColor: dot.bgStyle } : undefined} /></Show></div>
                 </Tooltip>
               </div>
             )}
           </For>
-          <Show when={props.sharedTooltip && props.showTooltip}>
+          <Show when={(props.sharedTooltip || props.onPointHover) && props.showTooltip}>
             <For each={getChartLineState(props.data, props.strokeClass, props.fillClass, resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).maxScale, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.mutedSeries, props.zoomRange).points}>
               {(point) => (
-                <div key={point.key} class={cn('kd:group/col kd:absolute kd:inset-y-0 kd:z-20 kd:flex kd:-translate-x-1/2 kd:flex-col kd:items-center kd:transition-all kd:motion-reduce:transition-none kd:duration-500 kd:ease-out', !point.inWindow && 'kd:pointer-events-none kd:opacity-0')} style={{ left: `${point.x}%`, width: `${point.colWidth}%` }}>
+                <div key={point.key} onMouseEnter={(event) => (props.onPointHover ? props.onPointHover({ anchor: event.currentTarget, label: point.sharedTooltip.label, items: point.sharedTooltip.items, data: point.sharedTooltip }) : handleTooltipFocus(event))} onMouseLeave={(event) => (props.onPointHover ? props.onPointHover(null) : handleTooltipLeave(event))} class={cn('kd:group/col kd:absolute kd:inset-y-0 kd:z-20 kd:flex kd:-translate-x-1/2 kd:flex-col kd:items-center kd:transition-all kd:motion-reduce:transition-none kd:duration-500 kd:ease-out', !point.inWindow && 'kd:pointer-events-none kd:opacity-0')} style={{ left: `${point.x}%`, width: `${point.colWidth}%` }}>
                   <div class="kd:pointer-events-none kd:h-full kd:w-px kd:bg-border-default kd:opacity-0 kd:transition-opacity kd:motion-reduce:transition-none kd:duration-200 kd:group-hover/col:opacity-100" />
-                  <div class={cn('kd:pointer-events-none kd:absolute kd:left-1/2 kd:h-3 kd:w-3 kd:-translate-x-1/2 kd:-translate-y-1/2 kd:scale-0 kd:rounded-full kd:border-2 kd:border-background-default kd:opacity-0 kd:shadow-xs kd:transition-all kd:motion-reduce:transition-none kd:duration-200 kd:ease-out kd:group-hover/col:scale-100 kd:group-hover/col:opacity-100', point.topColorClass)} style={{ top: `${point.minY}%`, backgroundColor: point.topColorStyle }} />
-                  <div class={cn('kd:pointer-events-none kd:invisible kd:absolute kd:left-1/2 kd:z-30 kd:mb-3 kd:flex kd:min-w-40 kd:-translate-x-1/2 kd:translate-y-2 kd:scale-95 kd:flex-col kd:gap-1 kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-2.5 kd:text-xs kd:shadow-md kd:opacity-0 kd:transition-all kd:motion-reduce:transition-none kd:duration-200 kd:ease-out kd:group-hover/col:visible kd:group-hover/col:translate-y-0 kd:group-hover/col:scale-100 kd:group-hover/col:opacity-100', props.tooltipClassName)} style={{ bottom: `${point.tooltipBottom}%` }}>
+                  <div data-floating-anchor class={cn('kd:pointer-events-none kd:absolute kd:left-1/2 kd:h-3 kd:w-3 kd:-translate-x-1/2 kd:-translate-y-1/2 kd:rounded-full kd:border-2 kd:border-background-default kd:opacity-0 kd:shadow-xs kd:transition-opacity kd:motion-reduce:transition-none kd:duration-200 kd:ease-out kd:group-hover/col:opacity-100', point.topColorClass)} style={{ top: `${point.minY}%`, backgroundColor: point.topColorStyle }} />
+                  <Show when={!props.onPointHover}><div role="tooltip" data-floating={getTooltipPlacement(props.tooltipPosition, 'center')} data-floating-offset="8" data-floating-flip="any" class={cn('kd:pointer-events-none kd:invisible kd:absolute kd:left-1/2 kd:z-50 kd:mb-3 kd:flex kd:min-w-40 kd:-translate-x-1/2 kd:flex-col kd:gap-1 kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-2.5 kd:text-xs kd:shadow-md kd:opacity-0 kd:transition-[opacity,visibility] kd:motion-reduce:transition-none kd:duration-150 kd:data-[reference-hidden=true]:invisible kd:group-hover/col:visible kd:group-hover/col:opacity-100', props.tooltipClassName)} style={{ bottom: `${point.tooltipBottom}%` }}>
                     <span class="kd:font-semibold kd:text-foreground-default">{point.sharedTooltip.label}</span>
                     <For each={point.sharedTooltip.items}>{(item) => <div key={item.key} class="kd:flex kd:items-center kd:justify-between kd:gap-4"><span class="kd:flex kd:items-center kd:gap-1.5 kd:whitespace-nowrap kd:text-foreground-muted"><span class={cn('kd:h-2 kd:w-2 kd:shrink-0 kd:rounded-full', item.colorClass)} style={item.colorStyle ? { backgroundColor: item.colorStyle } : undefined} />{item.name}</span><span class="kd:whitespace-nowrap kd:font-medium kd:text-foreground-default">{item.displayValue}</span></div>}</For>
-                  </div>
+                  </div></Show>
                 </div>
               )}
             </For>

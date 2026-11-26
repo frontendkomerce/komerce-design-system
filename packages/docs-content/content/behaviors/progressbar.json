@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "role=progressbar",
+    "description": "Memperbarui atribut aria-valuenow secara sinkron saat nilai kemajuan berubah.",
+    "test": "Progressbar: memperbarui aria-valuenow dan persentase saat tombol diklik"
+  }
+]

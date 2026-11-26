@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Hover / Focus",
+    "description": "Menampilkan grafik batang beserta judul, label sumbu, dan legenda seri data.",
+    "test": "Chart: merender judul, grafik batang, dan legenda seri data"
+  }
+]

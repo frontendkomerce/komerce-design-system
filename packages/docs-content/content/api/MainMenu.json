@@ -1,0 +1,14 @@
+{
+  "active": "Menandai menu utama sebagai halaman yang sedang aktif (aria-current='page').",
+  "disabled": "Menonaktifkan interaksi klik dan keyboard pada tombol menu utama.",
+  "showLabel": "Menampilkan atau menyembunyikan teks label (children).",
+  "showLeadingIcon": "Menampilkan ikon bawaan di sisi kiri bila leadingIcon tidak diisi.",
+  "showTrailingIcon": "Menampilkan ikon panah di sisi kanan bila trailingIcon tidak diisi.",
+  "leadingIcon": "Komponen atau elemen ikon kustom di sisi kiri menu.",
+  "trailingIcon": "Komponen atau elemen ikon kustom di sisi kanan menu.",
+  "showBadge": "Menampilkan lencana hitungan di sisi kanan menu.",
+  "badgeLabel": "Teks atau angka di dalam lencana menu.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tombol MainMenu.",
+  "children": "Teks label utama yang ditampilkan pada tombol MainMenu.",
+  "onClick": "Callback yang dipanggil saat tombol MainMenu diklik."
+}

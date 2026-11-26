@@ -1,0 +1,12 @@
+[
+  {
+    "keys": "Space / Enter",
+    "description": "Mengubah status switch antara aktif (aria-checked=\"true\") dan nonaktif (aria-checked=\"false\").",
+    "test": "SwitchButton: klik serta tombol Space dan Enter mengubah status aktif"
+  },
+  {
+    "keys": "Tab",
+    "description": "Memindahkan fokus keyboard ke atau keluar dari tombol switch dan melewati switch yang disabled.",
+    "test": "SwitchButton: status disabled tidak mengubah state saat diklik"
+  }
+]

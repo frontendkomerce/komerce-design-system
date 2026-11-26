@@ -1,0 +1,13 @@
+{
+  "pressed": "Menentukan apakah tombol Toggle sedang dalam kondisi aktif (tertekan) saat dikontrol dari luar.",
+  "disabled": "Menonaktifkan interaksi klik dan fokus keyboard pada tombol Toggle.",
+  "size": "Ukuran dimensi tinggi dan jarak dalam tombol Toggle ('small', 'medium', atau 'large').",
+  "showText": "Menyesuaikan padding dan jarak horizontal tombol saat menampilkan label teks.",
+  "showIcon": "Menampilkan ikon bawaan di dalam tombol saat prop atau slot icon tidak diisi.",
+  "icon": "Komponen atau elemen ikon kustom yang ditampilkan di dalam tombol Toggle.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tombol Toggle.",
+  "children": "Konten atau teks label yang ditampilkan di dalam tombol Toggle.",
+  "ariaLabel": "Label aksesibilitas (aria-label) untuk pembaca layar, wajib diisi bila tombol hanya berisi ikon.",
+  "onPressedChange": "Handler callback yang dipanggil dengan nilai boolean terbaru saat status pressed berubah.",
+  "onClick": "Handler callback klik cadangan yang dipanggil saat onPressedChange tidak diberikan."
+}

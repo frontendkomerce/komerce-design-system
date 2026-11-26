@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "role=img & aria-label",
+    "description": "Menyediakan nama aksesibel pengguna dari prop alt atau inisial pada elemen role='img'.",
+    "test": "Avatar: merender tipe inisial, ikon, status, dan 5 ukuran"
+  }
+]

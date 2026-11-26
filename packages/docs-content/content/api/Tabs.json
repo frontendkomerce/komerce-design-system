@@ -1,0 +1,5 @@
+{
+  "ariaLabel": "Label aksesibilitas (aria-label) untuk wadah role='tablist'.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Tabs.",
+  "children": "Daftar komponen TabItem yang ditampilkan di dalam tablist."
+}

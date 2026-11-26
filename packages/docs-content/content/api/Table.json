@@ -1,0 +1,5 @@
+{
+  "caption": "Keterangan tabel (elemen caption) untuk konteks aksesibilitas pembaca layar.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Table.",
+  "children": "Struktur thead dan tbody berisi sub-komponen baris dan sel Table."
+}

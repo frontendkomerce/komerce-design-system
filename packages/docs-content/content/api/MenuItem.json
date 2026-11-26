@@ -1,0 +1,17 @@
+{
+  "label": "Teks label utama yang ditampilkan pada item menu.",
+  "active": "Menandai item menu sebagai halaman aktif (aria-current='page').",
+  "expanded": "Mengontrol keterbukaan area submenu (children) di bawah item menu.",
+  "hasSubmenu": "Menandakan item menu memiliki submenu agar atribut aria-expanded diterapkan.",
+  "disabled": "Menonaktifkan interaksi klik dan fokus pada item menu.",
+  "showLabel": "Menampilkan atau menyembunyikan teks label (berguna saat sidebar diciutkan).",
+  "showLeadingIcon": "Menampilkan ikon bawaan di sisi kiri label bila leadingIcon tidak diisi.",
+  "showTrailingIcon": "Menampilkan ikon panah di sisi kanan bila trailingIcon tidak diisi.",
+  "leadingIcon": "Komponen atau elemen ikon kustom di sisi kiri label.",
+  "trailingIcon": "Komponen atau elemen ikon kustom di sisi kanan label.",
+  "showBadge": "Menampilkan lencana notifikasi di sisi kanan label.",
+  "badgeLabel": "Teks atau angka di dalam lencana notifikasi.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus MenuItem.",
+  "children": "Konten submenu yang ditampilkan saat expanded bernilai true.",
+  "onClick": "Callback yang dipanggil saat item menu yang aktif diklik."
+}

@@ -1,0 +1,19 @@
+{
+  "value": "Nilai string digit OTP terkontrol.",
+  "length": "Jumlah kotak digit OTP yang dirender (default 6).",
+  "id": "Identitas unik grup input OTP.",
+  "name": "Nama field untuk pengiriman nilai gabungan OTP pada formulir native.",
+  "label": "Teks label di atas grup kotak OTP.",
+  "hint": "Teks bantuan di bawah kotak OTP.",
+  "error": "Menandai input OTP dalam kondisi kesalahan validasi.",
+  "errorMessage": "Pesan kesalahan validasi saat error bernilai true.",
+  "validating": "Menandakan validasi asinkron sedang berlangsung.",
+  "disabled": "Menonaktifkan seluruh kotak masukan digit OTP.",
+  "required": "Menandai kode OTP sebagai wajib diisi.",
+  "showLabel": "Menampilkan atau menyembunyikan label di atas OTP.",
+  "showHint": "Menampilkan atau menyembunyikan teks bantuan di bawah OTP.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus InputOTP.",
+  "onValueChange": "Callback yang dipanggil dengan string kode OTP terbaru.",
+  "onChange": "Callback perubahan kode OTP alternatif.",
+  "onBlur": "Callback saat fokus meninggalkan grup input OTP."
+}

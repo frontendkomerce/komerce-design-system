@@ -1,0 +1,12 @@
+[
+  {
+    "keys": "Enter / Space",
+    "description": "Mengaktifkan FAB saat fokus berada pada tombol dan menjalankan event handler onClick.",
+    "test": "FAB: klik serta tombol Enter dan Space memicu event handler"
+  },
+  {
+    "keys": "Tab",
+    "description": "Melewati FAB yang berstatus disabled dan tidak memicu interaksi.",
+    "test": "FAB: status disabled menonaktifkan klik dan tombol"
+  }
+]

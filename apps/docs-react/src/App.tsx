@@ -51,7 +51,7 @@ export function App() {
 
   return (
     <div className="docs-shell">
-      <DocsHeader subpath={route.subpath} onNavigate={handleNavigate} />
+      <DocsHeader subpath={route.subpath} />
 
       <div className="docs-layout-grid">
         <DocsSidebar

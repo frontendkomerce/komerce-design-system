@@ -1,13 +1,9 @@
-import ButtonBasicScenario from './scenarios/button/basic.vue';
-import buttonBasicCode from './scenarios/button/basic.vue?raw';
-import ButtonVariantsScenario from './scenarios/button/variants.vue';
-import buttonVariantsCode from './scenarios/button/variants.vue?raw';
-import ButtonDisabledScenario from './scenarios/button/disabled.vue';
-import buttonDisabledCode from './scenarios/button/disabled.vue?raw';
-import ToastBasicScenario from './scenarios/toast/basic.vue';
-import toastBasicCode from './scenarios/toast/basic.vue?raw';
-import AlertDialogBasicScenario from './scenarios/alert-dialog/basic.vue';
-import alertDialogBasicCode from './scenarios/alert-dialog/basic.vue?raw';
+const scenarioModules = import.meta.glob('./scenarios/*/*.vue', { eager: true });
+const scenarioRawModules = import.meta.glob('./scenarios/*/*.vue', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 export const FRAMEWORKS = [
   { id: 'react', label: 'React 19' },
@@ -45,43 +41,21 @@ function createScenario(id, title, relPath, component, rawSource) {
   return { id, title, relPath, component, code, lineCount, propCount };
 }
 
-export const SCENARIO_MAP = {
-  'button/basic': createScenario(
-    'button/basic',
-    'Tombol Dasar & Event Handler',
-    'src/scenarios/button/basic.vue',
-    ButtonBasicScenario,
-    buttonBasicCode
-  ),
-  'button/variants': createScenario(
-    'button/variants',
-    'Variasi Visual Button',
-    'src/scenarios/button/variants.vue',
-    ButtonVariantsScenario,
-    buttonVariantsCode
-  ),
-  'button/disabled': createScenario(
-    'button/disabled',
-    'Tombol Nonaktif (Disabled)',
-    'src/scenarios/button/disabled.vue',
-    ButtonDisabledScenario,
-    buttonDisabledCode
-  ),
-  'toast/basic': createScenario(
-    'toast/basic',
-    'Pemicu Toast (Top-Right Viewport)',
-    'src/scenarios/toast/basic.vue',
-    ToastBasicScenario,
-    toastBasicCode
-  ),
-  'alert-dialog/basic': createScenario(
-    'alert-dialog/basic',
-    'Pemicu AlertDialog (Focus Trap & Escape)',
-    'src/scenarios/alert-dialog/basic.vue',
-    AlertDialogBasicScenario,
-    alertDialogBasicCode
-  ),
-};
+export const SCENARIO_MAP = {};
+
+for (const [filePath, mod] of Object.entries(scenarioModules)) {
+  const match = filePath.match(/^\.\/scenarios\/([^/]+)\/([^/]+)\.vue$/);
+  if (!match) continue;
+  const id = `${match[1]}/${match[2]}`;
+  const raw = scenarioRawModules[filePath] || '';
+  SCENARIO_MAP[id] = createScenario(
+    id,
+    id,
+    `src/scenarios/${id}.vue`,
+    mod.default,
+    raw
+  );
+}
 
 export function slugifyId(id) {
   return String(id || '')

@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Alur Baca (Non-interaktif)",
+    "description": "Menampilkan tujuh varian lencana status secara ringkas dengan kontras semantik.",
+    "test": "Badge: merender 7 varian semantik dengan teks label"
+  }
+]

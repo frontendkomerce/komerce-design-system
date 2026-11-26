@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Landmark aside",
+    "description": "Memperbarui atribut data-expanded pada landmark aside saat Sidebar diciutkan atau dilebarkan.",
+    "test": "Sidebar: tombol toggle mengubah data-expanded antara true dan false"
+  }
+]

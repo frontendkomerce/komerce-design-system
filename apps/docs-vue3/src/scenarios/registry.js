@@ -1,13 +1,9 @@
-import ButtonBasicScenario from './button/basic.vue';
-import buttonBasicRaw from './button/basic.vue?raw';
-import ButtonVariantsScenario from './button/variants.vue';
-import buttonVariantsRaw from './button/variants.vue?raw';
-import ButtonDisabledScenario from './button/disabled.vue';
-import buttonDisabledRaw from './button/disabled.vue?raw';
-import ToastBasicScenario from './toast/basic.vue';
-import toastBasicRaw from './toast/basic.vue?raw';
-import AlertDialogBasicScenario from './alert-dialog/basic.vue';
-import alertDialogBasicRaw from './alert-dialog/basic.vue?raw';
+const scenarioModules = import.meta.glob('./*/*.vue', { eager: true });
+const scenarioRawModules = import.meta.glob('./*/*.vue', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 export const FRAMEWORKS = [
   { id: 'react', label: 'React 19' },
@@ -17,68 +13,53 @@ export const FRAMEWORKS = [
   { id: 'angular', label: 'Angular 14' },
 ];
 
-function countLibraryProps(source, primaryTag) {
+function countLibraryProps(source) {
+  const importMatch = source.match(/import\s+\{([^}]+)\}\s+from\s+['"]@komerce-design\/vue3['"]/);
+  if (!importMatch) return 0;
+  const imported = importMatch[1]
+    .split(',')
+    .map((s) => s.trim())
+    .filter((name) => /^[A-Z]/.test(name));
   const tplMatch = source.match(/<template>([\s\S]*?)<\/template>/);
   if (!tplMatch) return 0;
   const tpl = tplMatch[1];
-  const tagRegex = new RegExp(`<${primaryTag}\\b([^>]*?)\\/?>`, 'g');
   let totalProps = 0;
-  let match;
-  while ((match = tagRegex.exec(tpl)) !== null) {
-    const attrsChunk = match[1].trim();
-    if (!attrsChunk) continue;
-    const attrMatches = attrsChunk.match(/(?:[:@]?[a-zA-Z0-9_-]+(?:="[^"]*"|='[^']*')?)/g);
-    if (attrMatches) {
-      totalProps += attrMatches.filter((a) => !a.startsWith('data-testid')).length;
+  for (const comp of imported) {
+    const tagRegex = new RegExp(`<${comp}\\b([^>]*?)\\/?>`, 'g');
+    let match;
+    while ((match = tagRegex.exec(tpl)) !== null) {
+      const attrsChunk = match[1].trim();
+      if (!attrsChunk) continue;
+      const attrMatches = attrsChunk.match(/(?:[:@]?[a-zA-Z0-9_-]+(?:="[^"]*"|='[^']*')?)/g);
+      if (attrMatches) {
+        totalProps += attrMatches.filter((a) => !a.startsWith('data-testid')).length;
+      }
     }
   }
   return totalProps;
 }
 
-function createScenarioEntry(title, relPath, component, rawCode, primaryTag) {
+function createScenarioEntry(title, relPath, component, rawCode) {
   const code = rawCode.trim();
   const lineCount = code.split(/\r?\n/).length;
-  const propCount = countLibraryProps(code, primaryTag);
+  const propCount = countLibraryProps(code);
   return { title, relPath, component, code, lineCount, propCount };
 }
 
-export const SCENARIO_MAP = {
-  'button/basic': createScenarioEntry(
-    'Tombol Dasar & Event Handler',
-    'src/scenarios/button/basic.vue',
-    ButtonBasicScenario,
-    buttonBasicRaw,
-    'Button'
-  ),
-  'button/variants': createScenarioEntry(
-    'Varian Tombol',
-    'src/scenarios/button/variants.vue',
-    ButtonVariantsScenario,
-    buttonVariantsRaw,
-    'Button'
-  ),
-  'button/disabled': createScenarioEntry(
-    'Tombol Nonaktif (Disabled)',
-    'src/scenarios/button/disabled.vue',
-    ButtonDisabledScenario,
-    buttonDisabledRaw,
-    'Button'
-  ),
-  'toast/basic': createScenarioEntry(
-    'Pemicu Toast (Top-Right Viewport)',
-    'src/scenarios/toast/basic.vue',
-    ToastBasicScenario,
-    toastBasicRaw,
-    'Toast'
-  ),
-  'alert-dialog/basic': createScenarioEntry(
-    'Pemicu AlertDialog (Focus Trap & Escape)',
-    'src/scenarios/alert-dialog/basic.vue',
-    AlertDialogBasicScenario,
-    alertDialogBasicRaw,
-    'AlertDialog'
-  ),
-};
+export const SCENARIO_MAP = {};
+
+for (const [filePath, mod] of Object.entries(scenarioModules)) {
+  const match = filePath.match(/^\.\/([^/]+)\/([^/]+)\.vue$/);
+  if (!match) continue;
+  const id = `${match[1]}/${match[2]}`;
+  const raw = scenarioRawModules[filePath] || '';
+  SCENARIO_MAP[id] = createScenarioEntry(
+    id,
+    `src/scenarios/${id}.vue`,
+    mod.default,
+    raw
+  );
+}
 
 export function parseRoute(pathname) {
   const trimmed = (pathname || '/vue3/').replace(/\/+$/, '');

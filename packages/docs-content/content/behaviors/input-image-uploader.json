@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab / Enter",
+    "description": "Memungkinkan pemilihan berkas gambar melalui tombol pilih gambar pada InputImageUploader.",
+    "test": "InputImageUploader: merender area unggah gambar beserta input berkas"
+  }
+]

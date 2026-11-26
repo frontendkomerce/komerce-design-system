@@ -109,4 +109,12 @@ describe('Angular template structure', () => {
     assert.match(inputHost, /\[__hasSlot_rightIcon\]="__hasSlot_rightIcon"/);
     assert.match(inputHost, /exports:\s*\[InputText,\s*InputTextLeftIconSlot,\s*InputTextRightIconSlot\]/);
   });
+
+  it('normalizes camelCase boolean attributes like readOnly to null when false on Angular', async () => {
+    for (const name of ['InputText', 'InputTextArea']) {
+      const code = await compileAngular(name);
+      assert.doesNotMatch(code, /\[attr\.readOnly\]="readOnly"/, `${name} must not emit raw [attr.readOnly]="readOnly"`);
+      assert.match(code, /\[attr\.readonly\]="\(readOnly\) \? '' : null"/, `${name} must normalize readOnly to [attr.readonly]`);
+    }
+  });
 });

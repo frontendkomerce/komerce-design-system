@@ -1,0 +1,21 @@
+{
+  "id": "Atribut id unik pada elemen input radio untuk keterkaitan label atau formulir.",
+  "checked": "Menentukan apakah opsi radio sedang terpilih (mode terkontrol).",
+  "disabled": "Menonaktifkan interaksi klik dan navigasi fokus pada opsi radio.",
+  "required": "Menandai grup radio wajib diisi pada validasi formulir HTML dan ARIA.",
+  "error": "Menandai status galat validasi dengan mengatur atribut aria-invalid pada input.",
+  "errorMessage": "Pesan galat validasi yang juga memicu atribut aria-invalid saat tidak kosong.",
+  "validating": "Menandakan proses validasi asinkron sedang berlangsung saat terhubung dengan form controller.",
+  "size": "Ukuran dimensi lingkaran radio ('small', 'medium', atau 'large').",
+  "labelPosition": "Posisi teks label terhadap lingkaran radio ('left' atau 'right').",
+  "leftLabel": "Penanda singkat untuk menempatkan label di sebelah kiri lingkaran radio.",
+  "rightLabel": "Penanda singkat untuk menempatkan label di sebelah kanan lingkaran radio.",
+  "name": "Nama grup radio HTML yang mengelompokkan beberapa RadioButton menjadi satu pilihan eksklusif.",
+  "value": "Nilai string yang dikirimkan ke onChange/onValueChange dan formulir saat opsi ini dipilih.",
+  "ariaLabel": "Label aksesibilitas (aria-label) untuk pembaca layar bila tidak ada teks label terlihat.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen pembungkus label.",
+  "children": "Konten atau teks label yang ditampilkan di samping lingkaran radio.",
+  "onChange": "Handler callback yang dipanggil dengan nilai prop value saat opsi radio dipilih.",
+  "onValueChange": "Handler alternatif yang kompatibel dengan form controller, dipanggil dengan nilai prop value saat terpilih.",
+  "onBlur": "Handler callback yang dipanggil saat fokus meninggalkan elemen input radio."
+}

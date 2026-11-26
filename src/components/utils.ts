@@ -969,12 +969,30 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
 }
 
 /// <reference lib="dom" />
-import { autoUpdate, computePosition, flip, offset, shift, size, type Placement } from '@floating-ui/dom';
+import { autoUpdate, computePosition, flip, hide, offset, shift, size, type Placement } from '@floating-ui/dom';
+
+export interface FloatingAnchorRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export interface FloatingVirtualAnchor {
+  getBoundingClientRect(): FloatingAnchorRect;
+  contextElement?: Element;
+}
 
 /**
  * Collision-aware positioning for overlays marked in markup: the floating element carries
- * `data-floating="<placement>"` (and optional `data-floating-offset`), its anchor carries
- * `data-floating-anchor` (defaults to the root); `data-floating-width="anchor"` matches the anchor width and `data-floating-fit="height"` caps the height to the space left in the viewport. Uses `position: fixed`, so ancestors with
+ * `data-floating="<placement>"` (and optional `data-floating-offset`, `data-floating-flip="any"`),
+ * its anchor carries `data-floating-anchor` (defaults to the root or explicit `options.anchor`);
+ * `data-floating-width="anchor"` matches the anchor width and `data-floating-fit="height"` caps
+ * the height to the space left in the viewport. Uses `position: fixed`, so ancestors with
  * `overflow: hidden` no longer clip the overlay; CSS position classes stay as the SSR fallback.
  */
 /** Duck-typed so nodes from another realm (iframes) qualify; `instanceof Element` would reject them. */
@@ -983,8 +1001,36 @@ function isElementLike(value: unknown): value is Element {
   return typeof el?.querySelector === 'function' && typeof el?.getBoundingClientRect === 'function';
 }
 
+function isAnchorLike(value: unknown): value is Element | FloatingVirtualAnchor {
+  const el = value as { getBoundingClientRect?: unknown } | null | undefined;
+  return typeof el?.getBoundingClientRect === 'function';
+}
+
+export interface FloatingAttachOptions {
+  track?: boolean;
+  floatingSelector?: string;
+  anchor?: unknown;
+  preservePositionOnStop?: boolean;
+}
+
+export interface FloatingTriggerPatch {
+  hovered?: boolean;
+  focused?: boolean;
+  open?: boolean;
+  anchor?: unknown;
+  forceUpdate?: boolean;
+}
+
 const POSITION_KEYS = ['position', 'left', 'top', 'right', 'bottom', 'margin', 'translate', 'transform', 'maxHeight', 'width'] as const;
 const VIEWPORT_PADDING = 8;
+
+const floatingGen = new WeakMap<HTMLElement, number>();
+
+function bumpGen(floating: HTMLElement): number {
+  const next = (floatingGen.get(floating) || 0) + 1;
+  floatingGen.set(floating, next);
+  return next;
+}
 
 function readPlacement(el: Element): Placement {
   const value = el.getAttribute('data-floating') || 'bottom-start';
@@ -998,17 +1044,25 @@ function readOffset(el: Element): number {
 }
 
 function resetPosition(floating: HTMLElement): void {
+  bumpGen(floating);
   for (const key of POSITION_KEYS) floating.style[key] = '';
   floating.removeAttribute('data-side');
+  floating.removeAttribute('data-align');
+  floating.removeAttribute('data-reference-hidden');
 }
 
-export function positionFloating(anchor: Element, floating: HTMLElement): Promise<void> {
+export function positionFloating(anchor: Element | FloatingVirtualAnchor, floating: HTMLElement): Promise<void> {
+  const gen = bumpGen(floating);
+  if (floating.style.position !== 'fixed') floating.style.position = 'fixed';
+  const flipOptions = floating.getAttribute('data-floating-flip') === 'any'
+    ? { padding: VIEWPORT_PADDING, fallbackAxisSideDirection: 'start' as const, fallbackStrategy: 'bestFit' as const }
+    : { padding: VIEWPORT_PADDING };
   return computePosition(anchor, floating, {
     strategy: 'fixed',
     placement: readPlacement(floating),
     middleware: [
       offset(readOffset(floating)),
-      flip({ padding: VIEWPORT_PADDING }),
+      flip(flipOptions),
       shift({ padding: VIEWPORT_PADDING }),
       size({
         padding: VIEWPORT_PADDING,
@@ -1017,25 +1071,98 @@ export function positionFloating(anchor: Element, floating: HTMLElement): Promis
           if (floating.getAttribute('data-floating-width') === 'anchor') floating.style.width = `${rects.reference.width}px`;
         },
       }),
+      hide({ padding: VIEWPORT_PADDING }),
     ],
-  }).then(({ x, y, placement }) => {
+  }).then(({ x, y, placement, middlewareData }) => {
+    if (floatingGen.get(floating) !== gen) return;
     Object.assign(floating.style, { position: 'fixed', left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto', margin: '0', translate: 'none', transform: 'none' });
-    floating.setAttribute('data-side', placement.split('-')[0]!);
+    const [side, align] = placement.split('-');
+    floating.setAttribute('data-side', side!);
+    floating.setAttribute('data-align', align || 'center');
+    if (middlewareData.hide?.referenceHidden) floating.setAttribute('data-reference-hidden', 'true');
+    else floating.removeAttribute('data-reference-hidden');
   });
 }
 
+function resolveFloatingPair(root: Element, options: FloatingAttachOptions): { anchor: Element | FloatingVirtualAnchor; floating: HTMLElement } | null {
+  const floating = (options.floatingSelector ? root.querySelector(options.floatingSelector) : root.querySelector('[data-floating]')) as HTMLElement | null;
+  if (!floating) return null;
+  const anchor: Element | FloatingVirtualAnchor = isAnchorLike(options.anchor)
+    ? options.anchor
+    : (typeof root.hasAttribute === 'function' && root.hasAttribute('data-floating-anchor')
+      ? root
+      : (root.querySelector('[data-floating-anchor]') ?? root));
+  return { anchor, floating };
+}
+
 /** Positions the root's floating part and keeps it in place on scroll/resize; returns the cleanup. */
-export function attachFloating(root: unknown, options: { track?: boolean } = {}): () => void {
+export function attachFloating(root: unknown, options: FloatingAttachOptions = {}): () => void {
   if (!isElementLike(root) || typeof window === 'undefined') return () => {};
-  const floating = root.querySelector('[data-floating]') as HTMLElement | null;
-  if (!floating) return () => {};
-  const anchor = root.querySelector('[data-floating-anchor]') ?? root;
+  const pair = resolveFloatingPair(root, options);
+  if (!pair) return () => {};
+  const { anchor, floating } = pair;
   const update = () => { void positionFloating(anchor, floating); };
   const stop = options.track === false ? (update(), () => {}) : autoUpdate(anchor, floating, update);
   return () => {
     stop();
-    resetPosition(floating);
+    if (options.preservePositionOnStop) bumpGen(floating);
+    else resetPosition(floating);
   };
+}
+
+interface FloatingTriggerEntry {
+  hovered: boolean;
+  focused: boolean;
+  open: boolean;
+  anchor: unknown;
+  floatingSelector?: string;
+  stop: (() => void) | null;
+}
+
+const triggerRegistry = new WeakMap<Element, FloatingTriggerEntry>();
+
+/** Manages persistent autoUpdate tracking across overlapping hover, focus, and open triggers. */
+export function setFloatingTriggerState(root: unknown, patch: FloatingTriggerPatch, options: FloatingAttachOptions = {}): void {
+  if (!isElementLike(root) || typeof window === 'undefined') return;
+  let entry = triggerRegistry.get(root);
+  if (!entry) {
+    entry = { hovered: false, focused: false, open: false, anchor: undefined, floatingSelector: options.floatingSelector, stop: null };
+    triggerRegistry.set(root, entry);
+  }
+  const prevAnchor = entry.anchor;
+  if (patch.hovered !== undefined) entry.hovered = patch.hovered;
+  if (patch.focused !== undefined) entry.focused = patch.focused;
+  if (patch.open !== undefined) entry.open = patch.open;
+  if ('anchor' in patch) entry.anchor = patch.anchor;
+  if (options.floatingSelector) entry.floatingSelector = options.floatingSelector;
+
+  const active = entry.hovered || entry.focused || entry.open;
+  if (!active) {
+    if (entry.stop) {
+      entry.stop();
+      entry.stop = null;
+    }
+    return;
+  }
+  if (!entry.stop || prevAnchor !== entry.anchor) {
+    entry.stop?.();
+    entry.stop = attachFloating(root, { floatingSelector: entry.floatingSelector, anchor: entry.anchor, preservePositionOnStop: true });
+  } else if (patch.forceUpdate) {
+    const pair = resolveFloatingPair(root, { floatingSelector: entry.floatingSelector, anchor: entry.anchor });
+    if (pair) void positionFloating(pair.anchor, pair.floating);
+  }
+}
+
+/** Stops any active autoUpdate tracking for a root element (call on unmount). */
+export function detachFloating(root: unknown): void {
+  if (!isElementLike(root)) return;
+  const entry = triggerRegistry.get(root);
+  if (!entry) return;
+  entry.stop?.();
+  entry.stop = null;
+  const pair = resolveFloatingPair(root, { floatingSelector: entry.floatingSelector, anchor: entry.anchor });
+  if (pair) resetPosition(pair.floating);
+  triggerRegistry.delete(root);
 }
 
 /// <reference lib="dom" />
@@ -1233,12 +1360,17 @@ function resolveTooltipId(currentTarget: unknown, id?: string): string {
   return domId && domId.trim() !== '' ? domId.trim() : resolveId(id, 'tooltip');
 }
 
+const TOOLTIP_FLOATING_OPT = { floatingSelector: '[role="tooltip"][data-floating]' } as const;
+
 export function handleTooltipFocus(
   event: { type?: string; target?: unknown; currentTarget?: unknown } | null | undefined,
   id?: string
 ): void {
-  if (event?.currentTarget) attachFloating(event.currentTarget, { track: false });
-  if (event?.type === 'mouseenter' || event?.type === 'mouseover') return;
+  const isPointer = event?.type === 'mouseenter' || event?.type === 'mouseover';
+  if (event?.currentTarget) {
+    setFloatingTriggerState(event.currentTarget, isPointer ? { hovered: true } : { focused: true }, TOOLTIP_FLOATING_OPT);
+  }
+  if (isPointer) return;
   const tooltipId = resolveTooltipId(event?.currentTarget, id);
   const target = (event?.target ?? event?.currentTarget) as TooltipFocusTarget | null | undefined;
   if (!target || typeof target.setAttribute !== 'function') return;
@@ -1250,6 +1382,18 @@ export function handleTooltipFocus(
   }
 }
 
+export function handleTooltipLeave(
+  event: { currentTarget?: unknown } | null | undefined,
+  dismissed?: boolean,
+  onDismissChange?: ((dismissed: boolean) => void) | { emit?: (dismissed: boolean) => void }
+): void {
+  if (event?.currentTarget) setFloatingTriggerState(event.currentTarget, { hovered: false });
+  if (dismissed) {
+    if (typeof onDismissChange === 'function') onDismissChange(false);
+    else if (onDismissChange && typeof onDismissChange.emit === 'function') onDismissChange.emit(false);
+  }
+}
+
 export function handleTooltipBlur(
   event: { target?: unknown; currentTarget?: unknown } | null | undefined,
   id?: string,
@@ -1257,6 +1401,7 @@ export function handleTooltipBlur(
   dismissed?: boolean,
   onDismissChange?: ((dismissed: boolean) => void) | { emit?: (dismissed: boolean) => void }
 ): true {
+  if (event?.currentTarget) setFloatingTriggerState(event.currentTarget, { focused: false });
   const tooltipId = resolveTooltipId(event?.currentTarget, id);
   const target = (event?.target ?? event?.currentTarget) as TooltipFocusTarget | null | undefined;
   const isFocusableWrapper =
@@ -1315,17 +1460,101 @@ export function getTooltipDotClasses(position: string = 'top', align: string = '
   const pos = position || 'top';
   const al = align || 'center';
 
-  if (pos === 'top' || pos === 'bottom') {
-    if (al === 'start') return 'kd:ml-2';
-    if (al === 'end') return 'kd:mr-2';
-    return '';
+  if (al === 'start') {
+    const base = pos === 'left' || pos === 'right' ? 'kd:mt-2' : 'kd:ml-2';
+    return `${base} kd:group-data-[side=top]/tip:ml-2 kd:group-data-[side=top]/tip:mt-0 kd:group-data-[side=bottom]/tip:ml-2 kd:group-data-[side=bottom]/tip:mt-0 kd:group-data-[side=left]/tip:ml-0 kd:group-data-[side=left]/tip:mt-2 kd:group-data-[side=right]/tip:ml-0 kd:group-data-[side=right]/tip:mt-2`;
   }
-  if (pos === 'left' || pos === 'right') {
-    if (al === 'start') return 'kd:mt-2';
-    if (al === 'end') return 'kd:mb-2';
-    return '';
+  if (al === 'end') {
+    const base = pos === 'left' || pos === 'right' ? 'kd:mb-2' : 'kd:mr-2';
+    return `${base} kd:group-data-[side=top]/tip:mr-2 kd:group-data-[side=top]/tip:mb-0 kd:group-data-[side=bottom]/tip:mr-2 kd:group-data-[side=bottom]/tip:mb-0 kd:group-data-[side=left]/tip:mr-0 kd:group-data-[side=left]/tip:mb-2 kd:group-data-[side=right]/tip:mr-0 kd:group-data-[side=right]/tip:mb-2`;
   }
   return '';
+}
+
+export interface TooltipControllerOptions {
+  position?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'start' | 'center' | 'end';
+}
+
+export interface TooltipSnapshot<T = unknown> {
+  open: boolean;
+  anchor: unknown | null;
+  data: T | null;
+  position: 'top' | 'bottom' | 'left' | 'right';
+  align: 'start' | 'center' | 'end';
+}
+
+export interface ChartPointHoverEvent<T = unknown> {
+  anchor: unknown;
+  label?: string;
+  items?: readonly unknown[];
+  data?: T;
+}
+
+export function createTooltipController<T = unknown>(options: TooltipControllerOptions = {}) {
+  const defaultPosition = options.position ?? 'top';
+  const defaultAlign = options.align ?? 'center';
+  const channel = createSubscribableChannel<TooltipSnapshot<T>>({
+    open: false,
+    anchor: null,
+    data: null,
+    position: defaultPosition,
+    align: defaultAlign,
+  });
+
+  const show = (anchor: unknown, data: T, overrides?: Partial<TooltipControllerOptions>) => {
+    const prev = channel.getSnapshot();
+    channel.setSnapshot({
+      open: true,
+      anchor: anchor ?? null,
+      data,
+      position: overrides?.position ?? prev.position,
+      align: overrides?.align ?? prev.align,
+    });
+  };
+
+  const hide = () => {
+    const prev = channel.getSnapshot();
+    if (!prev.open) return;
+    channel.setSnapshot({ ...prev, open: false });
+  };
+
+  const handlePointHover = (event: ChartPointHoverEvent<T> | null | undefined) => {
+    const rawAnchor = event?.anchor as { querySelector?: (s: string) => unknown } | null | undefined;
+    const pointAnchor = (typeof rawAnchor?.querySelector === 'function' && rawAnchor.querySelector('[data-floating-anchor]')) || event?.anchor;
+    if (pointAnchor) show(pointAnchor, (event?.data !== undefined ? event.data : (event as unknown as T)));
+    else hide();
+  };
+
+  return {
+    store: channel.store,
+    subscribe: channel.store.subscribe,
+    subscribeChanges: channel.store.subscribeChanges,
+    getSnapshot: channel.store.getSnapshot,
+    getServerSnapshot: channel.store.getServerSnapshot,
+    show,
+    hide,
+    handlePointHover,
+    bindChart: () => ({ onPointHover: handlePointHover }),
+    bindTrigger: (data: T, overrides?: Partial<TooltipControllerOptions>) => ({
+      onMouseEnter: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
+      onFocus: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
+      onMouseLeave: () => hide(),
+      onBlur: () => hide(),
+    }),
+    bindTooltip: (overrides?: Record<string, unknown>) => {
+      const snap = channel.getSnapshot();
+      return {
+        open: snap.open,
+        anchor: snap.anchor,
+        position: (overrides?.position as TooltipControllerOptions['position']) ?? snap.position,
+        align: (overrides?.align as TooltipControllerOptions['align']) ?? snap.align,
+        __store: channel.store,
+        __overrides: overrides,
+        onOpenChange: (open: boolean) => { if (!open) hide(); },
+      };
+    },
+  };
 }
 
 export type OverlayToastType = 'default' | 'info' | 'success' | 'warning' | 'error';
@@ -3253,7 +3482,7 @@ export function getChartLineState(
   }
   const scaleMax = maxScale && maxScale > 0 ? maxScale : (max > 0 ? max : 1);
   if (max <= 0) max = 1;
-  const colWidth = winCount > 0 ? Number((100 / winCount).toFixed(2)) : 100;
+  const colWidth = winCount > 1 ? Number((100 / (winCount - 1)).toFixed(2)) : 100;
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const toX = (idx: number) => (winCount > 1 ? Number((((idx - winStart) / (winCount - 1)) * 100).toFixed(2)) : 50);
 

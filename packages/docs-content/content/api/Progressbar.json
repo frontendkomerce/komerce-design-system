@@ -1,0 +1,9 @@
+{
+  "value": "Nilai persentase kemajuan saat ini (0 hingga 100).",
+  "label": "Label proses berupa string atau fungsi dinamis (percentage) => string.",
+  "showLabel": "Menampilkan baris label di atas bilah progres.",
+  "showPercentage": "Menampilkan teks persentase di sisi kanan baris label.",
+  "trackClassName": "Kelas utilitas CSS tambahan pada lintasan latar bilah progres.",
+  "indicatorClassName": "Kelas utilitas CSS tambahan pada bilah pengisi progres.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus Progressbar."
+}

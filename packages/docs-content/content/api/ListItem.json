@@ -1,0 +1,7 @@
+{
+  "value": "Teks nilai atau angka di sisi kanan baris daftar.",
+  "badge": "Teks lencana singkat di sisi kiri yang menggantikan titik indikator.",
+  "dotTone": "Warna titik indikator di sisi kiri ('series-1', 'series-2', 'series-3', 'muted', atau 'none').",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada baris ListItem.",
+  "children": "Teks label utama di sisi kiri baris daftar."
+}

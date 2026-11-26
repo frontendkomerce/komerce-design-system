@@ -53,13 +53,7 @@
         </div>
 
         <div [attr.data-testid]="'demo-box-' + block.id" class="docs-demo-box">
-          <ng-container [ngSwitch]="block.id">
-            <scenario-button-basic *ngSwitchCase="'button/basic'"></scenario-button-basic>
-            <scenario-button-variants *ngSwitchCase="'button/variants'"></scenario-button-variants>
-            <scenario-button-disabled *ngSwitchCase="'button/disabled'"></scenario-button-disabled>
-            <scenario-toast-basic *ngSwitchCase="'toast/basic'"></scenario-toast-basic>
-            <scenario-alert-dialog-basic *ngSwitchCase="'alert-dialog/basic'"></scenario-alert-dialog-basic>
-          </ng-container>
+          <ng-container *ngComponentOutlet="meta.component"></ng-container>
         </div>
 
         <div class="docs-code-wrap">

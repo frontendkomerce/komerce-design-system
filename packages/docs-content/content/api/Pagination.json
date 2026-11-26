@@ -1,0 +1,12 @@
+{
+  "currentPage": "Nomor halaman yang sedang aktif (dimulai dari 1).",
+  "totalPages": "Jumlah total halaman yang tersedia.",
+  "previousLabel": "Teks label dan aria-label untuk tombol halaman sebelumnya.",
+  "nextLabel": "Teks label dan aria-label untuk tombol halaman berikutnya.",
+  "ariaLabel": "Label aksesibilitas untuk landmark navigasi pagination.",
+  "prevIcon": "Komponen atau elemen ikon kustom untuk tombol sebelumnya.",
+  "nextIcon": "Komponen atau elemen ikon kustom untuk tombol berikutnya.",
+  "getPageAriaLabel": "Fungsi pembuat aria-label kustom untuk setiap tombol nomor halaman.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen nav Pagination.",
+  "onPageChange": "Callback yang dipanggil dengan nomor halaman baru saat pengguna berpindah halaman."
+}

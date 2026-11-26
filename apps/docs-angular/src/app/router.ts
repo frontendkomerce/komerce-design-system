@@ -1,13 +1,11 @@
-import buttonBasicCode from '!!raw-loader!../scenarios/button/basic.component.ts';
-import buttonVariantsCode from '!!raw-loader!../scenarios/button/variants.component.ts';
-import buttonDisabledCode from '!!raw-loader!../scenarios/button/disabled.component.ts';
-import toastBasicCode from '!!raw-loader!../scenarios/toast/basic.component.ts';
-import alertDialogBasicCode from '!!raw-loader!../scenarios/alert-dialog/basic.component.ts';
+import { Type } from '@angular/core';
+import { GENERATED_SCENARIOS } from '../generated/scenarios';
 
 export interface ScenarioMeta {
   id: string;
   title: string;
   relPath: string;
+  component: Type<any>;
   code: string;
   lineCount: number;
   propCount: number;
@@ -40,45 +38,29 @@ function countComponentProps(rawCode: string): number {
   return totalProps;
 }
 
-function createScenario(id: string, title: string, relPath: string, rawSource: string): ScenarioMeta {
+function createScenario(
+  id: string,
+  title: string,
+  relPath: string,
+  component: Type<any>,
+  rawSource: string
+): ScenarioMeta {
   const code = rawSource.trim();
   const lineCount = code.split(/\r?\n/).length;
   const propCount = countComponentProps(code);
-  return { id, title, relPath, code, lineCount, propCount };
+  return { id, title, relPath, component, code, lineCount, propCount };
 }
 
-export const SCENARIO_MAP: Record<string, ScenarioMeta> = {
-  'button/basic': createScenario(
-    'button/basic',
-    'Tombol Dasar & Event Handler',
-    'src/scenarios/button/basic.component.ts',
-    buttonBasicCode
-  ),
-  'button/variants': createScenario(
-    'button/variants',
-    'Variasi Visual Button',
-    'src/scenarios/button/variants.component.ts',
-    buttonVariantsCode
-  ),
-  'button/disabled': createScenario(
-    'button/disabled',
-    'Tombol Nonaktif (Disabled)',
-    'src/scenarios/button/disabled.component.ts',
-    buttonDisabledCode
-  ),
-  'toast/basic': createScenario(
-    'toast/basic',
-    'Pemicu Toast (Top-Right Viewport)',
-    'src/scenarios/toast/basic.component.ts',
-    toastBasicCode
-  ),
-  'alert-dialog/basic': createScenario(
-    'alert-dialog/basic',
-    'Pemicu AlertDialog (Focus Trap & Escape)',
-    'src/scenarios/alert-dialog/basic.component.ts',
-    alertDialogBasicCode
-  ),
-};
+export const SCENARIO_MAP: Record<string, ScenarioMeta> = {};
+for (const entry of GENERATED_SCENARIOS) {
+  SCENARIO_MAP[entry.id] = createScenario(
+    entry.id,
+    entry.id,
+    entry.relPath,
+    entry.component,
+    entry.code
+  );
+}
 
 export function slugifyId(id: string): string {
   return String(id || '')

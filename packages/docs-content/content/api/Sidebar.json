@@ -1,0 +1,6 @@
+{
+  "expanded": "Mengontrol lebar Sidebar (true untuk mode penuh, false untuk mode ciut ikon).",
+  "ariaLabel": "Label aksesibilitas untuk landmark aside Sidebar.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen aside Sidebar.",
+  "children": "Sub-komponen SidebarBrand, SidebarNav, SidebarSection, dan SidebarAccount."
+}

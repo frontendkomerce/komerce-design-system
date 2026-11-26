@@ -3,16 +3,14 @@
   data-testid="fullscreen-scenario-root"
   class="docs-fullscreen-root"
 >
-  <ng-container [ngSwitch]="route.scenarioId">
-    <scenario-button-basic *ngSwitchCase="'button/basic'"></scenario-button-basic>
-    <scenario-button-variants *ngSwitchCase="'button/variants'"></scenario-button-variants>
-    <scenario-button-disabled *ngSwitchCase="'button/disabled'"></scenario-button-disabled>
-    <scenario-toast-basic *ngSwitchCase="'toast/basic'"></scenario-toast-basic>
-    <scenario-alert-dialog-basic *ngSwitchCase="'alert-dialog/basic'"></scenario-alert-dialog-basic>
-    <p *ngSwitchDefault data-testid="scenario-not-found">
+  <ng-container *ngIf="route.scenarioId && getScenario(route.scenarioId) as fsMeta; else scenarioNotFound">
+    <ng-container *ngComponentOutlet="fsMeta.component"></ng-container>
+  </ng-container>
+  <ng-template #scenarioNotFound>
+    <p data-testid="scenario-not-found">
       Skenario tidak ditemukan: <code class="docs-inline-code">{{ route.scenarioId }}</code>
     </p>
-  </ng-container>
+  </ng-template>
 </div>
 
 <ng-template #docView>

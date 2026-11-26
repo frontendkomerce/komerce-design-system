@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "ARIA Live (role=status)",
+    "description": "Mengumumkan status pemuatan secara sopan (aria-live='polite') kepada pembaca layar.",
+    "test": "Spinner: merender role=status dan aria-live=polite pada seluruh varian"
+  }
+]

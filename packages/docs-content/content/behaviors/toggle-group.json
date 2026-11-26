@@ -1,0 +1,17 @@
+[
+  {
+    "keys": "ArrowRight / ArrowLeft",
+    "description": "Memindahkan fokus keyboard ke tombol Toggle berikutnya atau sebelumnya di dalam ToggleGroup secara melingkar.",
+    "test": "ToggleGroup: ArrowRight dan ArrowLeft memindahkan fokus di dalam grup"
+  },
+  {
+    "keys": "Home / End",
+    "description": "Memindahkan fokus keyboard langsung ke tombol Toggle pertama atau terakhir di dalam ToggleGroup.",
+    "test": "ToggleGroup: ArrowRight dan ArrowLeft memindahkan fokus di dalam grup"
+  },
+  {
+    "keys": "Space / Enter",
+    "description": "Mengaktifkan tombol Toggle yang sedang fokus di dalam ToggleGroup.",
+    "test": "ToggleGroup: klik memilih item lain dan memperbarui nilai aktif"
+  }
+]

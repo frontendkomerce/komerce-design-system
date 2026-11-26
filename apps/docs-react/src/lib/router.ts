@@ -1,14 +1,13 @@
 import type React from 'react';
-import ButtonBasic from '../scenarios/button/basic';
-import buttonBasicRaw from '../scenarios/button/basic.tsx?raw';
-import ButtonVariants from '../scenarios/button/variants';
-import buttonVariantsRaw from '../scenarios/button/variants.tsx?raw';
-import ButtonDisabled from '../scenarios/button/disabled';
-import buttonDisabledRaw from '../scenarios/button/disabled.tsx?raw';
-import ToastBasic from '../scenarios/toast/basic';
-import toastBasicRaw from '../scenarios/toast/basic.tsx?raw';
-import AlertDialogBasic from '../scenarios/alert-dialog/basic';
-import alertDialogBasicRaw from '../scenarios/alert-dialog/basic.tsx?raw';
+
+const scenarioModules = import.meta.glob<{ default: React.ComponentType }>('../scenarios/*/*.tsx', {
+  eager: true,
+});
+const scenarioRawModules = import.meta.glob<string>('../scenarios/*/*.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 export interface ScenarioEntry {
   id: string;
@@ -69,43 +68,21 @@ function createScenario(
   return { id, title, relPath, component, code, lineCount, propCount };
 }
 
-export const SCENARIO_MAP: Record<string, ScenarioEntry> = {
-  'button/basic': createScenario(
-    'button/basic',
-    'Pemakaian Dasar',
-    'src/scenarios/button/basic.tsx',
-    ButtonBasic,
-    buttonBasicRaw
-  ),
-  'button/variants': createScenario(
-    'button/variants',
-    'Varian Visual',
-    'src/scenarios/button/variants.tsx',
-    ButtonVariants,
-    buttonVariantsRaw
-  ),
-  'button/disabled': createScenario(
-    'button/disabled',
-    'Status Nonaktif (Disabled)',
-    'src/scenarios/button/disabled.tsx',
-    ButtonDisabled,
-    buttonDisabledRaw
-  ),
-  'toast/basic': createScenario(
-    'toast/basic',
-    'Pemicu Notifikasi (Toast)',
-    'src/scenarios/toast/basic.tsx',
-    ToastBasic,
-    toastBasicRaw
-  ),
-  'alert-dialog/basic': createScenario(
-    'alert-dialog/basic',
-    'Pemicu Konfirmasi (AlertDialog)',
-    'src/scenarios/alert-dialog/basic.tsx',
-    AlertDialogBasic,
-    alertDialogBasicRaw
-  ),
-};
+export const SCENARIO_MAP: Record<string, ScenarioEntry> = {};
+
+for (const [filePath, mod] of Object.entries(scenarioModules)) {
+  const match = filePath.match(/^\.\.\/scenarios\/([^/]+)\/([^/]+)\.tsx$/);
+  if (!match) continue;
+  const id = `${match[1]}/${match[2]}`;
+  const raw = scenarioRawModules[filePath] || '';
+  SCENARIO_MAP[id] = createScenario(
+    id,
+    id,
+    `src/scenarios/${id}.tsx`,
+    mod.default,
+    raw
+  );
+}
 
 export function slugifyId(id: string): string {
   return id.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();

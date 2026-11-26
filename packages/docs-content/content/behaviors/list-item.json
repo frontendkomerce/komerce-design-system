@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Alur Baca (Non-interaktif)",
+    "description": "Menampilkan baris daftar berpasangan label, titik indikator atau lencana, dan nilai.",
+    "test": "ListItem: merender baris daftar dengan dotTone, badge, dan nilai"
+  }
+]

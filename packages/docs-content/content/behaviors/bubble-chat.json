@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Alur Baca (Non-interaktif)",
+    "description": "Menampilkan pesan masuk, keluar, dan status error secara berurutan untuk pembaca layar.",
+    "test": "BubbleChat: merender pesan masuk, keluar, dan status error"
+  }
+]

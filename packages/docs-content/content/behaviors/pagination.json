@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab / Enter",
+    "description": "Berpindah halaman melalui tombol nomor halaman, Sebelumnya, dan Berikutnya.",
+    "test": "Pagination: klik tombol Berikutnya dan nomor halaman memperbarui halaman aktif"
+  }
+]

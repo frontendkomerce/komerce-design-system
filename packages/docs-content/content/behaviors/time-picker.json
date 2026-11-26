@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Enter / Escape",
+    "description": "Membuka popup pemilih waktu TimePicker dan menutup dengan tombol Escape.",
+    "test": "TimePicker: membuka pemilih jam dan menutup dengan Escape"
+  }
+]

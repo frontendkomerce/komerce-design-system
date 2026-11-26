@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab / Enter",
+    "description": "Memfokuskan tautan BreadcrumbItem dan menandai halaman aktif dengan aria-current='page'.",
+    "test": "Breadcrumb: merender jejak navigasi dan aria-current=page pada item terakhir"
+  }
+]

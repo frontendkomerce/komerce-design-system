@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Alur Baca (Non-interaktif)",
+    "description": "Menampilkan pasangan label dan angka metrik pada mode normal maupun reversed.",
+    "test": "Stat: merender label dan nilai metrik pada seluruh variasi"
+  }
+]

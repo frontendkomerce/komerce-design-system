@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab",
+    "description": "Memfokuskan tombol aksi di dalam CardFooter sesuai urutan dokumen.",
+    "test": "Card: merender header, isi konten, dan tombol di footer"
+  }
+]

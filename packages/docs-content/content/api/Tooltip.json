@@ -1,0 +1,19 @@
+{
+  "text": "Teks keterangan yang ditampilkan di dalam gelembung tooltip.",
+  "content": "Konten kustom bebas (ReactNode di React, slot #content di Vue, slot='content' di Svelte/Angular) yang menggantikan teks bawaan di dalam gelembung tooltip.",
+  "position": "Sisi kemunculan tooltip terhadap elemen pemicu ('top', 'bottom', 'left', atau 'right').",
+  "align": "Perataan posisi tooltip di sepanjang sisi pemicu ('start', 'center', atau 'end').",
+  "trigger": "Mode pemicu tooltip ('hover' atau 'click').",
+  "focusable": "Menambahkan tabIndex=0 pada pembungkus tooltip untuk pemicu non-interaktif.",
+  "showDot": "Menampilkan atau menyembunyikan indikator titik penunjuk di tepi gelembung tooltip.",
+  "open": "Status tampil tooltip secara terkontrol.",
+  "onOpenChange": "Callback saat status keterbukaan tooltip berubah.",
+  "dismissed": "Status penutupan sementara tooltip (mis. setelah menekan Escape).",
+  "onDismissChange": "Callback saat status dismissed berubah.",
+  "anchor": "Elemen jangkar eksternal (mis. dari createTooltipController / bindTooltip) tempat tooltip diposisikan.",
+  "id": "Identitas unik elemen role='tooltip' untuk aria-describedby.",
+  "contentClassName": "Kelas utilitas CSS tambahan pada gelembung teks tooltip.",
+  "dotClassName": "Kelas utilitas CSS tambahan pada indikator titik penunjuk tooltip.",
+  "className": "Kelas utilitas CSS tambahan pada pembungkus pemicu tooltip.",
+  "children": "Elemen pemicu yang memunculkan tooltip saat di-hover atau difokuskan."
+}

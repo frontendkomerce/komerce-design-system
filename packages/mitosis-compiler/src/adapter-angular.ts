@@ -126,9 +126,9 @@ const BOOLEAN_ATTRIBUTES = ['disabled', 'checked', 'required', 'readonly', 'mult
 
 /** Angular keeps `[attr.disabled]="false"` as `disabled="false"` (still disabled); only `null` removes it. */
 function normalizeBooleanAttributes(code: string): string {
-  const re = new RegExp(`\\[attr\\.(${BOOLEAN_ATTRIBUTES.join('|')})\\]="([^"]*)"`, 'g');
+  const re = new RegExp(`\\[attr\\.(${BOOLEAN_ATTRIBUTES.join('|')})\\]="([^"]*)"`, 'gi');
   return code.replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
-    full.replace(tpl, tpl.replace(re, (_m, name: string, expr: string) => `[attr.${name}]="(${expr}) ? '' : null"`))
+    full.replace(tpl, tpl.replace(re, (_m, name: string, expr: string) => `[attr.${name.toLowerCase()}]="(${expr}) ? '' : null"`))
   );
 }
 
@@ -162,6 +162,10 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
     .replace(
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
       '<ng-container *ngIf="$1"><ng-container *ngComponentOutlet="$1"></ng-container></ng-container><ng-container *ngIf="!$1"><ng-content select="[$1],[slot=$1]"></ng-content></ng-container>'
+    )
+    .replace(
+      /\{\{\s*content\s*\}\}/g,
+      '<ng-content select="[content],[slot=content]"></ng-content><ng-container *ngIf="content">{{ content }}</ng-container>'
     )
     .replace(
       /(export\s+interface\s+\w+Props\s*\{)([\s\S]*?)(\})/m,

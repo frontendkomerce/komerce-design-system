@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Ketik / Tab",
+    "description": "Mengetik pada kolom InputText memperbarui nilai terkontrol melalui onValueChange.",
+    "test": "InputText: mengetik teks memperbarui nilai terkontrol"
+  }
+]

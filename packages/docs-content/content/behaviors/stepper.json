@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab / Enter",
+    "description": "Mengaktifkan tahap pada StepperItem saat diklik atau ditekan via keyboard.",
+    "test": "Stepper: klik langkah memperbarui tahap aktif"
+  }
+]

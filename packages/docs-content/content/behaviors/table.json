@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab / Space / Enter",
+    "description": "Menyeleksi baris melalui checkbox tabel dan mengubah arah pengurutan pada TableHeaderCell sortable.",
+    "test": "Table: merender baris data, seleksi checkbox, dan pengurutan kolom"
+  }
+]

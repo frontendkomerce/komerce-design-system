@@ -37,14 +37,588 @@ export interface DocsPageData extends DocsIndexEntry {
 
 export const DOCS_INDEX: DocsIndexEntry[] = [
   {
+    "slug": "alert-dialog",
+    "title": "AlertDialog",
+    "family": "Umpan Balik",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
+    "order": 1
+  },
+  {
+    "slug": "badge",
+    "title": "Badge",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 1
+  },
+  {
+    "slug": "breadcrumb",
+    "title": "Breadcrumb",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/",
+    "order": 1
+  },
+  {
     "slug": "button",
     "title": "Button",
     "family": "Tindakan",
     "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
     "order": 1
+  },
+  {
+    "slug": "checkbox",
+    "title": "Checkbox",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
+    "order": 1
+  },
+  {
+    "slug": "input-text",
+    "title": "InputText",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 1
+  },
+  {
+    "slug": "avatar",
+    "title": "Avatar",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 2
+  },
+  {
+    "slug": "fab",
+    "title": "FAB",
+    "family": "Tindakan",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+    "order": 2
+  },
+  {
+    "slug": "input-text-area",
+    "title": "InputTextArea",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 2
+  },
+  {
+    "slug": "radio-button",
+    "title": "RadioButton",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+    "order": 2
+  },
+  {
+    "slug": "tabs",
+    "title": "Tabs",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+    "order": 2
+  },
+  {
+    "slug": "toast",
+    "title": "Toast",
+    "family": "Umpan Balik",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
+    "order": 2
+  },
+  {
+    "slug": "card",
+    "title": "Card",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 3
+  },
+  {
+    "slug": "input-dropdown",
+    "title": "InputDropdown",
+    "family": "Formulir & Input",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+    "order": 3
+  },
+  {
+    "slug": "pagination",
+    "title": "Pagination",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/",
+    "order": 3
+  },
+  {
+    "slug": "switch-button",
+    "title": "SwitchButton",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
+    "order": 3
+  },
+  {
+    "slug": "tooltip",
+    "title": "Tooltip",
+    "family": "Umpan Balik",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/",
+    "order": 3
+  },
+  {
+    "slug": "input-otp",
+    "title": "InputOTP",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 4
+  },
+  {
+    "slug": "spinner",
+    "title": "Spinner",
+    "family": "Umpan Balik",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
+    "order": 4
+  },
+  {
+    "slug": "stat",
+    "title": "Stat",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 4
+  },
+  {
+    "slug": "stepper",
+    "title": "Stepper",
+    "family": "Navigasi",
+    "apg": "",
+    "order": 4
+  },
+  {
+    "slug": "toggle",
+    "title": "Toggle",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+    "order": 4
+  },
+  {
+    "slug": "bubble-chat",
+    "title": "BubbleChat",
+    "family": "Umpan Balik",
+    "apg": "",
+    "order": 5
+  },
+  {
+    "slug": "divider",
+    "title": "Divider",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 5
+  },
+  {
+    "slug": "menu-item",
+    "title": "MenuItem",
+    "family": "Navigasi",
+    "apg": "",
+    "order": 5
+  },
+  {
+    "slug": "slider",
+    "title": "Slider",
+    "family": "Formulir & Input",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+    "order": 5
+  },
+  {
+    "slug": "toggle-group",
+    "title": "ToggleGroup",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",
+    "order": 5
+  },
+  {
+    "slug": "date-picker",
+    "title": "DatePicker",
+    "family": "Formulir & Input",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "order": 6
+  },
+  {
+    "slug": "list-item",
+    "title": "ListItem",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 6
+  },
+  {
+    "slug": "main-menu",
+    "title": "MainMenu",
+    "family": "Navigasi",
+    "apg": "",
+    "order": 6
+  },
+  {
+    "slug": "progressbar",
+    "title": "Progressbar",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 7
+  },
+  {
+    "slug": "sidebar",
+    "title": "Sidebar",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/",
+    "order": 7
+  },
+  {
+    "slug": "time-picker",
+    "title": "TimePicker",
+    "family": "Formulir & Input",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "order": 7
+  },
+  {
+    "slug": "input-file-input",
+    "title": "InputFileInput",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 8
+  },
+  {
+    "slug": "table",
+    "title": "Table",
+    "family": "Tampilan Data",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/table/",
+    "order": 8
+  },
+  {
+    "slug": "topbar",
+    "title": "Topbar",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/",
+    "order": 8
+  },
+  {
+    "slug": "chart",
+    "title": "Chart",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 9
+  },
+  {
+    "slug": "input-file-drop-zone",
+    "title": "InputFileDropZone",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 9
+  },
+  {
+    "slug": "input-image-uploader",
+    "title": "InputImageUploader",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 10
+  },
+  {
+    "slug": "input-multiple-file-upload",
+    "title": "InputMultipleFileUpload",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 11
   }
 ];
 export const DOCS_PAGES: Record<string, DocsPageData> = {
+  "alert-dialog": {
+    "slug": "alert-dialog",
+    "title": "AlertDialog",
+    "family": "Umpan Balik",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
+    "order": 1,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>AlertDialog (Dialog Konfirmasi)</h1>\n<p>Komponen <code>AlertDialog</code> menampilkan modal konfirmasi penting (<code>role=\"alertdialog\"</code>) yang mengunci <em>scroll</em> halaman, menjebak fokus keyboard (<em>focus trap</em>), menutup saat tombol <code>Escape</code> ditekan, dan mengembalikan fokus ke tombol pemicu.</p>\n<h2>1. Konfirmasi Destruktif (<code>alert-dialog/basic</code>)</h2>\n<p>Gunakan <code>destructive={true}</code> untuk tindakan berisiko tinggi seperti menghapus data permanen.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "alert-dialog/basic",
+        "title": "Konfirmasi Destruktif",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { AlertDialogModule, ButtonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-alert-dialog-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [AlertDialogModule, ButtonModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-alert-dialog-basic\" class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-button variant=\"destructive\" (onClick)=\"open = true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Hapus Produk</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-alert-dialog</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        id=\"demo-alert-dialog\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        heading=\"Hapus Produk?\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        description=\"Tindakan ini tidak dapat dibatalkan.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        cancelLabel=\"Batal\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        confirmLabel=\"Ya, Hapus\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [destructive]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onCancel)=\"open = false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onConfirm)=\"open = false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"open = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-alert-dialog></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> AlertDialogBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  open</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> AlertDialogBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Konfirmasi Tindakan Umum (<code>alert-dialog/confirm</code>)</h2>\n<p>Gunakan <code>destructive={false}</code> dengan <code>onConfirm</code> dan <code>onCancel</code> untuk menangkap keputusan pengguna.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "alert-dialog/confirm",
+        "title": "Konfirmasi Tindakan Umum",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { AlertDialogModule, ButtonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-alert-dialog-confirm'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [AlertDialogModule, ButtonModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-button variant=\"primary\" (onClick)=\"open = true\">Terbitkan Produk&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"alert-dialog-result\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        {{ result }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-alert-dialog</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        id=\"confirm-publish-dialog\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        heading=\"Terbitkan produk ke katalog?\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        description=\"Produk akan langsung terlihat oleh seluruh pembeli.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        cancelLabel=\"Batal\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        confirmLabel=\"Ya, Terbitkan\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [destructive]=\"false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onCancel)=\"handleCancel()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onConfirm)=\"handleConfirm()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-alert-dialog></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> AlertDialogConfirmScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  open</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  result</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'Belum ada aksi'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  handleCancel</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.result </span><span style=\"color:#F97583\">=</span><span style=\"color:#9ECBFF\"> 'Dibatalkan'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.open </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  handleConfirm</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.result </span><span style=\"color:#F97583\">=</span><span style=\"color:#9ECBFF\"> 'Diterbitkan'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.open </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> AlertDialogConfirmScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "AlertDialog",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik dialog untuk asosiasi aria-labelledby dan aria-describedby."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengontrol keterbukaan dialog (true untuk tampil, false untuk tersembunyi)."
+          },
+          {
+            "name": "inline",
+            "type": "boolean",
+            "default": "false",
+            "description": "Merender dialog secara inline tanpa overlay layar penuh (khusus pratinjau)."
+          },
+          {
+            "name": "heading",
+            "type": "string",
+            "default": "''",
+            "description": "Judul utama dialog konfirmasi."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "default": "''",
+            "description": "Penjelasan ringkas mengenai dampak tindakan yang akan dikonfirmasi."
+          },
+          {
+            "name": "showDescription",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks deskripsi dialog."
+          },
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan tombol tutup silang di sudut kanan atas dialog."
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "default": "'Close'",
+            "description": "Label aksesibilitas untuk tombol tutup dialog."
+          },
+          {
+            "name": "closeIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom untuk tombol tutup."
+          },
+          {
+            "name": "cancelLabel",
+            "type": "string",
+            "default": "'Cancel'",
+            "description": "Teks label pada tombol batal."
+          },
+          {
+            "name": "confirmLabel",
+            "type": "string",
+            "default": "'Continue'",
+            "description": "Teks label pada tombol konfirmasi utama."
+          },
+          {
+            "name": "destructive",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengubah gaya tombol konfirmasi menjadi varian destruktif (merah)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah dialog."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat status buka/tutup dialog berubah (mis. menekan Escape)."
+          },
+          {
+            "name": "onCancel",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol batal atau tutup diklik."
+          },
+          {
+            "name": "onConfirm",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol konfirmasi diklik."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "alert-dialog",
+        "rows": [
+          {
+            "keys": "Escape",
+            "description": "Menutup AlertDialog yang sedang terbuka dan mengembalikan fokus ke tombol pemicu.",
+            "test": "AlertDialog: tombol Escape menutup dialog dan mengembalikan fokus"
+          },
+          {
+            "keys": "Tab",
+            "description": "Menjebak fokus keyboard di dalam tombol aksi AlertDialog selama dialog terbuka.",
+            "test": "AlertDialog: tombol konfirmasi memperbarui hasil dan menutup dialog"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "alert-dialog",
+        "status": {
+          "AlertDialog: tombol Escape menutup dialog dan mengembalikan fokus": "passed",
+          "AlertDialog: tombol konfirmasi memperbarui hasil dan menutup dialog": "passed"
+        }
+      }
+    ]
+  },
+  "badge": {
+    "slug": "badge",
+    "title": "Badge",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 1,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Badge (Lencana Status)</h1>\n<p>Komponen <code>Badge</code> menampilkan penanda status, kategori, atau jumlah ringkas dengan tujuh varian semantik.</p>\n<h2>1. Varian Semantik (<code>badge/basic</code>)</h2>\n<p>Pilih <code>variant</code> (<code>primary</code>, <code>secondary</code>, <code>success</code>, <code>warning</code>, <code>destructive</code>, <code>info</code>, <code>outline</code>) sesuai makna status.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "badge/basic",
+        "title": "Varian Semantik",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { BadgeModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-badge-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [BadgeModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-badge variant=\"primary\">Primary&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-badge variant=\"secondary\">Secondary&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-badge variant=\"success\">Selesai&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-badge variant=\"warning\">Menunggu&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-badge variant=\"destructive\">Dibatalkan&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-badge variant=\"info\">Diproses&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-badge variant=\"outline\">Draft&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> BadgeBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> BadgeBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Badge",
+        "rows": [
+          {
+            "name": "variant",
+            "type": "\"primary\" | \"secondary\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"outline\"",
+            "default": "'primary'",
+            "description": "Varian warna semantik lencana ('primary', 'secondary', 'destructive', 'success', 'warning', 'info', atau 'outline')."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen Badge."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "badge",
+        "rows": [
+          {
+            "keys": "Alur Baca (Non-interaktif)",
+            "description": "Menampilkan tujuh varian lencana status secara ringkas dengan kontras semantik.",
+            "test": "Badge: merender 7 varian semantik dengan teks label"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "badge",
+        "status": {
+          "Badge: merender 7 varian semantik dengan teks label": "passed"
+        }
+      }
+    ]
+  },
+  "breadcrumb": {
+    "slug": "breadcrumb",
+    "title": "Breadcrumb",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/",
+    "order": 1,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Breadcrumb (Jejak Navigasi)</h1>\n<p>Komponen <code>Breadcrumb</code> bersama <code>BreadcrumbItem</code> menampilkan hierarki halaman saat ini agar pengguna mudah kembali ke tingkat sebelumnya.</p>\n<h2>1. Pemakaian Dasar (<code>breadcrumb/basic</code>)</h2>\n<p>Tandai item halaman aktif dengan <code>current</code> dan <code>isLast</code> agar atribut <code>aria-current=\"page\"</code> terpasang dengan benar.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "breadcrumb/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { BreadcrumbItemModule, BreadcrumbModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-breadcrumb-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [BreadcrumbModule, BreadcrumbItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;kd-breadcrumb ariaLabel=\"Jejak navigasi produk\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-breadcrumb-item href=\"#beranda\">Beranda&#x3C;/kd-breadcrumb-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-breadcrumb-item href=\"#pesanan\">Pesanan&#x3C;/kd-breadcrumb-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-breadcrumb-item [current]=\"true\" [isLast]=\"true\">Detail Pengiriman&#x3C;/kd-breadcrumb-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/kd-breadcrumb></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> BreadcrumbBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> BreadcrumbBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Breadcrumb",
+        "rows": [
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Breadcrumb'",
+            "description": "Label aksesibilitas (aria-label) untuk landmark navigasi breadcrumb."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen nav Breadcrumb."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "breadcrumb",
+        "rows": [
+          {
+            "keys": "Tab / Enter",
+            "description": "Memfokuskan tautan BreadcrumbItem dan menandai halaman aktif dengan aria-current='page'.",
+            "test": "Breadcrumb: merender jejak navigasi dan aria-current=page pada item terakhir"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "breadcrumb",
+        "status": {
+          "Breadcrumb: merender jejak navigasi dan aria-current=page pada item terakhir": "passed"
+        }
+      }
+    ]
+  },
   "button": {
     "slug": "button",
     "title": "Button",
@@ -224,6 +798,5296 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
           "AlertDialog: menutupi viewport, mengunci scroll, dan menjebak fokus Tab": "passed",
           "AlertDialog: tombol Escape menutup dialog dan mengembalikan fokus ke pemicu": "passed",
           "Rute layar penuh: merender skenario tanpa chrome dokumentasi dan bebas error konsol": "passed"
+        }
+      }
+    ]
+  },
+  "checkbox": {
+    "slug": "checkbox",
+    "title": "Checkbox",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
+    "order": 1,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Checkbox (Kotak Centang)</h1>\n<p>Komponen <code>Checkbox</code> digunakan untuk pilihan biner maupun multi-pilihan, termasuk status sebagian terpilih (<em>indeterminate</em> / <code>aria-checked=\"mixed\"</code>). Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat build.</p>\n<h2>1. Pemakaian Dasar (<code>checkbox/basic</code>)</h2>\n<p>Klik kotak centang atau tekan <code>Space</code> saat fokus berada pada kontrol untuk mengubah status centang secara terkontrol melalui <code>checked</code> dan <code>onCheckedChange</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "checkbox/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CheckboxModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-checkbox-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CheckboxModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-checkbox [checked]=\"checked\" (onCheckedChange)=\"checked = $event\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Setuju syarat &#x26;amp; ketentuan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"checkbox-status\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Status: {{ checked ? 'Tercentang' : 'Belum dicentang' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> CheckboxBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  checked</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> CheckboxBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Status Indeterminate (<code>checkbox/indeterminate</code>)</h2>\n<p>Saat hanya sebagian item anak terpilih, checkbox induk menampilkan status <em>indeterminate</em> (<code>aria-checked=\"mixed\"</code>). Klik checkbox induk untuk memilih atau membatalkan seluruh item sekaligus.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "checkbox/indeterminate",
+        "title": "Status Indeterminate (Pilih Semua)",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CheckboxModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-checkbox-indeterminate'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CheckboxModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-checkbox</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [checked]=\"allChecked\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [indeterminate]=\"someChecked\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onCheckedChange)=\"toggleAll($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Pilih semua kurir</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-col kd:gap-2 kd:pl-6\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-checkbox [checked]=\"itemA\" (onCheckedChange)=\"itemA = $event\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          JNE Reguler</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-checkbox [checked]=\"itemB\" (onCheckedChange)=\"itemB = $event\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          SiCepat Reguler</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> CheckboxIndeterminateScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  itemA</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> true</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  itemB</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> allChecked</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.itemA </span><span style=\"color:#F97583\">&#x26;&#x26;</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.itemB;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> someChecked</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#E1E4E8\"> (</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.itemA </span><span style=\"color:#F97583\">||</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.itemB) </span><span style=\"color:#F97583\">&#x26;&#x26;</span><span style=\"color:#F97583\"> !</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.allChecked;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  toggleAll</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.itemA </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.itemB </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> CheckboxIndeterminateScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>3. Ukuran &#x26; Kondisi (<code>checkbox/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>), <code>disabled</code> untuk menonaktifkan interaksi, serta <code>error</code> dan <code>errorMessage</code> untuk menampilkan umpan balik validasi.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "checkbox/states",
+        "title": "Ukuran & Kondisi",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CheckboxModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-checkbox-states'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CheckboxModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-6\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-checkbox size=\"small\" [checked]=\"true\">Ukuran small&#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-checkbox size=\"medium\" [checked]=\"true\">Ukuran medium&#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-checkbox size=\"large\" [checked]=\"true\">Ukuran large&#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-checkbox [disabled]=\"true\">Opsi tidak tersedia&#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-checkbox [error]=\"true\" errorMessage=\"Persetujuan ini wajib dicentang.\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Konfirmasi pengiriman</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-checkbox></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> CheckboxStatesScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> CheckboxStatesScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+      },
+      {
+        "type": "api",
+        "component": "Checkbox",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik HTML elemen checkbox untuk asosiasi label dan aksesibilitas."
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Status tercentang terkontrol (true/false); kosongkan untuk mode tak terkontrol."
+          },
+          {
+            "name": "indeterminate",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan status sebagian terpilih dengan atribut aria-checked='mixed'."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan keyboard pada checkbox."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai checkbox sebagai kolom wajib diisi pada formulir."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengaktifkan tampilan status kesalahan validasi (aria-invalid='true')."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi yang ditampilkan saat prop error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan proses validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "size",
+            "type": "'small' | 'medium' | 'large'",
+            "default": "'medium'",
+            "description": "Ukuran visual kotak centang ('small', 'medium', atau 'large')."
+          },
+          {
+            "name": "labelPosition",
+            "type": "'left' | 'right'",
+            "default": "'right'",
+            "description": "Posisi label terhadap kotak centang ('left' atau 'right')."
+          },
+          {
+            "name": "leftLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Flag posisi label di sisi kiri kotak centang."
+          },
+          {
+            "name": "rightLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Flag posisi label di sisi kanan kotak centang."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman nilai melalui input tersembunyi formulir native."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai yang dikirimkan ke formulir saat checkbox tercentang."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas (aria-label) bila checkbox tidak merender teks label terlihat."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus checkbox."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan nilai boolean baru setiap status centang berubah."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(checked: boolean) => void",
+            "default": "-",
+            "description": "Callback kompatibel bindField yang dipanggil dengan status boolean terbaru."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Handler yang dipanggil saat kontrol checkbox kehilangan fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/\">WAI-ARIA Authoring Practices Guide (APG) — Checkbox</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+      },
+      {
+        "type": "keyboard",
+        "component": "checkbox",
+        "rows": [
+          {
+            "keys": "Space",
+            "description": "Mengubah status centang Checkbox antara tercentang dan tidak tercentang saat fokus.",
+            "test": "Checkbox: klik dan tombol Space mengubah status centang"
+          },
+          {
+            "keys": "Space (Indeterminate)",
+            "description": "Mengubah Checkbox berstatus aria-checked='mixed' menjadi terpilih seluruhnya.",
+            "test": "Checkbox: status indeterminate menampilkan aria-checked=mixed dan memilih semua"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+      },
+      {
+        "type": "status",
+        "component": "checkbox",
+        "status": {
+          "Skenario & Blok Konten: merender 3 skenario Checkbox beserta API dan keyboard": "passed",
+          "Checkbox: klik dan tombol Space mengubah status centang": "passed",
+          "Checkbox: status indeterminate menampilkan aria-checked=mixed dan memilih semua": "passed"
+        }
+      }
+    ]
+  },
+  "input-text": {
+    "slug": "input-text",
+    "title": "InputText",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 1,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>InputText (Kolom Teks)</h1>\n<p>Komponen <code>InputText</code> menyediakan kolom input teks satu baris lengkap dengan label, petunjuk (<code>hint</code>), pesan validasi (<code>errorMessage</code>), penghitung karakter, dan dukungan <code>bindField</code> dari <code>createFormController</code>.</p>\n<h2>1. Pemakaian Dasar (<code>input-text/basic</code>)</h2>\n<p>Ketik teks di dalam kolom untuk melihat sinkronisasi nilai melalui callback <code>onValueChange</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-text/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputTextModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-text-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [InputTextModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-sm kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-text</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Nama Toko\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        placeholder=\"Masukkan nama toko\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        hint=\"Ditampilkan pada resi pengiriman.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [value]=\"value\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onValueChange)=\"value = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-input-text></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"input-text-value\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Nilai: {{ value || '(kosong)' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputTextBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  value</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> ''</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputTextBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "InputText",
+        "rows": [
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai teks terkontrol pada kolom input."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai awal kolom input untuk mode tak terkontrol."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman formulir HTML native."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen input untuk asosiasi label dan aksesibilitas."
+          },
+          {
+            "name": "type",
+            "type": "'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number'",
+            "default": "'text'",
+            "description": "Tipe atribut HTML input ('text', 'email', 'password', 'search', 'tel', 'url', atau 'number')."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas kolom input."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "''",
+            "description": "Teks petunjuk sementara saat kolom masih kosong."
+          },
+          {
+            "name": "autoComplete",
+            "type": "string",
+            "default": "-",
+            "description": "Nilai atribut autocomplete browser untuk pengisian otomatis."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((value: string) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah kolom (string atau fungsi dinamis berdasarkan nilai)."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai kolom dalam kondisi kesalahan validasi (aria-invalid='true')."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi yang ditampilkan saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan proses validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi ketik dan fokus pada kolom input."
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "default": "false",
+            "description": "Membuat isi kolom hanya bisa dibaca tanpa dapat diubah."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai kolom sebagai wajib diisi pada formulir."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label di atas kolom."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks petunjuk di bawah kolom."
+          },
+          {
+            "name": "showCharacterCount",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan penghitung jumlah karakter terhadap maxLength."
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "default": "200",
+            "description": "Batas jumlah karakter maksimum yang dapat diketik."
+          },
+          {
+            "name": "showLeftIcon",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan ikon bawaan di sisi kiri bila leftIcon tidak diisi."
+          },
+          {
+            "name": "showRightIcon",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan ikon bawaan di sisi kanan bila rightIcon tidak diisi."
+          },
+          {
+            "name": "leftIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom di sisi kiri input."
+          },
+          {
+            "name": "rightIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom di sisi kanan input."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus input."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan nilai string terbaru setiap pengguna mengetik."
+          },
+          {
+            "name": "onChange",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback perubahan nilai alternatif kompatibel handler input."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kolom input kehilangan fokus."
+          },
+          {
+            "name": "onFocus",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kolom input menerima fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "input-text",
+        "rows": [
+          {
+            "keys": "Ketik / Tab",
+            "description": "Mengetik pada kolom InputText memperbarui nilai terkontrol melalui onValueChange.",
+            "test": "InputText: mengetik teks memperbarui nilai terkontrol"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "input-text",
+        "status": {
+          "InputText: mengetik teks memperbarui nilai terkontrol": "passed"
+        }
+      }
+    ]
+  },
+  "avatar": {
+    "slug": "avatar",
+    "title": "Avatar",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 2,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Avatar (Foto &#x26; Inisial Pengguna)</h1>\n<p>Komponen <code>Avatar</code> menampilkan identitas visual pengguna berupa gambar (<code>image</code>), inisial (<code>initials</code>), atau ikon (<code>icon</code>) dengan indikator status opsional.</p>\n<h2>1. Tipe &#x26; Status (<code>avatar/basic</code>)</h2>\n<p>Gunakan <code>type</code> (<code>initials</code>, <code>icon</code>, <code>image</code>) dan <code>status</code> (<code>online</code>, <code>away</code>, <code>busy</code>, <code>offline</code>) beserta <code>alt</code> untuk nama aksesibel.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "avatar/basic",
+        "title": "Tipe & Status",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { AvatarModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-avatar-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [AvatarModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"initials\" initialsText=\"DW\" size=\"regular\" status=\"online\" alt=\"Dwi Ilham\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"initials\" initialsText=\"KM\" size=\"regular\" status=\"away\" alt=\"Komerce Ops\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"initials\" initialsText=\"CS\" size=\"regular\" status=\"busy\" alt=\"Customer Care\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"icon\" size=\"regular\" status=\"offline\" alt=\"Pengguna\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> AvatarBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> AvatarBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Ukuran (<code>avatar/sizes</code>)</h2>\n<p><code>Avatar</code> mendukung lima ukuran: <code>mini</code>, <code>small</code>, <code>regular</code>, <code>large</code>, dan <code>x-large</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "avatar/sizes",
+        "title": "Variasi Ukuran",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { AvatarModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-avatar-sizes'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [AvatarModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"initials\" initialsText=\"MN\" size=\"mini\" [showStatus]=\"false\" alt=\"Mini\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"initials\" initialsText=\"SM\" size=\"small\" [showStatus]=\"false\" alt=\"Small\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"initials\" initialsText=\"RG\" size=\"regular\" [showStatus]=\"false\" alt=\"Regular\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"initials\" initialsText=\"LG\" size=\"large\" [showStatus]=\"false\" alt=\"Large\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-avatar type=\"initials\" initialsText=\"XL\" size=\"x-large\" [showStatus]=\"false\" alt=\"Extra Large\">&#x3C;/kd-avatar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> AvatarSizesScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> AvatarSizesScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Avatar",
+        "rows": [
+          {
+            "name": "size",
+            "type": "\"mini\" | \"small\" | \"regular\" | \"large\" | \"x-large\"",
+            "default": "'mini'",
+            "description": "Ukuran diameter Avatar ('mini', 'small', 'regular', 'large', atau 'x-large')."
+          },
+          {
+            "name": "type",
+            "type": "\"image\" | \"initials\" | \"icon\"",
+            "default": "'image'",
+            "description": "Jenis tampilan isi Avatar ('image', 'initials', atau 'icon')."
+          },
+          {
+            "name": "showStatus",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan indikator titik status kehadiran di sudut kanan bawah."
+          },
+          {
+            "name": "initialsText",
+            "type": "string",
+            "default": "'AB'",
+            "description": "Teks inisial singkat yang ditampilkan saat type='initials'."
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "default": "''",
+            "description": "URL sumber gambar saat type='image'."
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "default": "''",
+            "description": "Teks alternatif nama pengguna untuk aria-label Avatar."
+          },
+          {
+            "name": "icon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom saat type='icon'."
+          },
+          {
+            "name": "status",
+            "type": "\"online\" | \"offline\" | \"busy\" | \"away\"",
+            "default": "'online'",
+            "description": "Warna status kehadiran ('online', 'offline', 'busy', atau 'away')."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen Avatar."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "avatar",
+        "rows": [
+          {
+            "keys": "role=img & aria-label",
+            "description": "Menyediakan nama aksesibel pengguna dari prop alt atau inisial pada elemen role='img'.",
+            "test": "Avatar: merender tipe inisial, ikon, status, dan 5 ukuran"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "avatar",
+        "status": {
+          "Avatar: merender tipe inisial, ikon, status, dan 5 ukuran": "passed"
+        }
+      }
+    ]
+  },
+  "fab": {
+    "slug": "fab",
+    "title": "FAB",
+    "family": "Tindakan",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+    "order": 2,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>FAB (Floating Action Button)</h1>\n<p>Komponen <code>FAB</code> menampilkan tombol tindakan utama berbentuk lingkaran atau pil (<em>extended</em>) yang menonjol di antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap contoh kode diambil langsung dari file skenario asli saat build.</p>\n<h2>1. Pemakaian Dasar (<code>fab/basic</code>)</h2>\n<p>Gunakan <code>placement=\"inline\"</code> untuk menempatkan <code>FAB</code> di dalam alur tata letak biasa. Klik tombol atau tekan <code>Enter</code>/<code>Space</code> saat fokus untuk memicu <em>event handler</em>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "fab/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { FABModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-fab-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [FABModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-fab</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        placement=\"inline\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        ariaLabel=\"Tambah produk baru\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onClick)=\"increment()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-fab></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"fab-click-count\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Klik: {{ count }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> FabBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  count</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 0</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  increment</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.count </span><span style=\"color:#F97583\">+=</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> FabBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Varian &#x26; Ukuran (<code>fab/variants</code>)</h2>\n<p><code>FAB</code> mendukung tiga varian visual (<code>primary</code>, <code>secondary</code>, <code>outline</code>) serta empat ukuran (<code>small</code>, <code>regular</code>, <code>large</code>, dan <code>extended</code> dengan label teks).</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "fab/variants",
+        "title": "Varian & Ukuran",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { FABModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-fab-variants'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [FABModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-fab placement=\"inline\" variant=\"primary\" size=\"small\" ariaLabel=\"Primary kecil\">&#x3C;/kd-fab></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-fab placement=\"inline\" variant=\"secondary\" size=\"regular\" ariaLabel=\"Secondary reguler\">&#x3C;/kd-fab></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-fab placement=\"inline\" variant=\"outline\" size=\"large\" ariaLabel=\"Outline besar\">&#x3C;/kd-fab></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-fab placement=\"inline\" variant=\"primary\" size=\"extended\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Tambah Pesanan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-fab></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> FabVariantsScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> FabVariantsScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>3. Status Nonaktif (<code>fab/disabled</code>)</h2>\n<p>Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak merespons interaksi klik maupun aktivasi keyboard.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "fab/disabled",
+        "title": "Status Nonaktif (Disabled)",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { FABModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-fab-disabled'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [FABModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-fab placement=\"inline\" [disabled]=\"true\" ariaLabel=\"FAB nonaktif\">&#x3C;/kd-fab></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-fab placement=\"inline\" size=\"extended\" [disabled]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Nonaktif</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-fab></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> FabDisabledScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> FabDisabledScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+      },
+      {
+        "type": "api",
+        "component": "FAB",
+        "rows": [
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "default": "'button'",
+            "description": "Jenis atribut HTML tombol ('button', 'submit', atau 'reset')."
+          },
+          {
+            "name": "variant",
+            "type": "\"primary\" | \"secondary\" | \"outline\"",
+            "default": "'primary'",
+            "description": "Varian tampilan tombol mengambang ('primary', 'secondary', atau 'outline')."
+          },
+          {
+            "name": "size",
+            "type": "\"small\" | \"regular\" | \"large\" | \"extended\"",
+            "default": "'small'",
+            "description": "Ukuran dimensi FAB ('small', 'regular', 'large', atau 'extended' dengan teks)."
+          },
+          {
+            "name": "placement",
+            "type": "\"inline\" | \"top-left\" | \"top-center\" | \"top-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
+            "default": "'inline'",
+            "description": "Posisi penempatan FAB ('inline' di dalam alur layout atau posisi mengambang sudut layar)."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan fokus keyboard pada FAB."
+          },
+          {
+            "name": "showIcon",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan ikon di dalam tombol FAB."
+          },
+          {
+            "name": "icon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom yang ditampilkan di dalam FAB."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Action'",
+            "description": "Label aksesibilitas (aria-label) untuk pembaca layar, wajib diisi bila FAB hanya berisi ikon."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen FAB."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Handler callback yang dipanggil saat FAB yang aktif diklik atau diaktifkan via keyboard."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+      },
+      {
+        "type": "keyboard",
+        "component": "fab",
+        "rows": [
+          {
+            "keys": "Enter / Space",
+            "description": "Mengaktifkan FAB saat fokus berada pada tombol dan menjalankan event handler onClick.",
+            "test": "FAB: klik serta tombol Enter dan Space memicu event handler"
+          },
+          {
+            "keys": "Tab",
+            "description": "Melewati FAB yang berstatus disabled dan tidak memicu interaksi.",
+            "test": "FAB: status disabled menonaktifkan klik dan tombol"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+      },
+      {
+        "type": "status",
+        "component": "fab",
+        "status": {
+          "Skenario & Blok Konten: merender 3 skenario FAB beserta API dan keyboard": "passed",
+          "FAB: klik serta tombol Enter dan Space memicu event handler": "passed",
+          "FAB: status disabled menonaktifkan klik dan tombol": "passed"
+        }
+      }
+    ]
+  },
+  "input-text-area": {
+    "slug": "input-text-area",
+    "title": "InputTextArea",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 2,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>InputTextArea (Kolom Teks Banyak Baris)</h1>\n<p>Komponen <code>InputTextArea</code> digunakan untuk masukan teks panjang dengan dukungan jumlah baris (<code>rows</code>), batas panjang (<code>maxLength</code>), dan penghitung karakter (<code>showCharacterCount</code>).</p>\n<h2>1. Pemakaian Dasar (<code>input-text-area/basic</code>)</h2>\n<p>Ketik catatan pengiriman untuk melihat pembaruan panjang karakter secara langsung.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-text-area/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputTextAreaModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-text-area-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [InputTextAreaModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-md kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-text-area</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Catatan Pengiriman\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        placeholder=\"Contoh: Titipkan di pos satpam\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [rows]=\"3\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [maxLength]=\"120\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showCharacterCount]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [value]=\"note\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onValueChange)=\"note = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-input-text-area></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"input-textarea-value\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Panjang: {{ note.length }} karakter</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputTextAreaBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  note</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> ''</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputTextAreaBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "InputTextArea",
+        "rows": [
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai teks terkontrol pada area teks."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai awal area teks untuk mode tak terkontrol."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman formulir HTML native."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen textarea untuk asosiasi label."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas area teks."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "''",
+            "description": "Teks petunjuk sementara saat area teks kosong."
+          },
+          {
+            "name": "autoComplete",
+            "type": "string",
+            "default": "-",
+            "description": "Nilai atribut autocomplete browser."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((value: string) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah area teks (string atau fungsi dinamis)."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai area teks dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan proses validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi pada area teks."
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "default": "false",
+            "description": "Membuat isi area teks hanya baca."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai area teks sebagai wajib diisi."
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "default": "4",
+            "description": "Jumlah baris tinggi awal elemen textarea."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks bantuan."
+          },
+          {
+            "name": "showCharacterCount",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan penghitung jumlah karakter terhadap maxLength."
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "default": "200",
+            "description": "Batas jumlah karakter maksimum."
+          },
+          {
+            "name": "showLeftIcon",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan ikon kiri bawaan bila leftIcon tidak diisi."
+          },
+          {
+            "name": "showRightIcon",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan ikon kanan bawaan bila rightIcon tidak diisi."
+          },
+          {
+            "name": "leftIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Ikon kustom di sisi kiri area teks."
+          },
+          {
+            "name": "rightIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Ikon kustom di sisi kanan area teks."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus textarea."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan nilai teks terbaru setiap kali diketik."
+          },
+          {
+            "name": "onChange",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback perubahan nilai alternatif."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat area teks kehilangan fokus."
+          },
+          {
+            "name": "onFocus",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat area teks menerima fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "input-text-area",
+        "rows": [
+          {
+            "keys": "Ketik / Enter",
+            "description": "Mengetik pada InputTextArea memperbarui nilai teks dan penghitung karakter.",
+            "test": "InputTextArea: mengetik teks memperbarui nilai dan panjang karakter"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "input-text-area",
+        "status": {
+          "InputTextArea: mengetik teks memperbarui nilai dan panjang karakter": "passed"
+        }
+      }
+    ]
+  },
+  "radio-button": {
+    "slug": "radio-button",
+    "title": "RadioButton",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+    "order": 2,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>RadioButton (Tombol Radio)</h1>\n<p>Komponen <code>RadioButton</code> memungkinkan pengguna memilih satu opsi eksklusif dari sekumpulan pilihan yang memiliki atribut <code>name</code> yang sama. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>radio-button/basic</code>)</h2>\n<p>Pilih salah satu metode pengiriman dengan klik atau gunakan tombol panah keyboard (<code>ArrowDown</code>/<code>ArrowUp</code>) saat fokus berada di dalam grup radio. Pilihan aktif langsung tersinkronisasi pada penanda status.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "radio-button/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { RadioButtonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-radio-button-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [RadioButtonModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-radio-button name=\"courier-angular\" value=\"jne\" [checked]=\"courier === 'jne'\" (onChange)=\"courier = $event\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          JNE Reguler</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-radio-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-radio-button name=\"courier-angular\" value=\"sicepat\" [checked]=\"courier === 'sicepat'\" (onChange)=\"courier = $event\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          SiCepat Express</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-radio-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-radio-button name=\"courier-angular\" value=\"jnt\" [checked]=\"courier === 'jnt'\" (onChange)=\"courier = $event\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          J&#x26;amp;T Express</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-radio-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"radio-selected\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Terpilih: {{ courier }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> RadioButtonBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  courier</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'jne'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> RadioButtonBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Ukuran &#x26; Kondisi (<code>radio-button/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk menyesuaikan skala visual, <code>disabled</code> untuk menonaktifkan opsi tertentu, serta <code>error</code> dan <code>errorMessage</code> untuk menandai validasi yang gagal (<code>aria-invalid=\"true\"</code>).</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "radio-button/states",
+        "title": "Ukuran & Kondisi",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { RadioButtonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-radio-button-states'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [RadioButtonModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-6\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-radio-button name=\"size-angular\" value=\"sm\" size=\"small\" [checked]=\"true\">Small&#x3C;/kd-radio-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-radio-button name=\"size-angular\" value=\"md\" size=\"medium\">Medium&#x3C;/kd-radio-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-radio-button name=\"size-angular\" value=\"lg\" size=\"large\">Large&#x3C;/kd-radio-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-radio-button name=\"disabled-angular\" value=\"off\" [disabled]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Kurir tidak tersedia</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-radio-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-radio-button name=\"error-angular\" value=\"err\" [error]=\"true\" errorMessage=\"Pilih salah satu metode pengiriman.\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Wajib dipilih</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-radio-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> RadioButtonStatesScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> RadioButtonStatesScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+      },
+      {
+        "type": "api",
+        "component": "RadioButton",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Atribut id unik pada elemen input radio untuk keterkaitan label atau formulir."
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menentukan apakah opsi radio sedang terpilih (mode terkontrol)."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan navigasi fokus pada opsi radio."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai grup radio wajib diisi pada validasi formulir HTML dan ARIA."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai status galat validasi dengan mengatur atribut aria-invalid pada input."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan galat validasi yang juga memicu atribut aria-invalid saat tidak kosong."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan proses validasi asinkron sedang berlangsung saat terhubung dengan form controller."
+          },
+          {
+            "name": "size",
+            "type": "'small' | 'medium' | 'large'",
+            "default": "'medium'",
+            "description": "Ukuran dimensi lingkaran radio ('small', 'medium', atau 'large')."
+          },
+          {
+            "name": "labelPosition",
+            "type": "'left' | 'right'",
+            "default": "'right'",
+            "description": "Posisi teks label terhadap lingkaran radio ('left' atau 'right')."
+          },
+          {
+            "name": "leftLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Penanda singkat untuk menempatkan label di sebelah kiri lingkaran radio."
+          },
+          {
+            "name": "rightLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Penanda singkat untuk menempatkan label di sebelah kanan lingkaran radio."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama grup radio HTML yang mengelompokkan beberapa RadioButton menjadi satu pilihan eksklusif."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai string yang dikirimkan ke onChange/onValueChange dan formulir saat opsi ini dipilih."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas (aria-label) untuk pembaca layar bila tidak ada teks label terlihat."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen pembungkus label."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Handler callback yang dipanggil dengan nilai prop value saat opsi radio dipilih."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Handler alternatif yang kompatibel dengan form controller, dipanggil dengan nilai prop value saat terpilih."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Handler callback yang dipanggil saat fokus meninggalkan elemen input radio."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/radio/\">WAI-ARIA Authoring Practices Guide (APG) — Radio Group</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+      },
+      {
+        "type": "keyboard",
+        "component": "radio-button",
+        "rows": [
+          {
+            "keys": "ArrowDown / ArrowRight",
+            "description": "Memindahkan fokus dan memilih opsi radio berikutnya di dalam grup dengan atribut name yang sama.",
+            "test": "RadioButton: klik dan tombol panah keyboard mengubah opsi terpilih"
+          },
+          {
+            "keys": "ArrowUp / ArrowLeft",
+            "description": "Memindahkan fokus dan memilih opsi radio sebelumnya di dalam grup dengan atribut name yang sama.",
+            "test": "RadioButton: klik dan tombol panah keyboard mengubah opsi terpilih"
+          },
+          {
+            "keys": "Tab / Shift+Tab",
+            "description": "Memindahkan fokus keyboard masuk ke opsi terpilih dalam grup atau keluar dari grup, melewati opsi yang disabled.",
+            "test": "RadioButton: status disabled tidak dapat dipilih dan error menandai aria-invalid"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+      },
+      {
+        "type": "status",
+        "component": "radio-button",
+        "status": {
+          "Skenario & Blok Konten: merender 2 skenario RadioButton beserta tabel API dan keyboard": "passed",
+          "RadioButton: klik dan tombol panah keyboard mengubah opsi terpilih": "passed",
+          "RadioButton: status disabled tidak dapat dipilih dan error menandai aria-invalid": "passed"
+        }
+      }
+    ]
+  },
+  "tabs": {
+    "slug": "tabs",
+    "title": "Tabs",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+    "order": 2,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Tabs (Tab Navigasi)</h1>\n<p>Komponen <code>Tabs</code> bersama <code>TabItem</code> dan <code>TabPanel</code> mengorganisasi tampilan ke dalam panel bergantian dengan navigasi roving focus (<code>ArrowRight</code>/<code>ArrowLeft</code>).</p>\n<h2>1. Tab &#x26; Panel (<code>tabs/basic</code>)</h2>\n<p>Klik tab atau gunakan tombol panah keyboard saat fokus berada di dalam <code>role=\"tablist\"</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "tabs/basic",
+        "title": "Tab & Panel",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { TabItemModule, TabPanelModule, TabsModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-tabs-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [TabsModule, TabItemModule, TabPanelModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tabs ariaLabel=\"Status pesanan\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-tab-item id=\"tab-semua\" controls=\"panel-semua\" [active]=\"tab === 'semua'\" (onClick)=\"tab = 'semua'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          Semua</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-tab-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-tab-item id=\"tab-dikirim\" controls=\"panel-dikirim\" [active]=\"tab === 'dikirim'\" (onClick)=\"tab = 'dikirim'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          Dikirim</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-tab-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-tab-item id=\"tab-selesai\" controls=\"panel-selesai\" [active]=\"tab === 'selesai'\" (onClick)=\"tab = 'selesai'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          Selesai</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-tab-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tabs></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tab-panel id=\"panel-semua\" labelledBy=\"tab-semua\" [active]=\"tab === 'semua'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Menampilkan seluruh 240 pesanan aktif.</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tab-panel></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tab-panel id=\"panel-dikirim\" labelledBy=\"tab-dikirim\" [active]=\"tab === 'dikirim'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Menampilkan 48 pesanan dalam perjalanan kurir.</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tab-panel></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tab-panel id=\"panel-selesai\" labelledBy=\"tab-selesai\" [active]=\"tab === 'selesai'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Menampilkan 192 pesanan yang sudah diterima.</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tab-panel></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TabsBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tab</span><span style=\"color:#F97583\">:</span><span style=\"color:#9ECBFF\"> 'semua'</span><span style=\"color:#F97583\"> |</span><span style=\"color:#9ECBFF\"> 'dikirim'</span><span style=\"color:#F97583\"> |</span><span style=\"color:#9ECBFF\"> 'selesai'</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'semua'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TabsBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Tabs",
+        "rows": [
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Tabs'",
+            "description": "Label aksesibilitas (aria-label) untuk wadah role='tablist'."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Tabs."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "tabs",
+        "rows": [
+          {
+            "keys": "ArrowRight / ArrowLeft",
+            "description": "Memindahkan fokus keyboard antar TabItem di dalam role='tablist'.",
+            "test": "Tabs: klik mengganti panel aktif dan ArrowRight memindahkan fokus tab"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "tabs",
+        "status": {
+          "Tabs: klik mengganti panel aktif dan ArrowRight memindahkan fokus tab": "passed"
+        }
+      }
+    ]
+  },
+  "toast": {
+    "slug": "toast",
+    "title": "Toast",
+    "family": "Umpan Balik",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
+    "order": 2,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Toast (Notifikasi Mengambang)</h1>\n<p>Komponen <code>Toast</code> bersama <code>ToastViewport</code> dan <code>createOverlayController</code> menampilkan notifikasi singkat di sudut <em>viewport</em> browser tanpa mengganggu alur kerja pengguna.</p>\n<h2>1. Notifikasi Mengambang (<code>toast/basic</code>)</h2>\n<p>Klik tombol untuk memicu <code>Toast</code> di sudut kanan atas <em>viewport</em> melalui <code>createOverlayController</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "toast/basic",
+        "title": "Notifikasi Mengambang",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy, OnInit } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ToastModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ToastViewportModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createOverlayController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> overlay</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createOverlayController</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  defaultPlacement: </span><span style=\"color:#9ECBFF\">'top-right'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  defaultDuration: </span><span style=\"color:#79B8FF\">0</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  defaultShowClose: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">});</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-toast-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, ToastModule, ToastViewportModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-toast-basic\" class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-button variant=\"primary\" (onClick)=\"showToast()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Tampilkan Toast</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast-viewport placement=\"top-right\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toast</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [id]=\"toast.id\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [open]=\"toast.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [type]=\"toast.type\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          placement=\"inline\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [title]=\"toast.title\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [description]=\"toast.description\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [showDescription]=\"toast.showDescription\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [showClose]=\"toast.showClose\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onClose)=\"closeToast()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-toast-viewport></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ToastBasicScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnInit</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#B392F0\">OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  toast</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> overlay.</span><span style=\"color:#B392F0\">getToastSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\">:</span><span style=\"color:#E1E4E8\"> (() </span><span style=\"color:#F97583\">=></span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">|</span><span style=\"color:#79B8FF\"> null</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> null</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnInit</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.unsub </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> overlay.</span><span style=\"color:#B392F0\">subscribeToast</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">      this</span><span style=\"color:#E1E4E8\">.toast </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> { </span><span style=\"color:#F97583\">...</span><span style=\"color:#E1E4E8\">next };</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    });</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">?.();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  showToast</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    overlay.</span><span style=\"color:#B392F0\">success</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">'Perubahan Disimpan'</span><span style=\"color:#E1E4E8\">, {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      description: </span><span style=\"color:#9ECBFF\">'Data produk berhasil diperbarui.'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      duration: </span><span style=\"color:#79B8FF\">0</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      showClose: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    });</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  closeToast</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    overlay.</span><span style=\"color:#B392F0\">dismissToast</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.toast.id);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ToastBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Varian Status (<code>toast/variants</code>)</h2>\n<p>Gunakan prop <code>type</code> (<code>success</code>, <code>info</code>, <code>warning</code>, <code>error</code>) untuk membedakan tingkat kepentingan pesan.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "toast/variants",
+        "title": "Varian Status",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ToastModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-toast-variants'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ToastModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast [open]=\"true\" placement=\"inline\" type=\"success\" title=\"Berhasil disimpan\" description=\"Perubahan toko aktif.\" [showDescription]=\"true\" [showClose]=\"false\" [duration]=\"0\">&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast [open]=\"true\" placement=\"inline\" type=\"info\" title=\"Sinkronisasi berjalan\" description=\"Memperbarui stok dari gudang.\" [showDescription]=\"true\" [showClose]=\"false\" [duration]=\"0\">&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast [open]=\"true\" placement=\"inline\" type=\"warning\" title=\"Stok menipis\" description=\"Sisa 3 unit pada SKU utama.\" [showDescription]=\"true\" [showClose]=\"false\" [duration]=\"0\">&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast [open]=\"true\" placement=\"inline\" type=\"error\" title=\"Gagal mengirim\" description=\"Periksa koneksi internet Anda.\" [showDescription]=\"true\" [showClose]=\"false\" [duration]=\"0\">&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ToastVariantsScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ToastVariantsScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Toast",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik notifikasi untuk pengelolaan antrean Toast."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "true",
+            "description": "Mengontrol keterbukaan notifikasi Toast."
+          },
+          {
+            "name": "type",
+            "type": "'default' | 'success' | 'error' | 'warning' | 'info'",
+            "default": "'default'",
+            "description": "Jenis status notifikasi ('info', 'success', 'warning', atau 'error')."
+          },
+          {
+            "name": "placement",
+            "type": "'inline' | 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'",
+            "default": "'inline'",
+            "description": "Posisi penempatan Toast ('inline' di dalam ToastViewport atau posisi sudut layar)."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "default": "''",
+            "description": "Judul utama pesan notifikasi."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "default": "''",
+            "description": "Deskripsi rincian pesan notifikasi."
+          },
+          {
+            "name": "showDescription",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan atau menyembunyikan teks deskripsi Toast."
+          },
+          {
+            "name": "actionText",
+            "type": "string",
+            "default": "'Undo'",
+            "description": "Teks label untuk tombol aksi tambahan di dalam Toast."
+          },
+          {
+            "name": "showAction",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan tombol aksi tambahan bila true."
+          },
+          {
+            "name": "showClose",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan tombol tutup notifikasi."
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "default": "'Dismiss notification'",
+            "description": "Label aksesibilitas untuk tombol tutup Toast."
+          },
+          {
+            "name": "closeIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Ikon kustom untuk tombol tutup Toast."
+          },
+          {
+            "name": "timestamp",
+            "type": "string",
+            "default": "''",
+            "description": "Teks waktu kemunculan notifikasi."
+          },
+          {
+            "name": "showTimestamp",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan teks timestamp di dalam Toast."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "default": "0",
+            "description": "Durasi tampil otomatis dalam milidetik (0 untuk tetap terbuka hingga ditutup manual)."
+          },
+          {
+            "name": "pauseOnHover",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menjeda timer penutupan otomatis saat kursor berada di atas Toast."
+          },
+          {
+            "name": "draggable",
+            "type": "boolean",
+            "default": "true",
+            "description": "Mengaktifkan gestur geser (swipe) untuk menutup Toast."
+          },
+          {
+            "name": "swipeThreshold",
+            "type": "number",
+            "default": "88",
+            "description": "Jarak piksel minimum gestur geser agar Toast tertutup."
+          },
+          {
+            "name": "icon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon status kustom."
+          },
+          {
+            "name": "inlineStyle",
+            "type": "Record<string, string>",
+            "default": "-",
+            "description": "Gaya inline tambahan pada elemen Toast."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen Toast."
+          },
+          {
+            "name": "isDragging",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status apakah Toast sedang digeser secara terkontrol."
+          },
+          {
+            "name": "dragX",
+            "type": "number",
+            "default": "-",
+            "description": "Posisi offset horizontal gestur geser dalam piksel."
+          },
+          {
+            "name": "dragY",
+            "type": "number",
+            "default": "-",
+            "description": "Posisi offset vertikal gestur geser dalam piksel."
+          },
+          {
+            "name": "onAction",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback saat tombol aksi di dalam Toast diklik."
+          },
+          {
+            "name": "onClose",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback saat Toast ditutup oleh pengguna atau timer."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "default": "-",
+            "description": "Callback saat status keterbukaan Toast berubah."
+          },
+          {
+            "name": "onToastEnter",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback saat kursor memasuki area Toast."
+          },
+          {
+            "name": "onToastLeave",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback saat kursor meninggalkan area Toast."
+          },
+          {
+            "name": "onDragStart",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat gestur geser dimulai."
+          },
+          {
+            "name": "onDragMove",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat posisi gestur geser berubah."
+          },
+          {
+            "name": "onDragEnd",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat gestur geser selesai."
+          },
+          {
+            "name": "onDragCancel",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat gestur geser dibatalkan."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "toast",
+        "rows": [
+          {
+            "keys": "Enter / Space",
+            "description": "Memicu kemunculan Toast dari tombol pemicu dan menutup Toast melalui tombol tutup.",
+            "test": "Toast: muncul di sudut kanan atas viewport dan dapat ditutup"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "toast",
+        "status": {
+          "Toast: muncul di sudut kanan atas viewport dan dapat ditutup": "passed"
+        }
+      }
+    ]
+  },
+  "card": {
+    "slug": "card",
+    "title": "Card",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 3,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Card (Kartu Konten)</h1>\n<p>Komponen <code>Card</code> bersama <code>CardHeader</code> dan <code>CardFooter</code> mengelompokkan informasi dan tindakan terkait dalam satu permukaan kontainer.</p>\n<h2>1. Struktur Dasar (<code>card/basic</code>)</h2>\n<p>Gabungkan <code>Card</code>, <code>CardHeader</code>, isi konten, dan <code>CardFooter</code> untuk menyusun ringkasan data.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "card/basic",
+        "title": "Struktur Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ButtonModule, CardFooterModule, CardHeaderModule, CardModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-card-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, CardModule, CardHeaderModule, CardFooterModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;kd-card className=\"kd:max-w-sm\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-card-header title=\"Ringkasan Gudang\" subtitle=\"Status pengiriman hari ini\">&#x3C;/kd-card-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:px-6 kd:py-3 kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        128 paket siap dijemput oleh kurir reguler sebelum pukul 17.00 WIB.</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-card-footer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"primary\" size=\"small\">Lihat Detail&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-card-footer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/kd-card></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> CardBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> CardBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Card",
+        "rows": [
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Card."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "card",
+        "rows": [
+          {
+            "keys": "Tab",
+            "description": "Memfokuskan tombol aksi di dalam CardFooter sesuai urutan dokumen.",
+            "test": "Card: merender header, isi konten, dan tombol di footer"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "card",
+        "status": {
+          "Card: merender header, isi konten, dan tombol di footer": "passed"
+        }
+      }
+    ]
+  },
+  "input-dropdown": {
+    "slug": "input-dropdown",
+    "title": "InputDropdown",
+    "family": "Formulir & Input",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+    "order": 3,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>InputDropdown (Pilihan Dropdown)</h1>\n<p>Komponen <code>InputDropdown</code> bersama <code>InputDropdownItem</code> menyediakan menu pilihan dengan navigasi keyboard (<code>ArrowDown</code>, <code>ArrowUp</code>, <code>Enter</code>, <code>Escape</code>) serta opsi pencarian (<code>showSearch</code>).</p>\n<h2>1. Pemakaian Dasar (<code>input-dropdown/basic</code>)</h2>\n<p>Buka dropdown lalu pilih kurir pengiriman menggunakan klik atau keyboard.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-dropdown/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputDropdownItemModule, InputDropdownModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-dropdown-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CommonModule, InputDropdownModule, InputDropdownItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-sm kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-dropdown</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Kurir Pengiriman\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        placeholder=\"Pilih kurir\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showSearch]=\"false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [value]=\"selected\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [displayValue]=\"currentLabel\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onValueChange)=\"selected = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-input-dropdown-item</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          *ngFor=\"let c of couriers\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [value]=\"c.id\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [selected]=\"c.id === selected\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          {{ c.label }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-input-dropdown-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-input-dropdown></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"dropdown-value\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Terpilih: {{ selected }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputDropdownBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  couriers</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { id: </span><span style=\"color:#9ECBFF\">'jne'</span><span style=\"color:#E1E4E8\">, label: </span><span style=\"color:#9ECBFF\">'JNE Reguler'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { id: </span><span style=\"color:#9ECBFF\">'sicepat'</span><span style=\"color:#E1E4E8\">, label: </span><span style=\"color:#9ECBFF\">'SiCepat Express'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { id: </span><span style=\"color:#9ECBFF\">'jnt'</span><span style=\"color:#E1E4E8\">, label: </span><span style=\"color:#9ECBFF\">'J&#x26;T Express'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  selected</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'jne'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> currentLabel</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.couriers.</span><span style=\"color:#B392F0\">find</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">c</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> c.id </span><span style=\"color:#F97583\">===</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.selected)?.label </span><span style=\"color:#F97583\">||</span><span style=\"color:#9ECBFF\"> ''</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputDropdownBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "InputDropdown",
+        "rows": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengontrol keterbukaan daftar opsi dropdown secara terkontrol."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai opsi yang sedang terpilih."
+          },
+          {
+            "name": "displayValue",
+            "type": "string | ((value: string) => string)",
+            "default": "''",
+            "description": "Teks label yang ditampilkan pada tombol pemicu (string atau fungsi berdasarkan value)."
+          },
+          {
+            "name": "searchQuery",
+            "type": "string",
+            "default": "''",
+            "description": "Kata kunci pencarian terkontrol saat showSearch aktif."
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "default": "'Search'",
+            "description": "Teks placeholder pada kolom pencarian di dalam popup dropdown."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen pemicu dropdown."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman nilai melalui input tersembunyi formulir."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas dropdown serta aria-label daftar opsi."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "'Select option'",
+            "description": "Teks placeholder saat belum ada opsi terpilih."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((value: string) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah dropdown."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai dropdown dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi yang ditampilkan saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan proses validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi dropdown."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai dropdown sebagai wajib dipilih."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label di atas dropdown."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan atau menyembunyikan teks bantuan."
+          },
+          {
+            "name": "showSearch",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan kolom pencarian di dalam popup dropdown."
+          },
+          {
+            "name": "showLeftIcon",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan ikon kiri bawaan bila leftIcon tidak diisi."
+          },
+          {
+            "name": "showRightIcon",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan ikon panah kanan bawaan bila rightIcon tidak diisi."
+          },
+          {
+            "name": "leftIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Ikon kustom di sisi kiri tombol pemicu."
+          },
+          {
+            "name": "rightIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Ikon kustom di sisi kanan tombol pemicu."
+          },
+          {
+            "name": "state",
+            "type": "'default' | 'focus' | 'filled' | 'error' | 'disabled'",
+            "default": "'default'",
+            "description": "Varian tampilan status visual dropdown."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus dropdown."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback dengan nilai opsi terpilih baru saat pilihan berubah."
+          },
+          {
+            "name": "onSelect",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback tambahan saat item opsi dipilih."
+          },
+          {
+            "name": "onSearchChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback saat kata kunci pencarian diubah."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "default": "-",
+            "description": "Callback saat status buka/tutup popup dropdown berubah."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kontrol dropdown kehilangan fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "input-dropdown",
+        "rows": [
+          {
+            "keys": "Enter / ArrowDown / Escape",
+            "description": "Membuka daftar pilihan InputDropdown, memilih opsi, dan menutup popup dengan Escape.",
+            "test": "InputDropdown: klik membuka opsi dan memilih item memperbarui nilai"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "input-dropdown",
+        "status": {
+          "InputDropdown: klik membuka opsi dan memilih item memperbarui nilai": "passed"
+        }
+      }
+    ]
+  },
+  "pagination": {
+    "slug": "pagination",
+    "title": "Pagination",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/",
+    "order": 3,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Pagination (Penomoran Halaman)</h1>\n<p>Komponen <code>Pagination</code> menyediakan kontrol perpindahan halaman data dengan tombol sebelumnya, nomor halaman, elipsis otomatis, dan tombol berikutnya.</p>\n<h2>1. Pemakaian Dasar (<code>pagination/basic</code>)</h2>\n<p>Atur <code>currentPage</code>, <code>totalPages</code>, dan callback <code>onPageChange</code> untuk menavigasi antar halaman.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "pagination/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { PaginationModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-pagination-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [PaginationModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-pagination</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [currentPage]=\"page\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [totalPages]=\"5\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        previousLabel=\"Sebelumnya\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        nextLabel=\"Berikutnya\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onPageChange)=\"page = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-pagination></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"pagination-current\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Halaman aktif: {{ page }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> PaginationBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  page</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> PaginationBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Pagination",
+        "rows": [
+          {
+            "name": "currentPage",
+            "type": "number",
+            "default": "1",
+            "description": "Nomor halaman yang sedang aktif (dimulai dari 1)."
+          },
+          {
+            "name": "totalPages",
+            "type": "number",
+            "default": "1",
+            "description": "Jumlah total halaman yang tersedia."
+          },
+          {
+            "name": "previousLabel",
+            "type": "string",
+            "default": "'Previous'",
+            "description": "Teks label dan aria-label untuk tombol halaman sebelumnya."
+          },
+          {
+            "name": "nextLabel",
+            "type": "string",
+            "default": "'Next'",
+            "description": "Teks label dan aria-label untuk tombol halaman berikutnya."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'PaginationView'",
+            "description": "Label aksesibilitas untuk landmark navigasi pagination."
+          },
+          {
+            "name": "prevIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom untuk tombol sebelumnya."
+          },
+          {
+            "name": "nextIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom untuk tombol berikutnya."
+          },
+          {
+            "name": "getPageAriaLabel",
+            "type": "(page: number) => string",
+            "default": "-",
+            "description": "Fungsi pembuat aria-label kustom untuk setiap tombol nomor halaman."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen nav Pagination."
+          },
+          {
+            "name": "onPageChange",
+            "type": "(page: number) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan nomor halaman baru saat pengguna berpindah halaman."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "pagination",
+        "rows": [
+          {
+            "keys": "Tab / Enter",
+            "description": "Berpindah halaman melalui tombol nomor halaman, Sebelumnya, dan Berikutnya.",
+            "test": "Pagination: klik tombol Berikutnya dan nomor halaman memperbarui halaman aktif"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "pagination",
+        "status": {
+          "Pagination: klik tombol Berikutnya dan nomor halaman memperbarui halaman aktif": "passed"
+        }
+      }
+    ]
+  },
+  "switch-button": {
+    "slug": "switch-button",
+    "title": "SwitchButton",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
+    "order": 3,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>SwitchButton (Tombol Sakelar)</h1>\n<p>Komponen <code>SwitchButton</code> menyediakan kontrol biner aktif/nonaktif dengan peran ARIA <code>role=\"switch\"</code> untuk pengaturan yang efeknya langsung berlaku. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh diambil langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>switch-button/basic</code>)</h2>\n<p>Klik sakelar di bawah atau tekan <code>Space</code>/<code>Enter</code> saat fokus berada pada tombol untuk mengubah status notifikasi pesanan secara terkontrol.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "switch-button/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { SwitchButtonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-switch-button-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [SwitchButtonModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-switch-button [checked]=\"enabled\" (onCheckedChange)=\"enabled = $event\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Aktifkan notifikasi pesanan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-switch-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"switch-status\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        {{ enabled ? 'Aktif' : 'Nonaktif' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> SwitchButtonBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  enabled</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> SwitchButtonBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Ukuran &#x26; Kondisi (<code>switch-button/states</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk memilih dimensi sakelar, <code>labelPosition=\"left\"</code> untuk menempatkan label di sisi kiri, dan <code>disabled</code> untuk menonaktifkan interaksi.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "switch-button/states",
+        "title": "Ukuran & Kondisi",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { SwitchButtonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-switch-button-states'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [SwitchButtonModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-6\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-switch-button size=\"small\" [checked]=\"true\">Small&#x3C;/kd-switch-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-switch-button size=\"medium\" [checked]=\"true\">Medium&#x3C;/kd-switch-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-switch-button size=\"large\" [checked]=\"true\">Large&#x3C;/kd-switch-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-switch-button labelPosition=\"left\" [checked]=\"true\">Label di kiri&#x3C;/kd-switch-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-switch-button [disabled]=\"true\">Fitur nonaktif&#x3C;/kd-switch-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> SwitchButtonStatesScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> SwitchButtonStatesScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+      },
+      {
+        "type": "api",
+        "component": "SwitchButton",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Atribut id unik pada elemen tombol switch untuk keterkaitan label atau formulir."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field formulir untuk mengirimkan nilai melalui input tersembunyi saat switch aktif."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "'on'",
+            "description": "Nilai string yang dikirimkan oleh input tersembunyi saat switch dalam kondisi aktif (bawaan 'on')."
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menentukan status aktif atau nonaktif switch (mode terkontrol)."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan aktivasi keyboard pada switch."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai switch wajib diaktifkan melalui atribut aria-required."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai status galat validasi dengan mengatur atribut aria-invalid pada switch."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan galat validasi yang juga memicu atribut aria-invalid saat tidak kosong."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan proses validasi asinkron sedang berlangsung saat terhubung dengan form controller."
+          },
+          {
+            "name": "size",
+            "type": "'small' | 'medium' | 'large'",
+            "default": "'medium'",
+            "description": "Ukuran dimensi trek dan tombol geser switch ('small', 'medium', atau 'large')."
+          },
+          {
+            "name": "labelPosition",
+            "type": "'left' | 'right'",
+            "default": "'right'",
+            "description": "Posisi teks label terhadap sakelar ('left' atau 'right')."
+          },
+          {
+            "name": "leftLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Penanda singkat untuk menempatkan label di sebelah kiri sakelar."
+          },
+          {
+            "name": "rightLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Penanda singkat untuk menempatkan label di sebelah kanan sakelar."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas (aria-label) untuk pembaca layar bila switch tidak memiliki teks label terlihat."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen pembungkus label."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean) => void",
+            "default": "-",
+            "description": "Handler callback yang dipanggil dengan nilai boolean status terbaru saat switch diubah."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(checked: boolean) => void",
+            "default": "-",
+            "description": "Handler alternatif yang kompatibel dengan form controller, dipanggil dengan nilai boolean status terbaru."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Handler callback yang dipanggil saat fokus meninggalkan tombol switch."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/switch/\">WAI-ARIA Authoring Practices Guide (APG) — Switch</a>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+      },
+      {
+        "type": "keyboard",
+        "component": "switch-button",
+        "rows": [
+          {
+            "keys": "Space / Enter",
+            "description": "Mengubah status switch antara aktif (aria-checked=\"true\") dan nonaktif (aria-checked=\"false\").",
+            "test": "SwitchButton: klik serta tombol Space dan Enter mengubah status aktif"
+          },
+          {
+            "keys": "Tab",
+            "description": "Memindahkan fokus keyboard ke atau keluar dari tombol switch dan melewati switch yang disabled.",
+            "test": "SwitchButton: status disabled tidak mengubah state saat diklik"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+      },
+      {
+        "type": "status",
+        "component": "switch-button",
+        "status": {
+          "Skenario & Blok Konten: merender 2 skenario SwitchButton beserta tabel API dan keyboard": "passed",
+          "SwitchButton: klik serta tombol Space dan Enter mengubah status aktif": "passed",
+          "SwitchButton: status disabled tidak mengubah state saat diklik": "passed"
+        }
+      }
+    ]
+  },
+  "tooltip": {
+    "slug": "tooltip",
+    "title": "Tooltip",
+    "family": "Umpan Balik",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/",
+    "order": 3,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Tooltip (Keterangan Singkat)</h1>\n<p>Komponen <code>Tooltip</code> menampilkan label penjelasan singkat maupun konten kustom (<code>role=\"tooltip\"</code>) yang otomatis mengikuti posisi pemicu saat halaman/container di-<em>scroll</em> (<code>autoUpdate</code>) dan berpindah sisi secara adaptif (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>) mengikuti ruang kosong di <em>viewport</em>.</p>\n<h2>1. Pemakaian Dasar (<code>tooltip/basic</code>)</h2>\n<p>Arahkan kursor atau fokuskan tombol pemicu untuk menampilkan keterangan singkat. Untuk pemicu non-interaktif (seperti ikon informasi <code>&#x3C;span></code>/<code>&#x3C;i></code>), tambahkan <code>focusable={true}</code> agar tetap dapat diakses lewat keyboard.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "tooltip/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ButtonModule, TooltipModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-tooltip-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:items-center kd:gap-4 kd:py-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip text=\"Salin nomor resi ke clipboard\" position=\"top\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\">Arahkan kursor atau fokus&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TooltipBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TooltipBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Posisi Penempatan (<code>tooltip/positions</code>)</h2>\n<p>Atur prop <code>position</code> (<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>) sebagai preferensi awal. Bila ruang di sisi pilihan tidak cukup, Tooltip otomatis membalik ke sisi dengan ruang kosong terbesar.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "tooltip/positions",
+        "title": "Posisi Penempatan",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ButtonModule, TooltipModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-tooltip-positions'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-4 kd:py-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip text=\"Posisi atas\" position=\"top\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\" size=\"small\">Atas&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip text=\"Posisi bawah\" position=\"bottom\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\" size=\"small\">Bawah&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip text=\"Posisi kiri\" position=\"left\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\" size=\"small\">Kiri&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip text=\"Posisi kanan\" position=\"right\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\" size=\"small\">Kanan&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TooltipPositionsScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TooltipPositionsScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>3. Persisten Saat Scroll &#x26; Adaptif Ruang Kosong (<code>tooltip/scroll-adaptive</code>)</h2>\n<p>Scroll container di bawah saat Tooltip sedang terbuka (via fokus atau klik): posisi Tooltip tetap menempel pada pemicu tanpa lag, otomatis flip ke sisi lain saat mendekati tepi, dan bersembunyi saat pemicu keluar dari area container.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "tooltip/scroll-adaptive",
+        "title": "Persisten Saat Scroll & Adaptif",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ButtonModule, TooltipModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-tooltip-scroll-adaptive'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:h-52 kd:overflow-y-auto kd:rounded-kd-lg kd:border kd:border-border-default kd:p-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:h-96 kd:flex-col kd:justify-between kd:py-16\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div class=\"kd:flex kd:justify-between\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-tooltip text=\"Otomatis pindah sisi saat ruang di atas sempit\" position=\"top\" trigger=\"click\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-button variant=\"outline\">Klik lalu scroll (Atas)&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-tooltip text=\"Adaptif mengikuti ruang kosong di tepi kanan\" position=\"right\" [focusable]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;span class=\"kd:inline-flex kd:h-8 kd:w-8 kd:items-center kd:justify-center kd:rounded-full kd:border kd:border-border-default kd:text-xs\">i&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div class=\"kd:flex kd:justify-center\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-tooltip text=\"Tetap menempel mengikuti trigger saat di-scroll\" position=\"bottom\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-button variant=\"outline\">Hover / Fokus (Bawah)&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TooltipScrollAdaptiveScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TooltipScrollAdaptiveScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>4. Mode Klik &#x26; Tutup Saat Klik Luar (<code>tooltip/click</code>)</h2>\n<p>Gunakan <code>trigger=\"click\"</code> untuk menampilkan Tooltip lewat klik tombol. Klik ulang pemicu, tekan <code>Escape</code>, atau klik di luar area Tooltip untuk menutupnya.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "tooltip/click",
+        "title": "Mode Klik & Click-Outside",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ButtonModule, TooltipModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-tooltip-click'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:items-center kd:gap-4 kd:py-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip text=\"Klik di luar area atau tekan Escape untuk menutup\" trigger=\"click\" position=\"top\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\">Buka Tooltip (Klik)&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TooltipClickScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TooltipClickScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>5. Terhubung ke Chart &#x26; Konten Kustom (<code>tooltip/chart-bound</code>)</h2>\n<p>Gunakan <code>createTooltipController</code> (<code>bindChart()</code> + <code>bindTooltip()</code>) untuk menghubungkan Tooltip dengan data titik/kolom aktif pada <code>ChartLine</code> (seperti grafik multi-series dashboard Komtim). Chart mengontrol kapan &#x26; di anchor mana Tooltip tampil, sementara Anda bebas merender UI kustom melalui prop <code>content</code> (React) atau slot <code>#content</code> / <code>slot=\"content\"</code> (Vue, Svelte, Angular).</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "tooltip/chart-bound",
+        "title": "Chart-Bound Tooltip & Konten Kustom",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ChartLineModule, TooltipModule, createTooltipController } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-tooltip-chart-bound'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CommonModule, ChartLineModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:w-full kd:py-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-line</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [data]=\"data\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [seriesNames]=\"seriesNames\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [seriesColors]=\"seriesColors\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [area]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [smooth]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        chartClassName=\"kd:h-48\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-chart-line></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"snap.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [anchor]=\"snap.anchor\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [position]=\"snap.position\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showDot]=\"false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        contentClassName=\"kd:bg-background-default kd:text-foreground-default kd:border kd:border-border-default kd:p-2.5 kd:text-left kd:max-w-none\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"!$event &#x26;&#x26; tip.hide()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div slot=\"content\" *ngIf=\"snap.data\" class=\"kd:flex kd:min-w-40 kd:flex-col kd:gap-1 kd:text-xs\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;span class=\"kd:font-semibold\">{{ snap.data.label }}&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;div *ngFor=\"let item of snap.data.items\" class=\"kd:flex kd:items-center kd:justify-between kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;span class=\"kd:flex kd:items-center kd:gap-1.5 kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;span class=\"kd:h-2 kd:w-2 kd:rounded-full\" [style.backgroundColor]=\"item.colorStyle\">&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              {{ item.name }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;span class=\"kd:font-medium\">{{ item.displayValue }}&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TooltipChartBoundScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  data</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Jan'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">2400000</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">1800000</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Feb'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">3100000</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">2200000</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Mar'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">2800000</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">2600000</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Apr'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">3900000</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">3000000</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  seriesNames</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#9ECBFF\">'Invoice Lunas'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'Pending'</span><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  seriesColors</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#9ECBFF\">'#08A0F7'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'#F59E0B'</span><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tip</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTooltipController</span><span style=\"color:#E1E4E8\">&#x3C;</span><span style=\"color:#79B8FF\">any</span><span style=\"color:#E1E4E8\">>({ position: </span><span style=\"color:#9ECBFF\">'top'</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">getSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">subscribeChanges</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TooltipChartBoundScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Tooltip",
+        "rows": [
+          {
+            "name": "text",
+            "type": "string",
+            "default": "'Label'",
+            "description": "Teks keterangan yang ditampilkan di dalam gelembung tooltip."
+          },
+          {
+            "name": "content",
+            "type": "unknown",
+            "default": "-",
+            "description": "Konten kustom bebas (ReactNode di React, slot #content di Vue, slot='content' di Svelte/Angular) yang menggantikan teks bawaan di dalam gelembung tooltip."
+          },
+          {
+            "name": "position",
+            "type": "'top' | 'bottom' | 'left' | 'right'",
+            "default": "'top'",
+            "description": "Sisi kemunculan tooltip terhadap elemen pemicu ('top', 'bottom', 'left', atau 'right')."
+          },
+          {
+            "name": "align",
+            "type": "'start' | 'center' | 'end'",
+            "default": "'center'",
+            "description": "Perataan posisi tooltip di sepanjang sisi pemicu ('start', 'center', atau 'end')."
+          },
+          {
+            "name": "trigger",
+            "type": "'hover' | 'click'",
+            "default": "'hover'",
+            "description": "Mode pemicu tooltip ('hover' atau 'click')."
+          },
+          {
+            "name": "focusable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menambahkan tabIndex=0 pada pembungkus tooltip untuk pemicu non-interaktif."
+          },
+          {
+            "name": "showDot",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan indikator titik penunjuk di tepi gelembung tooltip."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status tampil tooltip secara terkontrol."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "default": "-",
+            "description": "Callback saat status keterbukaan tooltip berubah."
+          },
+          {
+            "name": "dismissed",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status penutupan sementara tooltip (mis. setelah menekan Escape)."
+          },
+          {
+            "name": "onDismissChange",
+            "type": "(dismissed: boolean) => void",
+            "default": "-",
+            "description": "Callback saat status dismissed berubah."
+          },
+          {
+            "name": "anchor",
+            "type": "unknown",
+            "default": "-",
+            "description": "Elemen jangkar eksternal (mis. dari createTooltipController / bindTooltip) tempat tooltip diposisikan."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen role='tooltip' untuk aria-describedby."
+          },
+          {
+            "name": "contentClassName",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada gelembung teks tooltip."
+          },
+          {
+            "name": "dotClassName",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada indikator titik penunjuk tooltip."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada pembungkus pemicu tooltip."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "tooltip",
+        "rows": [
+          {
+            "keys": "Tab / Focus",
+            "description": "Memunculkan Tooltip saat fokus keyboard masuk ke elemen pemicu dan melacak posisinya saat scroll.",
+            "test": "Tooltip: fokus pada pemicu menampilkan teks tooltip dan Escape menutupnya"
+          },
+          {
+            "keys": "Escape",
+            "description": "Menyembunyikan Tooltip yang sedang aktif tanpa memindahkan fokus dari pemicu.",
+            "test": "Tooltip: fokus pada pemicu menampilkan teks tooltip dan Escape menutupnya"
+          },
+          {
+            "keys": "Click / Outside Click",
+            "description": "Pada trigger=\"click\", klik pemicu men-toggle Tooltip dan klik di luar area menutup Tooltip.",
+            "test": "Tooltip: mode klik menutup saat klik luar atau Escape"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "tooltip",
+        "status": {
+          "Tooltip: fokus pada pemicu menampilkan teks tooltip dan Escape menutupnya": "passed"
+        }
+      }
+    ]
+  },
+  "input-otp": {
+    "slug": "input-otp",
+    "title": "InputOTP",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 4,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>InputOTP (Kode Verifikasi OTP)</h1>\n<p>Komponen <code>InputOTP</code> menyediakan kotak masukan kode verifikasi satu kali (<em>one-time passcode</em>) dengan perpindahan fokus otomatis antar digit.</p>\n<h2>1. Pemakaian Dasar (<code>input-otp/basic</code>)</h2>\n<p>Ketik digit kode OTP untuk melihat fokus berpindah otomatis ke kotak berikutnya.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-otp/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputOTPModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-otp-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [InputOTPModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-otp</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Kode Verifikasi OTP\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        hint=\"Masukkan 6 digit kode dari SMS.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [length]=\"6\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [value]=\"code\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onValueChange)=\"code = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-input-otp></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"otp-value\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Kode: {{ code || '(kosong)' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputOTPBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  code</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> ''</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputOTPBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "InputOTP",
+        "rows": [
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai string digit OTP terkontrol."
+          },
+          {
+            "name": "length",
+            "type": "number",
+            "default": "6",
+            "description": "Jumlah kotak digit OTP yang dirender (default 6)."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik grup input OTP."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman nilai gabungan OTP pada formulir native."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas grup kotak OTP."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((value: string) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah kotak OTP."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai input OTP dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan seluruh kotak masukan digit OTP."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai kode OTP sebagai wajib diisi."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan label di atas OTP."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks bantuan di bawah OTP."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus InputOTP."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan string kode OTP terbaru."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback perubahan kode OTP alternatif."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat fokus meninggalkan grup input OTP."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "input-otp",
+        "rows": [
+          {
+            "keys": "Digit 0-9 / Backspace",
+            "description": "Mengetik digit kode OTP mengisi kotak secara berurutan dan memperbarui nilai gabungan.",
+            "test": "InputOTP: mengetik digit mengisi kotak OTP dan memperbarui nilai"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "input-otp",
+        "status": {
+          "InputOTP: mengetik digit mengisi kotak OTP dan memperbarui nilai": "passed"
+        }
+      }
+    ]
+  },
+  "spinner": {
+    "slug": "spinner",
+    "title": "Spinner",
+    "family": "Umpan Balik",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
+    "order": 4,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Spinner (Indikator Muat)</h1>\n<p>Komponen <code>Spinner</code> menampilkan indikator proses pemuatan dengan peran aksesibilitas <code>role=\"status\"</code> dan <code>aria-live=\"polite\"</code>.</p>\n<h2>1. Pemakaian Dasar (<code>spinner/basic</code>)</h2>\n<p>Sertakan teks label melalui <code>children</code> dan <code>ariaLabel</code> agar pembaca layar mengumumkan status pemuatan.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "spinner/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { SpinnerModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-spinner-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [SpinnerModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:items-center kd:gap-6\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-spinner ariaLabel=\"Memuat data\">Memuat data pesanan...&#x3C;/kd-spinner></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> SpinnerBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> SpinnerBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Ukuran &#x26; Varian (<code>spinner/variants</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>12</code>, <code>16</code>, <code>24</code>, <code>32</code>), <code>variant</code>, dan <code>track</code> untuk menyesuaikan tampilan indikator.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "spinner/variants",
+        "title": "Ukuran & Varian",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { SpinnerModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-spinner-variants'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [SpinnerModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-6\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-spinner size=\"12\" ariaLabel=\"Ukuran 12\">&#x3C;/kd-spinner></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-spinner size=\"16\" variant=\"success\" ariaLabel=\"Ukuran 16\">&#x3C;/kd-spinner></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-spinner size=\"24\" variant=\"warning\" [track]=\"true\" ariaLabel=\"Ukuran 24\">&#x3C;/kd-spinner></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-spinner size=\"32\" variant=\"destructive\" [track]=\"true\" ariaLabel=\"Ukuran 32\">&#x3C;/kd-spinner></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> SpinnerVariantsScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> SpinnerVariantsScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Spinner",
+        "rows": [
+          {
+            "name": "size",
+            "type": "\"12\" | \"16\" | \"24\" | \"32\"",
+            "default": "'24'",
+            "description": "Ukuran diameter ikon pemutar dalam piksel ('12', '16', '24', atau '32')."
+          },
+          {
+            "name": "variant",
+            "type": "\"primary\" | \"current\" | \"foreground\" | \"muted\" | \"secondary\" | \"destructive\" | \"success\" | \"warning\" | \"info\"",
+            "default": "'primary'",
+            "description": "Varian warna semantik indikator pemuatan."
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "default": "''",
+            "description": "Warna CSS kustom opsional yang menimpa varian warna bawaan."
+          },
+          {
+            "name": "track",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan cincin lintasan latar belakang di balik animasi putar."
+          },
+          {
+            "name": "strokeWidth",
+            "type": "number",
+            "default": "2",
+            "description": "Ketebalan garis goresan lingkaran SVG spinner."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Loading'",
+            "description": "Label aksesibilitas (aria-label dan teks sr-only) bagi pembaca layar."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada pembungkus Spinner."
+          },
+          {
+            "name": "spinnerClassName",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada elemen SVG spinner."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "spinner",
+        "rows": [
+          {
+            "keys": "ARIA Live (role=status)",
+            "description": "Mengumumkan status pemuatan secara sopan (aria-live='polite') kepada pembaca layar.",
+            "test": "Spinner: merender role=status dan aria-live=polite pada seluruh varian"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "spinner",
+        "status": {
+          "Spinner: merender role=status dan aria-live=polite pada seluruh varian": "passed"
+        }
+      }
+    ]
+  },
+  "stat": {
+    "slug": "stat",
+    "title": "Stat",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 4,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Stat (Angka Metrik)</h1>\n<p>Komponen <code>Stat</code> menampilkan pasangan label dan angka metrik dengan pilihan skala ukuran (<code>sm</code>, <code>md</code>, <code>lg</code>), mode <code>reversed</code>, dan <code>muted</code>.</p>\n<h2>1. Variasi Metrik (<code>stat/basic</code>)</h2>\n<p>Gunakan <code>label</code>, <code>value</code>, <code>size</code>, <code>reversed</code>, dan <code>muted</code> untuk menonjolkan indikator utama.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "stat/basic",
+        "title": "Variasi Metrik",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { StatModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-stat-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [StatModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-start kd:gap-8\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-stat label=\"Pesanan Hari Ini\" value=\"1.248\" size=\"sm\">&#x3C;/kd-stat></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-stat label=\"Total Omzet\" value=\"Rp 48,5 jt\" size=\"md\">&#x3C;/kd-stat></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-stat label=\"Tingkat Sukses\" value=\"98,4%\" size=\"lg\" [reversed]=\"true\">&#x3C;/kd-stat></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-stat label=\"Retur\" value=\"12\" size=\"md\" [muted]=\"true\">&#x3C;/kd-stat></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> StatBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> StatBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Stat",
+        "rows": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label penjelasan di atas atau di bawah angka metrik."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai angka atau teks metrik utama yang ditampilkan."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "default": "'md'",
+            "description": "Skala ukuran tipografi angka metrik ('sm', 'md', atau 'lg')."
+          },
+          {
+            "name": "muted",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan warna angka metrik yang lebih redup."
+          },
+          {
+            "name": "reversed",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menempatkan label di bawah angka metrik alih-alih di atas."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Stat."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "stat",
+        "rows": [
+          {
+            "keys": "Alur Baca (Non-interaktif)",
+            "description": "Menampilkan pasangan label dan angka metrik pada mode normal maupun reversed.",
+            "test": "Stat: merender label dan nilai metrik pada seluruh variasi"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "stat",
+        "status": {
+          "Stat: merender label dan nilai metrik pada seluruh variasi": "passed"
+        }
+      }
+    ]
+  },
+  "stepper": {
+    "slug": "stepper",
+    "title": "Stepper",
+    "family": "Navigasi",
+    "apg": "",
+    "order": 4,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Stepper (Penanda Langkah)</h1>\n<p>Komponen <code>Stepper</code> bersama <code>StepperItem</code> memandu pengguna melewati proses bertahap dengan status <code>completed</code>, <code>active</code>, dan <code>upcoming</code>.</p>\n<h2>1. Langkah Horizontal (<code>stepper/basic</code>)</h2>\n<p>Klik salah satu <code>StepperItem</code> untuk berpindah tahap dan memperbarui indikator status langkah.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "stepper/basic",
+        "title": "Langkah Horizontal",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { StepperItemModule, StepperModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-stepper-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CommonModule, StepperModule, StepperItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-stepper orientation=\"horizontal\" ariaLabel=\"Langkah kirim paket\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-stepper-item</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          *ngFor=\"let label of steps; let idx = index\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [index]=\"idx + 1\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [status]=\"idx &#x3C; active ? 'completed' : idx === active ? 'active' : 'upcoming'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [isLast]=\"idx === steps.length - 1\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onClick)=\"active = idx\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          {{ label }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-stepper-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-stepper></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"stepper-active\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Langkah aktif: {{ steps[active] }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> StepperBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  steps</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#9ECBFF\">'Data Pengirim'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'Alamat Tujuan'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'Konfirmasi'</span><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  active</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> StepperBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Stepper",
+        "rows": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\" | \"responsive\" | string",
+            "default": "'horizontal'",
+            "description": "Arah tata letak langkah ('horizontal', 'vertical', atau 'responsive')."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Progress'",
+            "description": "Label aksesibilitas untuk landmark navigasi tahapan proses."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen nav Stepper."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "stepper",
+        "rows": [
+          {
+            "keys": "Tab / Enter",
+            "description": "Mengaktifkan tahap pada StepperItem saat diklik atau ditekan via keyboard.",
+            "test": "Stepper: klik langkah memperbarui tahap aktif"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "stepper",
+        "status": {
+          "Stepper: klik langkah memperbarui tahap aktif": "passed"
+        }
+      }
+    ]
+  },
+  "toggle": {
+    "slug": "toggle",
+    "title": "Toggle",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+    "order": 4,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Toggle (Tombol Alih)</h1>\n<p>Komponen <code>Toggle</code> adalah tombol dua keadaan (<em>pressed</em> dan <em>unpressed</em>) yang digunakan untuk mengaktifkan atau menonaktifkan opsi secara langsung, misalnya pemformatan teks atau mode tampilan. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>toggle/basic</code>)</h2>\n<p>Klik tombol di bawah atau tekan <code>Space</code>/<code>Enter</code> saat tombol fokus untuk mengubah status <code>aria-pressed</code> antara aktif dan nonaktif secara terkontrol melalui prop <code>pressed</code> dan callback <code>onPressedChange</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "toggle/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ToggleModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-toggle-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ToggleModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle [pressed]=\"pressed\" (onPressedChange)=\"pressed = $event\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Mode Ringkas</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"toggle-status\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Status: {{ pressed ? 'Aktif' : 'Nonaktif' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ToggleBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  pressed</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ToggleBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Ukuran &#x26; Status Nonaktif (<code>toggle/sizes</code>)</h2>\n<p>Gunakan prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) untuk menyesuaikan dimensi tombol dengan kepadatan antarmuka. Saat <code>disabled</code> bernilai <code>true</code>, tombol tidak dapat menerima klik maupun fokus keyboard.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "toggle/sizes",
+        "title": "Ukuran & Status Nonaktif",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ToggleModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-toggle-sizes'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ToggleModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle size=\"small\">Small&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle size=\"medium\" [pressed]=\"true\">Medium&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle size=\"large\">Large&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle [disabled]=\"true\">Nonaktif&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ToggleSizesScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ToggleSizesScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+      },
+      {
+        "type": "api",
+        "component": "Toggle",
+        "rows": [
+          {
+            "name": "pressed",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menentukan apakah tombol Toggle sedang dalam kondisi aktif (tertekan) saat dikontrol dari luar."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan fokus keyboard pada tombol Toggle."
+          },
+          {
+            "name": "size",
+            "type": "'small' | 'medium' | 'large'",
+            "default": "'medium'",
+            "description": "Ukuran dimensi tinggi dan jarak dalam tombol Toggle ('small', 'medium', atau 'large')."
+          },
+          {
+            "name": "showText",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menyesuaikan padding dan jarak horizontal tombol saat menampilkan label teks."
+          },
+          {
+            "name": "showIcon",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan ikon bawaan di dalam tombol saat prop atau slot icon tidak diisi."
+          },
+          {
+            "name": "icon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom yang ditampilkan di dalam tombol Toggle."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tombol Toggle."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas (aria-label) untuk pembaca layar, wajib diisi bila tombol hanya berisi ikon."
+          },
+          {
+            "name": "onPressedChange",
+            "type": "(pressed: boolean) => void",
+            "default": "-",
+            "description": "Handler callback yang dipanggil dengan nilai boolean terbaru saat status pressed berubah."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Handler callback klik cadangan yang dipanggil saat onPressedChange tidak diberikan."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\">WAI-ARIA Authoring Practices Guide (APG) — Button</a> untuk <em>toggle button</em> (<code>aria-pressed</code>). Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+      },
+      {
+        "type": "keyboard",
+        "component": "toggle",
+        "rows": [
+          {
+            "keys": "Space / Enter",
+            "description": "Mengubah status aria-pressed pada Toggle saat fokus berada di tombol dan memicu callback onPressedChange.",
+            "test": "Toggle: klik serta tombol Space dan Enter mengubah aria-pressed dan status"
+          },
+          {
+            "keys": "Tab",
+            "description": "Memindahkan fokus keyboard ke tombol Toggle yang aktif dan melewati tombol dengan status disabled.",
+            "test": "Toggle: merender 2 skenario, blok konten, dan status disabled"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+      },
+      {
+        "type": "status",
+        "component": "toggle",
+        "status": {
+          "Toggle: merender 2 skenario, blok konten, dan status disabled": "passed",
+          "Toggle: klik serta tombol Space dan Enter mengubah aria-pressed dan status": "passed"
+        }
+      }
+    ]
+  },
+  "bubble-chat": {
+    "slug": "bubble-chat",
+    "title": "BubbleChat",
+    "family": "Umpan Balik",
+    "apg": "",
+    "order": 5,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>BubbleChat (Gelembung Pesan)</h1>\n<p>Komponen <code>BubbleChat</code> menampilkan percakapan pesan masuk (<code>incoming</code>) dan pesan keluar (<code>outgoing</code>) beserta status kegagalan pengiriman (<code>error</code>).</p>\n<h2>1. Percakapan Dasar (<code>bubble-chat/basic</code>)</h2>\n<p>Gunakan prop <code>direction</code> (<code>incoming</code> atau <code>outgoing</code>) untuk membedakan pengirim pesan.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "bubble-chat/basic",
+        "title": "Percakapan Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { BubbleChatModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-bubble-chat-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [BubbleChatModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-bubble-chat direction=\"incoming\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Halo kak, apakah paket dengan resi JNE12345 sudah dikirim?</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-bubble-chat></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-bubble-chat direction=\"outgoing\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Halo! Paket sudah dijemput kurir pukul 14.00 WIB hari ini.</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-bubble-chat></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> BubbleChatBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> BubbleChatBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Status Pengiriman (<code>bubble-chat/states</code>)</h2>\n<p>Gunakan <code>state=\"error\"</code> untuk menandai pesan yang gagal terkirim.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "bubble-chat/states",
+        "title": "Status Pengiriman",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { BubbleChatModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-bubble-chat-states'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [BubbleChatModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-bubble-chat direction=\"outgoing\" state=\"default\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Pesan terkirim normal ke pelanggan.</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-bubble-chat></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-bubble-chat direction=\"outgoing\" state=\"error\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Gagal mengirim pesan. Ketuk untuk mencoba lagi.</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-bubble-chat></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> BubbleChatStatesScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> BubbleChatStatesScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "BubbleChat",
+        "rows": [
+          {
+            "name": "direction",
+            "type": "\"incoming\" | \"outgoing\"",
+            "default": "'incoming'",
+            "description": "Arah pesan percakapan ('incoming' untuk pesan masuk atau 'outgoing' untuk pesan keluar)."
+          },
+          {
+            "name": "state",
+            "type": "\"default\" | \"error\"",
+            "default": "'default'",
+            "description": "Status visual pesan ('default' atau 'error' untuk pesan gagal terkirim)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah BubbleChat."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "bubble-chat",
+        "rows": [
+          {
+            "keys": "Alur Baca (Non-interaktif)",
+            "description": "Menampilkan pesan masuk, keluar, dan status error secara berurutan untuk pembaca layar.",
+            "test": "BubbleChat: merender pesan masuk, keluar, dan status error"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "bubble-chat",
+        "status": {
+          "BubbleChat: merender pesan masuk, keluar, dan status error": "passed"
+        }
+      }
+    ]
+  },
+  "divider": {
+    "slug": "divider",
+    "title": "Divider",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 5,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Divider (Garis Pemisah)</h1>\n<p>Komponen <code>Divider</code> memisahkan kelompok konten secara visual baik mendatar (<code>horizontal</code>) maupun tegak (<code>vertical</code>) dengan peran <code>role=\"separator\"</code>.</p>\n<h2>1. Orientasi (<code>divider/basic</code>)</h2>\n<p>Atur <code>orientation=\"horizontal\"</code> untuk memisah baris dan <code>orientation=\"vertical\"</code> untuk memisah item sejajar.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "divider/basic",
+        "title": "Orientasi Horizontal & Vertikal",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { DividerModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-divider-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [DividerModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span class=\"kd:text-sm kd:text-foreground-default\">Bagian Atas&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-divider orientation=\"horizontal\">&#x3C;/kd-divider></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span class=\"kd:text-sm kd:text-foreground-default\">Bagian Bawah&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:h-6 kd:items-center kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span class=\"kd:text-sm\">JNE&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-divider orientation=\"vertical\">&#x3C;/kd-divider></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span class=\"kd:text-sm\">SiCepat&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-divider orientation=\"vertical\">&#x3C;/kd-divider></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span class=\"kd:text-sm\">J&#x26;amp;T&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> DividerBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> DividerBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Divider",
+        "rows": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "default": "'horizontal'",
+            "description": "Arah garis pemisah ('horizontal' atau 'vertical')."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen Divider."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "divider",
+        "rows": [
+          {
+            "keys": "role=separator",
+            "description": "Menandai pemisah visual horizontal dan vertikal dengan atribut aria-orientation.",
+            "test": "Divider: merender pemisah horizontal dan vertikal"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "divider",
+        "status": {
+          "Divider: merender pemisah horizontal dan vertikal": "passed"
+        }
+      }
+    ]
+  },
+  "menu-item": {
+    "slug": "menu-item",
+    "title": "MenuItem",
+    "family": "Navigasi",
+    "apg": "",
+    "order": 5,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>MenuItem (Item Menu Navigasi)</h1>\n<p>Komponen <code>MenuItem</code> menampilkan baris navigasi dengan ikon, lencana opsional, status aktif, status nonaktif, dan submenu yang dapat dibuka-tutup (<code>expanded</code>).</p>\n<h2>1. Item &#x26; Submenu (<code>menu-item/basic</code>)</h2>\n<p>Klik item yang memiliki <code>hasSubmenu</code> untuk membuka atau menutup daftar submenu di bawahnya.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "menu-item/basic",
+        "title": "Item & Submenu",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { MenuItemModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-menu-item-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [MenuItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-xs kd:flex-col kd:gap-1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu-item label=\"Pesanan Masuk\" [active]=\"true\" [showBadge]=\"true\" badgeLabel=\"12\">&#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu-item</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Pengaturan Kurir\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [hasSubmenu]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [expanded]=\"expanded\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onClick)=\"expanded = !expanded\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span>JNE &#x26;amp; SiCepat&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu-item label=\"Laporan Terkunci\" [disabled]=\"true\">&#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> MenuItemBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  expanded</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> MenuItemBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "MenuItem",
+        "rows": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "'Menu Item'",
+            "description": "Teks label utama yang ditampilkan pada item menu."
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai item menu sebagai halaman aktif (aria-current='page')."
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengontrol keterbukaan area submenu (children) di bawah item menu."
+          },
+          {
+            "name": "hasSubmenu",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan item menu memiliki submenu agar atribut aria-expanded diterapkan."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan fokus pada item menu."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label (berguna saat sidebar diciutkan)."
+          },
+          {
+            "name": "showLeadingIcon",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan ikon bawaan di sisi kiri label bila leadingIcon tidak diisi."
+          },
+          {
+            "name": "showTrailingIcon",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan ikon panah di sisi kanan bila trailingIcon tidak diisi."
+          },
+          {
+            "name": "leadingIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom di sisi kiri label."
+          },
+          {
+            "name": "trailingIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom di sisi kanan label."
+          },
+          {
+            "name": "showBadge",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan lencana notifikasi di sisi kanan label."
+          },
+          {
+            "name": "badgeLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Teks atau angka di dalam lencana notifikasi."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus MenuItem."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat item menu yang aktif diklik."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "menu-item",
+        "rows": [
+          {
+            "keys": "Enter / Space",
+            "description": "Membuka atau menutup submenu pada MenuItem dan memperbarui aria-expanded.",
+            "test": "MenuItem: klik membuka submenu dan status disabled menonaktifkan item"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "menu-item",
+        "status": {
+          "MenuItem: klik membuka submenu dan status disabled menonaktifkan item": "passed"
+        }
+      }
+    ]
+  },
+  "slider": {
+    "slug": "slider",
+    "title": "Slider",
+    "family": "Formulir & Input",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+    "order": 5,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Slider (Penggeser Nilai)</h1>\n<p>Komponen <code>Slider</code> memungkinkan pengguna memilih angka dalam rentang <code>min</code> hingga <code>max</code> dengan kelipatan <code>step</code>, mendukung klik, seret, dan tombol panah keyboard.</p>\n<h2>1. Pemakaian Dasar (<code>slider/basic</code>)</h2>\n<p>Geser kontrol atau tekan tombol <code>ArrowRight</code>/<code>ArrowLeft</code> untuk mengubah nilai batas berat.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "slider/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { SliderModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-slider-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [SliderModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-md kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-slider</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Batas Berat Maksimal (kg)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [min]=\"0\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [max]=\"100\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [step]=\"5\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [value]=\"value\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showLabel]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showValue]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onValueChange)=\"value = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-slider></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"slider-value\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Nilai: {{ value }} kg</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> SliderBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  value</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 50</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> SliderBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Slider",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen input range Slider."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman nilai angka pada formulir native."
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "default": "0",
+            "description": "Nilai angka slider saat ini secara terkontrol."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "0",
+            "description": "Batas nilai minimum slider."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100",
+            "description": "Batas nilai maksimum slider."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "default": "1",
+            "description": "Kelipatan kenaikan atau penurunan nilai setiap langkah."
+          },
+          {
+            "name": "label",
+            "type": "string | ((value: number) => string)",
+            "default": "''",
+            "description": "Teks label di atas slider (string atau fungsi dinamis berdasarkan value)."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label slider."
+          },
+          {
+            "name": "showValue",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan teks nilai angka saat ini di sisi kanan label."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat tampilan nilai angka (mis. menambahkan satuan)."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((value: number) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah slider."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks bantuan."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai slider sebagai wajib diisi."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai slider dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi geser dan keyboard pada slider."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'SliderView'",
+            "description": "Label aksesibilitas alternatif bila label visual tidak ditampilkan."
+          },
+          {
+            "name": "trackClassName",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada lintasan latar slider."
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada bilah pengisi aktif slider."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus Slider."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: number) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan angka terbaru saat slider digeser."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kontrol slider kehilangan fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "slider",
+        "rows": [
+          {
+            "keys": "ArrowRight / ArrowLeft",
+            "description": "Menaikkan atau menurunkan nilai Slider sesuai kelipatan step saat fokus.",
+            "test": "Slider: merender nilai awal dan merespons perubahan input range"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "slider",
+        "status": {
+          "Slider: merender nilai awal dan merespons perubahan input range": "passed"
+        }
+      }
+    ]
+  },
+  "toggle-group": {
+    "slug": "toggle-group",
+    "title": "ToggleGroup",
+    "family": "Seleksi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",
+    "order": 5,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>ToggleGroup (Grup Tombol Alih)</h1>\n<p>Komponen <code>ToggleGroup</code> mengelompokkan beberapa komponen <code>Toggle</code> dalam satu wadah terpadu dengan batas visual menyatu dan navigasi keyboard antar tombol. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2>1. Pemakaian Dasar (<code>toggle-group/basic</code>)</h2>\n<p>Klik salah satu tombol di dalam grup untuk memilih rentang waktu aktif, atau gunakan tombol panah <code>ArrowRight</code>/<code>ArrowLeft</code> untuk memindahkan fokus di antara tombol <code>Toggle</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "toggle-group/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ToggleGroupModule, ToggleModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-toggle-group-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CommonModule, ToggleModule, ToggleGroupModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle-group ariaLabel=\"Rentang laporan\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          *ngFor=\"let opt of options\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [pressed]=\"period === opt\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPressedChange)=\"period = opt\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          {{ opt }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-toggle-group></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"toggle-group-value\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Periode: {{ period }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ToggleGroupBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  options</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#9ECBFF\">'Harian'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'Mingguan'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'Bulanan'</span><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  period</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'Harian'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ToggleGroupBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>2. Variasi Ukuran (<code>toggle-group/sizes</code>)</h2>\n<p>Atur prop <code>size</code> (<code>small</code>, <code>medium</code>, <code>large</code>) secara serasi pada <code>ToggleGroup</code> beserta seluruh <code>Toggle</code> di dalamnya untuk menyesuaikan tinggi grup dengan konteks tata letak.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "toggle-group/sizes",
+        "title": "Variasi Ukuran",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ToggleGroupModule, ToggleModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-toggle-group-sizes'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ToggleModule, ToggleGroupModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle-group size=\"small\" ariaLabel=\"Ukuran small\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"small\" [pressed]=\"true\">Kiri&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"small\">Tengah&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"small\">Kanan&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-toggle-group></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle-group size=\"medium\" ariaLabel=\"Ukuran medium\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"medium\" [pressed]=\"true\">Kiri&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"medium\">Tengah&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"medium\">Kanan&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-toggle-group></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toggle-group size=\"large\" ariaLabel=\"Ukuran large\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"large\" [pressed]=\"true\">Kiri&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"large\">Tengah&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-toggle size=\"large\">Kanan&#x3C;/kd-toggle></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-toggle-group></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ToggleGroupSizesScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ToggleGroupSizesScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>\n<p>Tabel di bawah dihasilkan langsung dari tipe publik paket <code>@komerce-design/&#x3C;fw></code> (<code>library/&#x3C;fw>/dist</code>) beserta deskripsi tiap prop.</p>"
+      },
+      {
+        "type": "api",
+        "component": "ToggleGroup",
+        "rows": [
+          {
+            "name": "size",
+            "type": "'small' | 'medium' | 'large'",
+            "default": "'medium'",
+            "description": "Ukuran tinggi minimum wadah ToggleGroup ('small', 'medium', atau 'large')."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Toggle group'",
+            "description": "Label aksesibilitas (aria-label) yang mendeskripsikan tujuan grup tombol bagi pembaca layar."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah ToggleGroup."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>\n<p>Perilaku keyboard mengikuti pola <a href=\"https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/\">WAI-ARIA Authoring Practices Guide (APG) — Toolbar</a> dengan navigasi panah di dalam wadah <code>role=\"group\"</code>. Setiap baris di bawah terhubung langsung ke kasus uji e2e Playwright.</p>"
+      },
+      {
+        "type": "keyboard",
+        "component": "toggle-group",
+        "rows": [
+          {
+            "keys": "ArrowRight / ArrowLeft",
+            "description": "Memindahkan fokus keyboard ke tombol Toggle berikutnya atau sebelumnya di dalam ToggleGroup secara melingkar.",
+            "test": "ToggleGroup: ArrowRight dan ArrowLeft memindahkan fokus di dalam grup"
+          },
+          {
+            "keys": "Home / End",
+            "description": "Memindahkan fokus keyboard langsung ke tombol Toggle pertama atau terakhir di dalam ToggleGroup.",
+            "test": "ToggleGroup: ArrowRight dan ArrowLeft memindahkan fokus di dalam grup"
+          },
+          {
+            "keys": "Space / Enter",
+            "description": "Mengaktifkan tombol Toggle yang sedang fokus di dalam ToggleGroup.",
+            "test": "ToggleGroup: klik memilih item lain dan memperbarui nilai aktif"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>\n<p>Status pengujian di bawah dibaca dari laporan JSON hasil eksekusi Playwright (<code>dist/status/&#x3C;fw>.json</code>) untuk framework aktif.</p>"
+      },
+      {
+        "type": "status",
+        "component": "toggle-group",
+        "status": {
+          "ToggleGroup: klik memilih item lain dan memperbarui nilai aktif": "passed",
+          "ToggleGroup: ArrowRight dan ArrowLeft memindahkan fokus di dalam grup": "passed"
+        }
+      }
+    ]
+  },
+  "date-picker": {
+    "slug": "date-picker",
+    "title": "DatePicker",
+    "family": "Formulir & Input",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "order": 6,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>DatePicker (Pemilih Tanggal)</h1>\n<p>Komponen <code>DatePicker</code> menyediakan pemilih tanggal interaktif dengan kalender pop-over, dukungan mode <code>single</code>, <code>range</code>, <code>month</code>, <code>year</code>, serta penutupan via <code>Escape</code>.</p>\n<h2>1. Pemakaian Dasar (<code>date-picker/basic</code>)</h2>\n<p>Klik pemicu untuk membuka kalender, pilih satu tanggal, atau tekan <code>Escape</code> untuk menutup.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "date-picker/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { DatePickerModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-date-picker-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [DatePickerModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-sm kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-date-picker</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Tanggal Penjemputan\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        placeholder=\"Pilih tanggal\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [value]=\"date\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onValueChange)=\"date = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-date-picker></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"datepicker-value\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Tanggal: {{ date || '(belum dipilih)' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> DatePickerBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  date</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> ''</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> DatePickerBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "DatePicker",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik kontrol DatePicker."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk input tersembunyi formulir native."
+          },
+          {
+            "name": "mode",
+            "type": "'single' | 'range' | 'month' | 'year'",
+            "default": "'single'",
+            "description": "Mode pemilihan kalender ('single', 'range', 'month', atau 'year')."
+          },
+          {
+            "name": "align",
+            "type": "'left' | 'right'",
+            "default": "'left'",
+            "description": "Perataan posisi popup kalender terhadap pemicu ('start' atau 'end')."
+          },
+          {
+            "name": "rightIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Ikon kustom di sisi kanan kolom pemicu tanggal."
+          },
+          {
+            "name": "editable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengizinkan pengetikan tanggal langsung pada kolom input."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengontrol keterbukaan popup kalender secara terkontrol."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label di atas DatePicker."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan atau menyembunyikan teks bantuan di bawah DatePicker."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai kolom tanggal sebagai wajib diisi."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi DatePicker."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai DatePicker dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "value",
+            "type": "number | string",
+            "default": "0",
+            "description": "Nilai tanggal terpilih (string ISO atau rentang tanggal)."
+          },
+          {
+            "name": "month",
+            "type": "number",
+            "default": "0",
+            "description": "Indeks bulan (0–11) yang sedang ditampilkan di kalender."
+          },
+          {
+            "name": "year",
+            "type": "number",
+            "default": "0",
+            "description": "Tahun yang sedang ditampilkan di kalender."
+          },
+          {
+            "name": "today",
+            "type": "string",
+            "default": "''",
+            "description": "Tanggal referensi hari ini untuk penyorotan kalender."
+          },
+          {
+            "name": "minYear",
+            "type": "number",
+            "default": "1904",
+            "description": "Batas tahun minimum pada pemilih tahun."
+          },
+          {
+            "name": "maxYear",
+            "type": "number",
+            "default": "0",
+            "description": "Batas tahun maksimum pada pemilih tahun."
+          },
+          {
+            "name": "yearGridTitle",
+            "type": "string",
+            "default": "'Select Year'",
+            "description": "Judul kustom untuk tampilan kisi pilihan tahun."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas kolom tanggal."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "'Select a date'",
+            "description": "Teks placeholder saat belum ada tanggal terpilih."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((date: DatePickerFormatArg) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah DatePicker (string atau fungsi dinamis)."
+          },
+          {
+            "name": "displayValue",
+            "type": "string | ((date: DatePickerFormatArg) => string)",
+            "default": "''",
+            "description": "Teks tampilan tanggal kustom pada kolom pemicu (string atau fungsi)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus DatePicker."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan nilai tanggal terbaru saat dipilih."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event?: unknown) => void",
+            "default": "-",
+            "description": "Callback saat fokus meninggalkan kontrol DatePicker."
+          },
+          {
+            "name": "onSelect",
+            "type": "(val: number | { year: number; month: number; day: number; }) => void",
+            "default": "-",
+            "description": "Callback tambahan saat tanggal dipilih dari kalender."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "default": "-",
+            "description": "Callback saat status buka/tutup popup kalender berubah."
+          },
+          {
+            "name": "onInputChange",
+            "type": "(text: string) => void",
+            "default": "-",
+            "description": "Callback saat teks pada mode editable diubah."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "date-picker",
+        "rows": [
+          {
+            "keys": "Enter / Escape",
+            "description": "Membuka popup kalender DatePicker, memilih tanggal, dan menutup kalender dengan Escape.",
+            "test": "DatePicker: membuka kalender, memilih tanggal, dan menutup popup"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "date-picker",
+        "status": {
+          "DatePicker: membuka kalender, memilih tanggal, dan menutup popup": "passed"
+        }
+      }
+    ]
+  },
+  "list-item": {
+    "slug": "list-item",
+    "title": "ListItem",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 6,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>ListItem (Baris Daftar Ringkas)</h1>\n<p>Komponen <code>ListItem</code> menampilkan satu baris data berpasangan label dan nilai dengan indikator titik warna (<code>dotTone</code>) atau lencana ringkas (<code>badge</code>).</p>\n<h2>1. Daftar Metrik (<code>list-item/basic</code>)</h2>\n<p>Gunakan <code>dotTone</code> (<code>series-1</code>, <code>series-2</code>, <code>series-3</code>, <code>muted</code>, <code>none</code>) atau <code>badge</code> bersama <code>value</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "list-item/basic",
+        "title": "Daftar Metrik",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ListItemModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-list-item-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ListItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-sm kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-list-item dotTone=\"series-1\" value=\"540\">JNE Reguler&#x3C;/kd-list-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-list-item dotTone=\"series-2\" value=\"320\">SiCepat Express&#x3C;/kd-list-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-list-item badge=\"TOP\" value=\"210\">J&#x26;amp;T Express&#x3C;/kd-list-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ListItemBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ListItemBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "ListItem",
+        "rows": [
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Teks nilai atau angka di sisi kanan baris daftar."
+          },
+          {
+            "name": "badge",
+            "type": "string",
+            "default": "''",
+            "description": "Teks lencana singkat di sisi kiri yang menggantikan titik indikator."
+          },
+          {
+            "name": "dotTone",
+            "type": "\"series-1\" | \"series-2\" | \"series-3\" | \"muted\" | \"none\"",
+            "default": "'series-1'",
+            "description": "Warna titik indikator di sisi kiri ('series-1', 'series-2', 'series-3', 'muted', atau 'none')."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada baris ListItem."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "list-item",
+        "rows": [
+          {
+            "keys": "Alur Baca (Non-interaktif)",
+            "description": "Menampilkan baris daftar berpasangan label, titik indikator atau lencana, dan nilai.",
+            "test": "ListItem: merender baris daftar dengan dotTone, badge, dan nilai"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "list-item",
+        "status": {
+          "ListItem: merender baris daftar dengan dotTone, badge, dan nilai": "passed"
+        }
+      }
+    ]
+  },
+  "main-menu": {
+    "slug": "main-menu",
+    "title": "MainMenu",
+    "family": "Navigasi",
+    "apg": "",
+    "order": 6,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>MainMenu (Menu Utama Sidebar)</h1>\n<p>Komponen <code>MainMenu</code> digunakan untuk tautan navigasi tingkat atas di dalam <code>Sidebar</code> dengan penyorotan status aktif (<code>aria-current=\"page\"</code>).</p>\n<h2>1. Pemakaian Dasar (<code>main-menu/basic</code>)</h2>\n<p>Klik item untuk memindahkan status <code>active</code> antar menu utama.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "main-menu/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { MainMenuModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-main-menu-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [MainMenuModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-xs kd:flex-col kd:gap-1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-main-menu [active]=\"active === 'dashboard'\" (onClick)=\"active = 'dashboard'\">Dashboard&#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-main-menu [active]=\"active === 'orders'\" [showBadge]=\"true\" badgeLabel=\"8\" (onClick)=\"active = 'orders'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Pesanan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-main-menu [disabled]=\"true\">Arsip&#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"main-menu-active\" class=\"kd:mt-2 kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Aktif: {{ active }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> MainMenuBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  active</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'dashboard'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> MainMenuBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "MainMenu",
+        "rows": [
+          {
+            "name": "active",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai menu utama sebagai halaman yang sedang aktif (aria-current='page')."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan keyboard pada tombol menu utama."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label (children)."
+          },
+          {
+            "name": "showLeadingIcon",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan ikon bawaan di sisi kiri bila leadingIcon tidak diisi."
+          },
+          {
+            "name": "showTrailingIcon",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan ikon panah di sisi kanan bila trailingIcon tidak diisi."
+          },
+          {
+            "name": "leadingIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom di sisi kiri menu."
+          },
+          {
+            "name": "trailingIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau elemen ikon kustom di sisi kanan menu."
+          },
+          {
+            "name": "showBadge",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan lencana hitungan di sisi kanan menu."
+          },
+          {
+            "name": "badgeLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Teks atau angka di dalam lencana menu."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tombol MainMenu."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol MainMenu diklik."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "main-menu",
+        "rows": [
+          {
+            "keys": "Enter / Space",
+            "description": "Memilih item MainMenu dan memperbarui atribut aria-current='page'.",
+            "test": "MainMenu: klik mengganti menu aktif dan menjaga item disabled"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "main-menu",
+        "status": {
+          "MainMenu: klik mengganti menu aktif dan menjaga item disabled": "passed"
+        }
+      }
+    ]
+  },
+  "progressbar": {
+    "slug": "progressbar",
+    "title": "Progressbar",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 7,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Progressbar (Bilah Progres)</h1>\n<p>Komponen <code>Progressbar</code> menampilkan persentase kemajuan proses (<code>0–100</code>) dengan peran aksesibilitas <code>role=\"progressbar\"</code> dan <code>aria-valuenow</code>.</p>\n<h2>1. Progres Interaktif (<code>progressbar/basic</code>)</h2>\n<p>Perbarui prop <code>value</code> secara dinamis dengan <code>showLabel</code> dan <code>showPercentage</code> untuk menampilkan kemajuan terkini.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "progressbar/basic",
+        "title": "Progres Interaktif",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ButtonModule, ProgressbarModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-progressbar-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, ProgressbarModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-md kd:flex-col kd:gap-4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-progressbar [value]=\"value\" label=\"Proses unggah produk\" [showLabel]=\"true\" [showPercentage]=\"true\">&#x3C;/kd-progressbar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:items-center kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\" size=\"small\" (onClick)=\"dec()\">-20%&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"primary\" size=\"small\" (onClick)=\"inc()\">+20%&#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ProgressbarBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  value</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 40</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  dec</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.value </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> Math.</span><span style=\"color:#B392F0\">max</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">0</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.value </span><span style=\"color:#F97583\">-</span><span style=\"color:#79B8FF\"> 20</span><span style=\"color:#E1E4E8\">);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  inc</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.value </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> Math.</span><span style=\"color:#B392F0\">min</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">100</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.value </span><span style=\"color:#F97583\">+</span><span style=\"color:#79B8FF\"> 20</span><span style=\"color:#E1E4E8\">);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ProgressbarBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Progressbar",
+        "rows": [
+          {
+            "name": "value",
+            "type": "number",
+            "default": "0",
+            "description": "Nilai persentase kemajuan saat ini (0 hingga 100)."
+          },
+          {
+            "name": "label",
+            "type": "string | ((percentage: number) => string)",
+            "default": "'Progress'",
+            "description": "Label proses berupa string atau fungsi dinamis (percentage) => string."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan baris label di atas bilah progres."
+          },
+          {
+            "name": "showPercentage",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan teks persentase di sisi kanan baris label."
+          },
+          {
+            "name": "trackClassName",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada lintasan latar bilah progres."
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada bilah pengisi progres."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus Progressbar."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "progressbar",
+        "rows": [
+          {
+            "keys": "role=progressbar",
+            "description": "Memperbarui atribut aria-valuenow secara sinkron saat nilai kemajuan berubah.",
+            "test": "Progressbar: memperbarui aria-valuenow dan persentase saat tombol diklik"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "progressbar",
+        "status": {
+          "Progressbar: memperbarui aria-valuenow dan persentase saat tombol diklik": "passed"
+        }
+      }
+    ]
+  },
+  "sidebar": {
+    "slug": "sidebar",
+    "title": "Sidebar",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/",
+    "order": 7,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Sidebar (Bilah Navigasi Samping)</h1>\n<p>Komponen <code>Sidebar</code> bersama <code>SidebarBrand</code>, <code>SidebarNav</code>, dan <code>SidebarSection</code> menyediakan bilah navigasi samping yang dapat dilebarkan atau diciutkan melalui prop <code>expanded</code>.</p>\n<h2>1. Mode Lebar &#x26; Ciut (<code>sidebar/basic</code>)</h2>\n<p>Klik tombol untuk mengubah <code>expanded</code> antara tampilan penuh dan tampilan ringkas ikon saja.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "sidebar/basic",
+        "title": "Mode Lebar & Ciut",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MainMenuModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarBrandModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarNavModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarSectionModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-sidebar-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, MainMenuModule, SidebarModule, SidebarBrandModule, SidebarNavModule, SidebarSectionModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\" size=\"small\" (onClick)=\"expanded = !expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          {{ expanded ? 'Ciutkan Sidebar' : 'Lebarkan Sidebar' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:h-56 kd:overflow-hidden kd:rounded-kd-lg kd:border kd:border-border-default\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-sidebar [expanded]=\"expanded\" ariaLabel=\"Navigasi utama\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-sidebar-brand [expanded]=\"expanded\">Komerce&#x3C;/kd-sidebar-brand></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-sidebar-nav [expanded]=\"expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-sidebar-section label=\"Menu\" [expanded]=\"expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-main-menu [active]=\"true\" [showLabel]=\"expanded\" [showTrailingIcon]=\"false\">Dashboard&#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-main-menu [showLabel]=\"expanded\" [showTrailingIcon]=\"false\">Pesanan&#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-sidebar-section></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-sidebar-nav></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-sidebar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> SidebarBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  expanded</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> true</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> SidebarBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Sidebar",
+        "rows": [
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "true",
+            "description": "Mengontrol lebar Sidebar (true untuk mode penuh, false untuk mode ciut ikon)."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Sidebar'",
+            "description": "Label aksesibilitas untuk landmark aside Sidebar."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen aside Sidebar."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "sidebar",
+        "rows": [
+          {
+            "keys": "Landmark aside",
+            "description": "Memperbarui atribut data-expanded pada landmark aside saat Sidebar diciutkan atau dilebarkan.",
+            "test": "Sidebar: tombol toggle mengubah data-expanded antara true dan false"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "sidebar",
+        "status": {
+          "Sidebar: tombol toggle mengubah data-expanded antara true dan false": "passed"
+        }
+      }
+    ]
+  },
+  "time-picker": {
+    "slug": "time-picker",
+    "title": "TimePicker",
+    "family": "Formulir & Input",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+    "order": 7,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>TimePicker (Pemilih Waktu)</h1>\n<p>Komponen <code>TimePicker</code> memungkinkan pemilihan jam, menit, dan detik dalam format 24 jam atau 12 jam.</p>\n<h2>1. Pemakaian Dasar (<code>time-picker/basic</code>)</h2>\n<p>Klik kolom pemicu untuk membuka pemilih jam, lalu pilih jam dan menit yang diinginkan.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "time-picker/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { TimePickerModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-time-picker-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [TimePickerModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-sm kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-time-picker</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Jam Penjemputan\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        placeholder=\"Pilih jam\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [value]=\"time\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onValueChange)=\"time = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-time-picker></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"timepicker-value\" class=\"kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Jam: {{ time || '(belum dipilih)' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TimePickerBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  time</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> ''</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TimePickerBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TimePicker",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik kontrol TimePicker."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman nilai waktu melalui formulir native."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai waktu terpilih terkontrol (mis. '14:30')."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai waktu awal untuk mode tak terkontrol."
+          },
+          {
+            "name": "editable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengizinkan pengetikan waktu langsung pada kolom input."
+          },
+          {
+            "name": "inputText",
+            "type": "string",
+            "default": "''",
+            "description": "Teks input terkontrol saat mode editable aktif."
+          },
+          {
+            "name": "format",
+            "type": "'HH:mm' | 'HH:mm:ss'",
+            "default": "'HH:mm'",
+            "description": "Format tampilan waktu (mis. 'HH:mm' atau 'HH:mm:ss')."
+          },
+          {
+            "name": "use12Hours",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menggunakan format 12 jam dengan pilihan AM/PM."
+          },
+          {
+            "name": "hourStep",
+            "type": "number",
+            "default": "1",
+            "description": "Interval kenaikan pilihan jam."
+          },
+          {
+            "name": "minuteStep",
+            "type": "number",
+            "default": "1",
+            "description": "Interval kenaikan pilihan menit."
+          },
+          {
+            "name": "secondStep",
+            "type": "number",
+            "default": "1",
+            "description": "Interval kenaikan pilihan detik."
+          },
+          {
+            "name": "stepMinute",
+            "type": "number",
+            "default": "1",
+            "description": "Alias interval kenaikan pilihan menit."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas kolom waktu."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "'Select time'",
+            "description": "Teks placeholder saat belum ada waktu terpilih."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((time: TimePickerFormatArg) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah kolom waktu."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan atau menyembunyikan teks bantuan."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai kolom waktu sebagai wajib diisi."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi TimePicker."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai TimePicker dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengontrol keterbukaan popup pemilih waktu."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus TimePicker."
+          },
+          {
+            "name": "selectedHour",
+            "type": "number",
+            "default": "0",
+            "description": "Nilai jam terpilih secara terkontrol."
+          },
+          {
+            "name": "selectedMinute",
+            "type": "number",
+            "default": "0",
+            "description": "Nilai menit terpilih secara terkontrol."
+          },
+          {
+            "name": "selectedSecond",
+            "type": "number",
+            "default": "0",
+            "description": "Nilai detik terpilih secara terkontrol."
+          },
+          {
+            "name": "selectedPeriod",
+            "type": "'AM' | 'PM'",
+            "default": "'AM'",
+            "description": "Periode terpilih ('AM' atau 'PM') pada mode 12 jam."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "default": "-",
+            "description": "Callback saat status buka/tutup popup waktu berubah."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan nilai string waktu terbaru."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event?: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kontrol TimePicker kehilangan fokus."
+          },
+          {
+            "name": "onHourSelect",
+            "type": "(hour: number) => void",
+            "default": "-",
+            "description": "Callback saat angka jam dipilih."
+          },
+          {
+            "name": "onMinuteSelect",
+            "type": "(minute: number) => void",
+            "default": "-",
+            "description": "Callback saat angka menit dipilih."
+          },
+          {
+            "name": "onSecondSelect",
+            "type": "(second: number) => void",
+            "default": "-",
+            "description": "Callback saat angka detik dipilih."
+          },
+          {
+            "name": "onPeriodSelect",
+            "type": "(period: 'AM' | 'PM') => void",
+            "default": "-",
+            "description": "Callback saat periode AM/PM dipilih."
+          },
+          {
+            "name": "onInputChange",
+            "type": "(text: string) => void",
+            "default": "-",
+            "description": "Callback saat teks waktu pada mode editable diketik."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "time-picker",
+        "rows": [
+          {
+            "keys": "Enter / Escape",
+            "description": "Membuka popup pemilih waktu TimePicker dan menutup dengan tombol Escape.",
+            "test": "TimePicker: membuka pemilih jam dan menutup dengan Escape"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "time-picker",
+        "status": {
+          "TimePicker: membuka pemilih jam dan menutup dengan Escape": "passed"
+        }
+      }
+    ]
+  },
+  "input-file-input": {
+    "slug": "input-file-input",
+    "title": "InputFileInput",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 8,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>InputFileInput (Unggah Berkas Ringkas)</h1>\n<p>Komponen <code>InputFileInput</code> menyediakan kolom unggah berkas tunggal bergaya input teks dengan tombol pilih berkas dan tampilan nama file terpilih.</p>\n<h2>1. Pemakaian Dasar (<code>input-file-input/basic</code>)</h2>\n<p>Klik tombol pilih berkas atau lampirkan file untuk melihat nama berkas tampil di kolom.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-file-input/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputFileInputModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-file-input-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [InputFileInputModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-md kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-file-input</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Dokumen Invoice\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        buttonText=\"Pilih Berkas\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        placeholder=\"Belum ada berkas dipilih\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        hint=\"Format PDF atau PNG, maks. 5 MB.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [fileName]=\"fileName\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onFileNameChange)=\"fileName = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-input-file-input></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputFileInputBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  fileName</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> ''</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputFileInputBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "InputFileInput",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen input file."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman formulir HTML native."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas kolom unggah berkas."
+          },
+          {
+            "name": "buttonText",
+            "type": "string",
+            "default": "'Choose File'",
+            "description": "Teks label pada tombol pemilih berkas."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "'No file chosen'",
+            "description": "Teks petunjuk saat belum ada berkas yang dipilih."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai nama atau path berkas terkontrol."
+          },
+          {
+            "name": "fileName",
+            "type": "string",
+            "default": "''",
+            "description": "Nama berkas yang ditampilkan di dalam kolom."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((fileName: string) => string)",
+            "default": "''",
+            "description": "Teks bantuan format dan batas ukuran berkas."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai kolom unggah dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "default": "'image/png,image/jpeg,application/pdf'",
+            "description": "Daftar tipe MIME atau ekstensi berkas yang diterima (atribut HTML accept)."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan tombol pemilihan berkas."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai unggah berkas sebagai wajib diisi."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan label di atas kolom."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks bantuan."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus InputFileInput."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback dengan nilai berkas terbaru saat berubah."
+          },
+          {
+            "name": "onFileNameChange",
+            "type": "(fileName: string) => void",
+            "default": "-",
+            "description": "Callback dengan nama berkas terbaru saat file dipilih."
+          },
+          {
+            "name": "onFilesChange",
+            "type": "(files: unknown[]) => void",
+            "default": "-",
+            "description": "Callback dengan daftar objek File yang dipilih pengguna."
+          },
+          {
+            "name": "onRemove",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback saat berkas terpilih dihapus oleh pengguna."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kontrol kehilangan fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "input-file-input",
+        "rows": [
+          {
+            "keys": "Tab / Enter",
+            "description": "Memfokuskan tombol pilih berkas dan menampilkan nama file yang dipilih pada InputFileInput.",
+            "test": "InputFileInput: merender kolom unggah dan menerima berkas melalui input file"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "input-file-input",
+        "status": {
+          "InputFileInput: merender kolom unggah dan menerima berkas melalui input file": "passed"
+        }
+      }
+    ]
+  },
+  "table": {
+    "slug": "table",
+    "title": "Table",
+    "family": "Tampilan Data",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/table/",
+    "order": 8,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Table (Tabel Data)</h1>\n<p>Komponen <code>Table</code> bersama sub-komponen <code>TableHeaderRow</code>, <code>TableHeaderCell</code>, <code>TableBodyRow</code>, <code>TableBodyCell</code>, <code>TableCheckboxHeaderCell</code>, <code>TableCheckboxBodyCell</code>, dan <code>TableCellValue</code> menyediakan tabel data dengan seleksi baris, status <em>indeterminate</em>, dan pengurutan kolom.</p>\n<h2>1. Seleksi &#x26; Pengurutan (<code>table/basic</code>)</h2>\n<p>Klik checkbox baris atau header untuk menyeleksi data, dan klik header kolom <em>Pelanggan</em> untuk mengganti arah pengurutan (<code>asc</code>/<code>desc</code>/<code>none</code>).</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "table/basic",
+        "title": "Seleksi & Pengurutan",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Daftar pesanan pelanggan\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;thead></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [checked]=\"all\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [indeterminate]=\"some\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onCheckedChange)=\"toggleAll($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >&#x3C;/kd-table-checkbox-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-header-cell>&#x3C;/kd-table-no-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [sortable]=\"true\" [sortDirection]=\"sortDir\" (onSort)=\"cycleSort()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              Pelanggan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Status&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\">Total&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/thead></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;tbody></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row [selected]=\"row1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-body-cell [checked]=\"row1\" (onCheckedChange)=\"row1 = $event\">&#x3C;/kd-table-checkbox-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-body-cell [no]=\"1\">&#x3C;/kd-table-no-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value layout=\"stacked\" secondaryText=\"budi@komerce.id\">Budi Santoso&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value status=\"success\">Selesai&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\">&#x3C;kd-table-cell-value align=\"right\">Rp 450.000&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row [selected]=\"row2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-body-cell [checked]=\"row2\" (onCheckedChange)=\"row2 = $event\">&#x3C;/kd-table-checkbox-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-body-cell [no]=\"2\">&#x3C;/kd-table-no-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value layout=\"stacked\" secondaryText=\"sari@komerce.id\">Sari Wulandari&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value status=\"warning\">Diproses&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\">&#x3C;kd-table-cell-value align=\"right\">Rp 280.000&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/tbody></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"table-sort-state\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Urutan: {{ sortDir }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  row1</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  row2</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> true</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  sortDir</span><span style=\"color:#F97583\">:</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#F97583\"> |</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> |</span><span style=\"color:#9ECBFF\"> 'desc'</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> all</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.row1 </span><span style=\"color:#F97583\">&#x26;&#x26;</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.row2;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> some</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#E1E4E8\"> (</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.row1 </span><span style=\"color:#F97583\">||</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.row2) </span><span style=\"color:#F97583\">&#x26;&#x26;</span><span style=\"color:#F97583\"> !</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.all;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  toggleAll</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">v</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.row1 </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> v;</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.row2 </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> v;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  cycleSort</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> :</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#9ECBFF\"> 'desc'</span><span style=\"color:#F97583\"> :</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Table",
+        "rows": [
+          {
+            "name": "caption",
+            "type": "string",
+            "default": "'Data table'",
+            "description": "Keterangan tabel (elemen caption) untuk konteks aksesibilitas pembaca layar."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Table."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "table",
+        "rows": [
+          {
+            "keys": "Tab / Space / Enter",
+            "description": "Menyeleksi baris melalui checkbox tabel dan mengubah arah pengurutan pada TableHeaderCell sortable.",
+            "test": "Table: merender baris data, seleksi checkbox, dan pengurutan kolom"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "table",
+        "status": {
+          "Table: merender baris data, seleksi checkbox, dan pengurutan kolom": "passed"
+        }
+      }
+    ]
+  },
+  "topbar": {
+    "slug": "topbar",
+    "title": "Topbar",
+    "family": "Navigasi",
+    "apg": "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/",
+    "order": 8,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Topbar (Bilah Header Aplikasi)</h1>\n<p>Komponen <code>Topbar</code> bersama <code>TopbarTrigger</code> dan <code>TopbarContent</code> membentuk bilah navigasi atas aplikasi.</p>\n<h2>1. Pemakaian Dasar (<code>topbar/basic</code>)</h2>\n<p>Klik <code>TopbarTrigger</code> untuk memicu aksi buka/tutup menu navigasi.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "topbar/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { BadgeModule, TopbarContentModule, TopbarModule, TopbarTriggerModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-topbar-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [BadgeModule, TopbarModule, TopbarContentModule, TopbarTriggerModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-topbar ariaLabel=\"Header aplikasi\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-topbar-trigger ariaLabel=\"Buka menu navigasi\" (onClick)=\"toggled = toggled + 1\">&#x3C;/kd-topbar-trigger></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-topbar-content></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;span class=\"kd:text-sm kd:font-semibold\">Komerce Seller&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-badge variant=\"success\">Live&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-topbar-content></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-topbar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"topbar-clicks\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Trigger diklik: {{ toggled }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TopbarBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  toggled</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 0</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TopbarBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Topbar",
+        "rows": [
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Application header'",
+            "description": "Label aksesibilitas untuk landmark header Topbar."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen header Topbar."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "topbar",
+        "rows": [
+          {
+            "keys": "Enter / Space",
+            "description": "Memicu aksi TopbarTrigger di dalam landmark header Topbar.",
+            "test": "Topbar: merender landmark header dan klik TopbarTrigger memicu handler"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "topbar",
+        "status": {
+          "Topbar: merender landmark header dan klik TopbarTrigger memicu handler": "passed"
+        }
+      }
+    ]
+  },
+  "chart": {
+    "slug": "chart",
+    "title": "Chart",
+    "family": "Tampilan Data",
+    "apg": "",
+    "order": 9,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>Chart (Visualisasi Grafik)</h1>\n<p>Komponen <code>Chart</code> menjadi wadah bagi 9 tipe visualisasi (<code>ChartBar</code>, <code>ChartLine</code>, <code>ChartPie</code>, <code>ChartHorizontalBar</code>, <code>ChartScatter</code>, <code>ChartRadar</code>, <code>ChartGauge</code>, <code>ChartFunnel</code>, <code>ChartWaterfall</code>) lengkap dengan <code>ChartLegend</code> dan <code>ChartLegendItem</code>.</p>\n<h2>1. Grafik Batang (<code>chart/basic</code>)</h2>\n<p>Gabungkan <code>Chart</code>, <code>ChartBar</code>, dan <code>ChartLegend</code> untuk menyajikan tren data harian.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "chart/basic",
+        "title": "Grafik Batang",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ChartBarModule, ChartLegendItemModule, ChartLegendModule, ChartModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ChartModule, ChartBarModule, ChartLegendModule, ChartLegendItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;kd-chart title=\"Ringkasan Pengiriman\" description=\"Jumlah paket harian minggu ini\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-bar [yTicks]=\"[200, 150, 100, 50, 0]\" [maxValue]=\"200\" [data]=\"data\">&#x3C;/kd-chart-bar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-1\">Paket Terkirim&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  data</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Sen'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">120</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Sel'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">90</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Rab'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">165</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Kam'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">110</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Jum'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">150</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Chart",
+        "rows": [
+          {
+            "name": "title",
+            "type": "string",
+            "default": "''",
+            "description": "Judul utama grafik yang ditampilkan di bagian header Chart."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "default": "''",
+            "description": "Keterangan ringkas mengenai metrik atau rentang waktu grafik."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Chart."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "chart",
+        "rows": [
+          {
+            "keys": "Hover / Focus",
+            "description": "Menampilkan grafik batang beserta judul, label sumbu, dan legenda seri data.",
+            "test": "Chart: merender judul, grafik batang, dan legenda seri data"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "chart",
+        "status": {
+          "Chart: merender judul, grafik batang, dan legenda seri data": "passed"
+        }
+      }
+    ]
+  },
+  "input-file-drop-zone": {
+    "slug": "input-file-drop-zone",
+    "title": "InputFileDropZone",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 9,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>InputFileDropZone (Zona Tarik &#x26; Lepas Berkas)</h1>\n<p>Komponen <code>InputFileDropZone</code> menyediakan area <em>drag-and-drop</em> serta tombol jelajah berkas untuk mengunggah dokumen berukuran besar.</p>\n<h2>1. Pemakaian Dasar (<code>input-file-drop-zone/basic</code>)</h2>\n<p>Tarik berkas ke area drop zone atau klik tombol pilih berkas.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-file-drop-zone/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputFileDropZoneModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-file-drop-zone-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [InputFileDropZoneModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:max-w-md\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-file-drop-zone</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Unggah Manifest Pengiriman\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        primaryText=\"Tarik &#x26; lepas berkas di sini\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        supportingText=\"Mendukung CSV atau XLSX hingga 10 MB.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        browseText=\"Pilih Berkas\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-input-file-drop-zone></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputFileDropZoneBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputFileDropZoneBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "InputFileDropZone",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen input file drop zone."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman formulir."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas zona tarik-dan-lepas berkas."
+          },
+          {
+            "name": "primaryText",
+            "type": "string",
+            "default": "'Drag and drop files here, or'",
+            "description": "Teks instruksi utama di dalam area drop zone."
+          },
+          {
+            "name": "supportingText",
+            "type": "string",
+            "default": "''",
+            "description": "Teks penjelasan format dan batas ukuran berkas."
+          },
+          {
+            "name": "browseText",
+            "type": "string",
+            "default": "'Browse'",
+            "description": "Teks tombol jelajah berkas."
+          },
+          {
+            "name": "replaceText",
+            "type": "string",
+            "default": "'Replace'",
+            "description": "Teks tombol ganti berkas saat berkas sudah terpilih."
+          },
+          {
+            "name": "removeText",
+            "type": "string",
+            "default": "'Remove'",
+            "description": "Teks tombol hapus berkas."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai berkas terkontrol."
+          },
+          {
+            "name": "fileName",
+            "type": "string",
+            "default": "''",
+            "description": "Nama berkas terpilih yang ditampilkan."
+          },
+          {
+            "name": "fileMetadata",
+            "type": "string",
+            "default": "''",
+            "description": "Informasi ukuran atau tipe berkas terpilih."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((fileName: string) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah zona unggah."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai zona unggah dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "default": "''",
+            "description": "Tipe MIME atau ekstensi berkas yang diizinkan."
+          },
+          {
+            "name": "icon",
+            "type": "any",
+            "default": "-",
+            "description": "Ikon kustom di dalam area drop zone."
+          },
+          {
+            "name": "state",
+            "type": "'default' | 'focus' | 'filled' | 'error' | 'disabled'",
+            "default": "'default'",
+            "description": "Varian tampilan status zona unggah."
+          },
+          {
+            "name": "isDragging",
+            "type": "boolean",
+            "default": "false",
+            "description": "Status visual saat berkas sedang diseret di atas area drop zone."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi tarik-dan-lepas serta pilih berkas."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai unggah berkas sebagai wajib diisi."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan label."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks bantuan."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus drop zone."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback saat nilai berkas berubah."
+          },
+          {
+            "name": "onFileNameChange",
+            "type": "(fileName: string) => void",
+            "default": "-",
+            "description": "Callback saat nama berkas terpilih berubah."
+          },
+          {
+            "name": "onFilesChange",
+            "type": "(files: unknown[]) => void",
+            "default": "-",
+            "description": "Callback dengan daftar File yang diunggah atau dilepas."
+          },
+          {
+            "name": "onDragStateChange",
+            "type": "(isDragging: boolean) => void",
+            "default": "-",
+            "description": "Callback saat status drag-over berubah."
+          },
+          {
+            "name": "onRemove",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback saat berkas terpilih dihapus."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kontrol kehilangan fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "input-file-drop-zone",
+        "rows": [
+          {
+            "keys": "Tab / Enter",
+            "description": "Memungkinkan pemilihan berkas melalui tombol jelajah maupun drag-and-drop pada InputFileDropZone.",
+            "test": "InputFileDropZone: merender zona tarik-lepas beserta input berkas"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "input-file-drop-zone",
+        "status": {
+          "InputFileDropZone: merender zona tarik-lepas beserta input berkas": "passed"
+        }
+      }
+    ]
+  },
+  "input-image-uploader": {
+    "slug": "input-image-uploader",
+    "title": "InputImageUploader",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 10,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>InputImageUploader (Pengunggah Gambar)</h1>\n<p>Komponen <code>InputImageUploader</code> dirancang khusus untuk memilih dan menampilkan pratinjau gambar produk atau profil.</p>\n<h2>1. Pemakaian Dasar (<code>input-image-uploader/basic</code>)</h2>\n<p>Klik area unggah atau tombol pilih gambar untuk melampirkan berkas gambar.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-image-uploader/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputImageUploaderModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-image-uploader-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [InputImageUploaderModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:max-w-md\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-image-uploader</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Foto Produk Utama\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        primaryText=\"Unggah foto produk\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        supportingText=\"JPG atau PNG, rasio 1:1 disarankan.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        chooseText=\"Pilih Gambar\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-input-image-uploader></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputImageUploaderBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputImageUploaderBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "InputImageUploader",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen pengunggah gambar."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman formulir."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "'Profile image'",
+            "description": "Teks label di atas pengunggah gambar."
+          },
+          {
+            "name": "labelText",
+            "type": "string",
+            "default": "-",
+            "description": "Teks label alternatif pengunggah gambar."
+          },
+          {
+            "name": "primaryText",
+            "type": "string",
+            "default": "'Upload an image'",
+            "description": "Teks instruksi utama di dalam area unggah gambar."
+          },
+          {
+            "name": "supportingText",
+            "type": "string",
+            "default": "'Square JPG or PNG, up to 5 MB'",
+            "description": "Teks panduan resolusi, rasio, dan format gambar."
+          },
+          {
+            "name": "chooseText",
+            "type": "string",
+            "default": "'Choose image'",
+            "description": "Teks tombol pilih gambar."
+          },
+          {
+            "name": "replaceText",
+            "type": "string",
+            "default": "'Replace'",
+            "description": "Teks tombol ganti gambar saat pratinjau tampil."
+          },
+          {
+            "name": "removeText",
+            "type": "string",
+            "default": "'Remove'",
+            "description": "Teks tombol hapus gambar."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai gambar terkontrol."
+          },
+          {
+            "name": "fileName",
+            "type": "string",
+            "default": "''",
+            "description": "Nama berkas gambar yang dipilih."
+          },
+          {
+            "name": "fileMetadata",
+            "type": "string",
+            "default": "''",
+            "description": "Metadata ukuran atau dimensi berkas gambar."
+          },
+          {
+            "name": "imageSrc",
+            "type": "string",
+            "default": "''",
+            "description": "URL atau data URI pratinjau gambar terpilih."
+          },
+          {
+            "name": "icon",
+            "type": "any",
+            "default": "-",
+            "description": "Ikon kustom saat belum ada gambar terpilih."
+          },
+          {
+            "name": "state",
+            "type": "'default' | 'focus' | 'filled' | 'error' | 'disabled'",
+            "default": "'default'",
+            "description": "Varian tampilan status komponen."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((fileName: string) => string)",
+            "default": "'For best results, use a 1:1 image.'",
+            "description": "Teks bantuan di bawah pengunggah gambar."
+          },
+          {
+            "name": "hintErrorText",
+            "type": "string",
+            "default": "-",
+            "description": "Teks pesan kesalahan alternatif di bawah pengunggah gambar."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai pengunggah gambar dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "default": "'image/png,image/jpeg'",
+            "description": "Tipe MIME atau ekstensi gambar yang diterima."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi pemilihan gambar."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menandai unggah gambar sebagai wajib diisi."
+          },
+          {
+            "name": "showRequired",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan tanda bintang wajib di samping label."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan label."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks bantuan."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus pengunggah gambar."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback saat nilai gambar berubah."
+          },
+          {
+            "name": "onFileNameChange",
+            "type": "(fileName: string) => void",
+            "default": "-",
+            "description": "Callback saat nama berkas gambar berubah."
+          },
+          {
+            "name": "onFilesChange",
+            "type": "(files: unknown[]) => void",
+            "default": "-",
+            "description": "Callback dengan daftar berkas gambar yang dipilih."
+          },
+          {
+            "name": "onPreviewChange",
+            "type": "(url: string) => void",
+            "default": "-",
+            "description": "Callback saat URL pratinjau gambar berubah."
+          },
+          {
+            "name": "onRemove",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback saat gambar dihapus."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kontrol kehilangan fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "input-image-uploader",
+        "rows": [
+          {
+            "keys": "Tab / Enter",
+            "description": "Memungkinkan pemilihan berkas gambar melalui tombol pilih gambar pada InputImageUploader.",
+            "test": "InputImageUploader: merender area unggah gambar beserta input berkas"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "input-image-uploader",
+        "status": {
+          "InputImageUploader: merender area unggah gambar beserta input berkas": "passed"
+        }
+      }
+    ]
+  },
+  "input-multiple-file-upload": {
+    "slug": "input-multiple-file-upload",
+    "title": "InputMultipleFileUpload",
+    "family": "Formulir & Input",
+    "apg": "",
+    "order": 11,
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<h1>InputMultipleFileUpload (Unggah Banyak Berkas)</h1>\n<p>Komponen <code>InputMultipleFileUpload</code> bersama <code>InputMultipleFileUploadItem</code> mendukung lampiran beberapa berkas sekaligus lengkap dengan daftar item dan hitungan berkas.</p>\n<h2>1. Pemakaian Dasar (<code>input-multiple-file-upload/basic</code>)</h2>\n<p>Tampilkan daftar berkas terlampir menggunakan <code>InputMultipleFileUploadItem</code> di dalam <code>InputMultipleFileUpload</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-multiple-file-upload/basic",
+        "title": "Pemakaian Dasar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputMultipleFileUploadItemModule, InputMultipleFileUploadModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-multiple-file-upload-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [InputMultipleFileUploadModule, InputMultipleFileUploadItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:max-w-md\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-multiple-file-upload</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Lampiran Bukti Retur\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        instruction=\"Pilih satu atau beberapa berkas sekaligus.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        browseText=\"Tambah Berkas\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        fileCount=\"2 berkas terlampir\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-input-multiple-file-upload-item status=\"completed\" statusText=\"420 KB\">foto-paket-1.jpg&#x3C;/kd-input-multiple-file-upload-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-input-multiple-file-upload-item status=\"completed\" statusText=\"180 KB\">resi-retur.pdf&#x3C;/kd-input-multiple-file-upload-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-input-multiple-file-upload></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputMultipleFileUploadBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputMultipleFileUploadBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "InputMultipleFileUpload",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik kontrol unggah banyak berkas."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "default": "-",
+            "description": "Nama field untuk pengiriman formulir."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Daftar berkas terpilih secara terkontrol."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label di atas area unggah banyak berkas."
+          },
+          {
+            "name": "instruction",
+            "type": "string",
+            "default": "'Choose one or more files'",
+            "description": "Teks instruksi pemilihan berkas di dalam area unggah."
+          },
+          {
+            "name": "browseText",
+            "type": "string",
+            "default": "'Browse'",
+            "description": "Teks label tombol tambah berkas."
+          },
+          {
+            "name": "fileCount",
+            "type": "string | ((count: number) => string)",
+            "default": "''",
+            "description": "Teks jumlah berkas terlampir (string atau fungsi dinamis berdasarkan daftar berkas)."
+          },
+          {
+            "name": "hint",
+            "type": "string | ((fileName: string) => string)",
+            "default": "''",
+            "description": "Teks bantuan di bawah area unggah."
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai kontrol dalam kondisi kesalahan validasi."
+          },
+          {
+            "name": "errorMessage",
+            "type": "string",
+            "default": "''",
+            "description": "Pesan kesalahan validasi saat error bernilai true."
+          },
+          {
+            "name": "validating",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan validasi asinkron sedang berlangsung."
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "default": "'image/png,image/jpeg,application/pdf,application/zip'",
+            "description": "Tipe MIME atau ekstensi berkas yang diizinkan."
+          },
+          {
+            "name": "state",
+            "type": "'default' | 'focus' | 'filled' | 'error' | 'disabled'",
+            "default": "'default'",
+            "description": "Varian tampilan status komponen."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi penambahan berkas."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menandai unggah berkas sebagai wajib diisi."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan label."
+          },
+          {
+            "name": "showHint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks bantuan."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus komponen."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(files: unknown[]) => void",
+            "default": "-",
+            "description": "Callback dengan daftar berkas terbaru saat berubah."
+          },
+          {
+            "name": "onFilesChange",
+            "type": "(files: unknown[]) => void",
+            "default": "-",
+            "description": "Callback dengan array objek File yang dipilih."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback saat kontrol kehilangan fokus."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
+      },
+      {
+        "type": "keyboard",
+        "component": "input-multiple-file-upload",
+        "rows": [
+          {
+            "keys": "Tab / Enter",
+            "description": "Menampilkan tombol tambah berkas dan daftar item lampiran pada InputMultipleFileUpload.",
+            "test": "InputMultipleFileUpload: merender area unggah dan daftar item berkas terlampir"
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Status Verifikasi E2E</h2>"
+      },
+      {
+        "type": "status",
+        "component": "input-multiple-file-upload",
+        "status": {
+          "InputMultipleFileUpload: merender area unggah dan daftar item berkas terlampir": "passed"
         }
       }
     ]

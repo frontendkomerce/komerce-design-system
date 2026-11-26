@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Enter / Escape",
+    "description": "Membuka popup kalender DatePicker, memilih tanggal, dan menutup kalender dengan Escape.",
+    "test": "DatePicker: membuka kalender, memilih tanggal, dan menutup popup"
+  }
+]

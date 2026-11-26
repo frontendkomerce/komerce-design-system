@@ -1,5 +1,5 @@
 import { focusElementSafely, getNextRovingIndex, resolveId } from './core-a11y.js';
-import { attachFloating } from './core-floating-dom.js';
+import { setFloatingTriggerState } from './core-floating-dom.js';
 import { buildFloatingRegions, parseFloatingPlacement, type FloatingPlacement, type FloatingRegion } from './core-floating.js';
 
 export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
@@ -87,12 +87,17 @@ function resolveTooltipId(currentTarget: unknown, id?: string): string {
   return domId && domId.trim() !== '' ? domId.trim() : resolveId(id, 'tooltip');
 }
 
+const TOOLTIP_FLOATING_OPT = { floatingSelector: '[role="tooltip"][data-floating]' } as const;
+
 export function handleTooltipFocus(
   event: { type?: string; target?: unknown; currentTarget?: unknown } | null | undefined,
   id?: string
 ): void {
-  if (event?.currentTarget) attachFloating(event.currentTarget, { track: false });
-  if (event?.type === 'mouseenter' || event?.type === 'mouseover') return;
+  const isPointer = event?.type === 'mouseenter' || event?.type === 'mouseover';
+  if (event?.currentTarget) {
+    setFloatingTriggerState(event.currentTarget, isPointer ? { hovered: true } : { focused: true }, TOOLTIP_FLOATING_OPT);
+  }
+  if (isPointer) return;
   const tooltipId = resolveTooltipId(event?.currentTarget, id);
   const target = (event?.target ?? event?.currentTarget) as TooltipFocusTarget | null | undefined;
   if (!target || typeof target.setAttribute !== 'function') return;
@@ -104,6 +109,18 @@ export function handleTooltipFocus(
   }
 }
 
+export function handleTooltipLeave(
+  event: { currentTarget?: unknown } | null | undefined,
+  dismissed?: boolean,
+  onDismissChange?: ((dismissed: boolean) => void) | { emit?: (dismissed: boolean) => void }
+): void {
+  if (event?.currentTarget) setFloatingTriggerState(event.currentTarget, { hovered: false });
+  if (dismissed) {
+    if (typeof onDismissChange === 'function') onDismissChange(false);
+    else if (onDismissChange && typeof onDismissChange.emit === 'function') onDismissChange.emit(false);
+  }
+}
+
 export function handleTooltipBlur(
   event: { target?: unknown; currentTarget?: unknown } | null | undefined,
   id?: string,
@@ -111,6 +128,7 @@ export function handleTooltipBlur(
   dismissed?: boolean,
   onDismissChange?: ((dismissed: boolean) => void) | { emit?: (dismissed: boolean) => void }
 ): true {
+  if (event?.currentTarget) setFloatingTriggerState(event.currentTarget, { focused: false });
   const tooltipId = resolveTooltipId(event?.currentTarget, id);
   const target = (event?.target ?? event?.currentTarget) as TooltipFocusTarget | null | undefined;
   const isFocusableWrapper =
@@ -169,17 +187,101 @@ export function getTooltipDotClasses(position: string = 'top', align: string = '
   const pos = position || 'top';
   const al = align || 'center';
 
-  if (pos === 'top' || pos === 'bottom') {
-    if (al === 'start') return 'kd:ml-2';
-    if (al === 'end') return 'kd:mr-2';
-    return '';
+  if (al === 'start') {
+    const base = pos === 'left' || pos === 'right' ? 'kd:mt-2' : 'kd:ml-2';
+    return `${base} kd:group-data-[side=top]/tip:ml-2 kd:group-data-[side=top]/tip:mt-0 kd:group-data-[side=bottom]/tip:ml-2 kd:group-data-[side=bottom]/tip:mt-0 kd:group-data-[side=left]/tip:ml-0 kd:group-data-[side=left]/tip:mt-2 kd:group-data-[side=right]/tip:ml-0 kd:group-data-[side=right]/tip:mt-2`;
   }
-  if (pos === 'left' || pos === 'right') {
-    if (al === 'start') return 'kd:mt-2';
-    if (al === 'end') return 'kd:mb-2';
-    return '';
+  if (al === 'end') {
+    const base = pos === 'left' || pos === 'right' ? 'kd:mb-2' : 'kd:mr-2';
+    return `${base} kd:group-data-[side=top]/tip:mr-2 kd:group-data-[side=top]/tip:mb-0 kd:group-data-[side=bottom]/tip:mr-2 kd:group-data-[side=bottom]/tip:mb-0 kd:group-data-[side=left]/tip:mr-0 kd:group-data-[side=left]/tip:mb-2 kd:group-data-[side=right]/tip:mr-0 kd:group-data-[side=right]/tip:mb-2`;
   }
   return '';
+}
+
+export interface TooltipControllerOptions {
+  position?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'start' | 'center' | 'end';
+}
+
+export interface TooltipSnapshot<T = unknown> {
+  open: boolean;
+  anchor: unknown | null;
+  data: T | null;
+  position: 'top' | 'bottom' | 'left' | 'right';
+  align: 'start' | 'center' | 'end';
+}
+
+export interface ChartPointHoverEvent<T = unknown> {
+  anchor: unknown;
+  label?: string;
+  items?: readonly unknown[];
+  data?: T;
+}
+
+export function createTooltipController<T = unknown>(options: TooltipControllerOptions = {}) {
+  const defaultPosition = options.position ?? 'top';
+  const defaultAlign = options.align ?? 'center';
+  const channel = createSubscribableChannel<TooltipSnapshot<T>>({
+    open: false,
+    anchor: null,
+    data: null,
+    position: defaultPosition,
+    align: defaultAlign,
+  });
+
+  const show = (anchor: unknown, data: T, overrides?: Partial<TooltipControllerOptions>) => {
+    const prev = channel.getSnapshot();
+    channel.setSnapshot({
+      open: true,
+      anchor: anchor ?? null,
+      data,
+      position: overrides?.position ?? prev.position,
+      align: overrides?.align ?? prev.align,
+    });
+  };
+
+  const hide = () => {
+    const prev = channel.getSnapshot();
+    if (!prev.open) return;
+    channel.setSnapshot({ ...prev, open: false });
+  };
+
+  const handlePointHover = (event: ChartPointHoverEvent<T> | null | undefined) => {
+    const rawAnchor = event?.anchor as { querySelector?: (s: string) => unknown } | null | undefined;
+    const pointAnchor = (typeof rawAnchor?.querySelector === 'function' && rawAnchor.querySelector('[data-floating-anchor]')) || event?.anchor;
+    if (pointAnchor) show(pointAnchor, (event?.data !== undefined ? event.data : (event as unknown as T)));
+    else hide();
+  };
+
+  return {
+    store: channel.store,
+    subscribe: channel.store.subscribe,
+    subscribeChanges: channel.store.subscribeChanges,
+    getSnapshot: channel.store.getSnapshot,
+    getServerSnapshot: channel.store.getServerSnapshot,
+    show,
+    hide,
+    handlePointHover,
+    bindChart: () => ({ onPointHover: handlePointHover }),
+    bindTrigger: (data: T, overrides?: Partial<TooltipControllerOptions>) => ({
+      onMouseEnter: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
+      onFocus: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
+      onMouseLeave: () => hide(),
+      onBlur: () => hide(),
+    }),
+    bindTooltip: (overrides?: Record<string, unknown>) => {
+      const snap = channel.getSnapshot();
+      return {
+        open: snap.open,
+        anchor: snap.anchor,
+        position: (overrides?.position as TooltipControllerOptions['position']) ?? snap.position,
+        align: (overrides?.align as TooltipControllerOptions['align']) ?? snap.align,
+        __store: channel.store,
+        __overrides: overrides,
+        onOpenChange: (open: boolean) => { if (!open) hide(); },
+      };
+    },
+  };
 }
 
 export type OverlayToastType = 'default' | 'info' | 'success' | 'warning' | 'error';

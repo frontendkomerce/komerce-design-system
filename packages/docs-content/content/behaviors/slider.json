@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "ArrowRight / ArrowLeft",
+    "description": "Menaikkan atau menurunkan nilai Slider sesuai kelipatan step saat fokus.",
+    "test": "Slider: merender nilai awal dan merespons perubahan input range"
+  }
+]

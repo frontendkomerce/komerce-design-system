@@ -3,6 +3,14 @@ import assert from 'node:assert';
 import {
   cn,
   createDialogState,
+  getDialogSizeClass,
+  openModalLayer,
+  isTopModal,
+  syncDialogAria,
+  markDialogSurfacePointerDown,
+  handleDialogBackdropClick,
+  handleDialogKeyDown,
+  handleDialogSurfaceClick,
   handleRovingFocus,
   createTabsState,
   createTooltipState,
@@ -75,18 +83,141 @@ describe('2. createDialogState', () => {
     assert.strictEqual(closed, true);
   });
 
-  it('getContentProps has aria-modal="true", role="alertdialog" by default, aria-labelledby, aria-describedby', () => {
+  it('getContentProps has aria-modal="true", role="dialog" by default, aria-labelledby, aria-describedby', () => {
     const state = createDialogState({ id: 'warning' });
     const contentProps = state.getContentProps();
 
     assert.strictEqual(contentProps['aria-modal'], 'true');
-    assert.strictEqual(contentProps.role, 'alertdialog');
+    assert.strictEqual(contentProps.role, 'dialog');
     assert.strictEqual(contentProps['aria-labelledby'], 'warning-title');
     assert.strictEqual(contentProps['aria-describedby'], 'warning-description');
     assert.strictEqual(contentProps.tabIndex, -1);
 
-    const dialogProps = state.getContentProps('dialog');
-    assert.strictEqual(dialogProps.role, 'dialog');
+    const alertProps = state.getContentProps('alertdialog');
+    assert.strictEqual(alertProps.role, 'alertdialog');
+  });
+
+  it('respects closeOnBackdropClick, closeOnEscape, preventClose, onInteractOutside and onEscapeKeyDown', () => {
+    let closed = 0;
+    const noBackdrop = createDialogState({ closeOnBackdropClick: false, onClose: () => { closed++; } });
+    noBackdrop.getBackdropProps().onClick();
+    assert.strictEqual(closed, 0);
+
+    const noEsc = createDialogState({ closeOnEscape: false, onClose: () => { closed++; } });
+    noEsc.getContentProps().onKeyDown({ key: 'Escape' });
+    assert.strictEqual(closed, 0);
+
+    const locked = createDialogState({ preventClose: true, onClose: () => { closed++; } });
+    locked.getBackdropProps().onClick();
+    locked.getContentProps().onKeyDown({ key: 'Escape' });
+    assert.strictEqual(closed, 0);
+
+    const guarded = createDialogState({
+      onInteractOutside: (e) => { e.defaultPrevented = true; },
+      onEscapeKeyDown: (e) => { e.defaultPrevented = true; },
+      onClose: () => { closed++; },
+    });
+    guarded.getBackdropProps().onClick({});
+    guarded.getContentProps().onKeyDown({ key: 'Escape' });
+    assert.strictEqual(closed, 0);
+  });
+
+  it('core-modal enforces dismiss precedence, drag-select safety, modal stack, ARIA sync, and [data-dialog-close] delegation', () => {
+    assert.strictEqual(getDialogSizeClass('sm'), 'max-w-sm');
+    assert.strictEqual(getDialogSizeClass('md'), 'max-w-lg');
+    assert.strictEqual(getDialogSizeClass('lg'), 'max-w-2xl');
+    assert.strictEqual(getDialogSizeClass('xl'), 'max-w-4xl');
+    assert.strictEqual(getDialogSizeClass('full'), 'max-w-[calc(100vw-2rem)]');
+    assert.strictEqual(getDialogSizeClass(undefined), 'max-w-lg');
+
+    // Drag-select from inside dialog surface onto backdrop must not close
+    const layerA = { ownerDocument: null };
+    const surfaceA = { closest: (s) => (s === '[data-modal-layer]' ? layerA : null) };
+    const backdropA = { closest: (s) => (s === '[data-modal-layer]' ? layerA : null) };
+    let dismissed = 0;
+    markDialogSurfacePointerDown({ currentTarget: surfaceA });
+    handleDialogBackdropClick(
+      { target: backdropA, currentTarget: backdropA },
+      { onClose: () => { dismissed++; } }
+    );
+    assert.strictEqual(dismissed, 0, 'drag-select ending on backdrop must be ignored once');
+    handleDialogBackdropClick(
+      { target: backdropA, currentTarget: backdropA },
+      { onClose: () => { dismissed++; } }
+    );
+    assert.strictEqual(dismissed, 1, 'subsequent direct backdrop click closes');
+
+    // Nested overlay defaultPrevented wins over Dialog Escape
+    handleDialogKeyDown(
+      { key: 'Escape', defaultPrevented: true, currentTarget: surfaceA },
+      { onClose: () => { dismissed++; } }
+    );
+    assert.strictEqual(dismissed, 1, 'defaultPrevented Escape from nested overlay must not close Dialog');
+
+    // Stacked modals: only topmost modal responds to Escape, and lockScroll: false skips body overflow lock
+    const doc = {
+      body: { children: [], style: { overflow: 'auto', paddingRight: '' }, appendChild() {} },
+      documentElement: { clientWidth: 1000 },
+      defaultView: { innerWidth: 1000 },
+      getElementById: () => null,
+    };
+    const modal1 = { ownerDocument: doc, parentNode: doc.body, contains: () => false, hasAttribute: () => false, setAttribute() {}, removeAttribute() {} };
+    const modal2 = { ownerDocument: doc, parentNode: doc.body, contains: () => false, hasAttribute: () => false, setAttribute() {}, removeAttribute() {} };
+    doc.body.children = [modal1, modal2];
+    const close1 = openModalLayer(modal1, { portal: false, lockScroll: false });
+    assert.strictEqual(doc.body.style.overflow, 'auto', 'lockScroll: false keeps body overflow');
+    assert.strictEqual(isTopModal(modal1), true);
+    const close2 = openModalLayer(modal2, { portal: false, lockScroll: true });
+    assert.strictEqual(doc.body.style.overflow, 'hidden');
+    assert.strictEqual(isTopModal(modal1), false);
+    assert.strictEqual(isTopModal(modal2), true);
+
+    let m1Closed = 0, m2Closed = 0;
+    const surf1 = { closest: () => modal1 };
+    const surf2 = { closest: () => modal2 };
+    handleDialogKeyDown({ key: 'Escape', currentTarget: surf1 }, { onClose: () => { m1Closed++; } });
+    assert.strictEqual(m1Closed, 0, 'lower stacked modal ignores Escape');
+    handleDialogKeyDown({ key: 'Escape', currentTarget: surf2 }, { onClose: () => { m2Closed++; } });
+    assert.strictEqual(m2Closed, 1, 'topmost stacked modal closes on Escape');
+    close2();
+    assert.strictEqual(isTopModal(modal1), true);
+    assert.strictEqual(doc.body.style.overflow, 'auto');
+    close1();
+
+    // syncDialogAria wires [data-dialog-title] and [data-dialog-description], and aria-label overrides aria-labelledby
+    const attrs = new Map();
+    const titleNode = { id: '' };
+    const descNode = { id: '' };
+    const fakeSurface = {
+      ownerDocument: doc,
+      getAttribute: (k) => attrs.get(k) ?? null,
+      setAttribute: (k, v) => attrs.set(k, v),
+      removeAttribute: (k) => attrs.delete(k),
+      querySelector: (sel) => (sel === '[data-dialog-title]' ? titleNode : sel === '[data-dialog-description]' ? descNode : null),
+    };
+    syncDialogAria(fakeSurface, 'custom-dlg');
+    assert.strictEqual(titleNode.id, 'custom-dlg-title');
+    assert.strictEqual(descNode.id, 'custom-dlg-description');
+    assert.strictEqual(attrs.get('aria-labelledby'), 'custom-dlg-title');
+    assert.strictEqual(attrs.get('aria-describedby'), 'custom-dlg-description');
+    attrs.set('aria-label', 'Explicit Label');
+    syncDialogAria(fakeSurface, 'custom-dlg');
+    assert.strictEqual(attrs.has('aria-labelledby'), false, 'explicit aria-label removes aria-labelledby');
+
+    // [data-dialog-close] delegation
+    let delegatedClose = 0;
+    const closeBtn = { disabled: false, getAttribute: () => null };
+    const delegatingSurface = { closest: () => null, contains: () => true };
+    handleDialogSurfaceClick(
+      { currentTarget: delegatingSurface, target: { closest: (sel) => (sel === '[data-dialog-close]' ? closeBtn : null) } },
+      { preventClose: true, onClose: () => { delegatedClose++; } }
+    );
+    assert.strictEqual(delegatedClose, 0, 'preventClose blocks [data-dialog-close]');
+    handleDialogSurfaceClick(
+      { currentTarget: delegatingSurface, target: { closest: (sel) => (sel === '[data-dialog-close]' ? closeBtn : null) } },
+      { preventClose: false, onClose: () => { delegatedClose++; } }
+    );
+    assert.strictEqual(delegatedClose, 1, '[data-dialog-close] triggers dismiss');
   });
 
   it('Escape key on getContentProps().onKeyDown triggers onClose', () => {

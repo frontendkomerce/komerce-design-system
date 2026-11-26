@@ -207,7 +207,7 @@ export function HeadlessTableSection(props: {
           </div>
         ) : <VirtualTablePanel />}
       </section>
-      <CodeShowcaseCard title="Composable Headless Table & Virtual Stream" description="Kombinasi penuh createTableController, filterByCriteria, retainValidIds, AlertDialog confirm, dan getVirtualWindow." helpers={['createTableController()', 'setFilter()', 'setRows()', 'retainValidIds()', 'filterByCriteria()', 'overlay.confirm()', 'getVirtualWindow()']} code={buildTableCodeSnippet({ viewMode, activeStatus, minHighValue: minAmount, pageSize: state.pageSize })} />
+      <CodeShowcaseCard title="Composable Headless Table & Virtual Stream" description="Kombinasi penuh createTableController, filterByCriteria, retainValidIds, Dialog confirm, dan getVirtualWindow." helpers={['createTableController()', 'setFilter()', 'setRows()', 'retainValidIds()', 'filterByCriteria()', 'overlay.confirm()', 'getVirtualWindow()']} code={buildTableCodeSnippet({ viewMode, activeStatus, minHighValue: minAmount, pageSize: state.pageSize })} />
     </div>
   );
 }

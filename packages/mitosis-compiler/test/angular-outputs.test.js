@@ -31,7 +31,7 @@ describe('Angular sibling outputs', () => {
       InputDropdown: ['onValueChange', 'onSelect', 'onSearchChange', 'onOpenChange', 'onBlur'],
       DatePicker: ['onValueChange', 'onSelect', 'onOpenChange', 'onInputChange', 'onBlur'],
       TableEmpty: ['onCtaClick'],
-      AlertDialog: ['onOpenChange', 'onCancel', 'onConfirm'],
+      Dialog: ['onOpenChange', 'onClose', 'onCancel', 'onConfirm', 'onInteractOutside', 'onEscapeKeyDown'],
     };
     for (const [name, outputs] of Object.entries(expectedOutputs)) {
       const source = readFileSync(resolve(__dirname, `../../../src/components/${name}.lite.tsx`), 'utf8');

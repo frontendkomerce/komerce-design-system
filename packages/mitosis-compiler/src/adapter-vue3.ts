@@ -53,10 +53,10 @@ function injectVue3UseId(code: string): string {
   return `${templatePart}${out.slice(scriptIdx)}`;
 }
 
-function wireVue3AlertDialog(code: string): string {
-  if (!/\bexport\s+interface\s+AlertDialogProps\b/.test(code)) return code;
+function wireVue3Dialog(code: string): string {
+  if (!/\bexport\s+interface\s+DialogProps\b/.test(code)) return code;
   let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
-  out = appendNamedImport(out, './utils', ['createFocusTrap', 'openModalLayer']);
+  out = appendNamedImport(out, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
 
   const hookBlock = `const __dialogRef = ref<HTMLElement | null>(null);
 let __cleanupFocusTrap: (() => void) | null = null;
@@ -68,8 +68,9 @@ watch(
       __cleanupFocusTrap = null;
     }
     if (isOpen && el) {
+      syncDialogAria(el, props.id);
+      const stopLayer = props.inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: false, lockScroll: props.lockScroll !== false });
       const stopTrap = createFocusTrap(el);
-      const stopLayer = props.inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: false });
       __cleanupFocusTrap = () => {
         stopLayer();
         stopTrap();
@@ -86,7 +87,7 @@ onBeforeUnmount(() => {
 });
 `;
   out = out.replace(/(<\/script>)/, `${hookBlock}$1`);
-  out = out.replace(/(<div\b[^>]*\brole="alertdialog")/, '<div ref="__dialogRef" role="alertdialog"');
+  out = out.replace(/(<div\b[^>]*?)(\s+aria-modal="true")/, '$1 ref="__dialogRef"$2');
   out = out.replace(
     /(<template v-if="open">\s*\n)/,
     '$1    <Teleport to="body" :disabled="inline">\n'
@@ -169,7 +170,7 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
   }
 
   code = injectVue3UseId(code);
-  code = wireVue3AlertDialog(code);
+  code = wireVue3Dialog(code);
   code = wireVue3ClickOutside(code);
 
   return code;

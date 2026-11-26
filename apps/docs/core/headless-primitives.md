@@ -81,11 +81,11 @@ export interface DatePickerValueContext {
 
 ## 2. Headless Overlay, Tabs & Keyboard Navigation (`core-overlay` & `core-a11y`)
 
-Seluruh komponen overlay (`AlertDialog`, `Tooltip`, `Toast`) dan grup navigasi (`Tabs`, `ToggleGroup`, `InputOTP`) mematuhi spesifikasi **WAI-ARIA 1.2** menggunakan helper bebas-framework berikut:
+Seluruh komponen overlay (`Dialog`, `Tooltip`, `Toast`) dan grup navigasi (`Tabs`, `ToggleGroup`, `InputOTP`) mematuhi spesifikasi **WAI-ARIA 1.2** menggunakan helper bebas-framework berikut:
 
 | Fungsi | Signature | Deskripsi |
 | :--- | :--- | :--- |
-| `createDialogState` | `(options?: { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void })` | Menghasilkan `{ isOpen, titleId, descriptionId, getBackdropProps, getContentProps, getTitleProps, getDescriptionProps }` lengkap dengan atribut `role="alertdialog" \| "dialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`, klik backdrop, dan penutupan via tombol `Escape`. |
+| `createDialogState` | `(options?: DialogStateOptions)` | Menghasilkan `{ isOpen, titleId, descriptionId, getBackdropProps, getContentProps, getTitleProps, getDescriptionProps }` lengkap dengan atribut `role="dialog" \| "alertdialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`, serta kontrol `closeOnBackdropClick`, `closeOnEscape`, `preventClose`, `onInteractOutside`, dan `onEscapeKeyDown`. |
 | `createTabsState` | `<T extends { id: string }>(options: { tabs: T[]; activeId?: string; onSelect?: (id: string) => void })` | Menghasilkan `{ activeId, getTabListProps, getTabTriggerProps, getTabPanelProps }` dengan `role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected`, `aria-controls`, dan *roving `tabIndex`* (`0` untuk aktif, `-1` untuk non-aktif). |
 | `createTooltipState` | `(options?: { id?: string }) => { id, getTriggerProps, getContentProps }` | Menghubungkan elemen pemicu (`aria-describedby`) dengan bubble `role="tooltip"`. |
 | `handleGroupKeyDown` | `(event: { key?: string; preventDefault?: () => void; currentTarget?: unknown; target?: unknown }) => void` | Menangani *roving focus* keyboard (`ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`) pada container `[role="tablist"]` atau `[role="group"]` dengan melewati elemen yang `disabled`. |
@@ -125,10 +125,10 @@ const dialog = createDialogState({
 
 ## 3. Headless Overlay Controller (`createOverlayController`)
 
-Untuk mengelola antrean **Toast** (`<ToastViewport />` / `<Toast />`) dan **AlertDialog** (`<AlertDialog />`) secara terpusat tanpa menyebabkan parent/halaman ikut re-render, gunakan `createOverlayController`:
+Untuk mengelola antrean **Toast** (`<ToastViewport />` / `<Toast />`) dan **Dialog** (`<Dialog />`) secara terpusat tanpa menyebabkan parent/halaman ikut re-render, gunakan `createOverlayController`:
 
 - **Toast Queue & Auto-Dismiss Timer**: Mendukung `notify`, `info`, `success`, `warning`, `error`, dan `promise` (otomatis berubah dari *loading* ke *success*/*error*), lengkap dengan `pauseToast(id?)`, `resumeToast(id?)`, `dismissToast(id?)`, `dismissAllToasts()`, dan `setToastPlacement(placement)`.
-- **AlertDialog Promise (`confirm`)**: Mendukung `openDialog(...)` dan `await overlay.confirm({ heading, description, destructive })` yang mengembalikan `Promise<boolean>`.
+- **Dialog Promise (`confirm`)**: Mendukung `openDialog(...)` dan `await overlay.confirm({ heading, description, destructive, closeOnBackdropClick, closeOnEscape })` yang mengembalikan `Promise<boolean>` serta otomatis mengunci `preventClose: true` selama `onConfirm` async berjalan.
 - **Zero Parent Re-render (`bindToast` / `bindDialog`)**: Mengirimkan `__store` yang kompatibel dengan `useSyncExternalStore` (React), Svelte `$store`, maupun RxJS `Subscribable` (Angular).
 
 ```tsx
@@ -136,7 +136,7 @@ import {
   createOverlayController,
   ToastViewport,
   Toast,
-  AlertDialog,
+  Dialog,
   Button,
 } from '@komerce-design/react';
 
@@ -153,7 +153,7 @@ export function OverlayHost() {
       <ToastViewport placement={overlay.getToastPlacement()}>
         <Toast {...overlay.bindToast()} />
       </ToastViewport>
-      <AlertDialog {...overlay.bindDialog()} />
+      <Dialog {...overlay.bindDialog()} />
     </>
   );
 }

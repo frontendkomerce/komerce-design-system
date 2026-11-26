@@ -22,7 +22,7 @@ import {
   inputImageUploaderController,
   checkboxController,
   switchButtonController,
-  alertDialogController,
+  dialogController,
   toastController,
   disposeController,
   getPaginationEntries,
@@ -1185,7 +1185,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
       overlay.bindDialog(),
       dialogState,
       (fn) => { dialogUpdates++; dialogState = fn(dialogState); },
-      alertDialogController
+      dialogController
     );
 
     overlay.info('Before dispose');
@@ -1194,12 +1194,45 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(dialogUpdates, 1);
 
     disposeController(toastState, toastController);
-    disposeController(dialogState, alertDialogController);
+    disposeController(dialogState, dialogController);
 
     overlay.info('After dispose');
     overlay.openDialog({ heading: 'After dispose' });
     assert.strictEqual(toastUpdates, 1, 'disposed toast controller must not receive store notifications');
     assert.strictEqual(dialogUpdates, 1, 'disposed dialog controller must not receive store notifications');
+    overlay.dispose();
+  });
+
+  it('overlay.confirm() and bindDialog() expose dismiss options and auto-enable preventClose while async onConfirm is loading', async () => {
+    const overlay = createOverlayController();
+    let releaseConfirm;
+    const confirmPromise = overlay.confirm({
+      heading: 'Delete item?',
+      closeOnEscape: false,
+      size: 'lg',
+      onConfirm: () => new Promise((r) => { releaseConfirm = r; }),
+    });
+    const boundBefore = overlay.bindDialog();
+    assert.strictEqual(boundBefore.open, true);
+    assert.strictEqual(boundBefore.role, 'alertdialog');
+    assert.strictEqual(boundBefore.closeOnBackdropClick, false);
+    assert.strictEqual(boundBefore.closeOnEscape, false);
+    assert.strictEqual(boundBefore.size, 'lg');
+    assert.strictEqual(boundBefore.showFooter, true);
+    assert.strictEqual(boundBefore.preventClose, false);
+
+    // Start async confirm -> loading becomes true and preventClose automatically locks
+    boundBefore.onConfirm();
+    const boundDuring = overlay.bindDialog();
+    assert.strictEqual(overlay.getDialogSnapshot().loading, true);
+    assert.strictEqual(boundDuring.preventClose, true);
+    boundDuring.onCancel();
+    assert.strictEqual(overlay.getDialogSnapshot().open, true, 'user cancel must be blocked while async confirm is loading');
+
+    releaseConfirm();
+    const ok = await confirmPromise;
+    assert.strictEqual(ok, true);
+    assert.strictEqual(overlay.getDialogSnapshot().open, false);
     overlay.dispose();
   });
 

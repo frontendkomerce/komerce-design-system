@@ -165,9 +165,9 @@ function applyReactForwardRefAndRest(code: string): string {
   return out;
 }
 
-function wireReactAlertDialog(code: string): string {
-  if (!/\bfunction\s+AlertDialog\b/.test(code)) return code;
-  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer']);
+function wireReactDialog(code: string): string {
+  if (!/\bfunction\s+Dialog\b/.test(code)) return code;
+  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
   if (!/\bcreatePortal\b/.test(out)) {
     out = out.replace(
       /(import\s+\*\s+as\s+React\s+from\s+["']react["'];)/,
@@ -177,12 +177,12 @@ function wireReactAlertDialog(code: string): string {
 
   out = out.replace(
     /(\n\s*return\s*\()/,
-    `\n  const __dialogRef = React.useRef<HTMLDivElement>(null);\n  React.useEffect(() => {\n    if (!props.open || !__dialogRef.current) return;\n    const __stopTrap = createFocusTrap(__dialogRef.current);\n    const __stopLayer = props.inline ? () => {} : openModalLayer(__dialogRef.current.closest('[data-modal-layer]') as HTMLElement | null, { portal: false });\n    return () => {\n      __stopLayer();\n      __stopTrap();\n    };\n  }, [props.open, props.inline]);\n  const __renderOverlay = (node: React.ReactNode) =>\n    !props.inline && typeof document !== "undefined" ? createPortal(node, document.body) : node;$1`
+    `\n  const __dialogRef = React.useRef<HTMLDivElement>(null);\n  React.useEffect(() => {\n    if (!props.open || !__dialogRef.current) return;\n    syncDialogAria(__dialogRef.current, props.id);\n    const __stopLayer = props.inline ? () => {} : openModalLayer(__dialogRef.current.closest('[data-modal-layer]') as HTMLElement | null, { portal: false, lockScroll: props.lockScroll !== false });\n    const __stopTrap = createFocusTrap(__dialogRef.current);\n    return () => {\n      __stopLayer();\n      __stopTrap();\n    };\n  }, [props.open, props.inline, props.lockScroll, props.id]);\n  const __renderOverlay = (node: React.ReactNode) =>\n    !props.inline && typeof document !== "undefined" ? createPortal(node, document.body) : node;$1`
   );
 
   out = out.replace(
-    /(<div\b[^>]*\brole="alertdialog")/,
-    '<div ref={__dialogRef} role="alertdialog"'
+    /(<div\b[^>]*?)(\s+aria-modal="true")/,
+    '$1 ref={__dialogRef}$2'
   );
 
   out = out.replace(
@@ -239,7 +239,7 @@ export function adaptReactOutput(code: string): string {
   out = annotateUntypedStoreFunctions(out);
 
   out = injectReactUseId(out);
-  out = wireReactAlertDialog(out);
+  out = wireReactDialog(out);
   out = wireReactClickOutside(out);
   out = applyReactForwardRefAndRest(out);
 

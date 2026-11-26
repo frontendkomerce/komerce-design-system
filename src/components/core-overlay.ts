@@ -2,17 +2,42 @@ import { focusElementSafely, getNextRovingIndex, resolveId } from './core-a11y.j
 import { attachFloating } from './core-floating-dom.js';
 import { buildFloatingRegions, parseFloatingPlacement, type FloatingPlacement, type FloatingRegion } from './core-floating.js';
 
-export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
+export interface DialogStateOptions {
+  id?: string;
+  open?: boolean;
+  role?: 'dialog' | 'alertdialog';
+  showDescription?: boolean;
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  preventClose?: boolean;
+  onInteractOutside?: (event: any) => void;
+  onEscapeKeyDown?: (event: any) => void;
+  onClose?: () => void;
+}
 
 export function createDialogState(options: DialogStateOptions = {}) {
   const baseId = resolveId(options.id, 'dialog');
   const titleId = `${baseId}-title`, descriptionId = `${baseId}-description`, hasDesc = options.showDescription !== false;
   return {
     isOpen: options.open ?? false, titleId, descriptionId,
-    getBackdropProps: () => ({ 'aria-hidden': 'true' as const, onClick: () => options.onClose?.() }),
-    getContentProps: (role: 'dialog' | 'alertdialog' = 'alertdialog') => ({
+    getBackdropProps: () => ({
+      'aria-hidden': 'true' as const,
+      onClick: (event?: { defaultPrevented?: boolean }) => {
+        if (options.preventClose || options.closeOnBackdropClick === false) return;
+        options.onInteractOutside?.(event);
+        if (event?.defaultPrevented) return;
+        options.onClose?.();
+      },
+    }),
+    getContentProps: (role: 'dialog' | 'alertdialog' = options.role ?? 'dialog') => ({
       role, 'aria-modal': 'true' as const, 'aria-labelledby': titleId, 'aria-describedby': hasDesc ? descriptionId : undefined,
-      tabIndex: -1, onKeyDown: (event: { key?: string }) => { if (event?.key === 'Escape') options.onClose?.(); },
+      tabIndex: -1,
+      onKeyDown: (event: { key?: string; defaultPrevented?: boolean; preventDefault?: () => void }) => {
+        if (event?.key !== 'Escape' || options.preventClose || event.defaultPrevented || options.closeOnEscape === false) return;
+        options.onEscapeKeyDown?.(event);
+        if (event.defaultPrevented) return;
+        options.onClose?.();
+      },
     }),
     getTitleProps: () => ({ id: titleId }), getDescriptionProps: () => ({ id: descriptionId }),
   };
@@ -192,9 +217,12 @@ export interface OverlayToastEntry<TMeta = Record<string, unknown>> {
 }
 
 export interface OverlayDialogState {
-  id: string; open: boolean; heading: string; description: string;
+  id: string; open: boolean; role: 'dialog' | 'alertdialog'; size: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  heading: string; description: string;
   cancelLabel: string; confirmLabel: string; destructive: boolean;
-  showDescription: boolean; showCloseButton: boolean; loading: boolean;
+  showDescription: boolean; showCloseButton: boolean; showFooter: boolean;
+  closeOnBackdropClick: boolean; closeOnEscape: boolean; preventClose: boolean;
+  loading: boolean;
 }
 
 export type OverlayUnsubscribe = (() => void) & { unsubscribe: () => void };
@@ -251,10 +279,16 @@ function normalizeToastEntry<TMeta = Record<string, unknown>>(
 function normalizeDialogState(patch: Partial<OverlayDialogState>, cur?: OverlayDialogState): OverlayDialogState {
   const description = patch.description ?? cur?.description ?? '';
   return {
-    id: patch.id ?? cur?.id ?? 'alert-dialog', open: patch.open ?? cur?.open ?? false, heading: patch.heading ?? cur?.heading ?? '', description,
+    id: patch.id ?? cur?.id ?? 'dialog', open: patch.open ?? cur?.open ?? false,
+    role: patch.role ?? cur?.role ?? 'dialog', size: patch.size ?? cur?.size ?? 'md',
+    heading: patch.heading ?? cur?.heading ?? '', description,
     cancelLabel: patch.cancelLabel ?? cur?.cancelLabel ?? 'Cancel', confirmLabel: patch.confirmLabel ?? cur?.confirmLabel ?? 'Continue',
     destructive: patch.destructive ?? cur?.destructive ?? false, showDescription: patch.showDescription ?? (cur ? Boolean(description) : true),
-    showCloseButton: patch.showCloseButton ?? cur?.showCloseButton ?? true, loading: patch.loading ?? false,
+    showCloseButton: patch.showCloseButton ?? cur?.showCloseButton ?? true, showFooter: patch.showFooter ?? cur?.showFooter ?? true,
+    closeOnBackdropClick: patch.closeOnBackdropClick ?? cur?.closeOnBackdropClick ?? true,
+    closeOnEscape: patch.closeOnEscape ?? cur?.closeOnEscape ?? true,
+    preventClose: patch.preventClose ?? cur?.preventClose ?? false,
+    loading: patch.loading ?? false,
   };
 }
 
@@ -410,14 +444,27 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       target.onAction?.();
       dismissToast(target.id);
     },
-    confirm: (patch: Partial<OverlayDialogState> = {}) => new Promise<boolean>((resolve) => { openDialog(patch); dialogCbs.resolve = resolve; }),
+    confirm: (patch: Partial<OverlayDialogState> = {}) => new Promise<boolean>((resolve) => {
+      openDialog({ role: 'alertdialog', closeOnBackdropClick: false, showFooter: true, ...patch });
+      dialogCbs.resolve = resolve;
+    }),
     bindToast: (overrides?: Partial<OverlayToastEntry>) => {
       const s = toastChan.getSnapshot();
       return { id: s.id, placement: s.placement, open: s.open, type: s.type, title: s.title, description: s.description, showDescription: s.showDescription, actionText: s.actionText, showAction: s.showAction, showClose: s.showClose, timestamp: s.timestamp, showTimestamp: s.showTimestamp, duration: 0, ...overrides, __store: toastChan.store, __overrides: overrides, onClose: () => dismissToast(toastChan.getSnapshot().id), onAction: () => { const cur = toastChan.getSnapshot(); cur.onAction?.(); dismissToast(cur.id); } };
     },
     bindDialog: (overrides?: Partial<OverlayDialogState>) => {
       const s = dialogChan.getSnapshot();
-      return { id: s.id, open: s.open, heading: s.heading, description: s.description, showDescription: s.showDescription, showCloseButton: s.showCloseButton, cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive, ...overrides, __store: dialogChan.store, __overrides: overrides, onCancel: () => closeDialog(), onConfirm: () => { void confirmDialog(); } };
+      const preventClose = Boolean(s.preventClose || s.loading);
+      return {
+        id: s.id, open: s.open, role: s.role, size: s.size, heading: s.heading, description: s.description,
+        showDescription: s.showDescription, showCloseButton: s.showCloseButton, showFooter: s.showFooter,
+        cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive,
+        closeOnBackdropClick: s.closeOnBackdropClick, closeOnEscape: s.closeOnEscape, preventClose,
+        ...overrides, __store: dialogChan.store, __overrides: overrides,
+        onCancel: () => { const cur = dialogChan.getSnapshot(); if (cur.loading || cur.preventClose) return; closeDialog(); },
+        onClose: () => { const cur = dialogChan.getSnapshot(); if (cur.loading || cur.preventClose) return; closeDialog(); },
+        onConfirm: () => { void confirmDialog(); },
+      };
     },
     dispose: () => { clearAllTimers(); globallyPaused = false; dialogCbs.resolve?.(false); dialogCbs = {}; queue = []; toastChan.clear(); queueChan.clear(); dialogChan.clear(); globalListeners.clear(); },
   };

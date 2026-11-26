@@ -131,9 +131,15 @@ export function createFocusTrap(container: A11yElement | null | undefined): () =
   if (!container || !doc) return () => {};
   const previouslyFocused = doc.activeElement ?? null;
   const initialFocusable = getFocusableElements(container);
-  if (initialFocusable.length > 0) {
+  const explicitTarget = container.querySelector?.('[data-dialog-initial-focus]:not([disabled])') ?? null;
+  const safeAlertTarget =
+    container.getAttribute?.('role') === 'alertdialog'
+      ? container.querySelector?.('[data-dialog-cancel]:not([disabled])') ?? null
+      : null;
+  const preferredInitial = explicitTarget ?? safeAlertTarget ?? initialFocusable[0] ?? null;
+  if (preferredInitial) {
     if (!container.contains?.(doc.activeElement)) {
-      focusElementSafely(initialFocusable[0]);
+      focusElementSafely(preferredInitial);
     }
   } else {
     focusElementSafely(container);
@@ -164,7 +170,9 @@ export function createFocusTrap(container: A11yElement | null | undefined): () =
   container.addEventListener?.('keydown', onKeyDown);
   return () => {
     container.removeEventListener?.('keydown', onKeyDown);
-    focusElementSafely(previouslyFocused);
+    if ((previouslyFocused as { isConnected?: boolean } | null)?.isConnected !== false) {
+      focusElementSafely(previouslyFocused);
+    }
   };
 }
 
@@ -1031,12 +1039,45 @@ export function attachFloating(root: unknown, options: { track?: boolean } = {})
 
 /// <reference lib="dom" />
 /**
- * Modal layer for non-inline dialogs: optionally portals the layer to `document.body`
- * (targets without a framework portal), marks every other body child `inert` and locks page
- * scroll (reference-counted for stacked modals). The cleanup restores all three and never
- * re-inserts a layer the framework already removed.
+ * Modal layer & interaction helpers for `Dialog`:
+ * - `openModalLayer`: portals the layer to `document.body` (targets without a framework portal),
+ *   marks other body children `inert`, locks page scroll (ref-counted, optional), and maintains a
+ *   per-document modal stack so only the topmost modal responds to `Escape`.
+ * - `syncDialogAria`: wires `aria-labelledby` / `aria-describedby` from `[data-dialog-title]` and
+ *   `[data-dialog-description]` when `aria-label` is not explicitly set.
+ * - Dismiss handlers enforcing strict precedence: `preventClose` > nested `defaultPrevented` >
+ *   stacked modal topmost > `onInteractOutside`/`onEscapeKeyDown` `preventDefault()` > flags.
  */
 const scrollLocks = new WeakMap<Document, { count: number; overflow: string; paddingRight: string }>();
+const modalStacks = new WeakMap<Document, HTMLElement[]>();
+const surfaceDragOrigins = new WeakSet<object>();
+
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
+export type DialogEmitterOrFn<T = void> = ((value: T) => void) | { emit?: (value: T) => void };
+
+export interface DialogDismissOptions {
+  preventClose?: boolean;
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  inline?: boolean;
+  onInteractOutside?: DialogEmitterOrFn<any>;
+  onEscapeKeyDown?: DialogEmitterOrFn<any>;
+  onCancel?: DialogEmitterOrFn<void>;
+  onClose?: DialogEmitterOrFn<void>;
+  onOpenChange?: DialogEmitterOrFn<boolean>;
+}
+
+const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
+  sm: 'max-w-sm',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+  full: 'max-w-[calc(100vw-2rem)]',
+};
+
+export function getDialogSizeClass(size?: string): string {
+  return (size && size in DIALOG_SIZE_CLASSES ? DIALOG_SIZE_CLASSES[size as DialogSize] : DIALOG_SIZE_CLASSES.md);
+}
 
 function lockScroll(doc: Document): () => void {
   const body = doc.body;
@@ -1078,17 +1119,160 @@ function portalToBody(doc: Document, layer: HTMLElement): () => void {
   };
 }
 
-export function openModalLayer(layer: HTMLElement | null | undefined, options: { portal: boolean }): () => void {
+function pushModal(doc: Document, layer: HTMLElement): () => void {
+  const stack = modalStacks.get(doc) ?? [];
+  const next = stack.filter((el) => el !== layer);
+  next.push(layer);
+  modalStacks.set(doc, next);
+  return () => {
+    const cur = modalStacks.get(doc);
+    if (!cur) return;
+    const filtered = cur.filter((el) => el !== layer);
+    if (filtered.length > 0) modalStacks.set(doc, filtered);
+    else modalStacks.delete(doc);
+  };
+}
+
+export function isTopModal(layer: HTMLElement | null | undefined): boolean {
+  const doc = layer?.ownerDocument;
+  if (!layer || !doc) return true;
+  const stack = modalStacks.get(doc);
+  if (!stack || stack.length === 0) return true;
+  return stack[stack.length - 1] === layer;
+}
+
+export function openModalLayer(
+  layer: HTMLElement | null | undefined,
+  options: { portal: boolean; lockScroll?: boolean }
+): () => void {
   const doc = layer?.ownerDocument;
   if (!layer || !doc?.body) return () => {};
+  const popStack = pushModal(doc, layer);
   const restorePortal = options.portal ? portalToBody(doc, layer) : () => {};
   const restoreInert = makeOthersInert(doc, layer);
-  const unlockScroll = lockScroll(doc);
+  const unlockScroll = options.lockScroll === false ? () => {} : lockScroll(doc);
   return () => {
+    popStack();
     restoreInert();
     unlockScroll();
     restorePortal();
   };
+}
+
+function applyDialogAriaNow(surface: HTMLElement, prefix: string): void {
+  const explicitLabel = surface.getAttribute('aria-label')?.trim();
+  if (explicitLabel) {
+    if (surface.hasAttribute?.('aria-labelledby') || surface.getAttribute('aria-labelledby')) {
+      surface.removeAttribute('aria-labelledby');
+    }
+  } else {
+    const titleEl = surface.querySelector<HTMLElement>('[data-dialog-title]');
+    if (titleEl) {
+      if (!titleEl.id) titleEl.id = `${prefix}-title`;
+      if (surface.getAttribute('aria-labelledby') !== titleEl.id) {
+        surface.setAttribute('aria-labelledby', titleEl.id);
+      }
+    } else {
+      const existing = surface.getAttribute('aria-labelledby');
+      if (existing && !surface.ownerDocument?.getElementById(existing)) surface.removeAttribute('aria-labelledby');
+    }
+  }
+  const descEl = surface.querySelector<HTMLElement>('[data-dialog-description]');
+  if (descEl) {
+    if (!descEl.id) descEl.id = `${prefix}-description`;
+    if (surface.getAttribute('aria-describedby') !== descEl.id) {
+      surface.setAttribute('aria-describedby', descEl.id);
+    }
+  } else {
+    const existing = surface.getAttribute('aria-describedby');
+    if (existing && !surface.ownerDocument?.getElementById(existing)) surface.removeAttribute('aria-describedby');
+  }
+}
+
+export function syncDialogAria(surface: HTMLElement | null | undefined, baseId?: string): void {
+  if (!surface || typeof surface.querySelector !== 'function') return;
+  const prefix = baseId && baseId.trim() !== '' ? baseId.trim() : 'dialog';
+  applyDialogAriaNow(surface, prefix);
+  if (typeof queueMicrotask === 'function') {
+    queueMicrotask(() => {
+      if ((surface as { isConnected?: boolean }).isConnected !== false) {
+        applyDialogAriaNow(surface, prefix);
+      }
+    });
+  }
+}
+
+function emitDialogCallback<T>(cb: DialogEmitterOrFn<T> | undefined, value: T): boolean {
+  if (typeof cb === 'function') {
+    cb(value);
+    return true;
+  }
+  if (cb && typeof cb.emit === 'function') {
+    cb.emit(value);
+    return true;
+  }
+  return false;
+}
+
+function invokeDismiss(opts: DialogDismissOptions): void {
+  if (emitDialogCallback(opts.onCancel, undefined)) return;
+  if (emitDialogCallback(opts.onClose, undefined)) return;
+  emitDialogCallback(opts.onOpenChange, false);
+}
+
+export function markDialogSurfacePointerDown(event: { currentTarget?: unknown } | null | undefined): void {
+  const surface = event?.currentTarget as { closest?: (s: string) => object | null } | null | undefined;
+  const layer = surface?.closest?.('[data-modal-layer]') ?? surface;
+  if (layer) surfaceDragOrigins.add(layer);
+}
+
+export function handleDialogBackdropClick(
+  event: { target?: unknown; currentTarget?: unknown; defaultPrevented?: boolean; preventDefault?: () => void } | null | undefined,
+  opts: DialogDismissOptions
+): void {
+  const backdrop = event?.currentTarget as { closest?: (s: string) => object | null } | null | undefined;
+  const layer = backdrop?.closest?.('[data-modal-layer]') ?? backdrop;
+  if (layer && surfaceDragOrigins.has(layer)) {
+    surfaceDragOrigins.delete(layer);
+    return;
+  }
+  if (event && event.currentTarget !== undefined && event.target !== undefined && event.target !== event.currentTarget) return;
+  if (opts.preventClose || opts.closeOnBackdropClick === false) return;
+  emitDialogCallback(opts.onInteractOutside, event);
+  if (event?.defaultPrevented) return;
+  invokeDismiss(opts);
+}
+
+export function handleDialogKeyDown(
+  event: { key?: string; currentTarget?: unknown; defaultPrevented?: boolean; preventDefault?: () => void } | null | undefined,
+  opts: DialogDismissOptions
+): void {
+  if (event?.key !== 'Escape') return;
+  if (opts.preventClose || event.defaultPrevented) return;
+  const surface = event.currentTarget as { closest?: (s: string) => HTMLElement | null } | null | undefined;
+  const layer = surface?.closest?.('[data-modal-layer]') ?? null;
+  if (!opts.inline && layer && !isTopModal(layer)) return;
+  if (opts.closeOnEscape === false) return;
+  emitDialogCallback(opts.onEscapeKeyDown, event);
+  if (event.defaultPrevented) return;
+  event.preventDefault?.();
+  invokeDismiss(opts);
+}
+
+export function handleDialogSurfaceClick(
+  event: { target?: unknown; currentTarget?: unknown } | null | undefined,
+  opts: DialogDismissOptions
+): void {
+  const surface = event?.currentTarget as { closest?: (s: string) => object | null; contains?: (n: unknown) => boolean } | null | undefined;
+  const layer = surface?.closest?.('[data-modal-layer]') ?? surface;
+  if (layer) surfaceDragOrigins.delete(layer);
+  if (opts.preventClose) return;
+  const target = event?.target as { closest?: (s: string) => (HTMLElement & { disabled?: boolean }) | null } | null | undefined;
+  const closeTrigger = target?.closest?.('[data-dialog-close]');
+  if (!closeTrigger) return;
+  if (surface?.contains && !surface.contains(closeTrigger)) return;
+  if (closeTrigger.disabled || closeTrigger.getAttribute?.('aria-disabled') === 'true') return;
+  invokeDismiss(opts);
 }
 
 export function groupByKey<T, K extends string>(
@@ -1139,17 +1323,42 @@ export function retainValidIds(
   return out;
 }
 
-export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
+export interface DialogStateOptions {
+  id?: string;
+  open?: boolean;
+  role?: 'dialog' | 'alertdialog';
+  showDescription?: boolean;
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  preventClose?: boolean;
+  onInteractOutside?: (event: any) => void;
+  onEscapeKeyDown?: (event: any) => void;
+  onClose?: () => void;
+}
 
 export function createDialogState(options: DialogStateOptions = {}) {
   const baseId = resolveId(options.id, 'dialog');
   const titleId = `${baseId}-title`, descriptionId = `${baseId}-description`, hasDesc = options.showDescription !== false;
   return {
     isOpen: options.open ?? false, titleId, descriptionId,
-    getBackdropProps: () => ({ 'aria-hidden': 'true' as const, onClick: () => options.onClose?.() }),
-    getContentProps: (role: 'dialog' | 'alertdialog' = 'alertdialog') => ({
+    getBackdropProps: () => ({
+      'aria-hidden': 'true' as const,
+      onClick: (event?: { defaultPrevented?: boolean }) => {
+        if (options.preventClose || options.closeOnBackdropClick === false) return;
+        options.onInteractOutside?.(event);
+        if (event?.defaultPrevented) return;
+        options.onClose?.();
+      },
+    }),
+    getContentProps: (role: 'dialog' | 'alertdialog' = options.role ?? 'dialog') => ({
       role, 'aria-modal': 'true' as const, 'aria-labelledby': titleId, 'aria-describedby': hasDesc ? descriptionId : undefined,
-      tabIndex: -1, onKeyDown: (event: { key?: string }) => { if (event?.key === 'Escape') options.onClose?.(); },
+      tabIndex: -1,
+      onKeyDown: (event: { key?: string; defaultPrevented?: boolean; preventDefault?: () => void }) => {
+        if (event?.key !== 'Escape' || options.preventClose || event.defaultPrevented || options.closeOnEscape === false) return;
+        options.onEscapeKeyDown?.(event);
+        if (event.defaultPrevented) return;
+        options.onClose?.();
+      },
     }),
     getTitleProps: () => ({ id: titleId }), getDescriptionProps: () => ({ id: descriptionId }),
   };
@@ -1329,9 +1538,12 @@ export interface OverlayToastEntry<TMeta = Record<string, unknown>> {
 }
 
 export interface OverlayDialogState {
-  id: string; open: boolean; heading: string; description: string;
+  id: string; open: boolean; role: 'dialog' | 'alertdialog'; size: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  heading: string; description: string;
   cancelLabel: string; confirmLabel: string; destructive: boolean;
-  showDescription: boolean; showCloseButton: boolean; loading: boolean;
+  showDescription: boolean; showCloseButton: boolean; showFooter: boolean;
+  closeOnBackdropClick: boolean; closeOnEscape: boolean; preventClose: boolean;
+  loading: boolean;
 }
 
 export type OverlayUnsubscribe = (() => void) & { unsubscribe: () => void };
@@ -1388,10 +1600,16 @@ function normalizeToastEntry<TMeta = Record<string, unknown>>(
 function normalizeDialogState(patch: Partial<OverlayDialogState>, cur?: OverlayDialogState): OverlayDialogState {
   const description = patch.description ?? cur?.description ?? '';
   return {
-    id: patch.id ?? cur?.id ?? 'alert-dialog', open: patch.open ?? cur?.open ?? false, heading: patch.heading ?? cur?.heading ?? '', description,
+    id: patch.id ?? cur?.id ?? 'dialog', open: patch.open ?? cur?.open ?? false,
+    role: patch.role ?? cur?.role ?? 'dialog', size: patch.size ?? cur?.size ?? 'md',
+    heading: patch.heading ?? cur?.heading ?? '', description,
     cancelLabel: patch.cancelLabel ?? cur?.cancelLabel ?? 'Cancel', confirmLabel: patch.confirmLabel ?? cur?.confirmLabel ?? 'Continue',
     destructive: patch.destructive ?? cur?.destructive ?? false, showDescription: patch.showDescription ?? (cur ? Boolean(description) : true),
-    showCloseButton: patch.showCloseButton ?? cur?.showCloseButton ?? true, loading: patch.loading ?? false,
+    showCloseButton: patch.showCloseButton ?? cur?.showCloseButton ?? true, showFooter: patch.showFooter ?? cur?.showFooter ?? true,
+    closeOnBackdropClick: patch.closeOnBackdropClick ?? cur?.closeOnBackdropClick ?? true,
+    closeOnEscape: patch.closeOnEscape ?? cur?.closeOnEscape ?? true,
+    preventClose: patch.preventClose ?? cur?.preventClose ?? false,
+    loading: patch.loading ?? false,
   };
 }
 
@@ -1547,14 +1765,27 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       target.onAction?.();
       dismissToast(target.id);
     },
-    confirm: (patch: Partial<OverlayDialogState> = {}) => new Promise<boolean>((resolve) => { openDialog(patch); dialogCbs.resolve = resolve; }),
+    confirm: (patch: Partial<OverlayDialogState> = {}) => new Promise<boolean>((resolve) => {
+      openDialog({ role: 'alertdialog', closeOnBackdropClick: false, showFooter: true, ...patch });
+      dialogCbs.resolve = resolve;
+    }),
     bindToast: (overrides?: Partial<OverlayToastEntry>) => {
       const s = toastChan.getSnapshot();
       return { id: s.id, placement: s.placement, open: s.open, type: s.type, title: s.title, description: s.description, showDescription: s.showDescription, actionText: s.actionText, showAction: s.showAction, showClose: s.showClose, timestamp: s.timestamp, showTimestamp: s.showTimestamp, duration: 0, ...overrides, __store: toastChan.store, __overrides: overrides, onClose: () => dismissToast(toastChan.getSnapshot().id), onAction: () => { const cur = toastChan.getSnapshot(); cur.onAction?.(); dismissToast(cur.id); } };
     },
     bindDialog: (overrides?: Partial<OverlayDialogState>) => {
       const s = dialogChan.getSnapshot();
-      return { id: s.id, open: s.open, heading: s.heading, description: s.description, showDescription: s.showDescription, showCloseButton: s.showCloseButton, cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive, ...overrides, __store: dialogChan.store, __overrides: overrides, onCancel: () => closeDialog(), onConfirm: () => { void confirmDialog(); } };
+      const preventClose = Boolean(s.preventClose || s.loading);
+      return {
+        id: s.id, open: s.open, role: s.role, size: s.size, heading: s.heading, description: s.description,
+        showDescription: s.showDescription, showCloseButton: s.showCloseButton, showFooter: s.showFooter,
+        cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive,
+        closeOnBackdropClick: s.closeOnBackdropClick, closeOnEscape: s.closeOnEscape, preventClose,
+        ...overrides, __store: dialogChan.store, __overrides: overrides,
+        onCancel: () => { const cur = dialogChan.getSnapshot(); if (cur.loading || cur.preventClose) return; closeDialog(); },
+        onClose: () => { const cur = dialogChan.getSnapshot(); if (cur.loading || cur.preventClose) return; closeDialog(); },
+        onConfirm: () => { void confirmDialog(); },
+      };
     },
     dispose: () => { clearAllTimers(); globallyPaused = false; dialogCbs.resolve?.(false); dialogCbs = {}; queue = []; toastChan.clear(); queueChan.clear(); dialogChan.clear(); globalListeners.clear(); },
   };
@@ -5390,8 +5621,32 @@ export const tooltipDismissField: ControllerSpec = {
   }),
 };
 
+export const dialogDismissField: ControllerSpec = {
+  keys: ['open'],
+  handlers: ({ raw, update }) => ({
+    onCancel: () => {
+      if (raw.preventClose) return;
+      update({ open: false });
+      raw.onCancel?.();
+      raw.onClose?.();
+      raw.onOpenChange?.(false);
+    },
+    onConfirm: () => {
+      update({ open: false });
+      raw.onConfirm?.();
+      raw.onOpenChange?.(false);
+    },
+    onClose: () => {
+      if (raw.preventClose) return;
+      update({ open: false });
+      raw.onClose?.();
+      raw.onOpenChange?.(false);
+    },
+  }),
+};
+
 export const tooltipController = /* @__PURE__ */ composeControllers(openField, tooltipDismissField);
-export const alertDialogController = /* @__PURE__ */ composeControllers(openField, dismissField);
+export const dialogController = /* @__PURE__ */ composeControllers(openField, dialogDismissField);
 
 /** Selection, paging and sorting specs shared by dropdowns, radios, tables and charts. */
 export const radioField: ControllerSpec = {

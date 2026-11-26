@@ -293,9 +293,31 @@ test('library components keep safe defaults, native input attributes and reduced
   const { renderToStaticMarkup } = reactRequire('react-dom/server');
   const load = async (name) => (await import(pathToFileURL(path.join(libraryDir, `react/dist/${name}.js`)).href)).default;
 
-  const AlertDialog = await load('AlertDialog');
-  assert.doesNotMatch(renderToStaticMarkup(React.createElement(AlertDialog, { inline: true })), /role="alertdialog"/, 'AlertDialog must render closed by default');
-  assert.match(renderToStaticMarkup(React.createElement(AlertDialog, { inline: true, open: true, heading: 'Hi' })), /role="alertdialog"/);
+  const Dialog = await load('Dialog');
+  const DialogHeader = await load('DialogHeader');
+  const DialogTitle = await load('DialogTitle');
+  const DialogDescription = await load('DialogDescription');
+  const DialogFooter = await load('DialogFooter');
+  const DialogClose = await load('DialogClose');
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Dialog, { inline: true })), /data-modal-surface/, 'Dialog must render closed by default');
+  assert.match(renderToStaticMarkup(React.createElement(Dialog, { inline: true, open: true, heading: 'Hi' })), /role="dialog"/);
+  assert.match(renderToStaticMarkup(React.createElement(Dialog, { inline: true, open: true, role: 'alertdialog', heading: 'Warn', showFooter: true })), /role="alertdialog"/);
+  const composedDialogHtml = renderToStaticMarkup(
+    React.createElement(
+      Dialog,
+      { inline: true, open: true },
+      React.createElement(
+        DialogHeader,
+        null,
+        React.createElement(DialogTitle, null, 'Custom Title'),
+        React.createElement(DialogDescription, null, 'Custom Description')
+      ),
+      React.createElement(DialogFooter, null, React.createElement(DialogClose, null, 'Dismiss'))
+    )
+  );
+  assert.match(composedDialogHtml, /data-dialog-title[^>]*>Custom Title<\/h2>/);
+  assert.match(composedDialogHtml, /data-dialog-description[^>]*>Custom Description<\/p>/);
+  assert.match(composedDialogHtml, /data-dialog-close[^>]*>Dismiss<\/button>/);
 
   const BreadcrumbItem = await load('BreadcrumbItem');
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(BreadcrumbItem, { href: 'javascript:alert(1)' }, 'Home')), /<a\b/, 'unsafe href must not render a link');

@@ -1,14 +1,14 @@
 import { appendNamedImport, findObjectLiteralRange } from './click-outside.js';
 
 /**
- * Focus trap for `AlertDialog` on Vue 2, Svelte and Angular (React and Vue 3 wire it in their
- * adapters). The trap is (re)created whenever the open dialog element appears and released
- * when it closes or the component unmounts; `createFocusTrap` restores the previous focus.
+ * Focus trap and modal layer wiring for `Dialog` on Vue 2, Svelte and Angular (React and Vue 3
+ * wire it in their adapters). The trap is (re)created whenever the open dialog surface appears
+ * and released when it closes or the component unmounts; `createFocusTrap` restores previous focus.
  */
-const DIALOG_ROLE_RE = /(<div\b[^>]*?)(\s+role="alertdialog")/;
+const DIALOG_SURFACE_RE = /(<div\b[^>]*?)(\s+aria-modal="true")/;
 
-function isAlertDialog(code: string): boolean {
-  return /\bexport\s+interface\s+AlertDialogProps\b/.test(code);
+function isDialog(code: string): boolean {
+  return /\bexport\s+interface\s+DialogProps\b/.test(code);
 }
 
 const VUE2_TRAP_BLOCK = `
@@ -36,10 +36,11 @@ const VUE2_TRAP_BLOCK = `
         (this as any).__teardownFocusTrap();
         return;
       }
+      syncDialogAria(el, (this as any).id);
       if ((this as any).__trapEl === el) return;
       (this as any).__teardownFocusTrap();
       (this as any).__trapEl = el;
-      const stopLayer = (this as any).inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]'), { portal: true });
+      const stopLayer = (this as any).inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]'), { portal: true, lockScroll: (this as any).lockScroll !== false });
       const stopTrap = createFocusTrap(el);
       (this as any).__cleanupFocusTrap = () => {
         stopLayer();
@@ -50,9 +51,9 @@ const VUE2_TRAP_BLOCK = `
 `;
 
 export function wireVue2AlertDialogTrap(code: string): string {
-  if (!isAlertDialog(code)) return code;
-  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer']);
-  out = out.replace(DIALOG_ROLE_RE, '$1 ref="__dialogRef"$2');
+  if (!isDialog(code)) return code;
+  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
+  out = out.replace(DIALOG_SURFACE_RE, '$1 ref="__dialogRef"$2');
   const range = findObjectLiteralRange(out, /export\s+default\s*\{/);
   if (!range) return out;
   const body = out.slice(range.bodyStart, range.bodyEnd).trimEnd();
@@ -77,10 +78,11 @@ const SVELTE_TRAP_BLOCK = `
       __teardownFocusTrap();
       return;
     }
+    syncDialogAria(el, id);
     if (__trapEl === el) return;
     __teardownFocusTrap();
     __trapEl = el;
-    const stopLayer = inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: true });
+    const stopLayer = inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: true, lockScroll: lockScroll !== false });
     const stopTrap = createFocusTrap(el);
     __cleanupFocusTrap = () => {
       stopLayer();
@@ -91,14 +93,14 @@ const SVELTE_TRAP_BLOCK = `
 `;
 
 export function wireSvelteAlertDialogTrap(code: string): string {
-  if (!isAlertDialog(code)) return code;
+  if (!isDialog(code)) return code;
   const instScriptRe = /(<script(?![^>]*context=["']module["'])[^>]*>)([\s\S]*?)(<\/script>)/;
   const match = code.match(instScriptRe);
   if (!match || match.index === undefined) return code;
   let scriptBody = appendNamedImport(match[2]!, 'svelte', ['afterUpdate', 'onDestroy'], /^(\s*)/);
-  scriptBody = appendNamedImport(scriptBody, './utils', ['createFocusTrap', 'openModalLayer']);
+  scriptBody = appendNamedImport(scriptBody, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
   const script = `${match[1]}${scriptBody.trimEnd()}\n${SVELTE_TRAP_BLOCK}${match[3]}`;
-  const template = code.slice(match.index + match[0].length).replace(DIALOG_ROLE_RE, '$1 bind:this={__dialogRef}$2');
+  const template = code.slice(match.index + match[0].length).replace(DIALOG_SURFACE_RE, '$1 bind:this={__dialogRef}$2');
   return code.slice(0, match.index) + script + template;
 }
 
@@ -111,16 +113,17 @@ const ANGULAR_TRAP_MEMBERS = `
     const el = this.open
       ? (this.__trapEl && this.__trapEl.isConnected !== false
           ? this.__trapEl
-          : (this.__trapHost.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="alertdialog"]'))
+          : (this.__trapHost.nativeElement as HTMLElement).querySelector<HTMLElement>('[aria-modal="true"]'))
       : null;
     if (!el) {
       this.__teardownFocusTrap();
       return;
     }
+    syncDialogAria(el, this.id);
     if (this.__trapEl === el) return;
     this.__teardownFocusTrap();
     this.__trapEl = el;
-    const stopLayer = this.inline ? () => {} : openModalLayer(el.closest<HTMLElement>('[data-modal-layer]'), { portal: true });
+    const stopLayer = this.inline ? () => {} : openModalLayer(el.closest<HTMLElement>('[data-modal-layer]'), { portal: true, lockScroll: this.lockScroll !== false });
     const stopTrap = createFocusTrap(el);
     this.__cleanupFocusTrap = () => {
       stopLayer();
@@ -142,8 +145,8 @@ const ANGULAR_TRAP_MEMBERS = `
 `;
 
 export function wireAngularAlertDialogTrap(code: string): string {
-  if (!isAlertDialog(code) || /\bngOnDestroy\b/.test(code)) return code;
-  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer']);
+  if (!isDialog(code) || /\bngOnDestroy\b/.test(code)) return code;
+  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
   out = appendNamedImport(out, '@angular/core', ['ElementRef', 'inject', 'AfterViewChecked', 'OnDestroy']);
   out = out.replace(/(export\s+default\s+class\s+[A-Za-z0-9_$]+)(\s+implements\s+([^{]+))?(\s*\{)/, (_m, head, _impl, list, brace) =>
     `${head} implements ${[list?.trim(), 'AfterViewChecked', 'OnDestroy'].filter(Boolean).join(', ')}${brace}`

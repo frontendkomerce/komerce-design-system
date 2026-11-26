@@ -1,55 +1,64 @@
 <script lang="ts">
-  import { InputDropdown, InputDropdownItem } from '@komerce-design/svelte';
-  import { FRAMEWORKS } from '../lib/router';
+  import { onMount } from 'svelte';
+  import {
+    FRAMEWORKS,
+    TOP_NAV_LINKS,
+    applyDocsTheme,
+    getFrameworkHref,
+    getInitialTheme,
+  } from '@komerce-design/docs-content/shell';
 
-  let { subpath = '', onNavigate }: { subpath?: string; onNavigate?: (href: string, e: MouseEvent) => void } = $props();
+  let { subpath = '' }: { subpath?: string; onNavigate?: (href: string, e: MouseEvent) => void } = $props();
   const fw = 'svelte';
-  const currentLabel = FRAMEWORKS.find((item) => item.id === fw)?.label ?? fw;
+  let theme = $state<'light' | 'dark'>(getInitialTheme());
 
-  function attachTestId(node: HTMLElement) {
-    const root = node.querySelector('[data-kd]');
-    if (root) root.setAttribute('data-testid', 'fw-select');
-  }
+  onMount(() => {
+    applyDocsTheme(theme);
+  });
 
   function handleFrameworkChange(targetFw: string) {
     if (!targetFw || targetFw === fw) return;
-    const targetHref = subpath ? `/${targetFw}/${subpath}` : `/${targetFw}/`;
-    window.location.assign(targetHref);
+    window.location.assign(getFrameworkHref(targetFw, subpath));
+  }
+
+  function toggleTheme() {
+    theme = applyDocsTheme(theme === 'dark' ? 'light' : 'dark');
   }
 </script>
 
-<header
-  data-testid="docs-header"
-  class="kd:sticky kd:top-0 kd:z-10 kd:border-b kd:border-border-default kd:bg-background-default kd:px-6 kd:py-3"
->
-  <div class="kd:mx-auto kd:flex kd:max-w-6xl kd:items-center kd:justify-between kd:gap-4">
-    <div class="kd:flex kd:items-center kd:gap-3">
-      <a
-        href="/svelte/"
-        onclick={(e) => onNavigate?.('/svelte/', e)}
-        class="kd:text-base kd:font-bold kd:text-foreground-default kd:no-underline"
-      >
+<header data-testid="docs-header" class="docs-header">
+  <div class="docs-header-inner">
+    <div class="docs-brand-group">
+      <a href="/" data-testid="docs-title" class="docs-brand-link">
         Komerce Design System
       </a>
-      <div use:attachTestId class="kd:w-40">
-        <InputDropdown
-          id="fw-select"
-          {...({ 'data-testid': 'fw-select' } as Record<string, string>)}
-          value={fw}
-          displayValue={currentLabel}
-          label="Pilih Framework"
-          showLabel={false}
-          showSearch={false}
-          className="kd:w-40"
-          onValueChange={handleFrameworkChange}
-        >
-          {#each FRAMEWORKS as item (item.id)}
-            <InputDropdownItem value={item.id} selected={item.id === fw}>
-              {item.label}
-            </InputDropdownItem>
-          {/each}
-        </InputDropdown>
-      </div>
+      <select
+        id="fw-select"
+        data-testid="fw-select"
+        aria-label="Pilih Framework"
+        value={fw}
+        onchange={(e) => handleFrameworkChange((e.currentTarget as HTMLSelectElement).value)}
+        class="docs-fw-native-select"
+      >
+        {#each FRAMEWORKS as item (item.id)}
+          <option value={item.id}>{item.label}</option>
+        {/each}
+      </select>
     </div>
+    <nav aria-label="Dokumentasi Detail" class="docs-header-right">
+      {#each TOP_NAV_LINKS as link (link.slug)}
+        <a href={link.href} class="docs-picker-pill-link">{link.label}</a>
+      {/each}
+      <button
+        type="button"
+        data-testid="theme-toggle"
+        aria-label="Ganti tema gelap atau terang"
+        onclick={toggleTheme}
+        class="docs-theme-toggle"
+      >
+        <span>{theme === 'dark' ? '☀️' : '🌙'}</span>
+        <span>{theme === 'dark' ? 'Terang' : 'Gelap'}</span>
+      </button>
+    </nav>
   </div>
 </header>

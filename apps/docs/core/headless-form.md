@@ -23,22 +23,14 @@ Masalah umum saat membangun form di banyak aplikasi frontend:
 
 `createFormController` menyelesaikan keempat masalah tersebut di satu pintu:
 
-```
-User Input / Blur
-  │
-  ▼
-1. Per-Field Store (subscribeField) ──► Hanya meng-update field yang berubah (0 re-render di field lain)
-  │
-  ▼
-2. Sync Rules Gate (required, minLength, maxLength, pattern, validate)
-  ├── Gagal ──► Batalkan request async aktif + Tampilkan errorMessage
-  │
-  └── Lolos & Ada asyncValidate
-        │
-        ▼
-3. Async Fetch Gate (validating = true + Debounce 300ms + AbortController + Sequence ID)
-  ├── Request Baru Masuk ──► Abort request sebelumnya (anti race condition)
-  └── Selesai & Sequence Cocok ──► validating = false + Update errorMessage
+```mermaid
+flowchart TD
+  Input["User Input / Blur"] --> Store["1. Per-Field Store (subscribeField)<br/>Update field yang berubah (0 re-render field lain)"]
+  Store --> Sync["2. Sync Rules Gate<br/>(required, minLength, maxLength, pattern, validate)"]
+  Sync -->|Gagal| Cancel["Batalkan request async aktif + Tampilkan errorMessage"]
+  Sync -->|Lolos & Ada asyncValidate| Async["3. Async Fetch Gate<br/>(validating = true, Debounce 300ms, AbortController, Sequence ID)"]
+  Async -->|Request Baru Masuk| Abort["Abort request sebelumnya (anti race condition)"]
+  Async -->|Selesai & Sequence Cocok| Done["validating = false + Update errorMessage"]
 ```
 
 ---

@@ -4,33 +4,54 @@ Panduan ini menjelaskan cara memasang dan menggunakan paket `@komerce-design/*` 
 
 ---
 
-## 1. Instalasi Paket
+## 1. Instalasi Paket (GitLab Self-Hosted Registry)
 
-Paket `@komerce-design/*` didistribusikan sebagai tarball `.tgz` di **GitHub Release** (tanpa perlu registry npm). Ganti `<version>` dengan tag rilis terbaru (misal `0.1.0`):
+Seluruh paket `@komerce-design/*` dipublikasikan ke **GitLab npm Package Registry** internal Komerce (`gitlab.komerce.id`, project `frontend/komerce-design-component`).
+
+### A. Konfigurasi `.npmrc`
+
+Tambahkan konfigurasi registry untuk scope `@komerce-design` di file `.npmrc` pada root proyek aplikasi Anda (ganti `<PROJECT_ID>` dengan ID project GitLab `frontend/komerce-design-component` dan set environment variable `GITLAB_NPM_TOKEN` dengan Deploy Token / Personal Access Token yang memiliki scope `read_package_registry`):
+
+```ini
+@komerce-design:registry=https://gitlab.komerce.id/api/v4/projects/<PROJECT_ID>/packages/npm/
+//gitlab.komerce.id/api/v4/projects/<PROJECT_ID>/packages/npm/:_authToken=${GITLAB_NPM_TOKEN}
+```
+
+::: warning Jangan Commit Token ke Git
+Selalu gunakan placeholder `${GITLAB_NPM_TOKEN}` di `.npmrc` (dan simpan nilai token di `.env` lokal atau CI/CD Variable). Jangan menuliskan token asli langsung ke dalam repositori.
+:::
+
+### B. Pasang Paket Sesuai Framework
 
 ::: code-group
 
 ```bash [React]
-pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-react-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
+pnpm add @komerce-design/react
 ```
 
 ```bash [Vue 3]
-pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-vue3-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
+pnpm add @komerce-design/vue3
 ```
 
 ```bash [Svelte]
-pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-svelte-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
+pnpm add @komerce-design/svelte
 ```
 
 ```bash [Vue 2]
-pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-vue2-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
+pnpm add @komerce-design/vue2
 ```
 
 ```bash [Angular]
-pnpm add https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-angular-<version>.tgz https://github.com/dwlhm/komerce-design/releases/download/v<version>/komerce-design-tokens-<version>.tgz
+pnpm add @komerce-design/angular
 ```
 
 :::
+
+### C. Jalur Rilis (`latest` vs `dev`)
+
+- **Stabil (`latest`)**: `pnpm add @komerce-design/<fw>` — cocok untuk produksi (dipublikasikan dari tag rilis `v*` pada branch `main`).
+- **Pengembangan (`dev`)**: `pnpm add @komerce-design/<fw>@dev` — versi `*-dev.<short-sha>` dari branch `development` untuk uji coba fitur terbaru.
+- **Tokens opsional**: tambahkan `@komerce-design/tokens` hanya jika markup aplikasi Anda sendiri ikut memakai CSS utility/token DS.
 
 ---
 

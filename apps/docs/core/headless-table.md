@@ -14,20 +14,12 @@ Uji langsung pencarian (`bindSearch`), tri-state sorting (`bindHeaderSort`), sel
 
 Komponen `Table*` di Komerce Design System bersifat *composition-first* (stateless presentational elements). `createTableController` mengelola seluruh state tabel tanpa memaksakan struktur kolom atau markup tertentu:
 
-```
-Source Rows (rows / setRows)
-  │
-  ▼
-1. Search & Filter (filterTableRows + searchKeys) ──► bindSearch() -> <InputText />
-  │
-  ▼
-2. Tri-State Sorting ('asc' -> 'desc' -> 'none')  ──► bindHeaderSort(key) -> <TableHeaderCell />
-  │
-  ▼
-3. Pagination Slice (paginateTableRows)           ──► bindPagination() -> <Pagination />
-  │
-  ▼
-4. Visible Page Selection (getSelectionState)     ──► bindHeaderCheckbox() / bindRow(id) / bindRowCheckbox(id)
+```mermaid
+flowchart TD
+  Source["Source Rows (rows / setRows)"] --> Search["1. Search & Filter (filterTableRows + searchKeys)<br/>bindSearch() -> InputText"]
+  Search --> Sort["2. Tri-State Sorting ('asc' -> 'desc' -> 'none')<br/>bindHeaderSort(key) -> TableHeaderCell"]
+  Sort --> Page["3. Pagination Slice (paginateTableRows)<br/>bindPagination() -> Pagination"]
+  Page --> Select["4. Visible Page Selection (getSelectionState)<br/>bindHeaderCheckbox() / bindRow(id) / bindRowCheckbox(id)"]
 ```
 
 Fitur kunci:

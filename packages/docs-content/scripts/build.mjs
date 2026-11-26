@@ -7,6 +7,7 @@ import remarkDirective from 'remark-directive';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 import { FRAMEWORKS, generateAllApis } from './generate-api.mjs';
+import { highlightCode } from '../markdown.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultPkgRoot = path.resolve(__dirname, '..');
@@ -167,6 +168,50 @@ export function buildDocsContent(options = {}) {
   return { indexEntries };
 }
 
+function collectFilesRecursive(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectFilesRecursive(full));
+    } else if (entry.isFile()) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+export async function buildScenarioHighlights(options = {}) {
+  const pkgRoot = options.pkgRoot || defaultPkgRoot;
+  const distDir = options.distDir || path.join(pkgRoot, 'dist');
+  const appsDir = path.resolve(pkgRoot, '../../apps');
+  const highlightsDir = path.join(distDir, 'highlights');
+  fs.mkdirSync(highlightsDir, { recursive: true });
+
+  const fwConfigs = [
+    { fw: 'react', ext: '.tsx', lang: 'tsx' },
+    { fw: 'vue3', ext: '.vue', lang: 'vue' },
+    { fw: 'vue2', ext: '.vue', lang: 'vue' },
+    { fw: 'svelte', ext: '.svelte', lang: 'svelte' },
+    { fw: 'angular', ext: '.component.ts', lang: 'ts' },
+  ];
+
+  for (const cfg of fwConfigs) {
+    const scenariosDir = path.join(appsDir, `docs-${cfg.fw}`, 'src', 'scenarios');
+    const files = collectFilesRecursive(scenariosDir).filter((f) => f.endsWith(cfg.ext));
+    const map = {};
+    for (const filePath of files) {
+      const rel = path.relative(scenariosDir, filePath).replace(/\\/g, '/');
+      const id = rel.slice(0, -cfg.ext.length);
+      const raw = fs.readFileSync(filePath, 'utf-8').trim();
+      map[id] = await highlightCode(raw, cfg.lang);
+    }
+    fs.writeFileSync(path.join(highlightsDir, `${cfg.fw}.json`), JSON.stringify(map, null, 2) + '\n', 'utf-8');
+  }
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   buildDocsContent();
+  await buildScenarioHighlights();
 }

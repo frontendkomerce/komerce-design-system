@@ -22,9 +22,8 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
     await docs.gotoButtonPage();
     await expect(page.locator('iframe'), 'Docs page must not use any iframe').toHaveCount(0);
     await expect(docs.header, 'Missing header[data-testid="docs-header"]').toBeVisible();
-    await expect(docs.fwSelect, 'Missing framework selector [data-testid="fw-select"]').toBeVisible();
-    await expect(docs.fwSelectTrigger, 'Missing framework selector trigger button').toBeVisible();
-    await expect(docs.fwSelectTrigger).toContainText(FRAMEWORK_LABELS[FRAMEWORK]);
+    await expect(docs.fwSelect, 'Missing framework selector select[data-testid="fw-select"]').toBeVisible();
+    await expect(docs.fwSelect).toHaveValue(FRAMEWORK);
     await expect(
       docs.header.locator('[data-testid="fw-toggle"]'),
       'Legacy framework button group [data-testid="fw-toggle"] must be removed'
@@ -33,10 +32,6 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
       docs.header.locator('[data-testid="active-framework-badge"]'),
       'Separate active framework badge must be removed'
     ).toHaveCount(0);
-    await expect(
-      docs.header.locator('select'),
-      'Framework selector must use InputDropdown, not native <select>'
-    ).toHaveCount(0);
     await expect(docs.sidebar, 'Missing sidebar nav[data-testid="docs-sidebar"]').toBeVisible();
     await expect(docs.main, 'Missing main container main[data-testid="docs-main"]').toBeVisible();
 
@@ -44,7 +39,7 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
       const option = docs.fwSelectOption(targetFw);
       await expect(
         option,
-        `Missing InputDropdownItem option for "${targetFw}" inside [data-testid="fw-select"]`
+        `Missing <option> for "${targetFw}" inside select[data-testid="fw-select"]`
       ).toHaveText(FRAMEWORK_LABELS[targetFw]);
     }
 
@@ -57,50 +52,34 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
     });
     expect(headerZ, 'Chrome header z-index must stay below library overlays (< 50)').toBeLessThan(50);
 
-    // Keyboard: Space opens, ArrowDown/ArrowUp moves focus across options, Escape closes and returns focus to trigger
-    await docs.fwSelectTrigger.focus();
-    await page.keyboard.press('Space');
-    await expect(docs.fwSelectListbox, 'Framework selector listbox should open on Space').toBeVisible();
-
-    await page.keyboard.press('ArrowDown');
-    const firstOptFocused = await docs.fwSelectOption(ALL_FRAMEWORKS[0]).evaluate(
-      (el) => document.activeElement === el
+    // Shell layout & shared docs.css parity across all 5 frameworks
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const shellMetrics = await page.evaluate(() => {
+      const sidebar = document.querySelector('[data-testid="docs-sidebar"]');
+      const main = document.querySelector('[data-testid="docs-main"]');
+      const proseH1 = document.querySelector('.docs-prose h1');
+      const sBox = sidebar ? sidebar.getBoundingClientRect() : null;
+      const mBox = main ? main.getBoundingClientRect() : null;
+      const h1Size = proseH1 ? window.getComputedStyle(proseH1).fontSize : null;
+      return {
+        sidebarWidth: sBox ? Math.round(sBox.width) : 0,
+        sidebarLeft: sBox ? Math.round(sBox.left) : 0,
+        mainLeft: mBox ? Math.round(mBox.left) : 0,
+        h1Size,
+      };
+    });
+    expect(shellMetrics.sidebarWidth, 'Sidebar width must be 240px from docs.css').toBe(240);
+    expect(shellMetrics.mainLeft, 'Main content must sit beside sidebar in grid').toBeGreaterThanOrEqual(
+      shellMetrics.sidebarLeft + 240
     );
-    expect(firstOptFocused, 'ArrowDown should move focus to the first framework option').toBe(true);
+    expect(shellMetrics.h1Size, 'Prose h1 must be styled by shared docs.css (30px)').toBe('30px');
 
-    await page.keyboard.press('ArrowDown');
-    const secondOptFocused = await docs.fwSelectOption(ALL_FRAMEWORKS[1]).evaluate(
-      (el) => document.activeElement === el
-    );
-    expect(secondOptFocused, 'Second ArrowDown should move focus to the second framework option').toBe(true);
-
-    await page.keyboard.press('ArrowUp');
-    const backToFirstFocused = await docs.fwSelectOption(ALL_FRAMEWORKS[0]).evaluate(
-      (el) => document.activeElement === el
-    );
-    expect(backToFirstFocused, 'ArrowUp should move focus back to the first framework option').toBe(true);
-
-    await page.keyboard.press('Escape');
-    await expect(docs.fwSelectListbox, 'Framework selector listbox should close on Escape').toBeHidden();
-    const triggerRefocused = await docs.fwSelectTrigger.evaluate(
-      (btn) => document.activeElement === btn || btn.contains(document.activeElement)
-    );
-    expect(triggerRefocused, 'Escape must return focus to the framework selector trigger button').toBe(true);
-
-    // Pointer navigation: click trigger, click another framework option -> lands on the same page in that framework
+    // Framework switch via native select -> lands on the same page in that framework
     const currentIdx = ALL_FRAMEWORKS.indexOf(FRAMEWORK);
-    const pointerTargetFw = ALL_FRAMEWORKS[(currentIdx + 1) % ALL_FRAMEWORKS.length];
-    await docs.selectFrameworkByPointer(pointerTargetFw);
-    await expect(page).toHaveURL(new RegExp(`/${pointerTargetFw}/components/button$`));
-    await expect(docs.fwSelectTrigger).toContainText(FRAMEWORK_LABELS[pointerTargetFw]);
-
-    // Keyboard navigation: return to current framework page, open with Enter, move with arrows, choose with Enter
-    await docs.gotoButtonPage();
-    await expect(page).toHaveURL(new RegExp(`/${FRAMEWORK}/components/button$`));
-    const keyboardTargetFw = ALL_FRAMEWORKS[(currentIdx + 2) % ALL_FRAMEWORKS.length];
-    await docs.selectFrameworkByKeyboard(keyboardTargetFw, 'Enter');
-    await expect(page).toHaveURL(new RegExp(`/${keyboardTargetFw}/components/button$`));
-    await expect(docs.fwSelectTrigger).toContainText(FRAMEWORK_LABELS[keyboardTargetFw]);
+    const targetFw = ALL_FRAMEWORKS[(currentIdx + 1) % ALL_FRAMEWORKS.length];
+    await docs.selectFramework(targetFw);
+    await expect(page).toHaveURL(new RegExp(`/${targetFw}/components/button$`));
+    await expect(docs.fwSelect).toHaveValue(targetFw);
   });
 
   test('Skenario & Blok Konten: merender 5 skenario dengan metadata, aturan CSS demo-box, serta blok API, keyboard, dan status', async ({

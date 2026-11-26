@@ -40,8 +40,17 @@ function loadStatusMap(distDir) {
   return readJsonFile(statusPath);
 }
 
-function enrichBlocks(blocks, pkgDir, distDir, statusMap) {
+function loadHighlightsMap(distDir) {
+  const highlightsPath = path.join(distDir, 'highlights', 'vue2.json');
+  if (!fs.existsSync(highlightsPath)) return {};
+  return readJsonFile(highlightsPath);
+}
+
+function enrichBlocks(blocks, pkgDir, distDir, statusMap, highlightsMap) {
   return blocks.map((block) => {
+    if (block.type === 'scenario' && block.id) {
+      return { ...block, codeHtml: highlightsMap[String(block.id)] || '' };
+    }
     if (block.type === 'api') {
       return { ...block, rows: loadApiRows(distDir, block.component) };
     }
@@ -68,13 +77,14 @@ function loadSpecDocsContent(pkgDir) {
 
   const indexList = readJsonFile(indexFile);
   const statusMap = loadStatusMap(distDir);
+  const highlightsMap = loadHighlightsMap(distDir);
   const pages = {};
   for (const entry of indexList) {
     const pagePath = path.join(compDir, `${entry.slug}.json`);
     const page = readJsonFile(pagePath);
     pages[entry.slug] = {
       ...page,
-      blocks: enrichBlocks(page.blocks || [], pkgDir, distDir, statusMap),
+      blocks: enrichBlocks(page.blocks || [], pkgDir, distDir, statusMap, highlightsMap),
     };
   }
   return { indexList, pages };

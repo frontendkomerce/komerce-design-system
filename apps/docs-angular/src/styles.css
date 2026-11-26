@@ -1,12 +1,3 @@
 @import "@komerce-design/angular/styles.css";
 @import "@komerce-design/angular/fonts.css";
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--kd-color-background-default, rgb(255, 255, 255));
-  color: var(--kd-color-foreground-default, rgb(10, 10, 10));
-  font-family: var(--kd-font-body, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  -webkit-font-smoothing: antialiased;
-}
+@import "@komerce-design/docs-content/styles/docs.css";

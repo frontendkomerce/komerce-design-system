@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import '@komerce-design/vue2/styles.css';
 import '@komerce-design/vue2/fonts.css';
-import './styles/main.css';
+import '@komerce-design/docs-content/styles/docs.css';
 import bootstrap4Css from './probe-v0/hostile/bootstrap-4.css?raw';
 import tw2UtilitiesCss from './probe-v0/hostile/tailwind-v2-utilities.css?raw';
 import App from './App.vue';

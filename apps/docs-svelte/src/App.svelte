@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { isSpaNavigationEvent } from '@komerce-design/docs-content/shell';
   import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
   import { SCENARIO_MAP, parseRoute } from './lib/router';
   import DocsHeader from './components/DocsHeader.svelte';
@@ -19,14 +20,7 @@
   });
 
   function handleNavigate(href: string, event: MouseEvent) {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
+    if (!isSpaNavigationEvent(event)) {
       return;
     }
     if (href.startsWith('/svelte')) {
@@ -39,37 +33,37 @@
 </script>
 
 {#if route.mode === 'fullscreen'}
-  <div data-testid="fullscreen-scenario-root" class="kd:p-8">
+  <div data-testid="fullscreen-scenario-root" class="docs-fullscreen-root">
     {#if route.scenarioId && SCENARIO_MAP[route.scenarioId]}
       {@const FullscreenComp = SCENARIO_MAP[route.scenarioId].component}
       <FullscreenComp />
     {:else}
-      <p data-testid="scenario-not-found" class="kd:text-sm kd:text-foreground-muted">
-        Skenario tidak ditemukan: <code>{route.scenarioId}</code>
+      <p data-testid="scenario-not-found">
+        Skenario tidak ditemukan: <code class="docs-inline-code">{route.scenarioId}</code>
       </p>
     {/if}
   </div>
 {:else}
-  <div class="kd:min-h-screen kd:bg-background-default kd:text-foreground-default">
+  <div class="docs-shell">
     <DocsHeader subpath={route.subpath} onNavigate={handleNavigate} />
 
-    <div class="docs-layout-grid kd:mx-auto kd:max-w-6xl">
+    <div class="docs-layout-grid">
       <DocsSidebar
         items={DOCS_INDEX}
         activeSlug={route.slug}
         onNavigate={handleNavigate}
       />
 
-      <main data-testid="docs-main" class="kd:px-6 kd:py-8">
+      <main data-testid="docs-main" class="docs-main">
         {#if route.mode === 'home'}
           <DocsHome items={DOCS_INDEX} onNavigate={handleNavigate} />
         {:else if route.mode === 'component' && route.slug && DOCS_PAGES[route.slug]}
           <DocBlocks page={DOCS_PAGES[route.slug]} onNavigate={handleNavigate} />
         {:else}
-          <div data-testid="page-not-found" class="kd:py-12">
-            <h1 class="kd:text-xl kd:font-bold">Halaman Tidak Ditemukan</h1>
-            <p class="kd:mt-2 kd:text-sm kd:text-foreground-muted">
-              Komponen <code>{route.slug}</code> belum dimigrasi ke dokumentasi baru.
+          <div data-testid="page-not-found" class="docs-not-found">
+            <h1>Halaman Tidak Ditemukan</h1>
+            <p>
+              Komponen <code class="docs-inline-code">{route.slug}</code> belum dimigrasi ke dokumentasi baru.
             </p>
           </div>
         {/if}

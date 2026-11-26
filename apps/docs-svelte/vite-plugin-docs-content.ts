@@ -62,13 +62,24 @@ function loadStatusMap(distDir: string): Record<string, Record<string, string>> 
   return raw && typeof raw === 'object' ? raw : {};
 }
 
+function loadHighlightsMap(distDir: string): Record<string, string> {
+  const highlightsPath = path.join(distDir, 'highlights', 'svelte.json');
+  if (!fs.existsSync(highlightsPath)) return {};
+  const raw = readJsonFile(highlightsPath);
+  return raw && typeof raw === 'object' ? raw : {};
+}
+
 function enrichBlocks(
   blocks: any[],
   pkgDir: string,
   distDir: string,
-  statusMap: Record<string, Record<string, string>>
+  statusMap: Record<string, Record<string, string>>,
+  highlightsMap: Record<string, string>
 ) {
   return blocks.map((block: any) => {
+    if (block.type === 'scenario' && block.id) {
+      return { ...block, codeHtml: highlightsMap[String(block.id)] || '' };
+    }
     if (block.type === 'api') {
       const comp = String(block.component || 'Button');
       return { ...block, rows: loadApiRows(distDir, comp) };
@@ -105,6 +116,7 @@ export function docsContentPlugin(docsContentPkgDir: string): Plugin {
       }
 
       const statusMap = loadStatusMap(distDir);
+      const highlightsMap = loadHighlightsMap(distDir);
       const pages: Record<string, any> = {};
       const files = fs.readdirSync(compDir).filter((f) => f.endsWith('.json'));
       for (const file of files) {
@@ -116,7 +128,7 @@ export function docsContentPlugin(docsContentPkgDir: string): Plugin {
           family: page.family || 'Komponen',
           apg: page.apg || '',
           order: page.order ?? 99,
-          blocks: enrichBlocks(page.blocks || [], docsContentPkgDir, distDir, statusMap),
+          blocks: enrichBlocks(page.blocks || [], docsContentPkgDir, distDir, statusMap, highlightsMap),
         };
       }
 

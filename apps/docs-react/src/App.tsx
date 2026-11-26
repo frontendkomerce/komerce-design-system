@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { isSpaNavigationEvent } from '@komerce-design/docs-content/shell';
 import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
 import { SCENARIO_MAP, parseRoute } from './lib/router';
 import { DocsHeader } from './components/DocsHeader';
@@ -19,14 +20,7 @@ export function App() {
   }, []);
 
   const handleNavigate = (href: string, event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
+    if (!isSpaNavigationEvent(event.nativeEvent)) {
       return;
     }
     if (href.startsWith('/react')) {
@@ -41,12 +35,12 @@ export function App() {
     const entry = route.scenarioId ? SCENARIO_MAP[route.scenarioId] : null;
     const FullscreenComp = entry ? entry.component : null;
     return (
-      <div data-testid="fullscreen-scenario-root" className="kd:p-8">
+      <div data-testid="fullscreen-scenario-root" className="docs-fullscreen-root">
         {FullscreenComp ? (
           <FullscreenComp />
         ) : (
-          <p data-testid="scenario-not-found" className="kd:text-sm kd:text-foreground-muted">
-            Skenario tidak ditemukan: <code>{route.scenarioId}</code>
+          <p data-testid="scenario-not-found">
+            Skenario tidak ditemukan: <code className="docs-inline-code">{route.scenarioId}</code>
           </p>
         )}
       </div>
@@ -56,26 +50,26 @@ export function App() {
   const activePage = route.mode === 'component' && route.slug ? DOCS_PAGES[route.slug] : null;
 
   return (
-    <div className="kd:min-h-screen kd:bg-background-default kd:text-foreground-default">
+    <div className="docs-shell">
       <DocsHeader subpath={route.subpath} onNavigate={handleNavigate} />
 
-      <div className="docs-layout-grid kd:mx-auto kd:max-w-6xl">
+      <div className="docs-layout-grid">
         <DocsSidebar
           items={DOCS_INDEX}
           activeSlug={route.slug}
           onNavigate={handleNavigate}
         />
 
-        <main data-testid="docs-main" className="kd:px-6 kd:py-8">
+        <main data-testid="docs-main" className="docs-main">
           {route.mode === 'home' ? (
             <DocsHome items={DOCS_INDEX} onNavigate={handleNavigate} />
           ) : activePage ? (
             <DocBlocks page={activePage} onNavigate={handleNavigate} />
           ) : (
-            <div data-testid="page-not-found" className="kd:py-12">
-              <h1 className="kd:text-xl kd:font-bold">Halaman Tidak Ditemukan</h1>
-              <p className="kd:mt-2 kd:text-sm kd:text-foreground-muted">
-                Komponen <code>{route.slug}</code> belum dimigrasi ke dokumentasi baru.
+            <div data-testid="page-not-found" className="docs-not-found">
+              <h1>Halaman Tidak Ditemukan</h1>
+              <p>
+                Komponen <code className="docs-inline-code">{route.slug}</code> belum dimigrasi ke dokumentasi baru.
               </p>
             </div>
           )}

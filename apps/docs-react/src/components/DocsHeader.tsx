@@ -1,65 +1,72 @@
-import React from 'react';
-import { InputDropdown, InputDropdownItem } from '@komerce-design/react';
-import { FRAMEWORKS } from '../lib/router';
+import React, { useEffect, useState } from 'react';
+import {
+  FRAMEWORKS,
+  TOP_NAV_LINKS,
+  applyDocsTheme,
+  getFrameworkHref,
+  getInitialTheme,
+} from '@komerce-design/docs-content/shell';
 
 export interface DocsHeaderProps {
   subpath?: string;
-  onNavigate?: (href: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export function DocsHeader({ subpath = '', onNavigate }: DocsHeaderProps) {
+export function DocsHeader({ subpath = '' }: DocsHeaderProps) {
   const fw = 'react';
-  const currentLabel = FRAMEWORKS.find((item) => item.id === fw)?.label ?? fw;
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => getInitialTheme());
 
-  const attachTestId = (node: HTMLDivElement | null) => {
-    const root = node?.querySelector('[data-kd]');
-    if (root) root.setAttribute('data-testid', 'fw-select');
-  };
+  useEffect(() => {
+    applyDocsTheme(theme);
+  }, [theme]);
 
   const handleFrameworkChange = (targetFw: string) => {
     if (!targetFw || targetFw === fw) return;
-    const targetHref = subpath ? `/${targetFw}/${subpath}` : `/${targetFw}/`;
-    window.location.assign(targetHref);
+    window.location.assign(getFrameworkHref(targetFw, subpath));
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => applyDocsTheme(prev === 'dark' ? 'light' : 'dark'));
   };
 
   return (
-    <header
-      data-testid="docs-header"
-      className="kd:sticky kd:top-0 kd:z-10 kd:border-b kd:border-border-default kd:bg-background-default kd:px-6 kd:py-3"
-    >
-      <div className="kd:mx-auto kd:flex kd:max-w-6xl kd:items-center kd:justify-between kd:gap-4">
-        <div className="kd:flex kd:items-center kd:gap-3">
-          <a
-            href="/react/"
-            onClick={(e) => onNavigate?.('/react/', e)}
-            className="kd:text-base kd:font-bold kd:text-foreground-default kd:no-underline"
-          >
+    <header data-testid="docs-header" className="docs-header">
+      <div className="docs-header-inner">
+        <div className="docs-brand-group">
+          <a href="/" data-testid="docs-title" className="docs-brand-link">
             Komerce Design System
           </a>
-          <div ref={attachTestId} className="kd:w-40">
-            <InputDropdown
-              id="fw-select"
-              {...({ 'data-testid': 'fw-select' } as Record<string, string>)}
-              value={fw}
-              displayValue={currentLabel}
-              label="Pilih Framework"
-              showLabel={false}
-              showSearch={false}
-              className="kd:w-40"
-              onValueChange={handleFrameworkChange}
-            >
-              {FRAMEWORKS.map((item) => (
-                <InputDropdownItem
-                  key={item.id}
-                  value={item.id}
-                  selected={item.id === fw}
-                >
-                  {item.label}
-                </InputDropdownItem>
-              ))}
-            </InputDropdown>
-          </div>
+          <select
+            id="fw-select"
+            data-testid="fw-select"
+            aria-label="Pilih Framework"
+            value={fw}
+            onChange={(e) => handleFrameworkChange(e.target.value)}
+            className="docs-fw-native-select"
+          >
+            {FRAMEWORKS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
         </div>
+        <nav aria-label="Dokumentasi Detail" className="docs-header-right">
+          {TOP_NAV_LINKS.map((link) => (
+            <a key={link.slug} href={link.href} className="docs-picker-pill-link">
+              {link.label}
+            </a>
+          ))}
+          <button
+            type="button"
+            data-testid="theme-toggle"
+            aria-label="Ganti tema gelap atau terang"
+            onClick={toggleTheme}
+            className="docs-theme-toggle"
+          >
+            <span>{theme === 'dark' ? '☀️' : '🌙'}</span>
+            <span>{theme === 'dark' ? 'Terang' : 'Gelap'}</span>
+          </button>
+        </nav>
       </div>
     </header>
   );

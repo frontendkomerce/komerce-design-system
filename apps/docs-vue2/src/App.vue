@@ -1,41 +1,41 @@
 <script>
-import { Badge, Card, CardHeader, Divider, InputDropdown, InputDropdownItem } from '@komerce-design/vue2';
+import { Badge, Divider } from '@komerce-design/vue2';
+import {
+  FRAMEWORKS,
+  TOP_NAV_LINKS,
+  applyDocsTheme,
+  getFrameworkHref,
+  getFrameworkLabel,
+  getInitialTheme,
+  groupSidebarItems,
+  isSpaNavigationEvent,
+  parseDocsRoute,
+} from '@komerce-design/docs-content/shell';
 import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
-import { FRAMEWORKS, SCENARIO_MAP, parseRoute, slugifyId } from './router';
+import { SCENARIO_MAP } from './router';
 import ComponentPage from './components/ComponentPage.vue';
 import ProbeHostileView from './probe-v0/ProbeHostileView.vue';
 
 export default {
   name: 'DocsVue2App',
-  components: { Badge, Card, CardHeader, Divider, InputDropdown, InputDropdownItem, ComponentPage, ProbeHostileView },
+  components: { Badge, Divider, ComponentPage, ProbeHostileView },
   data() {
     const fw = 'vue2';
-    const current = FRAMEWORKS.find((item) => item.id === fw);
     return {
       fw,
-      currentFrameworkLabel: current ? current.label : fw,
+      currentFrameworkLabel: getFrameworkLabel(fw),
       frameworks: FRAMEWORKS,
+      topNavLinks: TOP_NAV_LINKS,
       docsIndex: DOCS_INDEX,
       docsPages: DOCS_PAGES,
-      route: parseRoute(window.location.pathname),
+      route: parseDocsRoute(fw, window.location.pathname),
+      theme: getInitialTheme(),
       onPopState: null,
     };
   },
   computed: {
     groupedSidebar() {
-      const sorted = [...this.docsIndex].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-      const groups = [];
-      const byFamily = new Map();
-      for (const entry of sorted) {
-        const family = entry.family || 'Komponen';
-        if (!byFamily.has(family)) {
-          const list = [];
-          byFamily.set(family, list);
-          groups.push({ family, familySlug: slugifyId(family), entries: list });
-        }
-        byFamily.get(family).push(entry);
-      }
-      return groups;
+      return groupSidebarItems(this.docsIndex);
     },
     activePage() {
       if (this.route.mode !== 'component' || !this.route.slug) return null;
@@ -47,8 +47,9 @@ export default {
     },
   },
   mounted() {
+    applyDocsTheme(this.theme);
     this.onPopState = () => {
-      this.route = parseRoute(window.location.pathname);
+      this.route = parseDocsRoute(this.fw, window.location.pathname);
     };
     window.addEventListener('popstate', this.onPopState);
   },
@@ -56,27 +57,19 @@ export default {
     if (this.onPopState) window.removeEventListener('popstate', this.onPopState);
   },
   methods: {
+    toggleTheme() {
+      this.theme = applyDocsTheme(this.theme === 'dark' ? 'light' : 'dark');
+    },
     handleFrameworkChange(targetFw) {
       if (!targetFw || targetFw === this.fw) return;
-      const targetHref = this.route.subpath ? `/${targetFw}/${this.route.subpath}` : `/${targetFw}/`;
-      window.location.assign(targetHref);
+      window.location.assign(getFrameworkHref(targetFw, this.route.subpath));
     },
     handleNavigate(href, event) {
-      if (
-        !event ||
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
+      if (!isSpaNavigationEvent(event)) return;
       if (href.startsWith('/vue2/') || href === '/vue2') {
         event.preventDefault();
         window.history.pushState({}, '', href);
-        this.route = parseRoute(window.location.pathname);
+        this.route = parseDocsRoute(this.fw, window.location.pathname);
         window.scrollTo(0, 0);
       }
     },
@@ -87,62 +80,70 @@ export default {
 <template>
   <ProbeHostileView v-if="route.mode === 'probe'" :mode="route.probeMode" />
 
-  <div v-else-if="route.mode === 'fullscreen'" data-testid="fullscreen-scenario-root" class="kd:p-8">
+  <div v-else-if="route.mode === 'fullscreen'" data-testid="fullscreen-scenario-root" class="docs-fullscreen-root">
     <component :is="activeScenario.component" v-if="activeScenario" />
-    <p v-else data-testid="scenario-not-found" class="kd:text-sm kd:text-foreground-muted">
-      Skenario tidak ditemukan: <code>{{ route.scenarioId }}</code>
+    <p v-else data-testid="scenario-not-found">
+      Skenario tidak ditemukan: <code class="docs-inline-code">{{ route.scenarioId }}</code>
     </p>
   </div>
 
-  <div v-else class="kd:min-h-screen kd:bg-background-default kd:text-foreground-default">
-    <header
-      data-testid="docs-header"
-      class="kd:sticky kd:top-0 kd:z-10 kd:border-b kd:border-border-default kd:bg-background-default kd:px-6 kd:py-3"
-    >
-      <div class="kd:mx-auto kd:flex kd:max-w-5xl kd:items-center kd:justify-between kd:gap-4">
-        <div class="kd:flex kd:items-center kd:gap-3">
+  <div v-else class="docs-shell">
+    <header data-testid="docs-header" class="docs-header">
+      <div class="docs-header-inner">
+        <div class="docs-brand-group">
           <a
-            href="/vue2/"
+            href="/"
             data-testid="docs-title"
-            class="kd:text-base kd:font-bold kd:text-foreground-default kd:no-underline"
-            @click="handleNavigate('/vue2/', $event)"
+            class="docs-brand-link"
           >Komerce Design System</a>
-          <InputDropdown
+          <select
             id="fw-select"
             data-testid="fw-select"
+            aria-label="Pilih Framework"
             :value="fw"
-            :display-value="currentFrameworkLabel"
-            label="Pilih Framework"
-            :show-label="false"
-            :show-search="false"
-            class-name="kd:w-40"
-            @value-change="handleFrameworkChange"
+            class="docs-fw-native-select"
+            @change="handleFrameworkChange($event.target.value)"
           >
-            <InputDropdownItem
-              v-for="item in frameworks"
-              :key="item.id"
-              :value="item.id"
-              :selected="item.id === fw"
-            >{{ item.label }}</InputDropdownItem>
-          </InputDropdown>
+            <option v-for="item in frameworks" :key="item.id" :value="item.id">
+              {{ item.label }}
+            </option>
+          </select>
         </div>
+        <nav aria-label="Dokumentasi Detail" class="docs-header-right">
+          <a
+            v-for="link in topNavLinks"
+            :key="link.slug"
+            :href="link.href"
+            class="docs-picker-pill-link"
+          >{{ link.label }}</a>
+          <button
+            type="button"
+            data-testid="theme-toggle"
+            aria-label="Ganti tema gelap atau terang"
+            class="docs-theme-toggle"
+            @click="toggleTheme"
+          >
+            <span>{{ theme === 'dark' ? '☀️' : '🌙' }}</span>
+            <span>{{ theme === 'dark' ? 'Terang' : 'Gelap' }}</span>
+          </button>
+        </nav>
       </div>
     </header>
 
-    <div class="kd:mx-auto kd:flex kd:max-w-5xl">
+    <div class="docs-layout-grid">
       <nav
         data-testid="docs-sidebar"
         aria-label="Navigasi Komponen"
-        class="kd:w-60 kd:shrink-0 kd:border-r kd:border-border-default kd:bg-background-default kd:p-4"
+        class="docs-sidebar"
       >
-        <div class="kd:mb-3">
+        <div class="docs-sidebar-home">
           <a
             href="/vue2/"
             data-testid="sidebar-home-link"
             :class="
               route.mode === 'home'
-                ? 'kd:block kd:rounded-kd-md kd:bg-secondary-default kd:px-3 kd:py-2 kd:text-xs kd:font-semibold kd:text-foreground-default kd:no-underline'
-                : 'kd:block kd:rounded-kd-md kd:px-3 kd:py-2 kd:text-xs kd:font-medium kd:text-foreground-muted kd:no-underline kd:hover:bg-background-muted'
+                ? 'docs-nav-link docs-nav-link--home-active'
+                : 'docs-nav-link docs-nav-link--muted'
             "
             @click="handleNavigate('/vue2/', $event)"
           >Beranda</a>
@@ -154,12 +155,10 @@ export default {
           v-for="group in groupedSidebar"
           :key="group.family"
           :data-testid="'sidebar-family-' + group.familySlug"
-          class="kd:mt-4"
+          class="docs-sidebar-family"
         >
-          <div class="kd:mb-1 kd:px-3 kd:text-xs kd:font-semibold kd:text-foreground-muted">
-            {{ group.family }}
-          </div>
-          <div class="kd:flex kd:flex-col kd:gap-1">
+          <div class="docs-sidebar-family-title">{{ group.family }}</div>
+          <div class="docs-sidebar-list">
             <a
               v-for="item in group.entries"
               :key="item.slug"
@@ -167,62 +166,86 @@ export default {
               :data-testid="'sidebar-link-' + item.slug"
               :data-active="route.slug === item.slug ? 'true' : 'false'"
               :aria-current="route.slug === item.slug ? 'page' : undefined"
-              :class="
-                route.slug === item.slug
-                  ? 'kd:block kd:rounded-kd-md kd:bg-primary-default kd:px-3 kd:py-2 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline'
-                  : 'kd:block kd:rounded-kd-md kd:px-3 kd:py-2 kd:text-xs kd:font-medium kd:text-foreground-default kd:no-underline kd:hover:bg-background-muted'
-              "
+              :class="route.slug === item.slug ? 'docs-nav-link docs-nav-link--active' : 'docs-nav-link'"
               @click="handleNavigate('/vue2/components/' + item.slug, $event)"
             >{{ item.title }}</a>
           </div>
         </div>
       </nav>
 
-      <main data-testid="docs-main" class="kd:min-w-0 kd:flex-1 kd:px-6 kd:py-8">
-        <div v-if="route.mode === 'home'" data-testid="docs-home" class="kd:space-y-6">
-          <div>
-            <div class="kd:mb-2 kd:flex kd:items-center kd:gap-2">
+      <main data-testid="docs-main" class="docs-main">
+        <div v-if="route.mode === 'home'" data-testid="docs-home" class="docs-page">
+          <section class="docs-hero">
+            <div class="docs-meta-row">
               <Badge variant="primary">Vue 2.7</Badge>
               <Badge variant="outline">Kontrak CSS V0 (prefix kd:)</Badge>
             </div>
-            <h1 class="kd:m-0 kd:text-2xl kd:font-bold kd:text-foreground-default">
-              Dokumentasi Komponen Komerce Design System (Vue 2.7)
+            <h1 class="docs-home-title">
+              Komerce Design System untuk Vue 2.7
             </h1>
-            <p class="kd:mt-2 kd:text-sm kd:text-foreground-muted">
-              Aplikasi dokumentasi native untuk paket <code>@komerce-design/vue2</code>. Seluruh skenario
-              dirender langsung di runtime Vue 2.7 tanpa <code>iframe</code>, memakai kode sumber asli dari
-              <code>src/scenarios/</code> dan paket hasil build <code>library/vue2</code>.
+            <p class="docs-home-lead">
+              Dokumentasi interaktif yang dijalankan langsung di runtime Vue 2.7 tanpa
+              <code class="docs-inline-code">iframe</code>. Setiap contoh kode dibaca langsung dari
+              skenario asli dan diuji dengan paket hasil build
+              <code class="docs-inline-code">@komerce-design/vue2</code>.
             </p>
-          </div>
+            <div class="docs-hero-actions">
+              <a
+                :href="'/vue2/components/' + (docsIndex[0] ? docsIndex[0].slug : 'button')"
+                class="docs-home-cta"
+                @click="handleNavigate('/vue2/components/' + (docsIndex[0] ? docsIndex[0].slug : 'button'), $event)"
+              >Mulai dari {{ docsIndex[0] ? docsIndex[0].title : 'Button' }} →</a>
+              <code class="docs-install-pill">pnpm add @komerce-design/vue2</code>
+              <a href="/guides/getting-started" class="docs-fullscreen-link">Setup Registry GitLab →</a>
+            </div>
+          </section>
 
-          <Divider orientation="horizontal" />
+          <section class="docs-pillars-grid" aria-label="Keunggulan Komerce Design System">
+            <div class="docs-pillar-card">
+              <div class="docs-pillar-title">Satu Sumber, 5 Framework</div>
+              <div class="docs-pillar-desc">
+                Paket idiomatik untuk React, Vue 3, Vue 2.7, Svelte 5, dan Angular 14 dengan perilaku serta API yang konsisten.
+              </div>
+            </div>
+            <div class="docs-pillar-card">
+              <div class="docs-pillar-title">CSS Terisolasi & Zero-Setup</div>
+              <div class="docs-pillar-desc">
+                Cukup satu impor <code class="docs-inline-code">styles.css</code> berprefiks <code class="docs-inline-code">kd:</code> — aman di aplikasi Bootstrap maupun Tailwind lama.
+              </div>
+            </div>
+            <div class="docs-pillar-card">
+              <div class="docs-pillar-title">Aksesibilitas & Headless Core</div>
+              <div class="docs-pillar-desc">
+                Patuh WAI-ARIA APG untuk fokus & keyboard, dilengkapi controller headless untuk Form, Table, Chart, dan Date.
+              </div>
+            </div>
+          </section>
 
-          <section aria-label="Daftar Komponen">
-            <h2 class="kd:mb-4 kd:text-xl kd:font-semibold kd:text-foreground-default">
-              Daftar Komponen Terverifikasi
-            </h2>
-            <div class="kd:grid kd:grid-cols-1 kd:gap-4">
-              <Card v-for="item in docsIndex" :key="item.slug" class-name="kd:p-4">
-                <div class="kd:flex kd:items-center kd:justify-between kd:gap-4">
-                  <CardHeader :title="item.title" :subtitle="item.family" />
-                  <a
-                    :href="'/vue2/components/' + item.slug"
-                    :data-testid="'home-component-link-' + item.slug"
-                    class="kd:rounded-kd-md kd:bg-primary-default kd:px-4 kd:py-2 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline"
-                    @click="handleNavigate('/vue2/components/' + item.slug, $event)"
-                  >Lihat Dokumentasi</a>
+          <section aria-label="Daftar Komponen" class="docs-section">
+            <h2 class="docs-section-title">Daftar Komponen Terverifikasi</h2>
+            <div class="docs-home-grid">
+              <div v-for="item in docsIndex" :key="item.slug" class="docs-home-card">
+                <div>
+                  <div class="docs-home-card-title">{{ item.title }}</div>
+                  <div class="docs-home-card-family">{{ item.family }}</div>
                 </div>
-              </Card>
+                <a
+                  :href="'/vue2/components/' + item.slug"
+                  :data-testid="'home-component-link-' + item.slug"
+                  class="docs-home-cta"
+                  @click="handleNavigate('/vue2/components/' + item.slug, $event)"
+                >Lihat Dokumentasi →</a>
+              </div>
             </div>
           </section>
         </div>
 
         <ComponentPage v-else-if="activePage" :page="activePage" @navigate="handleNavigate" />
 
-        <div v-else data-testid="page-not-found" class="kd:py-12">
-          <h1 class="kd:text-xl kd:font-bold">Halaman Tidak Ditemukan</h1>
-          <p class="kd:mt-2 kd:text-sm kd:text-foreground-muted">
-            Komponen <code>{{ route.slug }}</code> belum dimigrasi ke dokumentasi baru.
+        <div v-else data-testid="page-not-found" class="docs-not-found">
+          <h1>Halaman Tidak Ditemukan</h1>
+          <p>
+            Komponen <code class="docs-inline-code">{{ route.slug }}</code> belum dimigrasi ke dokumentasi baru.
           </p>
         </div>
       </main>

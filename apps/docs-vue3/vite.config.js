@@ -50,6 +50,8 @@ async function loadComponentDocs() {
 
   const indexList = normalizeIndex(readJsonFile(indexFile));
   const statusMap = fs.existsSync(statusFile) ? readJsonFile(statusFile) : {};
+  const highlightsFile = path.join(docsContentDist, 'highlights', 'vue3.json');
+  const highlightsMap = fs.existsSync(highlightsFile) ? readJsonFile(highlightsFile) : {};
   const components = {};
   const apiTables = {};
   const keyboardTables = {};
@@ -58,13 +60,18 @@ async function loadComponentDocs() {
   for (const file of files) {
     const slug = path.basename(file, '.json');
     const raw = readJsonFile(path.join(componentsDir, file));
+    const blocks = (Array.isArray(raw.blocks) ? raw.blocks : []).map((block) =>
+      block.type === 'scenario' && block.id
+        ? { ...block, codeHtml: highlightsMap[String(block.id)] || '' }
+        : block
+    );
     const doc = {
       slug: raw.slug || slug,
       title: raw.title || slug,
       family: raw.family || 'Komponen',
       apg: raw.apg || '',
       order: raw.order ?? 1,
-      blocks: Array.isArray(raw.blocks) ? raw.blocks : [],
+      blocks,
     };
     components[doc.slug] = doc;
 

@@ -1,29 +1,43 @@
 <script lang="ts">
   import { Badge } from '@komerce-design/svelte';
+  import { toAnchorId } from '@komerce-design/docs-content/shell';
   import type { ScenarioEntry } from '../lib/router';
 
   let {
     scenario,
     customTitle,
+    codeHtml = '',
     onNavigate,
   }: {
     scenario: ScenarioEntry;
     customTitle?: string;
+    codeHtml?: string;
     onNavigate?: (href: string, e: MouseEvent) => void;
   } = $props();
 
   let ScenarioComp = $derived(scenario.component);
+  let codeExpanded = $state(true);
+  let copied = $state(false);
+
+  function handleCopy() {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(scenario.code);
+      copied = true;
+      setTimeout(() => {
+        copied = false;
+      }, 1400);
+    }
+  }
 </script>
 
 <section
+  id={toAnchorId('scenario', scenario.id)}
   data-testid={'scenario-card-' + scenario.id}
-  class="kd:my-6 kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-5"
+  class="docs-scenario-card"
 >
-  <div class="kd:mb-4 kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2">
-    <div class="kd:flex kd:items-center kd:gap-2">
-      <h3 class="kd:m-0 kd:text-base kd:font-semibold kd:text-foreground-default">
-        {customTitle || scenario.title}
-      </h3>
+  <div class="docs-scenario-header">
+    <div class="docs-scenario-title-group">
+      <h3 class="docs-scenario-title">{customTitle || scenario.title}</h3>
       <Badge variant="secondary">
         <span
           data-testid={'scenario-meta-' + scenario.id}
@@ -39,26 +53,44 @@
       href={'/svelte/scenarios/' + scenario.id}
       data-testid={'fullscreen-link-' + scenario.id}
       onclick={(e) => onNavigate?.('/svelte/scenarios/' + scenario.id, e)}
-      class="kd:text-xs kd:font-medium kd:text-primary-default kd:underline"
+      class="docs-fullscreen-link"
     >
       Buka layar penuh
     </a>
   </div>
 
-  <div
-    data-testid={'demo-box-' + scenario.id}
-    class="kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-6"
-  >
+  <div data-testid={'demo-box-' + scenario.id} class="docs-demo-box">
     <ScenarioComp />
   </div>
 
-  <div class="kd:mt-4">
-    <div class="kd:mb-1 kd:text-xs kd:font-medium kd:text-foreground-muted">
-      Sumber: <code>{scenario.relPath}</code>
+  <div class="docs-code-wrap">
+    <div class="docs-code-toolbar">
+      <div class="docs-code-source">
+        Sumber: <code class="docs-inline-code">{scenario.relPath}</code>
+      </div>
+      <div class="docs-code-actions">
+        <button type="button" onclick={handleCopy} class="docs-code-toggle-btn">
+          {copied ? 'Tersalin!' : 'Salin'}
+        </button>
+        <button
+          type="button"
+          aria-expanded={codeExpanded}
+          data-testid={'code-toggle-' + scenario.id}
+          onclick={() => (codeExpanded = !codeExpanded)}
+          class="docs-code-toggle-btn"
+        >
+          {codeExpanded ? 'Sembunyikan Kode' : 'Tampilkan Kode'}
+        </button>
+      </div>
     </div>
-    <pre
-      data-testid={'code-block-' + scenario.id}
-      class="kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-muted kd:p-4 kd:text-xs kd:text-foreground-default"
-    ><code>{scenario.code}</code></pre>
+    {#if codeExpanded}
+      {#if codeHtml}
+        <div data-testid={'code-block-' + scenario.id} class="docs-code-card">
+          {@html codeHtml}
+        </div>
+      {:else}
+        <pre data-testid={'code-block-' + scenario.id} class="docs-code-block"><code>{scenario.code}</code></pre>
+      {/if}
+    {/if}
   </div>
 </section>

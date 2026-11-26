@@ -12,6 +12,7 @@ declare module 'virtual:docs-content' {
   export interface DocsBlock {
     type: 'prose' | 'scenario' | 'api' | 'keyboard' | 'status';
     html?: string;
+    codeHtml?: string;
     id?: string;
     title?: string;
     component?: string;

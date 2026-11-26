@@ -1,5 +1,5 @@
 import React from 'react';
-import { Badge, Card, CardHeader, Divider } from '@komerce-design/react';
+import { Badge } from '@komerce-design/react';
 import type { DocsIndexEntry } from 'virtual:docs-content';
 
 export interface DocsHomeProps {
@@ -8,48 +8,80 @@ export interface DocsHomeProps {
 }
 
 export function DocsHome({ items, onNavigate }: DocsHomeProps) {
+  const firstHref = items[0] ? `/react/components/${items[0].slug}` : '/react/components/button';
+
   return (
-    <div data-testid="docs-home" className="kd:space-y-6">
-      <div>
-        <div className="kd:mb-2 kd:flex kd:items-center kd:gap-2">
+    <div data-testid="docs-home" className="docs-page">
+      <section className="docs-hero">
+        <div className="docs-meta-row">
           <Badge variant="primary">React 19</Badge>
           <Badge variant="outline">Kontrak CSS V0 (prefix kd:)</Badge>
         </div>
-        <h1 className="kd:m-0 kd:text-2xl kd:font-bold kd:text-foreground-default">
-          Dokumentasi Komponen Komerce Design System (React 19)
+        <h1 className="docs-home-title">
+          Komerce Design System untuk React 19
         </h1>
-        <p className="kd:mt-2 kd:text-sm kd:text-foreground-muted">
-          Aplikasi dokumentasi native untuk paket <code>@komerce-design/react</code>. Seluruh skenario
-          dirender langsung di runtime React 19 tanpa <code>iframe</code>, memakai kode sumber asli dari{' '}
-          <code>src/scenarios/</code> dan paket hasil build <code>library/react</code>.
+        <p className="docs-home-lead">
+          Dokumentasi interaktif yang dijalankan langsung di runtime React 19 tanpa{' '}
+          <code className="docs-inline-code">iframe</code>. Setiap contoh kode dibaca langsung dari
+          skenario asli dan diuji dengan paket hasil build{' '}
+          <code className="docs-inline-code">@komerce-design/react</code>.
         </p>
-      </div>
+        <div className="docs-hero-actions">
+          <a
+            href={firstHref}
+            onClick={(e) => onNavigate?.(firstHref, e)}
+            className="docs-home-cta"
+          >
+            Mulai dari {items[0]?.title || 'Button'} →
+          </a>
+          <code className="docs-install-pill">pnpm add @komerce-design/react</code>
+          <a href="/guides/getting-started" className="docs-fullscreen-link">
+            Setup Registry GitLab →
+          </a>
+        </div>
+      </section>
 
-      <Divider orientation="horizontal" />
+      <section className="docs-pillars-grid" aria-label="Keunggulan Komerce Design System">
+        <div className="docs-pillar-card">
+          <div className="docs-pillar-title">Satu Sumber, 5 Framework</div>
+          <div className="docs-pillar-desc">
+            Paket idiomatik untuk React, Vue 3, Vue 2.7, Svelte 5, dan Angular 14 dengan perilaku serta API yang konsisten.
+          </div>
+        </div>
+        <div className="docs-pillar-card">
+          <div className="docs-pillar-title">CSS Terisolasi & Zero-Setup</div>
+          <div className="docs-pillar-desc">
+            Cukup satu impor <code className="docs-inline-code">styles.css</code> berprefiks <code className="docs-inline-code">kd:</code> — aman di aplikasi Bootstrap maupun Tailwind lama.
+          </div>
+        </div>
+        <div className="docs-pillar-card">
+          <div className="docs-pillar-title">Aksesibilitas & Headless Core</div>
+          <div className="docs-pillar-desc">
+            Patuh WAI-ARIA APG untuk fokus & keyboard, dilengkapi controller headless untuk Form, Table, Chart, dan Date.
+          </div>
+        </div>
+      </section>
 
-      <section aria-label="Daftar Komponen">
-        <h2 className="kd:mb-4 kd:text-lg kd:font-semibold kd:text-foreground-default">
-          Daftar Komponen Terverifikasi
-        </h2>
-        <div className="kd:grid kd:grid-cols-1 kd:gap-4">
+      <section aria-label="Daftar Komponen" className="docs-section">
+        <h2 className="docs-section-title">Daftar Komponen Terverifikasi</h2>
+        <div className="docs-home-grid">
           {items.map((item) => {
             const href = `/react/components/${item.slug}`;
             return (
-              <Card key={item.slug} className="kd:p-4">
-                <div className="kd:flex kd:items-center kd:justify-between kd:gap-4">
-                  <div>
-                    <CardHeader title={item.title} subtitle={item.family} />
-                  </div>
-                  <a
-                    href={href}
-                    data-testid={`home-component-link-${item.slug}`}
-                    onClick={(e) => onNavigate?.(href, e)}
-                    className="kd:rounded-kd-md kd:bg-primary-default kd:px-4 kd:py-2 kd:text-xs kd:font-semibold kd:text-kd-primary-foreground kd:no-underline"
-                  >
-                    Lihat Dokumentasi
-                  </a>
+              <div key={item.slug} className="docs-home-card">
+                <div>
+                  <div className="docs-home-card-title">{item.title}</div>
+                  <div className="docs-home-card-family">{item.family}</div>
                 </div>
-              </Card>
+                <a
+                  href={href}
+                  data-testid={`home-component-link-${item.slug}`}
+                  onClick={(e) => onNavigate?.(href, e)}
+                  className="docs-home-cta"
+                >
+                  Lihat Dokumentasi →
+                </a>
+              </div>
             );
           })}
         </div>

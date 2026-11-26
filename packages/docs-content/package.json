@@ -7,6 +7,12 @@
   "exports": {
     "./dist/*": "./dist/*",
     "./content/*": "./content/*",
+    "./styles/*": "./styles/*",
+    "./shell": {
+      "types": "./shell.d.ts",
+      "default": "./shell.js"
+    },
+    "./markdown": "./markdown.js",
     "./*": "./dist/*"
   },
   "scripts": {

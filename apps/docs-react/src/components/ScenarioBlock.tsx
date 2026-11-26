@@ -1,27 +1,38 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Badge } from '@komerce-design/react';
+import { toAnchorId } from '@komerce-design/docs-content/shell';
 import type { ScenarioEntry } from '../lib/router';
 
 export interface ScenarioBlockProps {
   scenario: ScenarioEntry;
   customTitle?: string;
+  codeHtml?: string;
   onNavigate?: (href: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export function ScenarioBlock({ scenario, customTitle, onNavigate }: ScenarioBlockProps) {
+export function ScenarioBlock({ scenario, customTitle, codeHtml, onNavigate }: ScenarioBlockProps) {
   const ScenarioComp = scenario.component;
   const fsHref = `/react/scenarios/${scenario.id}`;
+  const [codeExpanded, setCodeExpanded] = useState(true);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(scenario.code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
+    }
+  };
 
   return (
     <section
+      id={toAnchorId('scenario', scenario.id)}
       data-testid={`scenario-card-${scenario.id}`}
-      className="kd:my-6 kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-5"
+      className="docs-scenario-card"
     >
-      <div className="kd:mb-4 kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2">
-        <div className="kd:flex kd:items-center kd:gap-2">
-          <h3 className="kd:m-0 kd:text-base kd:font-semibold kd:text-foreground-default">
-            {customTitle || scenario.title}
-          </h3>
+      <div className="docs-scenario-header">
+        <div className="docs-scenario-title-group">
+          <h3 className="docs-scenario-title">{customTitle || scenario.title}</h3>
           <Badge variant="secondary">
             <span
               data-testid={`scenario-meta-${scenario.id}`}
@@ -37,29 +48,53 @@ export function ScenarioBlock({ scenario, customTitle, onNavigate }: ScenarioBlo
           href={fsHref}
           data-testid={`fullscreen-link-${scenario.id}`}
           onClick={(e) => onNavigate?.(fsHref, e)}
-          className="kd:text-xs kd:font-medium kd:text-primary-default kd:underline"
+          className="docs-fullscreen-link"
         >
           Buka layar penuh
         </a>
       </div>
 
-      <div
-        data-testid={`demo-box-${scenario.id}`}
-        className="kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-6"
-      >
+      <div data-testid={`demo-box-${scenario.id}`} className="docs-demo-box">
         <ScenarioComp />
       </div>
 
-      <div className="kd:mt-4">
-        <div className="kd:mb-1 kd:text-xs kd:font-medium kd:text-foreground-muted">
-          Sumber: <code>{scenario.relPath}</code>
+      <div className="docs-code-wrap">
+        <div className="docs-code-toolbar">
+          <div className="docs-code-source">
+            Sumber: <code className="docs-inline-code">{scenario.relPath}</code>
+          </div>
+          <div className="docs-code-actions">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="docs-code-toggle-btn"
+            >
+              {copied ? 'Tersalin!' : 'Salin'}
+            </button>
+            <button
+              type="button"
+              aria-expanded={codeExpanded}
+              data-testid={`code-toggle-${scenario.id}`}
+              onClick={() => setCodeExpanded((prev) => !prev)}
+              className="docs-code-toggle-btn"
+            >
+              {codeExpanded ? 'Sembunyikan Kode' : 'Tampilkan Kode'}
+            </button>
+          </div>
         </div>
-        <pre
-          data-testid={`code-block-${scenario.id}`}
-          className="kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-muted kd:p-4 kd:text-xs kd:text-foreground-default"
-        >
-          <code>{scenario.code}</code>
-        </pre>
+        {codeExpanded ? (
+          codeHtml ? (
+            <div
+              data-testid={`code-block-${scenario.id}`}
+              className="docs-code-card"
+              dangerouslySetInnerHTML={{ __html: codeHtml }}
+            />
+          ) : (
+            <pre data-testid={`code-block-${scenario.id}`} className="docs-code-block">
+              <code>{scenario.code}</code>
+            </pre>
+          )
+        ) : null}
       </div>
     </section>
   );

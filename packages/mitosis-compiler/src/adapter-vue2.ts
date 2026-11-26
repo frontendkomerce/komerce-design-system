@@ -148,6 +148,9 @@ export function adaptVue2Output(rawCode: string, source?: string): string {
     countIconSlotsInConditions(rawCode, 'vue2').replace(
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
       '<component :is="$1" v-if="$1" class="h-4 w-4 shrink-0" /><slot v-else name="$1" />'
+    ).replace(
+      /\{\{\s*(content|marker|trailing)\s*\}\}/g,
+      '<slot name="$1">{{ $1 }}</slot>'
     )
   ).replace(
     /(export\s+interface\s+\w+Props\s*\{)([\s\S]*?)(\})/m,

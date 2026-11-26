@@ -164,6 +164,10 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
       '<ng-container *ngIf="$1"><ng-container *ngComponentOutlet="$1"></ng-container></ng-container><ng-container *ngIf="!$1"><ng-content select="[$1],[slot=$1]"></ng-content></ng-container>'
     )
     .replace(
+      /\{\{\s*(content|marker|trailing)\s*\}\}/g,
+      '<ng-content select="[$1],[slot=$1]"></ng-content><ng-container *ngIf="$1">{{ $1 }}</ng-container>'
+    )
+    .replace(
       /(export\s+interface\s+\w+Props\s*\{)([\s\S]*?)(\})/m,
       (full, open: string, body: string, close: string) => {
         const stripped = body.replace(/^\s*children\s*\?\s*:\s*any\s*;?\s*$/gm, '');

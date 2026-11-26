@@ -145,6 +145,7 @@ export function collectFamilySources(
         imported.endsWith('Row') ||
         imported.endsWith('Legend') ||
         (compName === 'ToggleGroup' && imported === 'Toggle') ||
+        (compName === 'ListItem' && imported === 'List') ||
         snapshots[imported]?.derivedFrom === compName
       ) {
         familyNames.add(imported);

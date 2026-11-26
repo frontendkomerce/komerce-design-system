@@ -31,3 +31,41 @@ figure [role="img"] svg path {
     transition: none !important;
   }
 }
+
+/* Komerce Design — automatic ordered List / ListItem CSS counter */
+[data-kd-list] {
+  counter-reset: kd-list-item;
+}
+[data-kd-list] [data-kd-list-item] {
+  counter-increment: kd-list-item;
+}
+[data-kd-list] [data-kd-counter-marker="decimal"] > span {
+  display: none;
+}
+[data-kd-list] [data-kd-counter-marker="decimal"]::before {
+  content: counter(kd-list-item, decimal) ".";
+}
+[data-kd-list] [data-kd-counter-marker="lower-alpha"] > span {
+  display: none;
+}
+[data-kd-list] [data-kd-counter-marker="lower-alpha"]::before {
+  content: counter(kd-list-item, lower-alpha) ".";
+}
+[data-kd-list] [data-kd-counter-marker="upper-alpha"] > span {
+  display: none;
+}
+[data-kd-list] [data-kd-counter-marker="upper-alpha"]::before {
+  content: counter(kd-list-item, upper-alpha) ".";
+}
+[data-kd-list] [data-kd-counter-marker="lower-roman"] > span {
+  display: none;
+}
+[data-kd-list] [data-kd-counter-marker="lower-roman"]::before {
+  content: counter(kd-list-item, lower-roman) ".";
+}
+[data-kd-list] [data-kd-counter-marker="upper-roman"] > span {
+  display: none;
+}
+[data-kd-list] [data-kd-counter-marker="upper-roman"]::before {
+  content: counter(kd-list-item, upper-roman) ".";
+}

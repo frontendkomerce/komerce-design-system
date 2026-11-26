@@ -119,6 +119,10 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
       '<component :is="$1" v-if="$1" class="h-4 w-4 shrink-0" /><slot v-else name="$1" />'
     )
     .replace(
+      /\{\{\s*(content|marker|trailing)\s*\}\}/g,
+      '<slot name="$1">{{ $1 }}</slot>'
+    )
+    .replace(
       /(export\s+interface\s+\w+Props\s*\{)([\s\S]*?)(\})/m,
       (full, open: string, body: string, close: string) => {
         const stripped = body.replace(/^\s*children\s*\?\s*:\s*any\s*;?\s*$/gm, '');

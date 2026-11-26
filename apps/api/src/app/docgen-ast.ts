@@ -60,7 +60,7 @@ export function extractPropsFromLiteSource(sourceCode?: string): ExtractedPropMe
           const name = member.name.getText(sf).replace(/^['"]|['"]$/g, '');
           const rawType = member.type ? member.type.getText(sf).replace(/\s+/g, ' ').trim() : 'any';
           const typeText =
-            name === 'children' && rawType === 'any'
+            (name === 'children' || name === 'content' || name === 'marker' || name === 'trailing') && (rawType === 'any' || rawType === 'unknown')
               ? 'ReactNode | Slot | ng-content'
               : (name === 'icon' || /Icon$/.test(name)) && rawType === 'any'
                 ? 'Component | ReactNode | Slot'

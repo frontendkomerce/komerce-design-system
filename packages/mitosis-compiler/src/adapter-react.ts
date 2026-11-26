@@ -44,6 +44,7 @@ const TYPE_ONLY_UTILS_EXPORTS = new Set([
   'FormFieldState', 'FormControllerOptions', 'TableControllerOptions',
   'OverlayControllerOptions', 'OverlayDialogState', 'OverlayToastEntry',
   'ChartTooltipContext', 'ChartZoomRange',
+  'ListMarkerType', 'ListDotTone', 'ListSize',
 ]);
 
 function restoreTypeOnlyUtilsImports(code: string): string {
@@ -200,6 +201,7 @@ export function adaptReactOutput(code: string): string {
     .replace(/\bfor=/g, 'htmlFor=')
     .replace(/\bmaxLength="(\d+)"/g, 'maxLength={$1}')
     .replace(/\bchildren\s*\?\s*:\s*any\b/g, 'children?: React.ReactNode')
+    .replace(/\b(content|marker|trailing)\s*\?\s*:\s*(?:any|unknown)\b/g, '$1?: React.ReactNode')
     .replace(/\b(icon|[a-zA-Z0-9_]+Icon)\s*\?\s*:\s*any\b/g, '$1?: React.ReactNode | React.ComponentType<any>')
     .replace(
       /\{props\.(icon|[a-zA-Z0-9_]+Icon)\}/g,

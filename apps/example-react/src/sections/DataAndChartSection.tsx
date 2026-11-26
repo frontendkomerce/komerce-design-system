@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   Badge, Button, Card, CardFooter, CardHeader, Chart, ChartBar, ChartFunnel,
   ChartGauge, ChartHorizontalBar, ChartLegend, ChartLegendItem, ChartLine,
-  ChartPie, ChartRadar, ChartScatter, ChartWaterfall, Divider, ListItem,
+  ChartPie, ChartRadar, ChartScatter, ChartWaterfall, Divider, List, ListItem,
   Progressbar, Stat, SwitchButton,
   computeNiceTicks, filterActiveSeries, getChartBarState, getChartLineState,
   getChartPieState, getSmoothBezierPath, muteSeriesValues, scaleBand,
@@ -76,11 +76,11 @@ function KpiMetricsRow() {
           data={[{ label: 'SiCepat', value: 44 }, { label: 'JNE', value: 32 }, { label: 'J&T', value: 24 }]}
           barClassName="h-2"
         />
-        <div className="flex flex-col gap-2 mt-1">
+        <List gap="sm" className="mt-1">
           <ListItem badge="#1" dotTone="series-1" value="44%">SiCepat BEST</ListItem>
           <ListItem badge="#2" dotTone="series-2" value="32%">JNE Reguler</ListItem>
           <ListItem badge="#3" dotTone="series-3" value="24%">J&amp;T Express</ListItem>
-        </div>
+        </List>
       </Card>
       <Card>
         <CardHeader title="Pencapaian SLA Pengiriman">

@@ -133,6 +133,10 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
       '{#if $1}<svelte:component this={$1} class="h-4 w-4 shrink-0" />{:else}<slot name="$1" />{/if}'
     )
     .replace(
+      /(?<!=)\{(content|marker|trailing)\}/g,
+      '<slot name="$1">{$1 ?? ""}</slot>'
+    )
+    .replace(
       /(export\s+interface\s+\w+Props\s*\{)([\s\S]*?)(\})/m,
       (full, open: string, body: string, close: string) => {
         const stripped = body.replace(/^\s*children\s*\?\s*:\s*any\s*;?\s*$/gm, '');

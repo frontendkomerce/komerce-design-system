@@ -5539,10 +5539,64 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Keterangan tabel (elemen caption) untuk konteks aksesibilitas pembaca layar."
           },
           {
+            "name": "stickyHeader",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menempelkan elemen thead di bagian atas saat tabel di-scroll secara vertikal."
+          },
+          {
+            "name": "maxHeight",
+            "type": "string",
+            "default": "''",
+            "description": "Batas tinggi maksimum kontainer scroll tabel (mis. '360px' atau '24rem')."
+          },
+          {
+            "name": "striped",
+            "type": "boolean",
+            "default": "false",
+            "description": "Memberikan warna latar zebra selang-seling pada baris tbody."
+          },
+          {
+            "name": "compact",
+            "type": "boolean",
+            "default": "false",
+            "description": "Merapatkan padding sel th dan td untuk tampilan tabel berdensitas tinggi."
+          },
+          {
+            "name": "bordered",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan garis batas vertikal antar sel kolom."
+          },
+          {
+            "name": "ariaRowCount",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah total baris keseluruhan pada dataset (aria-rowcount) untuk aksesibilitas virtual scroll."
+          },
+          {
+            "name": "reachEndThreshold",
+            "type": "number",
+            "default": "64",
+            "description": "Jarak piksel dari batas bawah scroll untuk memicu callback onReachEnd pada infinite scroll."
+          },
+          {
             "name": "className",
             "type": "string",
             "default": "''",
             "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Table."
+          },
+          {
+            "name": "onScroll",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat kontainer tabel di-scroll."
+          },
+          {
+            "name": "onReachEnd",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat posisi scroll mendekati batas bawah (infinite scroll)."
           }
         ]
       },

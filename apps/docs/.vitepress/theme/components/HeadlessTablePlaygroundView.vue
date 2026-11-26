@@ -9,18 +9,24 @@
           </h3>
         </div>
         <p class="mt-1 text-xs text-foreground-muted">
-          Uji langsung pencarian (`bindSearch`), tri-state sorting (`bindHeaderSort`), seleksi checkbox halaman/baris (`bindHeaderCheckbox` &amp; `bindRowCheckbox`), serta paginasi (`bindPagination`).
+          Uji langsung pencarian (`bindSearch`), tri-state sorting (`bindHeaderSort`), collapsible row details (`bindExpandTrigger` &amp; `bindExpandableRow`), merge cell/row (`computeTableRowSpans`), seleksi checkbox, serta paginasi.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.expandAll()">
+          Expand All
+        </button>
+        <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.collapseAll()">
+          Collapse All
+        </button>
         <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.toggleAllVisible(true)">
           Pilih Halaman Ini
         </button>
         <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.clearSelection()">
-          Clear Selection ({{ state.selectedIds.length }})
+          Clear ({{ state.selectedIds.length }})
         </button>
         <button type="button" class="cursor-pointer rounded-kd-lg border border-border-default bg-background-subtle px-2.5 py-1.5 text-xs font-medium text-foreground-default hover:bg-background-muted" @click="table.reset()">
-          Reset Table
+          Reset
         </button>
       </div>
     </div>
@@ -39,6 +45,10 @@
             />
           </div>
           <div class="flex items-center gap-2 text-xs text-foreground-muted">
+            <label class="inline-flex cursor-pointer items-center gap-1.5 mr-2">
+              <input v-model="mergeStatusRows" type="checkbox" class="rounded border-border-default" />
+              <span>Merge Status (RowSpan)</span>
+            </label>
             <span>Page Size:</span>
             <button
               v-for="sz in [3, 5, 8]"
@@ -58,8 +68,9 @@
         <Table caption="Komerce Orders Table">
           <thead>
             <TableHeaderRow>
+              <TableHeaderCell className="w-11"><span class="sr-only">Expand</span></TableHeaderCell>
               <TableCheckboxHeaderCell v-bind="headerCheckboxProps" />
-              <TableNoHeaderCell />
+              <TableNoHeaderCell>No</TableNoHeaderCell>
               <TableHeaderCell v-bind="sortCustomerProps">Customer</TableHeaderCell>
               <TableHeaderCell v-bind="sortStatusProps">Status</TableHeaderCell>
               <TableHeaderCell align="right" v-bind="sortAmountProps">Amount (IDR)</TableHeaderCell>
@@ -67,23 +78,40 @@
           </thead>
           <tbody>
             <template v-if="!state.isEmpty">
-              <TableBodyRow v-for="(row, idx) in state.visibleRows" :key="row.id" v-bind="table.bindRow(row.id)">
-                <TableCheckboxBodyCell v-bind="table.bindRowCheckbox(row.id)" />
-                <TableNoBodyCell :no="(state.currentPage - 1) * state.pageSize + idx + 1" />
-                <TableBodyCell>
-                  <TableCellValue layout="stacked" :secondaryText="row.email">{{ row.customer }}</TableCellValue>
-                </TableBodyCell>
-                <TableBodyCell>
-                  <TableCellValue :status="row.badgeStatus">{{ row.status }}</TableCellValue>
-                </TableBodyCell>
-                <TableBodyCell align="right">
-                  <TableCellValue align="right">Rp {{ row.amount.toLocaleString('id-ID') }}</TableCellValue>
-                </TableBodyCell>
-              </TableBodyRow>
+              <template v-for="(row, idx) in state.visibleRows" :key="row.id">
+                <TableBodyRow v-bind="table.bindRow(row.id)">
+                  <TableExpandCell v-bind="table.bindExpandTrigger(row.id)" />
+                  <TableCheckboxBodyCell v-bind="table.bindRowCheckbox(row.id)" />
+                  <TableNoBodyCell :no="(state.currentPage - 1) * state.pageSize + idx + 1" />
+                  <TableBodyCell>
+                    <TableCellValue layout="stacked" :secondaryText="row.email">{{ row.customer }}</TableCellValue>
+                  </TableBodyCell>
+                  <TableBodyCell
+                    v-if="!mergeStatusRows || table.getCellRowSpan(idx, 'status') > 0"
+                    :rowSpan="mergeStatusRows ? table.getCellRowSpan(idx, 'status') : 1"
+                  >
+                    <TableCellValue :status="row.badgeStatus">{{ row.status }}</TableCellValue>
+                  </TableBodyCell>
+                  <TableBodyCell align="right">
+                    <TableCellValue align="right">Rp {{ row.amount.toLocaleString('id-ID') }}</TableCellValue>
+                  </TableBodyCell>
+                </TableBodyRow>
+                <TableExpandableRow v-bind="table.bindExpandableRow(row.id, 6)">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <strong class="text-foreground-default">Rincian {{ row.id }}:</strong>
+                      <span class="ml-1 text-foreground-muted">{{ row.notes }}</span>
+                    </div>
+                    <span class="rounded-full bg-primary-subtle px-2 py-0.5 font-medium text-primary-subtle-foreground">
+                      Expanded via bindExpandableRow
+                    </span>
+                  </div>
+                </TableExpandableRow>
+              </template>
             </template>
             <TableEmpty
               v-else
-              :colSpan="5"
+              :colSpan="6"
               title="Order tidak ditemukan"
               description="Tidak ada baris yang cocok dengan kata kunci pencarian Anda."
               :showCTA="true"
@@ -95,7 +123,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <span class="text-xs text-foreground-muted">
-            Menampilkan <strong>{{ state.visibleRows.length }}</strong> dari <strong>{{ state.totalItems }}</strong> hasil • Terpilih: <strong>{{ state.selectedIds.length }}</strong> baris
+            Menampilkan <strong>{{ state.visibleRows.length }}</strong> dari <strong>{{ state.totalItems }}</strong> hasil • Terpilih: <strong>{{ state.selectedIds.length }}</strong> • Expanded: <strong>{{ state.expandedIds.length }}</strong>
           </span>
           <Pagination v-bind="paginationProps" />
         </div>
@@ -126,6 +154,8 @@ const TableBodyRow = defineAsyncComponent(() => import('../preview/vue3/TableBod
 const TableBodyCell = defineAsyncComponent(() => import('../preview/vue3/TableBodyCell.vue'));
 const TableCheckboxBodyCell = defineAsyncComponent(() => import('../preview/vue3/TableCheckboxBodyCell.vue'));
 const TableNoBodyCell = defineAsyncComponent(() => import('../preview/vue3/TableNoBodyCell.vue'));
+const TableExpandCell = defineAsyncComponent(() => import('../preview/vue3/TableExpandCell.vue'));
+const TableExpandableRow = defineAsyncComponent(() => import('../preview/vue3/TableExpandableRow.vue'));
 const TableCellValue = defineAsyncComponent(() => import('../preview/vue3/TableCellValue.vue'));
 const TableEmpty = defineAsyncComponent(() => import('../preview/vue3/TableEmpty.vue'));
 const Pagination = defineAsyncComponent(() => import('../preview/vue3/Pagination.vue'));
@@ -137,24 +167,29 @@ interface OrderRow {
   status: string;
   badgeStatus: 'success' | 'warning' | 'destructive' | 'info';
   amount: number;
+  notes: string;
 }
 
 const INITIAL_ROWS: OrderRow[] = [
-  { id: 'ORD-101', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Completed', badgeStatus: 'success', amount: 1450000 },
-  { id: 'ORD-102', customer: 'Siti Aminah', email: 'siti@komship.id', status: 'Processing', badgeStatus: 'info', amount: 820000 },
-  { id: 'ORD-103', customer: 'Andi Wijaya', email: 'andi@kompack.id', status: 'Pending', badgeStatus: 'warning', amount: 2300000 },
-  { id: 'ORD-104', customer: 'Dewi Lestari', email: 'dewi@komerce.id', status: 'Completed', badgeStatus: 'success', amount: 640000 },
-  { id: 'ORD-105', customer: 'Rizky Pratama', email: 'rizky@komtim.id', status: 'Cancelled', badgeStatus: 'destructive', amount: 390000 },
-  { id: 'ORD-106', customer: 'Nadia Putri', email: 'nadia@komerce.id', status: 'Completed', badgeStatus: 'success', amount: 3150000 },
-  { id: 'ORD-107', customer: 'Hendra Gunawan', email: 'hendra@komship.id', status: 'Pending', badgeStatus: 'warning', amount: 1120000 },
+  { id: 'ORD-101', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Completed', badgeStatus: 'success', amount: 1450000, notes: '2x Sepatu Lari + 1x Kaos Kaki • Gudang Jakarta' },
+  { id: 'ORD-102', customer: 'Siti Aminah', email: 'siti@komship.id', status: 'Completed', badgeStatus: 'success', amount: 820000, notes: '1x Tas Ransel Travel • Gudang Bandung' },
+  { id: 'ORD-103', customer: 'Andi Wijaya', email: 'andi@kompack.id', status: 'Pending', badgeStatus: 'warning', amount: 2300000, notes: '3x Kemeja Flanel • Menunggu Konfirmasi COD' },
+  { id: 'ORD-104', customer: 'Dewi Lestari', email: 'dewi@komerce.id', status: 'Completed', badgeStatus: 'success', amount: 640000, notes: '1x Headset Wireless • Gudang Surabaya' },
+  { id: 'ORD-105', customer: 'Rizky Pratama', email: 'rizky@komtim.id', status: 'Cancelled', badgeStatus: 'destructive', amount: 390000, notes: 'Dibatalkan oleh pembeli sebelum pickup' },
+  { id: 'ORD-106', customer: 'Nadia Putri', email: 'nadia@komerce.id', status: 'Completed', badgeStatus: 'success', amount: 3150000, notes: 'Bundling Elektronik Rumah Tangga • Asuransi Aktif' },
+  { id: 'ORD-107', customer: 'Hendra Gunawan', email: 'hendra@komship.id', status: 'Pending', badgeStatus: 'warning', amount: 1120000, notes: '2x Jaket Outdoor • Verifikasi Alamat' },
 ];
+
+const mergeStatusRows = ref(false);
 
 const table = createTableController<OrderRow>({
   rows: INITIAL_ROWS,
   getRowId: (r) => r.id,
   searchKeys: ['customer', 'email', 'status', 'id'],
-  initialPageSize: 3,
+  rowSpanKeys: ['status'],
+  initialPageSize: 5,
   initialSelectedIds: ['ORD-101'],
+  initialExpandedIds: ['ORD-101'],
 });
 
 const updateCount = ref(0);
@@ -187,6 +222,8 @@ const snapshotJson = computed(() =>
       totalItems: state.value.totalItems,
       visibleIds: state.value.visibleIds,
       selectedIds: state.value.selectedIds,
+      expandedIds: state.value.expandedIds,
+      rowSpans: state.value.rowSpans,
       selectionState: state.value.selectionState,
     },
     null,

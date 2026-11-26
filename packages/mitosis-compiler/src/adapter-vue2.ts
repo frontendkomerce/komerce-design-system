@@ -63,12 +63,15 @@ function buildBackfilledProps(
   return lines.length > 0 ? lines.join('\n') + '\n' : '';
 }
 
-/** Vue 2 forbids `:key` on `<template v-for>`; move it onto the first child element. */
+/** Vue 2 forbids `:key` on `<template v-for>`; move it onto the first child element (unless it already has `:key`). */
 function moveTemplateKeysToChildren(template: string): string {
   return template.replace(
-    /<template((?:\s[^>]*?)?)\s:key="([^"]*)"([^>]*)>(\s*)<([A-Za-z][\w-]*)/g,
-    (full, before: string, key: string, after: string, gap: string, tag: string) =>
-      /\bv-for=/.test(before + after) ? `<template${before}${after}>${gap}<${tag} :key="${key}"` : full
+    /<template((?:\s[^>]*?)?)\s:key="([^"]*)"([^>]*)>(\s*)<([A-Za-z][\w-]*)([^>]*)/g,
+    (full, before: string, key: string, after: string, gap: string, tag: string, childAttrs: string) => {
+      if (!/\bv-for=/.test(before + after)) return full;
+      const keyAttr = /\s:key=/.test(childAttrs) ? '' : ` :key="${key}"`;
+      return `<template${before}${after}>${gap}<${tag}${keyAttr}${childAttrs}`;
+    }
   );
 }
 
@@ -95,7 +98,12 @@ function normalizeVue2Template(code: string): string {
   const body = code
     .slice('<template>'.length, end)
     .replace(/(?<=[\s<])@focus="/g, '@focusin="')
-    .replace(/(?<=[\s<])@blur="/g, '@focusout="');
+    .replace(/(?<=[\s<])@blur="/g, '@focusout="')
+    .replace(/<(?:th|td)\b(?:[^>"']|"[^"]*"|'[^']*')*>/g, (tag) =>
+      tag
+        .replace(/:colSpan="([^"]*)"/g, ':colspan="($1) && ($1) > 1 ? ($1) : undefined"')
+        .replace(/:rowSpan="([^"]*)"/g, ':rowspan="($1) && ($1) > 1 ? ($1) : undefined"')
+    );
   return `<template>\n${ensureSingleRootElement(moveTemplateKeysToChildren(unwrapAsyncHandlers(body)))}\n${code.slice(end)}`;
 }
 

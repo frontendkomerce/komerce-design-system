@@ -48,6 +48,22 @@ export const tableRowCheckField: ControllerSpec = {
   }),
 };
 
+export const tableRowExpandField: ControllerSpec = {
+  keys: ['expanded'],
+  handlers: ({ raw, resolved, update }) => ({
+    onToggle: () => {
+      const next = !resolved.expanded;
+      update({ expanded: next });
+      raw.onToggle?.();
+      raw.onExpandedChange?.(next);
+    },
+    onExpandedChange: (expanded: boolean) => {
+      update({ expanded });
+      raw.onExpandedChange?.(expanded);
+    },
+  }),
+};
+
 export const pageField: ControllerSpec = {
   keys: ['currentPage', 'pageSize'],
   handlers: ({ raw, update }) => ({
@@ -80,4 +96,5 @@ export const tableCheckboxHeaderCellController = /* @__PURE__ */ composeControll
 export const tableCheckboxBodyCellController = /* @__PURE__ */ composeControllers(checkedField, tableRowCheckField);
 export const paginationController = pageField;
 export const tableHeaderCellController = sortField;
+export const tableExpandCellController = tableRowExpandField;
 export const chartLineController = zoomField;

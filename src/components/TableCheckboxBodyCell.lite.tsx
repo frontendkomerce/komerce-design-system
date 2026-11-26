@@ -4,6 +4,8 @@ import { cn, ICON_PATHS, bindControllerProps } from './utils';
 export interface TableCheckboxBodyCellProps {
   checked?: boolean;
   ariaLabel?: string;
+  colSpan?: number;
+  rowSpan?: number;
   className?: string;
   onCheckedChange?: (checked: boolean) => void;
 }
@@ -15,6 +17,8 @@ export default function TableCheckboxBodyCell(props: TableCheckboxBodyCellProps)
 
   return (
     <td data-kd
+      colSpan={props.colSpan}
+      rowSpan={props.rowSpan}
       class={cn('kd:w-12 kd:whitespace-nowrap kd:border-t kd:border-border-default kd:px-4 kd:py-3 kd:text-center', props.className)}
     >
       <span class="kd:relative kd:inline-flex kd:h-3.5 kd:w-3.5 kd:items-center kd:justify-center">

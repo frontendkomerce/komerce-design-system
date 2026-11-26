@@ -125,6 +125,13 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
   let code = countIconSlotsInConditions(restoreTypeOnlyImports(rawCode, extractTypeOnlyImportNames(source)), 'svelte')
     .replace(/\bon:focus=\{/g, 'on:focusin={')
     .replace(/\bon:blur=\{/g, 'on:focusout={')
+    .replace(/<(?:th|td)\b(?:[^>{}"']|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^}]*\})*\})*>/g, (tag) =>
+      tag
+        .replace(/\{colSpan\}/g, 'colspan={colSpan && colSpan > 1 ? colSpan : undefined}')
+        .replace(/\{rowSpan\}/g, 'rowspan={rowSpan && rowSpan > 1 ? rowSpan : undefined}')
+        .replace(/\bcolSpan=\{([^}]+)\}/g, 'colspan={($1) && ($1) > 1 ? ($1) : undefined}')
+        .replace(/\browSpan=\{([^}]+)\}/g, 'rowspan={($1) && ($1) > 1 ? ($1) : undefined}')
+    )
     .replace(/<(?:input|textarea|select)\b(?:[^>=]|=>|=[^>])*?>/g, (tag) =>
       tag.replace(/\b(e|event)\.target\.(value|files|checked)\b/g, '$1.currentTarget.$2')
     )

@@ -58,12 +58,15 @@
     },
     "Table": {
       "rules": [
-        "TableExample must compose TableCheckboxHeaderCell, TableCheckboxBodyCell, TableNoHeaderCell, TableNoBodyCell, TableHeaderCell (with sortable={true}, sortDirection, and onSort), TableCellValue, and TableEmpty with interactive row selection, column sorting, and Empty state toggle via useStore.",
-        "TableHeaderCell supports sortable?: boolean, sortDirection?: 'asc' | 'desc' | 'none', sortIcon?: any, and onSort?: () => void (compatible with table.bindHeaderSort(key) from createTableController), rendering aria-sort on <th> and an accessible <button> when sortable is true.",
+        "TableExample must compose TableHeader, TableBody, TableFooter, TableCheckboxHeaderCell, TableCheckboxBodyCell, TableNoHeaderCell, TableNoBodyCell, TableHeaderCell (with sortable={true}, sortDirection, and onSort that truly sorts displayed rows via sortTableRows), TableExpandCell, TableExpandableRow, TableCellValue, TableLoading, and TableEmpty with interactive row selection, real column sorting, collapsible row details, merged footer cell (colSpan), and Empty/Loading state toggles via useStore.",
+        "TableHeaderCell supports sortable?: boolean, sortDirection?: 'asc' | 'desc' | 'none', sortIcon?: any, colSpan?: number, rowSpan?: number, scope?: 'col' | 'row' | 'colgroup' | 'rowgroup', sticky?: 'left' | 'right', bordered?: boolean, and onSort?: () => void (compatible with table.bindHeaderSort(key) from createTableController), rendering aria-sort on <th>, an accessible <button> when sortable is true, and distinct sort icons (chevronUp for asc, chevronDown for desc, chevronsUpDown for none).",
+        "TableBodyCell, TableCheckboxHeaderCell, TableCheckboxBodyCell, TableNoHeaderCell, and TableNoBodyCell support colSpan?: number and rowSpan?: number (normalized safely across all 5 targets so values <= 1 or undefined do not emit invalid DOM attributes), plus sticky?: 'left' | 'right' and bordered?: boolean on TableBodyCell.",
+        "Table supports stickyHeader?: boolean, maxHeight?: string, striped?: boolean, compact?: boolean, bordered?: boolean, ariaRowCount?: number, reachEndThreshold?: number, onScroll?: (event: unknown) => void, and onReachEnd?: () => void for virtual scroll and infinite scroll integration.",
+        "Table family includes TableExpandCell (accessible chevron trigger with expanded, expandable, depth indentation, aria-expanded, stopPropagation, and onToggle), TableExpandableRow (collapsible detail panel row with colSpan), TableHeader (<thead>), TableBody (<tbody>), TableFooter (<tfoot> summary row), TableLoading (skeleton shimmer row), and TableVirtualSpacer (aria-hidden spacer row for native table virtual scrolling).",
         "TableHeaderRow uses bg-background-muted and TableHeaderCell uses text-sm font-medium text-foreground-default matching the Figma Table blueprint. TableEmpty uses a 64px (h-16 w-16) rounded-full bg-background-muted icon container and standard Tailwind v4 font weights (font-semibold, font-normal, font-medium).",
         "TableCellValue supports layout ('row' | 'stacked'), align ('left' | 'center' | 'right'), status ('none' | 'success' | 'warning' | 'destructive' | 'info'), secondaryText, badgeText, and imageSrc."
       ],
-      "updatedAt": "2026-11-11T13:40:00.000Z"
+      "updatedAt": "2026-11-26T11:05:00.000Z"
     },
     "Tabs": {
       "rules": [

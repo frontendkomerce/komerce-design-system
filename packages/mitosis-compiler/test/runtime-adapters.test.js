@@ -124,6 +124,11 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
       tableCtrl.setPage(2);
       const html2 = renderToStaticMarkup(React.createElement(TableView));
       assert.ok(html2.includes('data-first="Citra"'));
+
+      tableCtrl.toggleExpand('3', true);
+      assert.strictEqual(tableCtrl.isExpanded('3'), true);
+      tableCtrl.appendRows([{ id: '4', name: 'Dewi' }]);
+      assert.strictEqual(tableCtrl.getState().allRows.length, 4);
     });
 
     it('useOverlay subscribes to toast, queue, and dialog stores', () => {

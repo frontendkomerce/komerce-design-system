@@ -128,7 +128,13 @@ const BOOLEAN_ATTRIBUTES = ['disabled', 'checked', 'required', 'readonly', 'mult
 function normalizeBooleanAttributes(code: string): string {
   const re = new RegExp(`\\[attr\\.(${BOOLEAN_ATTRIBUTES.join('|')})\\]="([^"]*)"`, 'gi');
   return code.replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
-    full.replace(tpl, tpl.replace(re, (_m, name: string, expr: string) => `[attr.${name.toLowerCase()}]="(${expr}) ? '' : null"`))
+    full.replace(
+      tpl,
+      tpl
+        .replace(re, (_m, name: string, expr: string) => `[attr.${name.toLowerCase()}]="(${expr}) ? '' : null"`)
+        .replace(/\[attr\.colSpan\]="([^"]*)"/g, (_m, expr: string) => `[attr.colspan]="(${expr}) && (${expr}) > 1 ? (${expr}) : null"`)
+        .replace(/\[attr\.rowSpan\]="([^"]*)"/g, (_m, expr: string) => `[attr.rowspan]="(${expr}) && (${expr}) > 1 ? (${expr}) : null"`)
+    )
   );
 }
 
@@ -190,7 +196,9 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
       .replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
         full.replace(
           tpl,
-          tpl.replace(/(?:this\.)?\b(on[A-Z]\w*)\?\.\(/g, (m, name: string) => (outputSet.has(name) ? `this.${name}.emit(` : m))
+          tpl
+            .replace(/(?:this\.)?\b(on[A-Z]\w*)\s*&&\s*(?:this\.)?\1\(/g, (m, name: string) => (outputSet.has(name) ? `this.${name}.emit(` : m))
+            .replace(/(?:this\.)?\b(on[A-Z]\w*)\?\.\(/g, (m, name: string) => (outputSet.has(name) ? `this.${name}.emit(` : m))
         )
       );
   }

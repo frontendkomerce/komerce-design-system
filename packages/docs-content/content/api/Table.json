@@ -1,5 +1,14 @@
 {
   "caption": "Keterangan tabel (elemen caption) untuk konteks aksesibilitas pembaca layar.",
+  "stickyHeader": "Menempelkan elemen thead di bagian atas saat tabel di-scroll secara vertikal.",
+  "maxHeight": "Batas tinggi maksimum kontainer scroll tabel (mis. '360px' atau '24rem').",
+  "striped": "Memberikan warna latar zebra selang-seling pada baris tbody.",
+  "compact": "Merapatkan padding sel th dan td untuk tampilan tabel berdensitas tinggi.",
+  "bordered": "Menampilkan garis batas vertikal antar sel kolom.",
+  "ariaRowCount": "Jumlah total baris keseluruhan pada dataset (aria-rowcount) untuk aksesibilitas virtual scroll.",
+  "reachEndThreshold": "Jarak piksel dari batas bawah scroll untuk memicu callback onReachEnd pada infinite scroll.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Table.",
-  "children": "Struktur thead dan tbody berisi sub-komponen baris dan sel Table."
+  "children": "Struktur thead, tbody, dan tfoot berisi sub-komponen baris dan sel Table.",
+  "onScroll": "Callback yang dipanggil saat kontainer tabel di-scroll.",
+  "onReachEnd": "Callback yang dipanggil saat posisi scroll mendekati batas bawah (infinite scroll)."
 }

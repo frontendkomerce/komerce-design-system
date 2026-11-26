@@ -193,14 +193,14 @@
       "react": 3519,
       "vue3": 6117,
       "vue2": 4770,
-      "svelte": 12692,
+      "svelte": 12847,
       "angular": 9112
     },
     "Dialog": {
       "react": 2246,
       "vue3": 3725,
       "vue2": 3418,
-      "svelte": 8033,
+      "svelte": 8183,
       "angular": 6117
     },
     "DialogClose": {
@@ -256,7 +256,7 @@
       "react": 2342,
       "vue3": 4072,
       "vue2": 3498,
-      "svelte": 9003,
+      "svelte": 9243,
       "angular": 6533
     },
     "InputDropdownItem": {
@@ -270,7 +270,7 @@
       "react": 1918,
       "vue3": 3440,
       "vue2": 3027,
-      "svelte": 7907,
+      "svelte": 8055,
       "angular": 5782
     },
     "InputFileInput": {
@@ -284,7 +284,7 @@
       "react": 2027,
       "vue3": 3555,
       "vue2": 3108,
-      "svelte": 8633,
+      "svelte": 8772,
       "angular": 6053
     },
     "InputMultipleFileUpload": {
@@ -312,14 +312,14 @@
       "react": 1882,
       "vue3": 3123,
       "vue2": 2703,
-      "svelte": 7779,
+      "svelte": 8011,
       "angular": 5439
     },
     "InputTextArea": {
       "react": 1841,
       "vue3": 3050,
       "vue2": 2668,
-      "svelte": 7619,
+      "svelte": 7852,
       "angular": 5416
     },
     "List": {
@@ -382,7 +382,7 @@
       "react": 1385,
       "vue3": 2455,
       "vue2": 2288,
-      "svelte": 6789,
+      "svelte": 7006,
       "angular": 4127
     },
     "Progressbar": {
@@ -592,7 +592,7 @@
       "react": 1167,
       "vue3": 2067,
       "vue2": 2049,
-      "svelte": 5480,
+      "svelte": 5624,
       "angular": 3756
     },
     "TableHeaderRow": {
@@ -648,7 +648,7 @@
       "react": 2126,
       "vue3": 3561,
       "vue2": 3226,
-      "svelte": 8540,
+      "svelte": 8752,
       "angular": 6084
     },
     "ToastViewport": {
@@ -669,7 +669,7 @@
       "react": 1206,
       "vue3": 2046,
       "vue2": 2088,
-      "svelte": 5230,
+      "svelte": 5369,
       "angular": 3660
     },
     "ToggleGroup": {
@@ -683,7 +683,7 @@
       "react": 1733,
       "vue3": 2945,
       "vue2": 2798,
-      "svelte": 6153,
+      "svelte": 6306,
       "angular": 4706
     },
     "Topbar": {

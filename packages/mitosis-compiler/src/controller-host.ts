@@ -2,7 +2,7 @@ import type { CompiledArtifact, TargetFramework } from './types.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
 export { controllerSpecName } from './controller-spec.js';
 import { buildVue2Host, buildVue3Host, renameVue2View } from './host-vue.js';
-import { buildSvelteHost, collectNamedSlots } from './host-svelte.js';
+import { buildSvelteHost, collectNamedSlots, renameSvelteView } from './host-svelte.js';
 import { buildAngularHost, renameAngularView } from './host-angular.js';
 
 /**
@@ -34,11 +34,13 @@ export function withControllerHost(
       ];
     case 'vue3':
       return [{ ...art, fileName: `${componentName}View.vue` }, host(`${componentName}.vue`, buildVue3Host(componentName, propNames, info))];
-    case 'svelte':
+    case 'svelte': {
+      const namedSlots = collectNamedSlots(art.code);
       return [
-        { ...art, fileName: `${componentName}View.svelte` },
-        host(`${componentName}.svelte`, buildSvelteHost(componentName, collectNamedSlots(art.code), propNames.includes('id'), info)),
+        { ...art, fileName: `${componentName}View.svelte`, code: renameSvelteView(art.code, namedSlots) },
+        host(`${componentName}.svelte`, buildSvelteHost(componentName, namedSlots, propNames.includes('id'), info)),
       ];
+    }
     case 'angular':
       return [
         { ...art, fileName: `${componentName}View.ts`, code: renameAngularView(art.code, componentName, source) },

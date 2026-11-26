@@ -1,5 +1,6 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
 import { cn, cva, getToastIconPath, ICON_PATHS, bindControllerProps, mergeDragStyle } from './utils';
+import type { SwipeDirection } from './utils';
 
 export interface ToastProps {
   children?: any; id?: string; open?: boolean;
@@ -8,32 +9,43 @@ export interface ToastProps {
   title?: string; description?: string; showDescription?: boolean;
   actionText?: string; showAction?: boolean; showClose?: boolean; closeLabel?: string; closeIcon?: any;
   timestamp?: string; showTimestamp?: boolean; duration?: number; pauseOnHover?: boolean;
-  draggable?: boolean; swipeThreshold?: number; icon?: any;
+  draggable?: boolean; swipeThreshold?: number; swipeDirections?: SwipeDirection[]; icon?: any;
   inlineStyle?: Record<string, string>; className?: string;
-  isDragging?: boolean; dragX?: number; dragY?: number;
-  onAction?: () => void; onClose?: () => void; onOpenChange?: (open: boolean) => void; onToastEnter?: () => void; onToastLeave?: () => void;
-  onDragStart?: (event: unknown) => void; onDragMove?: (event: unknown) => void; onDragEnd?: (event: unknown) => void; onDragCancel?: (event: unknown) => void;
+  onAction?: (event?: unknown) => void; onClose?: (direction?: SwipeDirection) => void; onOpenChange?: (open: boolean) => void;
+  /** @internal */ isDragging?: boolean;
+  /** @internal */ dragX?: number;
+  /** @internal */ dragY?: number;
+  /** @internal */ onToastEnter?: () => void;
+  /** @internal */ onToastLeave?: () => void;
+  /** @internal */ onDragStart?: (event: unknown) => void;
+  /** @internal */ onDragMove?: (event: unknown) => void;
+  /** @internal */ onDragEnd?: (event: unknown) => void;
+  /** @internal */ onDragCancel?: (event: unknown) => void;
+  /** @internal */ onDragLostCapture?: (event: unknown) => void;
 }
 
 export default function Toast(props: ToastProps) {
   useDefaultProps({ open: true, type: 'default', placement: 'inline', title: '', description: '', showDescription: false,
     actionText: 'Undo', showAction: false, showClose: false, closeLabel: 'Dismiss notification', timestamp: '',
-    showTimestamp: true, duration: 0, pauseOnHover: true, draggable: true, swipeThreshold: 88, className: '',
+    showTimestamp: true, duration: 0, pauseOnHover: true, draggable: true, swipeThreshold: 56, className: '',
   });
 
   return (
     <Show when={props.open}>
       <div data-kd
         id={props.id || undefined}
-        style={mergeDragStyle(props.inlineStyle, Boolean(props.isDragging), props.dragX || 0, props.dragY || 0, props.placement, props.swipeThreshold)}
+        data-toast-item=""
+        tabIndex={0}
+        style={mergeDragStyle(props.inlineStyle, Boolean(props.isDragging), props.dragX || 0, props.dragY || 0, props.placement, props.swipeThreshold, props.swipeDirections)}
         role={props.type === 'error' || props.type === 'warning' ? 'alert' : 'status'} aria-live={props.type === 'error' || props.type === 'warning' ? 'assertive' : 'polite'}
         onMouseEnter={() => props.onToastEnter && props.onToastEnter()} onMouseLeave={() => props.onToastLeave && props.onToastLeave()}
-                onPointerDown={(event) => props.onDragStart && props.onDragStart(event)} onPointerMove={(event) => props.onDragMove && props.onDragMove(event)}
+        onPointerDown={(event) => props.onDragStart && props.onDragStart(event)} onPointerMove={(event) => props.onDragMove && props.onDragMove(event)}
         onPointerUp={(event) => props.onDragEnd && props.onDragEnd(event)} onPointerCancel={(event) => props.onDragCancel && props.onDragCancel(event)}
+        onLostPointerCapture={(event) => props.onDragLostCapture && props.onDragLostCapture(event)}
         onKeyDown={(event) => event.key === 'Escape' && props.onClose && props.onClose()}
         class={cn(
-          'kd:flex kd:w-full kd:max-w-md kd:items-center kd:gap-1.5 kd:bg-background-default kd:px-3 kd:py-2 kd:shadow-md kd:transition-shadow kd:motion-reduce:transition-none kd:hover:shadow-lg kd:active:shadow-sm',
-          props.draggable !== false && 'kd:touch-none kd:select-none',
+          'kd:flex kd:w-full kd:max-w-md kd:items-center kd:gap-1.5 kd:bg-background-default kd:px-3 kd:py-2 kd:shadow-md kd:transition-[transform,opacity,box-shadow] kd:duration-200 kd:ease-out kd:motion-reduce:transition-none kd:hover:shadow-lg kd:active:shadow-sm kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary',
+          props.draggable !== false && 'kd:touch-pan-y kd:select-none',
           props.draggable !== false && (props.isDragging ? 'kd:cursor-grabbing' : 'kd:cursor-grab'),
           props.showDescription ? 'kd:rounded-kd-xl' : 'kd:rounded-full',
           cva(props.placement, { inline: '', 'top-left': 'kd:fixed kd:top-4 kd:left-4 kd:z-50', 'top-center': 'kd:fixed kd:top-4 kd:left-1/2 kd:z-50 kd:-translate-x-1/2', 'top-right': 'kd:fixed kd:top-4 kd:right-4 kd:z-50', 'bottom-left': 'kd:fixed kd:bottom-4 kd:left-4 kd:z-50', 'bottom-center': 'kd:fixed kd:bottom-4 kd:left-1/2 kd:z-50 kd:-translate-x-1/2', 'bottom-right': 'kd:fixed kd:bottom-4 kd:right-4 kd:z-50' }, 'inline'),

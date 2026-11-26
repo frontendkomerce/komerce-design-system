@@ -580,16 +580,18 @@ export function parseFloatingPlacement(placement?: string, fallback: FloatingPla
 export function computeDeckOffset(
   slot: number,
   vertical: 'top' | 'bottom' = 'top',
-  peek = 10
+  peek = 10,
+  visibleToasts = 3
 ): { offsetY: number; scale: number; opacity: number; zIndex: number; hidden: boolean } {
+  const safeVisible = Math.max(1, Math.floor(visibleToasts || 3));
   const safeSlot = Math.max(0, Math.floor(slot || 0));
-  const clamped = Math.min(safeSlot, 3);
+  const clamped = Math.min(safeSlot, safeVisible);
   const sign = vertical === 'bottom' ? -1 : 1;
   const offsetY = sign * clamped * Math.max(0, peek);
-  const scale = Number((1 - clamped * 0.045).toFixed(4));
-  const opacity = safeSlot > 2 ? 0 : Number((1 - clamped * 0.16).toFixed(4));
+  const scale = Number(Math.max(0.82, 1 - clamped * 0.045).toFixed(4));
+  const hidden = safeSlot >= safeVisible;
+  const opacity = hidden ? 0 : Number(Math.max(0.25, 1 - clamped * 0.16).toFixed(4));
   const zIndex = Math.max(1, 50 - safeSlot);
-  const hidden = safeSlot > 2;
   return { offsetY, scale, opacity, zIndex, hidden };
 }
 
@@ -624,15 +626,56 @@ export function computeStackTrackHeight(
   return total + (norm.length - 1) * Math.max(0, gap) + 8;
 }
 
+export type SwipeDirection = 'left' | 'right' | 'up' | 'down';
+
+export const DEFAULT_SWIPE_DIRECTIONS: readonly SwipeDirection[] = ['left', 'right'] as const;
+export const DEFAULT_SWIPE_THRESHOLD = 56;
+export const SWIPE_FLICK_VELOCITY = 0.11;
+
+const lastSwipeDirections = new Map<string, SwipeDirection>();
+
+export function recordToastSwipeDirection(id?: string, direction?: SwipeDirection | null): void {
+  if (!id || !direction) return;
+  if (lastSwipeDirections.size >= 32) {
+    const first = lastSwipeDirections.keys().next().value;
+    if (first) lastSwipeDirections.delete(first);
+  }
+  lastSwipeDirections.set(id, direction);
+}
+
+export function consumeToastSwipeDirection(id?: string): SwipeDirection | null {
+  if (!id) return null;
+  const dir = lastSwipeDirections.get(id) ?? null;
+  lastSwipeDirections.delete(id);
+  return dir;
+}
+
 export interface SwipeDisplacement {
   offsetX: number;
   offsetY: number;
   opacity: number;
   progress: number;
   shouldDismiss: boolean;
+  direction?: SwipeDirection | null;
 }
 
-function makeSwipeResult(offsetX: number, offsetY: number, rawProgress: number, shouldDismiss: boolean): SwipeDisplacement {
+export function resolveSwipeDirections(
+  placement?: string,
+  swipeDirections?: readonly SwipeDirection[]
+): readonly SwipeDirection[] {
+  if (swipeDirections && swipeDirections.length > 0) return swipeDirections;
+  if (placement === 'top-center') return ['left', 'right', 'up'];
+  if (placement === 'bottom-center') return ['left', 'right', 'down'];
+  return DEFAULT_SWIPE_DIRECTIONS;
+}
+
+function makeSwipeResult(
+  offsetX: number,
+  offsetY: number,
+  rawProgress: number,
+  shouldDismiss: boolean,
+  direction: SwipeDirection | null = null
+): SwipeDisplacement {
   const progress = Math.min(1, Math.max(0, rawProgress));
   return {
     offsetX: Math.round(offsetX),
@@ -640,6 +683,7 @@ function makeSwipeResult(offsetX: number, offsetY: number, rawProgress: number, 
     opacity: Number(Math.max(0, 1 - progress * 0.85).toFixed(4)),
     progress: Number(progress.toFixed(4)),
     shouldDismiss,
+    direction,
   };
 }
 
@@ -647,28 +691,33 @@ export function computeSwipeDisplacement(
   deltaX: number,
   deltaY: number,
   placement?: string,
-  threshold = 88
+  threshold = DEFAULT_SWIPE_THRESHOLD,
+  swipeDirections?: readonly SwipeDirection[],
+  elapsedMs?: number
 ): SwipeDisplacement {
-  const safeThreshold = Number.isFinite(threshold) && threshold > 12 ? threshold : 88;
+  const safeThreshold = Number.isFinite(threshold) && threshold > 12 ? threshold : DEFAULT_SWIPE_THRESHOLD;
   const dx = Number.isFinite(deltaX) ? deltaX : 0;
   const dy = Number.isFinite(deltaY) ? deltaY : 0;
-  if (dx === 0 && dy === 0) return { offsetX: 0, offsetY: 0, opacity: 1, progress: 0, shouldDismiss: false };
-  if (!placement || placement === 'inline') {
-    return makeSwipeResult(dx, 0, Math.abs(dx) / safeThreshold, Math.abs(dx) >= safeThreshold);
-  }
-  const { vertical, horizontal } = parseFloatingPlacement(placement);
-  if (horizontal === 'right') {
-    return makeSwipeResult(dx >= 0 ? dx : dx * 0.2, 0, dx > 0 ? dx / safeThreshold : 0, dx >= safeThreshold);
-  }
-  if (horizontal === 'left') {
-    return makeSwipeResult(dx <= 0 ? dx : dx * 0.2, 0, dx < 0 ? Math.abs(dx) / safeThreshold : 0, dx <= -safeThreshold);
-  }
-  const verticalDismiss = vertical === 'top' ? dy < 0 : dy > 0;
-  if (Math.abs(dy) > Math.abs(dx) && (verticalDismiss || Math.abs(dx) < 8)) {
+  if (dx === 0 && dy === 0) return { offsetX: 0, offsetY: 0, opacity: 1, progress: 0, shouldDismiss: false, direction: null };
+  const dirs = resolveSwipeDirections(placement, swipeDirections);
+  const allowsVertical = dirs.includes('up') || dirs.includes('down');
+  const allowsHorizontal = dirs.includes('left') || dirs.includes('right');
+  const vDir: SwipeDirection = dy < 0 ? 'up' : 'down';
+  const hDir: SwipeDirection = dx < 0 ? 'left' : 'right';
+  const useVertical = allowsVertical && (!allowsHorizontal || (Math.abs(dy) > Math.abs(dx) && (dirs.includes(vDir) || Math.abs(dx) < 8)));
+  if (useVertical) {
+    const allowed = dirs.includes(vDir);
+    const dist = Math.abs(dy);
     const vThresh = safeThreshold * 0.75;
-    return makeSwipeResult(0, verticalDismiss ? dy : dy * 0.2, verticalDismiss ? Math.abs(dy) / vThresh : 0, verticalDismiss && Math.abs(dy) >= vThresh);
+    const velocity = elapsedMs && elapsedMs > 0 ? dist / elapsedMs : 0;
+    const flick = dist >= 16 && velocity > SWIPE_FLICK_VELOCITY;
+    return makeSwipeResult(0, allowed ? dy : dy * 0.2, allowed ? dist / vThresh : 0, allowed && (dist >= vThresh || flick), allowed ? vDir : null);
   }
-  return makeSwipeResult(dx, 0, Math.abs(dx) / safeThreshold, Math.abs(dx) >= safeThreshold);
+  const allowed = dirs.includes(hDir);
+  const dist = Math.abs(dx);
+  const velocity = elapsedMs && elapsedMs > 0 ? dist / elapsedMs : 0;
+  const flick = dist >= 18 && velocity > SWIPE_FLICK_VELOCITY;
+  return makeSwipeResult(allowed ? dx : dx * 0.2, 0, allowed ? dist / safeThreshold : 0, allowed && (dist >= safeThreshold || flick), allowed ? hDir : null);
 }
 
 export function isInteractiveDragTarget(target: unknown): boolean {
@@ -689,11 +738,14 @@ export function mergeDragStyle(
   deltaX: number,
   deltaY: number,
   placement?: string,
-  threshold = 88
+  threshold = DEFAULT_SWIPE_THRESHOLD,
+  swipeDirections?: readonly SwipeDirection[]
 ): Record<string, string> | undefined {
   if (!dragging && deltaX === 0 && deltaY === 0) return baseStyle;
-  const swipe = computeSwipeDisplacement(deltaX, deltaY, placement, threshold);
+  const swipe = computeSwipeDisplacement(deltaX, deltaY, placement, threshold, swipeDirections);
   if (!dragging && swipe.offsetX === 0 && swipe.offsetY === 0) return baseStyle;
+  const dirs = resolveSwipeDirections(placement, swipeDirections);
+  const allowsVertical = dirs.includes('up') || dirs.includes('down');
   const baseTransform = baseStyle?.transform ? `${baseStyle.transform} ` : '';
   const baseOpacity = baseStyle?.opacity !== undefined ? Number(baseStyle.opacity) : 1;
   const mergedOpacity = Number.isFinite(baseOpacity) ? Number((baseOpacity * swipe.opacity).toFixed(4)) : swipe.opacity;
@@ -701,9 +753,9 @@ export function mergeDragStyle(
     ...(baseStyle || {}),
     transform: `${baseTransform}translate3d(${swipe.offsetX}px, ${swipe.offsetY}px, 0)`.trim(),
     opacity: String(mergedOpacity),
-    transition: dragging ? 'none' : (baseStyle?.transition || 'transform 180ms ease, opacity 150ms ease'),
+    transition: dragging ? 'none' : (baseStyle?.transition || 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease'),
     userSelect: dragging ? 'none' : (baseStyle?.userSelect || ''),
-    touchAction: 'pan-y',
+    touchAction: allowsVertical ? 'none' : 'pan-y',
   };
 }
 
@@ -724,6 +776,11 @@ export interface DragTimerBag {
   startY: number;
   deltaX: number;
   deltaY: number;
+  startedDragAt: number;
+  pointerId: number | null;
+  hasMoved: boolean;
+  lastSwipeDirection: SwipeDirection | null;
+  windowCleanup: (() => void) | null;
   timerId: number;
   startedAt: number;
   remainingMs: number;
@@ -731,11 +788,31 @@ export interface DragTimerBag {
 }
 
 export function createDragTimerBag(): DragTimerBag {
-  return { isDragging: false, startX: 0, startY: 0, deltaX: 0, deltaY: 0, timerId: 0, startedAt: 0, remainingMs: 0, isPaused: false };
+  return {
+    isDragging: false, startX: 0, startY: 0, deltaX: 0, deltaY: 0,
+    startedDragAt: 0, pointerId: null, hasMoved: false, lastSwipeDirection: null, windowCleanup: null,
+    timerId: 0, startedAt: 0, remainingMs: 0, isPaused: false,
+  };
 }
 
 export function getBagDeltaX(bag: DragTimerBag): number { return bag.deltaX; }
 export function getBagDeltaY(bag: DragTimerBag): number { return bag.deltaY; }
+
+function detachWindowDragListeners(bag: DragTimerBag): void {
+  if (bag.windowCleanup) {
+    bag.windowCleanup();
+    bag.windowCleanup = null;
+  }
+}
+
+export function stopBagDrag(bag: DragTimerBag): void {
+  detachWindowDragListeners(bag);
+  bag.isDragging = false;
+  bag.deltaX = 0;
+  bag.deltaY = 0;
+  bag.pointerId = null;
+  bag.hasMoved = false;
+}
 
 export function stopBagTimer(bag: DragTimerBag): void {
   if (bag.timerId) {
@@ -770,40 +847,82 @@ export function resumeBagTimer(bag: DragTimerBag, open: boolean | undefined, onE
 
 export function startBagDrag(
   bag: DragTimerBag,
-  e: { button?: number; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown },
-  draggable?: boolean
+  e: { button?: number; buttons?: number; pointerType?: string; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown },
+  draggable?: boolean,
+  onForcedEnd?: (ev: unknown, cancelled: boolean) => void
 ): boolean {
   if (draggable === false || (typeof e.button === 'number' && e.button !== 0) || isInteractiveDragTarget(e.target)) return false;
+  detachWindowDragListeners(bag);
   pauseBagTimer(bag);
   bag.isDragging = true;
   bag.startX = e.clientX || 0;
   bag.startY = e.clientY || 0;
   bag.deltaX = 0;
   bag.deltaY = 0;
-  setPointerCaptureSafe(e.currentTarget, e.pointerId, true);
+  bag.startedDragAt = Date.now();
+  bag.pointerId = typeof e.pointerId === 'number' ? e.pointerId : null;
+  bag.hasMoved = false;
+  bag.lastSwipeDirection = null;
+  const targetEl = e.currentTarget as { ownerDocument?: { defaultView?: Window | null } } | null | undefined;
+  const win = targetEl?.ownerDocument?.defaultView || (typeof window !== 'undefined' ? window : null);
+  if (win && typeof win.addEventListener === 'function' && onForcedEnd) {
+    const onWinUp = (ev: Event) => { if (bag.isDragging) onForcedEnd(ev, false); };
+    const onWinCancel = (ev: Event) => { if (bag.isDragging) onForcedEnd(ev, true); };
+    win.addEventListener('pointerup', onWinUp, true);
+    win.addEventListener('pointercancel', onWinCancel, true);
+    win.addEventListener('blur', onWinCancel);
+    bag.windowCleanup = () => {
+      win.removeEventListener('pointerup', onWinUp, true);
+      win.removeEventListener('pointercancel', onWinCancel, true);
+      win.removeEventListener('blur', onWinCancel);
+    };
+  }
   return true;
 }
 
-export function moveBagDrag(bag: DragTimerBag, e: { clientX?: number; clientY?: number }): boolean {
+export function moveBagDrag(
+  bag: DragTimerBag,
+  e: { clientX?: number; clientY?: number; buttons?: number; pointerType?: string; pointerId?: number; currentTarget?: unknown },
+  onForcedEnd?: (ev: unknown, cancelled: boolean) => void
+): boolean {
   if (!bag.isDragging) return false;
-  bag.deltaX = (e.clientX || 0) - bag.startX;
-  bag.deltaY = (e.clientY || 0) - bag.startY;
+  if (e.pointerType !== 'touch' && typeof e.buttons === 'number' && e.buttons === 0) {
+    if (onForcedEnd) onForcedEnd(e, true);
+    else stopBagDrag(bag);
+    return false;
+  }
+  const dx = (e.clientX || 0) - bag.startX;
+  const dy = (e.clientY || 0) - bag.startY;
+  if (!bag.hasMoved) {
+    if (Math.hypot(dx, dy) < 4) return false;
+    bag.hasMoved = true;
+    setPointerCaptureSafe(e.currentTarget, bag.pointerId ?? e.pointerId, true);
+  }
+  bag.deltaX = dx;
+  bag.deltaY = dy;
   return true;
 }
 
 export function endBagDrag(
   bag: DragTimerBag,
-  e: { pointerId?: number; currentTarget?: unknown },
+  e: { pointerId?: number; currentTarget?: unknown } | undefined,
   placement?: string,
   threshold?: number,
-  cancelled = false
+  cancelled = false,
+  swipeDirections?: readonly SwipeDirection[]
 ): boolean {
   if (!bag.isDragging) return false;
-  setPointerCaptureSafe(e.currentTarget, e.pointerId, false);
-  const hit = !cancelled && computeSwipeDisplacement(bag.deltaX, bag.deltaY, placement, threshold).shouldDismiss;
+  detachWindowDragListeners(bag);
+  setPointerCaptureSafe(e?.currentTarget, bag.pointerId ?? e?.pointerId, false);
+  const elapsedMs = Math.max(1, Date.now() - bag.startedDragAt);
+  const swipe = computeSwipeDisplacement(bag.deltaX, bag.deltaY, placement, threshold, swipeDirections, elapsedMs);
+  const hit = !cancelled && swipe.shouldDismiss;
+  bag.lastSwipeDirection = hit ? (swipe.direction ?? null) : null;
   bag.isDragging = false;
   bag.deltaX = 0;
   bag.deltaY = 0;
+  bag.pointerId = null;
+  bag.hasMoved = false;
   return hit;
 }
 
@@ -816,9 +935,11 @@ export interface FloatingCardStyleOptions {
   vertical: 'top' | 'bottom';
   horizontal: 'left' | 'center' | 'right';
   isDismissing?: boolean;
+  dismissDirection?: SwipeDirection | null;
   offsetY?: number;
   isEntering?: boolean;
   gapPx?: number;
+  visibleToasts?: number;
 }
 
 export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record<string, string> {
@@ -827,10 +948,11 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
   const gap = opts.gapPx ?? 10;
 
   if (opts.isDismissing) {
-    const slideX = opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
-    const targetY = opts.horizontal === 'center'
-      ? (opts.vertical === 'bottom' ? '120%' : '-120%')
-      : `${opts.offsetY || 0}px`;
+    const dir = opts.dismissDirection;
+    const slideX = dir === 'left' ? '-120%' : dir === 'right' ? '120%' : dir === 'up' || dir === 'down' ? '0px'
+      : opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
+    const targetY = dir === 'up' ? '-120%' : dir === 'down' ? '120%'
+      : !dir && opts.horizontal === 'center' ? (opts.vertical === 'bottom' ? '120%' : '-120%') : `${opts.offsetY || 0}px`;
     return {
       ...base,
       transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.92)`,
@@ -857,7 +979,7 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
   }
 
   if (!opts.expanded) {
-    const deck = computeDeckOffset(opts.slot, opts.vertical, gap);
+    const deck = computeDeckOffset(opts.slot, opts.vertical, gap, opts.visibleToasts);
     return {
       ...base,
       transform: `translate3d(0, ${deck.offsetY}px, 0) scale(${deck.scale})`,
@@ -899,28 +1021,35 @@ export interface FloatingRegion<T extends FloatingRegionItem> {
   expanded: boolean;
   trackH: number;
   viewportH: number;
+  activeCount: number;
+  hiddenCount: number;
   cards: FloatingRegionCard<T>[];
 }
 
 export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
   items: readonly T[];
   dismissingMap?: Readonly<Record<string, boolean>>;
+  dismissDirections?: Readonly<Record<string, SwipeDirection>>;
   enteringMap?: Readonly<Record<string, boolean>>;
   hoveredByPlacement?: Readonly<Record<string, boolean>>;
   heights?: Readonly<Record<string, number>>;
   dismissingOffsets?: Readonly<Record<string, number>>;
   maxExpandedViewportPx?: number;
   gapPx?: number;
+  visibleToasts?: number;
+  forceExpanded?: boolean;
 }): FloatingRegion<T>[] {
   const list = opts.items || [];
   if (list.length === 0) return [];
   const dismissingMap = opts.dismissingMap || {};
+  const dismissDirections = opts.dismissDirections || {};
   const enteringMap = opts.enteringMap || {};
   const hoveredByPlacement = opts.hoveredByPlacement || {};
   const heights = opts.heights || {};
   const dismissingOffsets = opts.dismissingOffsets || {};
   const maxViewport = opts.maxExpandedViewportPx ?? MAX_EXPANDED_VIEWPORT_PX;
   const gap = opts.gapPx ?? 10;
+  const visibleToasts = Math.max(1, Math.floor(opts.visibleToasts ?? 3));
   const grouped = groupByKey(list, (item) => item.placement || 'top-right');
 
   return FLOATING_PLACEMENTS.reduce<FloatingRegion<T>[]>((acc, placement) => {
@@ -928,12 +1057,11 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
     if (!entries || entries.length === 0) return acc;
 
     const activeEntries = entries.filter((e) => !dismissingMap[e.id]);
-    const expanded = activeEntries.length > 1 && Boolean(hoveredByPlacement[placement]);
+    const expanded = Boolean(opts.forceExpanded || (activeEntries.length > 1 && hoveredByPlacement[placement]));
     const parsed = parseFloatingPlacement(placement);
-    const measured = entries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
     const activeMeasured = activeEntries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
     const trackH = computeStackTrackHeight(activeMeasured.length > 0 ? activeMeasured : [56], expanded, gap, gap);
-    const viewportH = expanded ? Math.min(trackH + 28, maxViewport) : trackH;
+    const viewportH = expanded ? Math.min(trackH + 24, maxViewport) : trackH;
 
     let activeSlot = 0;
     const cards = entries.map((entry) => {
@@ -943,8 +1071,8 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
       const offsetY = isDismissing
         ? (dismissingOffsets[entry.id] || 0)
         : expanded
-          ? computeStackOffset(slot, measured, parsed.vertical, gap).offsetY
-          : computeDeckOffset(slot, parsed.vertical, gap).offsetY;
+          ? computeStackOffset(slot, activeMeasured, parsed.vertical, gap).offsetY
+          : computeDeckOffset(slot, parsed.vertical, gap, visibleToasts).offsetY;
       return {
         entry,
         isDismissing,
@@ -952,18 +1080,28 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
         style: resolveFloatingCardStyle({
           slot,
           expanded,
-          heights: measured,
+          heights: activeMeasured,
           vertical: parsed.vertical,
           horizontal: parsed.horizontal,
           isDismissing,
+          dismissDirection: dismissDirections[entry.id] || null,
           offsetY,
           isEntering,
           gapPx: gap,
+          visibleToasts,
         }),
       };
     });
 
-    acc.push({ placement, expanded, trackH, viewportH, cards });
+    acc.push({
+      placement,
+      expanded,
+      trackH,
+      viewportH,
+      activeCount: activeEntries.length,
+      hiddenCount: Math.max(0, activeEntries.length - visibleToasts),
+      cards,
+    });
     return acc;
   }, []);
 }
@@ -1564,6 +1702,8 @@ export interface OverlayToastEntry<TMeta = Record<string, unknown>> {
   actionText: string; timestamp: string; duration: number; placement: FloatingPlacement;
   showDescription: boolean; showAction: boolean; showClose: boolean; showTimestamp: boolean;
   meta?: TMeta; onAction?: () => void;
+  onDismiss?: (entry: OverlayToastEntry<TMeta>) => void;
+  onAutoClose?: (entry: OverlayToastEntry<TMeta>) => void;
 }
 
 export interface OverlayDialogState {
@@ -1618,8 +1758,9 @@ function normalizeToastEntry<TMeta = Record<string, unknown>>(
     description, actionText: patch.actionText ?? 'Dismiss', timestamp,
     duration: patch.duration !== undefined ? Math.max(0, patch.duration) : defaultDuration,
     placement: parseFloatingPlacement(patch.placement, defaultPlacement).placement,
-    showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? true,
-    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp), meta: patch.meta, onAction: patch.onAction,
+    showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? Boolean(patch.onAction),
+    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp),
+    meta: patch.meta, onAction: patch.onAction, onDismiss: patch.onDismiss, onAutoClose: patch.onAutoClose,
   };
 }
 
@@ -1668,7 +1809,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       return;
     }
     const startedAt = Date.now();
-    const t = setTimeout(() => dismissToast(id), ms);
+    const t = setTimeout(() => dismissToast(id, 'auto'), ms);
     timers.set(id, { timer: t, startedAt, remainingMs: ms, paused: false });
   };
   const syncToastSnapshot = () => {
@@ -1682,15 +1823,20 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       notifyGlobal();
     }
   };
-  const dismissToast = (id?: string) => {
+  const dismissToast = (id?: string, reason: 'manual' | 'auto' = 'manual') => {
     const cur = toastChan.getSnapshot();
     if (!cur.open && queue.length === 0) return;
     const targetId = id || queue[0]?.id || cur.id;
+    const removed = targetId ? queue.find((item) => item.id === targetId) : undefined;
     if (targetId) clearEntryTimer(targetId);
     const prevLen = queue.length;
     queue = id ? queue.filter((item) => item.id !== id) : queue.slice(1);
     if (queue.length === prevLen && id && cur.id !== id) return;
     syncToastSnapshot();
+    if (removed) {
+      if (reason === 'auto') removed.onAutoClose?.(removed);
+      else removed.onDismiss?.(removed);
+    }
   };
   if (initialToast.open && initialToast.duration > 0) scheduleEntryTimer(initialToast.id, initialToast.duration);
   const notify = (patch: Partial<OverlayToastEntry>) => {
@@ -1739,7 +1885,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     if (!queue.some((t) => t.id === id)) { timers.delete(id); return; }
     rec.paused = false;
     rec.startedAt = Date.now();
-    rec.timer = setTimeout(() => dismissToast(id), rec.remainingMs);
+    rec.timer = setTimeout(() => dismissToast(id, 'auto'), rec.remainingMs);
   };
 
   return {
@@ -1763,6 +1909,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     success: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'success', title }),
     warning: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'warning', title }),
     error: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'error', title }),
+    loading: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ duration: 0, ...opts, type: 'info', title }),
     promise: async <R>(p: Promise<R> | (() => Promise<R>), m: { id?: string; loading: string; success: string | ((d: R) => string); error?: string | ((e: unknown) => string); description?: string; placement?: FloatingPlacement; meta?: Record<string, unknown> }) => {
       const id = m.id || `toast-promise-${++seq}`;
       notify({ id, type: 'info', title: m.loading, description: m.description ?? '', duration: 0, placement: m.placement, meta: m.meta });
@@ -1802,17 +1949,25 @@ export interface ToastHostControllerOptions {
   exitDurationMs?: number;
   maxExpandedViewportPx?: number;
   gapPx?: number;
+  visibleToasts?: number;
+  expand?: boolean;
 }
 
 export function createToastHostController(
   controller: ReturnType<typeof createOverlayController>,
   options: ToastHostControllerOptions = {}
 ) {
-  const exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
-  let displayQueue: OverlayToastEntry[] = [];
+  let exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
+  let maxExpandedViewportPx = options.maxExpandedViewportPx;
+  let gapPx = options.gapPx;
+  let visibleToasts = options.visibleToasts ?? 3;
+  let forceExpanded = Boolean(options.expand);
+  let displayQueue: OverlayToastEntry[] = [...controller.getToastQueueSnapshot()];
   const hoveredByPlacement: Record<string, boolean> = {};
+  const focusedByPlacement: Record<string, boolean> = {};
   const heights: Record<string, number> = {};
   const dismissingMap: Record<string, boolean> = {};
+  const dismissDirections: Record<string, SwipeDirection> = {};
   const dismissingOffsets: Record<string, number> = {};
   const enteringMap: Record<string, boolean> = {};
   const dismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -1820,16 +1975,32 @@ export function createToastHostController(
   const listeners = new Set<(regions: FloatingRegion<OverlayToastEntry>[]) => void>();
   let regions: FloatingRegion<OverlayToastEntry>[] = [];
 
+  const combinedHovered = (): Record<string, boolean> => {
+    const map: Record<string, boolean> = {};
+    for (const key of Object.keys(hoveredByPlacement)) if (hoveredByPlacement[key]) map[key] = true;
+    for (const key of Object.keys(focusedByPlacement)) if (focusedByPlacement[key]) map[key] = true;
+    return map;
+  };
+
+  const syncPauseState = () => {
+    const anyActive = Object.values(hoveredByPlacement).some(Boolean) || Object.values(focusedByPlacement).some(Boolean);
+    if (anyActive) controller.pauseToast();
+    else controller.resumeToast();
+  };
+
   const recompute = () => {
     regions = buildFloatingRegions({
       items: displayQueue,
       dismissingMap,
+      dismissDirections,
       enteringMap,
-      hoveredByPlacement,
+      hoveredByPlacement: combinedHovered(),
       heights,
       dismissingOffsets,
-      maxExpandedViewportPx: options.maxExpandedViewportPx,
-      gapPx: options.gapPx,
+      maxExpandedViewportPx,
+      gapPx,
+      visibleToasts,
+      forceExpanded,
     });
     listeners.forEach((fn) => fn(regions));
   };
@@ -1847,16 +2018,18 @@ export function createToastHostController(
     dismissTimers.delete(id);
   };
 
-  const startExit = (id: string) => {
+  const startExit = (id: string, direction?: SwipeDirection | null) => {
     if (dismissingMap[id]) return;
     const card = regions.flatMap((r) => r.cards).find((c) => c.entry.id === id);
     dismissingOffsets[id] = card?.offsetY ?? 0;
     dismissingMap[id] = true;
+    if (direction) dismissDirections[id] = direction;
     clearDismissTimer(id);
     recompute();
     const timer = setTimeout(() => {
       displayQueue = displayQueue.filter((x) => x.id !== id);
       delete dismissingMap[id];
+      delete dismissDirections[id];
       delete dismissingOffsets[id];
       dismissTimers.delete(id);
       pruneHeights();
@@ -1899,6 +2072,7 @@ export function createToastHostController(
         if (dismissingMap[newItem.id]) {
           clearDismissTimer(newItem.id);
           delete dismissingMap[newItem.id];
+          delete dismissDirections[newItem.id];
           delete dismissingOffsets[newItem.id];
         }
         updated.push({ ...existing, ...newItem });
@@ -1918,6 +2092,7 @@ export function createToastHostController(
   };
 
   const unsubQueue = controller.subscribeToastQueue(handleQueueUpdate);
+  recompute();
 
   return {
     subscribe: (listener: (next: FloatingRegion<OverlayToastEntry>[]) => void) => {
@@ -1926,10 +2101,27 @@ export function createToastHostController(
       return () => { listeners.delete(listener); };
     },
     getRegions: () => regions,
+    setOptions: (next: ToastHostControllerOptions) => {
+      let changed = false;
+      if (next.exitDurationMs !== undefined) exitDurationMs = Math.max(0, next.exitDurationMs);
+      if (next.maxExpandedViewportPx !== undefined && next.maxExpandedViewportPx !== maxExpandedViewportPx) {
+        maxExpandedViewportPx = next.maxExpandedViewportPx; changed = true;
+      }
+      if (next.gapPx !== undefined && next.gapPx !== gapPx) { gapPx = next.gapPx; changed = true; }
+      if (next.visibleToasts !== undefined && next.visibleToasts !== visibleToasts) { visibleToasts = next.visibleToasts; changed = true; }
+      if (next.expand !== undefined && Boolean(next.expand) !== forceExpanded) { forceExpanded = Boolean(next.expand); changed = true; }
+      if (changed) recompute();
+    },
     setHovered: (placement: string, hovered: boolean) => {
+      if (Boolean(hoveredByPlacement[placement]) === hovered) return;
       hoveredByPlacement[placement] = hovered;
-      if (hovered) controller.pauseToast();
-      else controller.resumeToast();
+      syncPauseState();
+      recompute();
+    },
+    setFocused: (placement: string, focused: boolean) => {
+      if (Boolean(focusedByPlacement[placement]) === focused) return;
+      focusedByPlacement[placement] = focused;
+      syncPauseState();
       recompute();
     },
     setCardHeight: (id: string, height: number) => {
@@ -1938,11 +2130,12 @@ export function createToastHostController(
         recompute();
       }
     },
-    dismiss: (id: string) => {
+    dismiss: (id: string, direction?: SwipeDirection | null) => {
       if (dismissingMap[id]) return;
-      startExit(id);
+      startExit(id, direction ?? consumeToastSwipeDirection(id));
       controller.dismissToast(id);
     },
+    dismissAll: () => { controller.dismissAllToasts(); },
     triggerAction: (id: string) => { controller.triggerToastAction(id); },
     destroy: () => {
       unsubQueue();
@@ -1958,6 +2151,43 @@ export function createToastHostController(
     },
   };
 }
+
+let defaultOverlaySingleton: ReturnType<typeof createOverlayController> | null = null;
+
+export function getDefaultOverlayController() {
+  if (!defaultOverlaySingleton) {
+    defaultOverlaySingleton = createOverlayController({
+      defaultPlacement: 'top-right',
+      defaultDuration: 4000,
+      maxToasts: 20,
+    });
+  }
+  return defaultOverlaySingleton;
+}
+
+export type ToastOptions = Partial<OverlayToastEntry>;
+export type OverlayControllerHandle = ReturnType<typeof createOverlayController>;
+
+export const toast = /* @__PURE__ */ Object.assign(
+  (title: string, opts?: ToastOptions) => getDefaultOverlayController().notify({ ...opts, type: opts?.type || 'default', title }),
+  {
+    success: (title: string, opts?: ToastOptions) => getDefaultOverlayController().success(title, opts),
+    error: (title: string, opts?: ToastOptions) => getDefaultOverlayController().error(title, opts),
+    warning: (title: string, opts?: ToastOptions) => getDefaultOverlayController().warning(title, opts),
+    info: (title: string, opts?: ToastOptions) => getDefaultOverlayController().info(title, opts),
+    loading: (title: string, opts?: ToastOptions) => getDefaultOverlayController().loading(title, opts),
+    promise: <R,>(
+      p: Promise<R> | (() => Promise<R>),
+      m: { id?: string; loading: string; success: string | ((d: R) => string); error?: string | ((e: unknown) => string); description?: string; placement?: FloatingPlacement; meta?: Record<string, unknown> }
+    ) => getDefaultOverlayController().promise(p, m),
+    dismiss: (id?: string) => getDefaultOverlayController().dismissToast(id),
+    dismissAll: () => getDefaultOverlayController().dismissAllToasts(),
+    pause: (id?: string) => getDefaultOverlayController().pauseToast(id),
+    resume: (id?: string) => getDefaultOverlayController().resumeToast(id),
+    getQueue: () => getDefaultOverlayController().getToastQueue(),
+    getController: () => getDefaultOverlayController(),
+  }
+);
 
 export const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -6104,57 +6334,221 @@ export const timeField: ControllerSpec = {
 export const timePickerController = /* @__PURE__ */ composeControllers(openField, timeField);
 
 /** Auto-dismiss timer (paused on hover) and swipe-to-dismiss for Toast; state lives in the controller, not the view. */
-type PointerLike = { button?: number; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown };
+type PointerLike = {
+  button?: number; buttons?: number; pointerType?: string;
+  clientX?: number; clientY?: number; pointerId?: number;
+  target?: unknown; currentTarget?: unknown;
+};
 
-function bagOf(state: ControllerState): DragTimerBag {
+type ToastBagWithCtx = DragTimerBag & { __ctx?: ControllerContext };
+
+function bagOf(state: ControllerState): ToastBagWithCtx {
   return state.__toastBag || (state.__toastBag = createDragTimerBag());
 }
 
-function closeToast(state: ControllerState): void {
-  const ctx = state.__toastCtx as ControllerContext | undefined;
+function closeToast(bag: ToastBagWithCtx, direction?: SwipeDirection | null): void {
+  const ctx = bag.__ctx;
   if (!ctx) return;
+  stopBagTimer(bag);
+  stopBagDrag(bag);
+  recordToastSwipeDirection(ctx.resolved.id, direction);
   ctx.update({ open: false, isDragging: false, dragX: 0, dragY: 0 });
-  ctx.raw.onClose?.();
+  ctx.raw.onClose?.(direction ?? undefined);
   ctx.raw.onOpenChange?.(false);
 }
 
-function finishDrag(ctx: ControllerContext, e: PointerLike, cancelled: boolean): void {
-  if (!bagOf(ctx.state).isDragging) return;
+function finishDrag(bag: ToastBagWithCtx, e: PointerLike | undefined, cancelled: boolean): void {
+  const ctx = bag.__ctx;
+  if (!bag.isDragging || !ctx) return;
+  const hit = endBagDrag(bag, e, ctx.resolved.placement, ctx.resolved.swipeThreshold, cancelled, ctx.resolved.swipeDirections);
+  if (hit) {
+    closeToast(bag, bag.lastSwipeDirection);
+    return;
+  }
   ctx.update({ isDragging: false, dragX: 0, dragY: 0 });
-  if (endBagDrag(bagOf(ctx.state), e, ctx.resolved.placement, ctx.resolved.swipeThreshold, cancelled)) closeToast(ctx.state);
-  else if (cancelled || ctx.resolved.pauseOnHover !== false) resumeBagTimer(bagOf(ctx.state), ctx.resolved.open, () => closeToast(ctx.state));
+  if (cancelled || ctx.resolved.pauseOnHover !== false) {
+    resumeBagTimer(bag, ctx.resolved.open, () => closeToast(bag));
+  }
 }
 
 export const toastDragField: ControllerSpec = {
   keys: ['isDragging', 'dragX', 'dragY'],
   resolve: (ctx) => {
-    ctx.state.__toastCtx = ctx;
+    const bag = bagOf(ctx.state);
+    bag.__ctx = ctx;
     const duration = ctx.resolved.duration || 0;
     if (ctx.resolved.open === false) {
-      // A closed toast drops its pending timer and re-arms when it opens again.
-      if (ctx.state.__toastArmed) stopBagTimer(bagOf(ctx.state));
+      if (ctx.state.__toastArmed) stopBagTimer(bag);
       ctx.state.__toastArmed = false;
       return;
     }
     if (ctx.state.__toastArmed || duration <= 0) return;
     ctx.state.__toastArmed = true;
-    armBagTimer(bagOf(ctx.state), duration, ctx.resolved.open ?? true, () => closeToast(ctx.state));
+    armBagTimer(bag, duration, ctx.resolved.open ?? true, () => closeToast(bag));
   },
   dispose: (state) => {
-    if (state.__toastBag) stopBagTimer(state.__toastBag);
-    state.__toastCtx = undefined;
+    const bag = state.__toastBag as ToastBagWithCtx | undefined;
+    if (bag) {
+      stopBagTimer(bag);
+      stopBagDrag(bag);
+      bag.__ctx = undefined;
+    }
   },
-  handlers: (ctx) => ({
-    onToastEnter: () => { if (ctx.resolved.pauseOnHover !== false) pauseBagTimer(bagOf(ctx.state)); },
-    onToastLeave: () => { if (ctx.resolved.pauseOnHover !== false) resumeBagTimer(bagOf(ctx.state), ctx.resolved.open, () => closeToast(ctx.state)); },
-    onDragStart: (e: PointerLike) => { if (startBagDrag(bagOf(ctx.state), e, ctx.resolved.draggable)) ctx.update({ isDragging: true, dragX: 0, dragY: 0 }); },
-    onDragMove: (e: PointerLike) => {
-      const bag = bagOf(ctx.state);
-      if (moveBagDrag(bag, e)) ctx.update({ dragX: getBagDeltaX(bag), dragY: getBagDeltaY(bag) });
-    },
-    onDragEnd: (e: PointerLike) => finishDrag(ctx, e, false),
-    onDragCancel: (e: PointerLike) => finishDrag(ctx, e, true),
-  }),
+  handlers: (ctx) => {
+    const bag = bagOf(ctx.state);
+    const forcedEnd = (ev: unknown, cancelled: boolean) => finishDrag(bag, ev as PointerLike, cancelled);
+    return {
+      onToastEnter: () => { if (ctx.resolved.pauseOnHover !== false) pauseBagTimer(bag); },
+      onToastLeave: () => { if (ctx.resolved.pauseOnHover !== false) resumeBagTimer(bag, ctx.resolved.open, () => closeToast(bag)); },
+      onDragStart: (e: PointerLike) => {
+        if (startBagDrag(bag, e, ctx.resolved.draggable, forcedEnd)) {
+          ctx.update({ isDragging: true, dragX: 0, dragY: 0 });
+        }
+      },
+      onDragMove: (e: PointerLike) => {
+        if (moveBagDrag(bag, e, forcedEnd)) {
+          ctx.update({ dragX: getBagDeltaX(bag), dragY: getBagDeltaY(bag) });
+        }
+      },
+      onDragEnd: (e: PointerLike) => finishDrag(bag, e, false),
+      onDragCancel: (e: PointerLike) => finishDrag(bag, e, true),
+      onDragLostCapture: (e: PointerLike) => finishDrag(bag, e, true),
+    };
+  },
 };
 
 export const toastController = /* @__PURE__ */ composeControllers(openField, dismissField, toastDragField);
+
+function matchesToasterHotkey(e: KeyboardEvent, hotkey?: string): boolean {
+  if (e.key === 'F8') return true;
+  const spec = (hotkey || 'Alt+t').toLowerCase();
+  const parts = spec.split('+').map((p) => p.trim());
+  const key = parts[parts.length - 1] || 't';
+  const needAlt = parts.includes('alt');
+  const needCtrl = parts.includes('ctrl') || parts.includes('control');
+  const needMeta = parts.includes('meta') || parts.includes('cmd');
+  const needShift = parts.includes('shift');
+  return (
+    e.key.toLowerCase() === key &&
+    Boolean(e.altKey) === needAlt &&
+    Boolean(e.ctrlKey) === needCtrl &&
+    Boolean(e.metaKey) === needMeta &&
+    Boolean(e.shiftKey) === needShift
+  );
+}
+
+function ensureToasterHost(ctx: ControllerContext) {
+  const overlay = (ctx.raw.controller as ReturnType<typeof createOverlayController> | undefined) || getDefaultOverlayController();
+  if (ctx.state.__toasterOverlay !== overlay || !ctx.state.__toasterHost) {
+    ctx.state.__toasterUnsub?.();
+    ctx.state.__toasterHost?.destroy();
+    if (ctx.raw.placement) overlay.setToastPlacement(ctx.raw.placement as FloatingPlacement, false);
+    const host = createToastHostController(overlay, {
+      visibleToasts: ctx.raw.visibleToasts ?? 3,
+      expand: Boolean(ctx.raw.expand),
+      gapPx: ctx.raw.gap ?? 10,
+      maxExpandedViewportPx: ctx.raw.maxHeight ?? 380,
+    });
+    ctx.state.__toasterOverlay = overlay;
+    ctx.state.__toasterHost = host;
+    let init = true;
+    ctx.state.__toasterUnsub = host.subscribe(() => {
+      if (init) return;
+      ctx.state.__toasterCtx?.update({ __toasterTick: (ctx.state.__toasterTick || 0) + 1 });
+    });
+    init = false;
+  } else {
+    if (ctx.raw.placement && ctx.state.__toasterPlacement !== ctx.raw.placement) {
+      overlay.setToastPlacement(ctx.raw.placement as FloatingPlacement, false);
+    }
+    ctx.state.__toasterHost.setOptions({
+      visibleToasts: ctx.raw.visibleToasts ?? 3,
+      expand: Boolean(ctx.raw.expand),
+      gapPx: ctx.raw.gap ?? 10,
+      maxExpandedViewportPx: ctx.raw.maxHeight ?? 380,
+    });
+  }
+  ctx.state.__toasterPlacement = ctx.raw.placement;
+  if (!ctx.state.__toasterHotkeyBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const curCtx = ctx.state.__toasterCtx as ControllerContext | undefined;
+      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+      if (!curCtx || !host || curCtx.raw.hotkey === false) return;
+      if (!matchesToasterHotkey(e, typeof curCtx.raw.hotkey === 'string' ? curCtx.raw.hotkey : undefined)) return;
+      const regs = host.getRegions();
+      if (regs.length === 0) return;
+      e.preventDefault();
+      const doc = typeof document !== 'undefined' ? document : null;
+      ctx.state.__toasterPrevFocus = doc?.activeElement || null;
+      host.setFocused(regs[0]!.placement, true);
+      const firstItem = doc?.querySelector?.('[data-toaster-region] [data-toast-item]') || doc?.querySelector?.('[data-toaster-region]');
+      focusElementSafely(firstItem);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    ctx.state.__toasterHotkeyBound = () => window.removeEventListener('keydown', onKeyDown);
+  }
+  return ctx.state.__toasterHost as ReturnType<typeof createToastHostController>;
+}
+
+export const toasterController: ControllerSpec = {
+  keys: ['regions'],
+  resolve: (ctx) => {
+    ctx.state.__toasterCtx = ctx;
+    const host = ensureToasterHost(ctx);
+    ctx.resolved.regions = host.getRegions() as FloatingRegion<OverlayToastEntry>[];
+  },
+  dispose: (state) => {
+    state.__toasterHotkeyBound?.();
+    state.__toasterHotkeyBound = undefined;
+    state.__toasterUnsub?.();
+    state.__toasterUnsub = undefined;
+    state.__toasterHost?.destroy();
+    state.__toasterHost = undefined;
+    state.__toasterOverlay = undefined;
+    state.__toasterCtx = undefined;
+  },
+  handlers: (ctx) => ({
+    onRegionEnter: (placement: string) => { (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setHovered(placement, true); },
+    onRegionLeave: (placement: string) => { (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setHovered(placement, false); },
+    onRegionFocus: (placement: string) => { (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setFocused(placement, true); },
+    onRegionBlur: (e?: { currentTarget?: HTMLElement | null; relatedTarget?: Node | null }) => {
+      const placement = e?.currentTarget?.getAttribute?.('data-toaster-region') || '';
+      if (!placement) return;
+      if (e?.currentTarget && e?.relatedTarget && typeof e.currentTarget.contains === 'function' && e.currentTarget.contains(e.relatedTarget)) return;
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setFocused(placement, false);
+    },
+    onRegionKeyDown: (e?: { key?: string; preventDefault?: () => void; currentTarget?: HTMLElement | null; target?: HTMLElement | null }) => {
+      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+      const placement = e?.currentTarget?.getAttribute?.('data-toaster-region') || '';
+      if (!e?.key || !placement) return;
+      if (e.key === 'Escape') {
+        host?.setFocused(placement, false);
+        host?.setHovered(placement, false);
+        focusElementSafely(ctx.state.__toasterPrevFocus);
+        ctx.state.__toasterPrevFocus = null;
+        return;
+      }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') && e.currentTarget?.querySelectorAll) {
+        const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-toast-item]'));
+        if (items.length === 0) return;
+        const curIdx = items.findIndex((el) => el === e.target || el.contains(e.target as Node));
+        const nextIdx = getNextRovingIndex(e.key, curIdx < 0 ? 0 : curIdx, items.length);
+        if (nextIdx >= 0 && items[nextIdx]) {
+          e.preventDefault?.();
+          focusElementSafely(items[nextIdx]);
+        }
+      }
+    },
+    onToastDismiss: (payload: string | { id: string; direction?: SwipeDirection | null }) => {
+      const id = typeof payload === 'string' ? payload : payload.id;
+      const direction = typeof payload === 'string' ? undefined : payload.direction;
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.dismiss(id, direction);
+    },
+    onToastAction: (id: string) => {
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.triggerAction(id);
+    },
+    onDismissAll: () => {
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.dismissAll();
+    },
+  }),
+};

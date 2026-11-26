@@ -92,11 +92,11 @@
     "Toast": {
       "rules": [
         "Toast must match all 5 Figma type variants ('default' | 'success' | 'error' | 'warning' | 'info') with a 28px circular icon container (h-7 w-7 rounded-full p-1.5 text-foreground-on-accent) using solid semantic backgrounds (bg-foreground-subtle, bg-success-default, bg-destructive-default, bg-warning-default, bg-info-default) and matching semantic title colors.",
-        "Toast supports id?: string, placement?: 'inline' | 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' (default 'inline'), duration?: number (default 0, standalone auto-dismiss timer), pauseOnHover?: boolean (default true), draggable?: boolean (default true, mouse/pointer drag-to-dismiss via computeSwipeDisplacement/mergeDragStyle/startBagDrag/moveBagDrag/endBagDrag with dragX/dragY state and touch-none select-none), swipeThreshold?: number (default 88), inlineStyle?: Record<string, string>, and non-clipped {props.children} rendering alongside props.title.",
-        "ToastViewport is an open, composable floating region container (role=\"region\" aria-live=\"polite\") rendering {props.children} across all 6 FloatingPlacement positions ('top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right', default 'top-right'), supporting id, inline, expanded, scrollable (default true), ariaLabel, inlineStyle, onMouseEnter, and onMouseLeave, automatically presenting a container card (rounded-kd-2xl border border-border-default bg-background-default/95 p-3 shadow-xl backdrop-blur-md) when entering mode list toast (expanded=true).",
-        "ToastExample must use useStore with ToastViewport (inline, expanded, scrollable) and <For> over Toast items to demonstrate scrollable active toast lists, mouse/pointer drag-to-dismiss, and independent auto-dismiss timers live across all 5 frameworks."
+        "Toast supports bidirectional left/right drag-to-dismiss by default (swipeDirections?: ('left' | 'right' | 'up' | 'down')[], swipeThreshold default 56, flick velocity > 0.11 px/ms), onLostPointerCapture + window pointerup/blur + buttons===0 anti-stuck guards, tabIndex=0, data-toast-item, and @internal drag props.",
+        "ToastViewport renders a clean translucent backdrop-blur container (rounded-kd-2xl bg-background-default/30 p-2 backdrop-blur-md) when expanded=true without a heavy border card.",
+        "Toaster is a controller-backed Sonner-style host rendering stacked 3D deck cards (visibleToasts default 3) that expand on hover/focus/hotkey (Alt+T / F8) into a scrollable keyboard-navigable list powered by the global toast() singleton or an optional controller prop."
       ],
-      "updatedAt": "2026-11-12T10:40:00.000Z"
+      "updatedAt": "2026-11-26T03:30:00.000Z"
     },
     "Checkbox": {
       "rules": [

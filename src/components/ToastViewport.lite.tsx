@@ -11,8 +11,11 @@ export interface ToastViewportProps {
   ariaLabel?: string;
   inlineStyle?: Record<string, string>;
   className?: string;
-  onMouseEnter?: () => void;
-  onMouseLeave?: () => void;
+  onMouseEnter?: (event?: unknown) => void;
+  onMouseLeave?: (event?: unknown) => void;
+  onFocus?: (event?: unknown) => void;
+  onBlur?: (event?: unknown) => void;
+  onKeyDown?: (event?: unknown) => void;
 }
 
 export default function ToastViewport(props: ToastViewportProps) {
@@ -31,11 +34,14 @@ export default function ToastViewport(props: ToastViewportProps) {
       style={props.inlineStyle}
       onMouseEnter={() => props.onMouseEnter && props.onMouseEnter()}
       onMouseLeave={() => props.onMouseLeave && props.onMouseLeave()}
+      onFocus={(event) => props.onFocus && props.onFocus(event)}
+      onBlur={(event) => props.onBlur && props.onBlur(event)}
+      onKeyDown={(event) => props.onKeyDown && props.onKeyDown(event)}
       class={cn(
         'kd:flex kd:w-full kd:max-w-md kd:gap-2.5 kd:transition-all kd:motion-reduce:transition-none kd:duration-200 kd:ease-out',
         props.expanded
-          ? 'kd:rounded-kd-2xl kd:border kd:border-border-default kd:bg-background-default/95 kd:p-3 kd:shadow-xl kd:backdrop-blur-md kd:pointer-events-auto'
-          : 'kd:border-transparent kd:bg-transparent kd:p-0 kd:shadow-none kd:pointer-events-none kd:[&>*]:pointer-events-auto',
+          ? 'kd:rounded-kd-2xl kd:bg-background-default/30 kd:p-2 kd:backdrop-blur-md kd:pointer-events-auto'
+          : 'kd:bg-transparent kd:p-0 kd:pointer-events-none kd:[&>*]:pointer-events-auto',
         props.expanded && props.scrollable
           ? 'kd:max-h-[calc(100vh-2.5rem)] kd:overflow-y-auto kd:overflow-x-hidden kd:overscroll-contain'
           : 'kd:overflow-visible',

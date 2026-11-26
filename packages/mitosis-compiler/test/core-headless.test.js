@@ -996,31 +996,34 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
   });
 
   it('Per-toast independent auto-dismiss timers, pause/resume (global + single id), and swipe/drag displacement physics handle chaos & edge cases', async () => {
-    // 1. Swipe physics across placements, rubber-band damping, NaN safety, and interactive target exclusion
+    // Default swipe is bidirectional left/right (Q1); explicit swipeDirections restricts and damps opposite side
     assert.deepStrictEqual(computeSwipeDisplacement(0, 0, 'top-right', 80), {
       offsetX: 0,
       offsetY: 0,
       opacity: 1,
       progress: 0,
       shouldDismiss: false,
+      direction: null,
     });
     assert.strictEqual(computeSwipeDisplacement(NaN, Infinity, 'top-right', -10).shouldDismiss, false);
 
-    // Right corner: positive deltaX dismisses, negative deltaX is damped (rubber-band)
+    // Bidirectional left & right dismiss by default
     const rightDismiss = computeSwipeDisplacement(100, 5, 'top-right', 80);
     assert.strictEqual(rightDismiss.shouldDismiss, true);
     assert.strictEqual(rightDismiss.offsetX, 100);
     assert.ok(rightDismiss.opacity < 0.25);
+    assert.strictEqual(computeSwipeDisplacement(-100, 0, 'bottom-right', 80).shouldDismiss, true);
 
-    const rightResist = computeSwipeDisplacement(-100, 0, 'bottom-right', 80);
+    // Restricting swipeDirections to ['right'] rubber-bands left drags
+    const rightResist = computeSwipeDisplacement(-100, 0, 'bottom-right', 80, ['right']);
     assert.strictEqual(rightResist.shouldDismiss, false);
     assert.strictEqual(rightResist.offsetX, -20);
     assert.strictEqual(rightResist.opacity, 1);
 
-    // Left corner: negative deltaX dismisses, positive deltaX is damped
-    const leftDismiss = computeSwipeDisplacement(-95, 0, 'top-left', 80);
+    // Restricting swipeDirections to ['left'] rubber-bands right drags
+    const leftDismiss = computeSwipeDisplacement(-95, 0, 'top-left', 80, ['left']);
     assert.strictEqual(leftDismiss.shouldDismiss, true);
-    assert.strictEqual(computeSwipeDisplacement(95, 0, 'top-left', 80).shouldDismiss, false);
+    assert.strictEqual(computeSwipeDisplacement(95, 0, 'top-left', 80, ['left']).shouldDismiss, false);
 
     // Center corner: vertical flick away from screen edge OR horizontal drag dismisses
     assert.strictEqual(computeSwipeDisplacement(0, -75, 'top-center', 80).shouldDismiss, true);

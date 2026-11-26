@@ -1,6 +1,6 @@
 import { focusElementSafely, getNextRovingIndex, resolveId } from './core-a11y.js';
 import { setFloatingTriggerState } from './core-floating-dom.js';
-import { buildFloatingRegions, parseFloatingPlacement, type FloatingPlacement, type FloatingRegion } from './core-floating.js';
+import { buildFloatingRegions, consumeToastSwipeDirection, parseFloatingPlacement, type FloatingPlacement, type FloatingRegion, type SwipeDirection } from './core-floating.js';
 
 export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
 
@@ -291,6 +291,8 @@ export interface OverlayToastEntry<TMeta = Record<string, unknown>> {
   actionText: string; timestamp: string; duration: number; placement: FloatingPlacement;
   showDescription: boolean; showAction: boolean; showClose: boolean; showTimestamp: boolean;
   meta?: TMeta; onAction?: () => void;
+  onDismiss?: (entry: OverlayToastEntry<TMeta>) => void;
+  onAutoClose?: (entry: OverlayToastEntry<TMeta>) => void;
 }
 
 export interface OverlayDialogState {
@@ -345,8 +347,9 @@ function normalizeToastEntry<TMeta = Record<string, unknown>>(
     description, actionText: patch.actionText ?? 'Dismiss', timestamp,
     duration: patch.duration !== undefined ? Math.max(0, patch.duration) : defaultDuration,
     placement: parseFloatingPlacement(patch.placement, defaultPlacement).placement,
-    showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? true,
-    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp), meta: patch.meta, onAction: patch.onAction,
+    showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? Boolean(patch.onAction),
+    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp),
+    meta: patch.meta, onAction: patch.onAction, onDismiss: patch.onDismiss, onAutoClose: patch.onAutoClose,
   };
 }
 
@@ -395,7 +398,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       return;
     }
     const startedAt = Date.now();
-    const t = setTimeout(() => dismissToast(id), ms);
+    const t = setTimeout(() => dismissToast(id, 'auto'), ms);
     timers.set(id, { timer: t, startedAt, remainingMs: ms, paused: false });
   };
   const syncToastSnapshot = () => {
@@ -409,15 +412,20 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       notifyGlobal();
     }
   };
-  const dismissToast = (id?: string) => {
+  const dismissToast = (id?: string, reason: 'manual' | 'auto' = 'manual') => {
     const cur = toastChan.getSnapshot();
     if (!cur.open && queue.length === 0) return;
     const targetId = id || queue[0]?.id || cur.id;
+    const removed = targetId ? queue.find((item) => item.id === targetId) : undefined;
     if (targetId) clearEntryTimer(targetId);
     const prevLen = queue.length;
     queue = id ? queue.filter((item) => item.id !== id) : queue.slice(1);
     if (queue.length === prevLen && id && cur.id !== id) return;
     syncToastSnapshot();
+    if (removed) {
+      if (reason === 'auto') removed.onAutoClose?.(removed);
+      else removed.onDismiss?.(removed);
+    }
   };
   if (initialToast.open && initialToast.duration > 0) scheduleEntryTimer(initialToast.id, initialToast.duration);
   const notify = (patch: Partial<OverlayToastEntry>) => {
@@ -466,7 +474,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     if (!queue.some((t) => t.id === id)) { timers.delete(id); return; }
     rec.paused = false;
     rec.startedAt = Date.now();
-    rec.timer = setTimeout(() => dismissToast(id), rec.remainingMs);
+    rec.timer = setTimeout(() => dismissToast(id, 'auto'), rec.remainingMs);
   };
 
   return {
@@ -490,6 +498,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     success: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'success', title }),
     warning: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'warning', title }),
     error: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'error', title }),
+    loading: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ duration: 0, ...opts, type: 'info', title }),
     promise: async <R>(p: Promise<R> | (() => Promise<R>), m: { id?: string; loading: string; success: string | ((d: R) => string); error?: string | ((e: unknown) => string); description?: string; placement?: FloatingPlacement; meta?: Record<string, unknown> }) => {
       const id = m.id || `toast-promise-${++seq}`;
       notify({ id, type: 'info', title: m.loading, description: m.description ?? '', duration: 0, placement: m.placement, meta: m.meta });
@@ -529,17 +538,25 @@ export interface ToastHostControllerOptions {
   exitDurationMs?: number;
   maxExpandedViewportPx?: number;
   gapPx?: number;
+  visibleToasts?: number;
+  expand?: boolean;
 }
 
 export function createToastHostController(
   controller: ReturnType<typeof createOverlayController>,
   options: ToastHostControllerOptions = {}
 ) {
-  const exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
-  let displayQueue: OverlayToastEntry[] = [];
+  let exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
+  let maxExpandedViewportPx = options.maxExpandedViewportPx;
+  let gapPx = options.gapPx;
+  let visibleToasts = options.visibleToasts ?? 3;
+  let forceExpanded = Boolean(options.expand);
+  let displayQueue: OverlayToastEntry[] = [...controller.getToastQueueSnapshot()];
   const hoveredByPlacement: Record<string, boolean> = {};
+  const focusedByPlacement: Record<string, boolean> = {};
   const heights: Record<string, number> = {};
   const dismissingMap: Record<string, boolean> = {};
+  const dismissDirections: Record<string, SwipeDirection> = {};
   const dismissingOffsets: Record<string, number> = {};
   const enteringMap: Record<string, boolean> = {};
   const dismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -547,16 +564,32 @@ export function createToastHostController(
   const listeners = new Set<(regions: FloatingRegion<OverlayToastEntry>[]) => void>();
   let regions: FloatingRegion<OverlayToastEntry>[] = [];
 
+  const combinedHovered = (): Record<string, boolean> => {
+    const map: Record<string, boolean> = {};
+    for (const key of Object.keys(hoveredByPlacement)) if (hoveredByPlacement[key]) map[key] = true;
+    for (const key of Object.keys(focusedByPlacement)) if (focusedByPlacement[key]) map[key] = true;
+    return map;
+  };
+
+  const syncPauseState = () => {
+    const anyActive = Object.values(hoveredByPlacement).some(Boolean) || Object.values(focusedByPlacement).some(Boolean);
+    if (anyActive) controller.pauseToast();
+    else controller.resumeToast();
+  };
+
   const recompute = () => {
     regions = buildFloatingRegions({
       items: displayQueue,
       dismissingMap,
+      dismissDirections,
       enteringMap,
-      hoveredByPlacement,
+      hoveredByPlacement: combinedHovered(),
       heights,
       dismissingOffsets,
-      maxExpandedViewportPx: options.maxExpandedViewportPx,
-      gapPx: options.gapPx,
+      maxExpandedViewportPx,
+      gapPx,
+      visibleToasts,
+      forceExpanded,
     });
     listeners.forEach((fn) => fn(regions));
   };
@@ -574,16 +607,18 @@ export function createToastHostController(
     dismissTimers.delete(id);
   };
 
-  const startExit = (id: string) => {
+  const startExit = (id: string, direction?: SwipeDirection | null) => {
     if (dismissingMap[id]) return;
     const card = regions.flatMap((r) => r.cards).find((c) => c.entry.id === id);
     dismissingOffsets[id] = card?.offsetY ?? 0;
     dismissingMap[id] = true;
+    if (direction) dismissDirections[id] = direction;
     clearDismissTimer(id);
     recompute();
     const timer = setTimeout(() => {
       displayQueue = displayQueue.filter((x) => x.id !== id);
       delete dismissingMap[id];
+      delete dismissDirections[id];
       delete dismissingOffsets[id];
       dismissTimers.delete(id);
       pruneHeights();
@@ -626,6 +661,7 @@ export function createToastHostController(
         if (dismissingMap[newItem.id]) {
           clearDismissTimer(newItem.id);
           delete dismissingMap[newItem.id];
+          delete dismissDirections[newItem.id];
           delete dismissingOffsets[newItem.id];
         }
         updated.push({ ...existing, ...newItem });
@@ -645,6 +681,7 @@ export function createToastHostController(
   };
 
   const unsubQueue = controller.subscribeToastQueue(handleQueueUpdate);
+  recompute();
 
   return {
     subscribe: (listener: (next: FloatingRegion<OverlayToastEntry>[]) => void) => {
@@ -653,10 +690,27 @@ export function createToastHostController(
       return () => { listeners.delete(listener); };
     },
     getRegions: () => regions,
+    setOptions: (next: ToastHostControllerOptions) => {
+      let changed = false;
+      if (next.exitDurationMs !== undefined) exitDurationMs = Math.max(0, next.exitDurationMs);
+      if (next.maxExpandedViewportPx !== undefined && next.maxExpandedViewportPx !== maxExpandedViewportPx) {
+        maxExpandedViewportPx = next.maxExpandedViewportPx; changed = true;
+      }
+      if (next.gapPx !== undefined && next.gapPx !== gapPx) { gapPx = next.gapPx; changed = true; }
+      if (next.visibleToasts !== undefined && next.visibleToasts !== visibleToasts) { visibleToasts = next.visibleToasts; changed = true; }
+      if (next.expand !== undefined && Boolean(next.expand) !== forceExpanded) { forceExpanded = Boolean(next.expand); changed = true; }
+      if (changed) recompute();
+    },
     setHovered: (placement: string, hovered: boolean) => {
+      if (Boolean(hoveredByPlacement[placement]) === hovered) return;
       hoveredByPlacement[placement] = hovered;
-      if (hovered) controller.pauseToast();
-      else controller.resumeToast();
+      syncPauseState();
+      recompute();
+    },
+    setFocused: (placement: string, focused: boolean) => {
+      if (Boolean(focusedByPlacement[placement]) === focused) return;
+      focusedByPlacement[placement] = focused;
+      syncPauseState();
       recompute();
     },
     setCardHeight: (id: string, height: number) => {
@@ -665,11 +719,12 @@ export function createToastHostController(
         recompute();
       }
     },
-    dismiss: (id: string) => {
+    dismiss: (id: string, direction?: SwipeDirection | null) => {
       if (dismissingMap[id]) return;
-      startExit(id);
+      startExit(id, direction ?? consumeToastSwipeDirection(id));
       controller.dismissToast(id);
     },
+    dismissAll: () => { controller.dismissAllToasts(); },
     triggerAction: (id: string) => { controller.triggerToastAction(id); },
     destroy: () => {
       unsubQueue();
@@ -685,3 +740,40 @@ export function createToastHostController(
     },
   };
 }
+
+let defaultOverlaySingleton: ReturnType<typeof createOverlayController> | null = null;
+
+export function getDefaultOverlayController() {
+  if (!defaultOverlaySingleton) {
+    defaultOverlaySingleton = createOverlayController({
+      defaultPlacement: 'top-right',
+      defaultDuration: 4000,
+      maxToasts: 20,
+    });
+  }
+  return defaultOverlaySingleton;
+}
+
+export type ToastOptions = Partial<OverlayToastEntry>;
+export type OverlayControllerHandle = ReturnType<typeof createOverlayController>;
+
+export const toast = /* @__PURE__ */ Object.assign(
+  (title: string, opts?: ToastOptions) => getDefaultOverlayController().notify({ ...opts, type: opts?.type || 'default', title }),
+  {
+    success: (title: string, opts?: ToastOptions) => getDefaultOverlayController().success(title, opts),
+    error: (title: string, opts?: ToastOptions) => getDefaultOverlayController().error(title, opts),
+    warning: (title: string, opts?: ToastOptions) => getDefaultOverlayController().warning(title, opts),
+    info: (title: string, opts?: ToastOptions) => getDefaultOverlayController().info(title, opts),
+    loading: (title: string, opts?: ToastOptions) => getDefaultOverlayController().loading(title, opts),
+    promise: <R,>(
+      p: Promise<R> | (() => Promise<R>),
+      m: { id?: string; loading: string; success: string | ((d: R) => string); error?: string | ((e: unknown) => string); description?: string; placement?: FloatingPlacement; meta?: Record<string, unknown> }
+    ) => getDefaultOverlayController().promise(p, m),
+    dismiss: (id?: string) => getDefaultOverlayController().dismissToast(id),
+    dismissAll: () => getDefaultOverlayController().dismissAllToasts(),
+    pause: (id?: string) => getDefaultOverlayController().pauseToast(id),
+    resume: (id?: string) => getDefaultOverlayController().resumeToast(id),
+    getQueue: () => getDefaultOverlayController().getToastQueue(),
+    getController: () => getDefaultOverlayController(),
+  }
+);

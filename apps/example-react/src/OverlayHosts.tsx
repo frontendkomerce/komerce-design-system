@@ -5,6 +5,7 @@ import {
   IconTruckDelivery,
   Progressbar,
   Toast,
+  Toaster,
   ToastViewport,
   computeDeckOffset,
   computeStackOffset,
@@ -147,6 +148,7 @@ export function IsolatedToastHost(props: { overlay: OverlayInstance; forceExpand
 
   return (
     <>
+      <Toaster placement="top-right" closeButton />
       {FLOATING_PLACEMENTS.map((placement) => {
         const entries = grouped[placement];
         if (!entries || entries.length === 0) return null;

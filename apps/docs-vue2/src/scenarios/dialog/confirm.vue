@@ -2,7 +2,7 @@
 import { Dialog, Button } from '@komerce-design/vue2';
 
 export default {
-  name: 'Vue2AlertDialogConfirmScenario',
+  name: 'Vue2DialogConfirmScenario',
   components: { Dialog, Button },
   data() {
     return { open: false, result: 'Belum ada aksi' };
@@ -11,12 +11,15 @@ export default {
     openDialog() {
       this.open = true;
     },
+    setOpen(next) {
+      this.open = next;
+    },
     onCancel() {
       this.result = 'Dibatalkan';
       this.open = false;
     },
     onConfirm() {
-      this.result = 'Diterbitkan';
+      this.result = 'Dihapus';
       this.open = false;
     },
   },
@@ -24,22 +27,24 @@ export default {
 </script>
 
 <template>
-  <div class="kd:flex kd:items-center kd:gap-4">
-    <Button variant="primary" :on-click="openDialog">Terbitkan Produk</Button>
-    <span data-testid="alert-dialog-result" class="kd:text-sm kd:text-foreground-muted">
+  <div data-testid="scenario-dialog-confirm" class="kd:flex kd:items-center kd:gap-4">
+    <Button variant="destructive" :on-click="openDialog">Hapus Produk</Button>
+    <span data-testid="dialog-confirm-result" class="kd:text-sm kd:text-foreground-muted">
       {{ result }}
     </span>
     <Dialog
-      id="confirm-publish-dialog"
+      id="confirm-delete-dialog"
       role="alertdialog"
       :open="open"
       :show-footer="true"
       :close-on-backdrop-click="false"
-      heading="Terbitkan produk ke katalog?"
-      description="Produk akan langsung terlihat oleh seluruh pembeli."
+      heading="Hapus produk dari katalog?"
+      description="Tindakan ini tidak dapat dibatalkan dan data produk akan dihapus permanen."
       cancel-label="Batal"
-      confirm-label="Ya, Terbitkan"
-      :destructive="false"
+      confirm-label="Ya, Hapus"
+      :destructive="true"
+      :on-open-change="setOpen"
+      @open-change="setOpen"
       @cancel="onCancel"
       @confirm="onConfirm"
     />

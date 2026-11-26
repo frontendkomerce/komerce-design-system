@@ -1,0 +1,12 @@
+[
+  {
+    "keys": "Escape",
+    "description": "Menutup Dialog yang sedang terbuka (bila closeOnEscape aktif dan preventClose tidak aktif) serta mengembalikan fokus ke tombol pemicu.",
+    "test": "Dialog: tombol Escape menutup dialog dan mengembalikan fokus"
+  },
+  {
+    "keys": "Tab / Shift + Tab",
+    "description": "Menjebak fokus keyboard secara melingkar di dalam elemen interaktif Dialog selama modal terbuka.",
+    "test": "Dialog: komposisi kustom, kontrol dismiss, dan konfirmasi memperbarui hasil"
+  }
+]

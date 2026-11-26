@@ -27,20 +27,35 @@ export default {
     TableNoHeaderCell,
   },
   data() {
-    return { row1: false, row2: true, sortDir: 'none' };
+    return {
+      selectedIds: ['ORD-02'],
+      sortDir: 'none',
+      orders: [
+        { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badgeStatus: 'success', amountText: 'Rp 450.000' },
+        { id: 'ORD-02', customer: 'Sari Wulandari', email: 'sari@komerce.id', status: 'Diproses', badgeStatus: 'warning', amountText: 'Rp 280.000' },
+      ],
+    };
   },
   computed: {
     all() {
-      return this.row1 && this.row2;
+      return this.selectedIds.length === this.orders.length;
     },
     some() {
-      return (this.row1 || this.row2) && !this.all;
+      return this.selectedIds.length > 0 && !this.all;
+    },
+    sortedOrders() {
+      if (this.sortDir === 'none') return this.orders;
+      return [...this.orders].sort((a, b) =>
+        this.sortDir === 'asc' ? a.customer.localeCompare(b.customer) : b.customer.localeCompare(a.customer)
+      );
     },
   },
   methods: {
     toggleAll(v) {
-      this.row1 = v;
-      this.row2 = v;
+      this.selectedIds = v ? this.orders.map((o) => o.id) : [];
+    },
+    toggleRow(id, v) {
+      this.selectedIds = v ? [...this.selectedIds.filter((x) => x !== id), id] : this.selectedIds.filter((x) => x !== id);
     },
     cycleSort() {
       this.sortDir = this.sortDir === 'none' ? 'asc' : this.sortDir === 'asc' ? 'desc' : 'none';
@@ -64,19 +79,12 @@ export default {
         </TableHeaderRow>
       </thead>
       <tbody>
-        <TableBodyRow :selected="row1">
-          <TableCheckboxBodyCell :checked="row1" :on-checked-change="(v) => (row1 = v)" />
-          <TableNoBodyCell :no="1" />
-          <TableBodyCell><TableCellValue layout="stacked" secondary-text="budi@komerce.id">Budi Santoso</TableCellValue></TableBodyCell>
-          <TableBodyCell><TableCellValue status="success">Selesai</TableCellValue></TableBodyCell>
-          <TableBodyCell align="right"><TableCellValue align="right">Rp 450.000</TableCellValue></TableBodyCell>
-        </TableBodyRow>
-        <TableBodyRow :selected="row2">
-          <TableCheckboxBodyCell :checked="row2" :on-checked-change="(v) => (row2 = v)" />
-          <TableNoBodyCell :no="2" />
-          <TableBodyCell><TableCellValue layout="stacked" secondary-text="sari@komerce.id">Sari Wulandari</TableCellValue></TableBodyCell>
-          <TableBodyCell><TableCellValue status="warning">Diproses</TableCellValue></TableBodyCell>
-          <TableBodyCell align="right"><TableCellValue align="right">Rp 280.000</TableCellValue></TableBodyCell>
+        <TableBodyRow v-for="(row, idx) in sortedOrders" :key="row.id" :selected="selectedIds.includes(row.id)">
+          <TableCheckboxBodyCell :checked="selectedIds.includes(row.id)" :on-checked-change="(v) => toggleRow(row.id, v)" />
+          <TableNoBodyCell :no="idx + 1" />
+          <TableBodyCell><TableCellValue layout="stacked" :secondary-text="row.email">{{ row.customer }}</TableCellValue></TableBodyCell>
+          <TableBodyCell><TableCellValue :status="row.badgeStatus">{{ row.status }}</TableCellValue></TableBodyCell>
+          <TableBodyCell align="right"><TableCellValue align="right">{{ row.amountText }}</TableCellValue></TableBodyCell>
         </TableBodyRow>
       </tbody>
     </Table>

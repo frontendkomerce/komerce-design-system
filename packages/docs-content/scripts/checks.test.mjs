@@ -85,7 +85,7 @@ test('buildDocsContent produces index.json, components/button.json, and api/<fw>
     'button/variants',
     'button/disabled',
     'toast/basic',
-    'alert-dialog/basic',
+    'dialog/basic',
   ]);
   assert.ok(compDoc.blocks.some((b) => b.type === 'api' && b.component === 'Button'));
   assert.ok(compDoc.blocks.some((b) => b.type === 'keyboard' && b.component === 'button'));

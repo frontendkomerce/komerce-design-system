@@ -12,13 +12,24 @@ import {
   TableNoHeaderCell,
 } from '@komerce-design/react';
 
+const ORDERS = [
+  { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badgeStatus: 'success' as const, amountText: 'Rp 450.000' },
+  { id: 'ORD-02', customer: 'Sari Wulandari', email: 'sari@komerce.id', status: 'Diproses', badgeStatus: 'warning' as const, amountText: 'Rp 280.000' },
+];
+
 export default function ReactTableBasicScenario() {
-  const [selected, setSelected] = useState([false, true]);
+  const [selectedIds, setSelectedIds] = useState<string[]>(['ORD-02']);
   const [sortDir, setSortDir] = useState<'none' | 'asc' | 'desc'>('none');
-  const all = selected.every(Boolean);
-  const some = selected.some(Boolean) && !all;
+  const all = selectedIds.length === ORDERS.length;
+  const some = selectedIds.length > 0 && !all;
+
+  const sortedOrders = sortDir === 'none'
+    ? ORDERS
+    : [...ORDERS].sort((a, b) => (sortDir === 'asc' ? a.customer.localeCompare(b.customer) : b.customer.localeCompare(a.customer)));
 
   const cycleSort = () => setSortDir((d) => (d === 'none' ? 'asc' : d === 'asc' ? 'desc' : 'none'));
+  const toggleRow = (id: string, checked: boolean) =>
+    setSelectedIds((prev) => (checked ? [...prev.filter((x) => x !== id), id] : prev.filter((x) => x !== id)));
 
   return (
     <div className="kd:flex kd:flex-col kd:gap-2">
@@ -28,7 +39,7 @@ export default function ReactTableBasicScenario() {
             <TableCheckboxHeaderCell
               checked={all}
               indeterminate={some}
-              onCheckedChange={(v) => setSelected([v, v])}
+              onCheckedChange={(v) => setSelectedIds(v ? ORDERS.map((o) => o.id) : [])}
             />
             <TableNoHeaderCell />
             <TableHeaderCell sortable sortDirection={sortDir} onSort={cycleSort}>
@@ -39,20 +50,15 @@ export default function ReactTableBasicScenario() {
           </TableHeaderRow>
         </thead>
         <tbody>
-          <TableBodyRow selected={selected[0]}>
-            <TableCheckboxBodyCell checked={selected[0]} onCheckedChange={(v) => setSelected([v, selected[1]])} />
-            <TableNoBodyCell no={1} />
-            <TableBodyCell><TableCellValue layout="stacked" secondaryText="budi@komerce.id">Budi Santoso</TableCellValue></TableBodyCell>
-            <TableBodyCell><TableCellValue status="success">Selesai</TableCellValue></TableBodyCell>
-            <TableBodyCell align="right"><TableCellValue align="right">Rp 450.000</TableCellValue></TableBodyCell>
-          </TableBodyRow>
-          <TableBodyRow selected={selected[1]}>
-            <TableCheckboxBodyCell checked={selected[1]} onCheckedChange={(v) => setSelected([selected[0], v])} />
-            <TableNoBodyCell no={2} />
-            <TableBodyCell><TableCellValue layout="stacked" secondaryText="sari@komerce.id">Sari Wulandari</TableCellValue></TableBodyCell>
-            <TableBodyCell><TableCellValue status="warning">Diproses</TableCellValue></TableBodyCell>
-            <TableBodyCell align="right"><TableCellValue align="right">Rp 280.000</TableCellValue></TableBodyCell>
-          </TableBodyRow>
+          {sortedOrders.map((row, idx) => (
+            <TableBodyRow key={row.id} selected={selectedIds.includes(row.id)}>
+              <TableCheckboxBodyCell checked={selectedIds.includes(row.id)} onCheckedChange={(v) => toggleRow(row.id, v)} />
+              <TableNoBodyCell no={idx + 1} />
+              <TableBodyCell><TableCellValue layout="stacked" secondaryText={row.email}>{row.customer}</TableCellValue></TableBodyCell>
+              <TableBodyCell><TableCellValue status={row.badgeStatus}>{row.status}</TableCellValue></TableBodyCell>
+              <TableBodyCell align="right"><TableCellValue align="right">{row.amountText}</TableCellValue></TableBodyCell>
+            </TableBodyRow>
+          ))}
         </tbody>
       </Table>
       <span data-testid="table-sort-state" className="kd:text-xs kd:text-foreground-muted">

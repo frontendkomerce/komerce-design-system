@@ -1,0 +1,7 @@
+{
+  "disabled": "Menonaktifkan tombol penutup dialog.",
+  "ariaLabel": "Label aksesibilitas opsional untuk tombol penutup dialog.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada tombol DialogClose.",
+  "children": "Label atau konten di dalam tombol penutup dialog.",
+  "onClick": "Callback tambahan yang dipanggil saat tombol DialogClose diklik sebelum menutup dialog."
+}

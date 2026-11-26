@@ -33,11 +33,11 @@ Tombol sering dipakai untuk memicu umpan balik melalui `createOverlayController`
 
 ::scenario{id="toast/basic" title="Pemicu Notifikasi (Toast)"}
 
-## 5. Pemicu Konfirmasi (`alert-dialog/basic`)
+## 5. Pemicu Modal (`dialog/basic`)
 
-Untuk tindakan destruktif seperti menghapus produk, tombol membuka `AlertDialog`. Dialog menutupi seluruh layar, mengunci *scroll* halaman, menjebak fokus (*focus trap*), menutup saat tombol `Escape` ditekan, dan mengembalikan fokus ke tombol pemicu.
+Untuk tindakan yang membutuhkan konfirmasi atau input modal, tombol membuka `Dialog`. Dialog menutupi seluruh layar, mengunci *scroll* halaman, menjebak fokus (*focus trap*), menutup saat tombol `Escape` atau backdrop diklik (sesuai konfigurasi), dan mengembalikan fokus ke tombol pemicu.
 
-::scenario{id="alert-dialog/basic" title="Pemicu Konfirmasi (AlertDialog)"}
+::scenario{id="dialog/basic" title="Pemicu Modal (Dialog)"}
 
 ## Referensi API
 

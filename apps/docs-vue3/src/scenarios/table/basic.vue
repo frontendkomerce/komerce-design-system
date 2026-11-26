@@ -13,15 +13,27 @@ import {
   TableNoHeaderCell,
 } from '@komerce-design/vue3';
 
-const row1 = ref(false);
-const row2 = ref(true);
+const orders = [
+  { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badgeStatus: 'success', amountText: 'Rp 450.000' },
+  { id: 'ORD-02', customer: 'Sari Wulandari', email: 'sari@komerce.id', status: 'Diproses', badgeStatus: 'warning', amountText: 'Rp 280.000' },
+];
+
+const selectedIds = ref(['ORD-02']);
 const sortDir = ref('none');
-const all = computed(() => row1.value && row2.value);
-const some = computed(() => (row1.value || row2.value) && !all.value);
+const all = computed(() => selectedIds.value.length === orders.length);
+const some = computed(() => selectedIds.value.length > 0 && !all.value);
+const sortedOrders = computed(() =>
+  sortDir.value === 'none'
+    ? orders
+    : [...orders].sort((a, b) => (sortDir.value === 'asc' ? a.customer.localeCompare(b.customer) : b.customer.localeCompare(a.customer)))
+);
 
 function toggleAll(v) {
-  row1.value = v;
-  row2.value = v;
+  selectedIds.value = v ? orders.map((o) => o.id) : [];
+}
+
+function toggleRow(id, v) {
+  selectedIds.value = v ? [...selectedIds.value.filter((x) => x !== id), id] : selectedIds.value.filter((x) => x !== id);
 }
 
 function cycleSort() {
@@ -44,19 +56,12 @@ function cycleSort() {
         </TableHeaderRow>
       </thead>
       <tbody>
-        <TableBodyRow :selected="row1">
-          <TableCheckboxBodyCell :checked="row1" @checked-change="(v) => (row1 = v)" />
-          <TableNoBodyCell :no="1" />
-          <TableBodyCell><TableCellValue layout="stacked" secondary-text="budi@komerce.id">Budi Santoso</TableCellValue></TableBodyCell>
-          <TableBodyCell><TableCellValue status="success">Selesai</TableCellValue></TableBodyCell>
-          <TableBodyCell align="right"><TableCellValue align="right">Rp 450.000</TableCellValue></TableBodyCell>
-        </TableBodyRow>
-        <TableBodyRow :selected="row2">
-          <TableCheckboxBodyCell :checked="row2" @checked-change="(v) => (row2 = v)" />
-          <TableNoBodyCell :no="2" />
-          <TableBodyCell><TableCellValue layout="stacked" secondary-text="sari@komerce.id">Sari Wulandari</TableCellValue></TableBodyCell>
-          <TableBodyCell><TableCellValue status="warning">Diproses</TableCellValue></TableBodyCell>
-          <TableBodyCell align="right"><TableCellValue align="right">Rp 280.000</TableCellValue></TableBodyCell>
+        <TableBodyRow v-for="(row, idx) in sortedOrders" :key="row.id" :selected="selectedIds.includes(row.id)">
+          <TableCheckboxBodyCell :checked="selectedIds.includes(row.id)" @checked-change="(v) => toggleRow(row.id, v)" />
+          <TableNoBodyCell :no="idx + 1" />
+          <TableBodyCell><TableCellValue layout="stacked" :secondary-text="row.email">{{ row.customer }}</TableCellValue></TableBodyCell>
+          <TableBodyCell><TableCellValue :status="row.badgeStatus">{{ row.status }}</TableCellValue></TableBodyCell>
+          <TableBodyCell align="right"><TableCellValue align="right">{{ row.amountText }}</TableCellValue></TableBodyCell>
         </TableBodyRow>
       </tbody>
     </Table>

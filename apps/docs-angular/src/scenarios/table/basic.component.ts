@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import {
   TableBodyCellModule,
@@ -16,6 +17,7 @@ import {
   selector: 'scenario-table-basic',
   standalone: true,
   imports: [
+    CommonModule,
     TableModule,
     TableHeaderRowModule,
     TableHeaderCellModule,
@@ -46,19 +48,12 @@ import {
           </kd-table-header-row>
         </thead>
         <tbody>
-          <kd-table-body-row [selected]="row1">
-            <kd-table-checkbox-body-cell [checked]="row1" (onCheckedChange)="row1 = $event"></kd-table-checkbox-body-cell>
-            <kd-table-no-body-cell [no]="1"></kd-table-no-body-cell>
-            <kd-table-body-cell><kd-table-cell-value layout="stacked" secondaryText="budi@komerce.id">Budi Santoso</kd-table-cell-value></kd-table-body-cell>
-            <kd-table-body-cell><kd-table-cell-value status="success">Selesai</kd-table-cell-value></kd-table-body-cell>
-            <kd-table-body-cell align="right"><kd-table-cell-value align="right">Rp 450.000</kd-table-cell-value></kd-table-body-cell>
-          </kd-table-body-row>
-          <kd-table-body-row [selected]="row2">
-            <kd-table-checkbox-body-cell [checked]="row2" (onCheckedChange)="row2 = $event"></kd-table-checkbox-body-cell>
-            <kd-table-no-body-cell [no]="2"></kd-table-no-body-cell>
-            <kd-table-body-cell><kd-table-cell-value layout="stacked" secondaryText="sari@komerce.id">Sari Wulandari</kd-table-cell-value></kd-table-body-cell>
-            <kd-table-body-cell><kd-table-cell-value status="warning">Diproses</kd-table-cell-value></kd-table-body-cell>
-            <kd-table-body-cell align="right"><kd-table-cell-value align="right">Rp 280.000</kd-table-cell-value></kd-table-body-cell>
+          <kd-table-body-row *ngFor="let row of sortedOrders; let idx = index" [selected]="selectedIds.includes(row.id)">
+            <kd-table-checkbox-body-cell [checked]="selectedIds.includes(row.id)" (onCheckedChange)="toggleRow(row.id, $event)"></kd-table-checkbox-body-cell>
+            <kd-table-no-body-cell [no]="idx + 1"></kd-table-no-body-cell>
+            <kd-table-body-cell><kd-table-cell-value layout="stacked" [secondaryText]="row.email">{{ row.customer }}</kd-table-cell-value></kd-table-body-cell>
+            <kd-table-body-cell><kd-table-cell-value [status]="row.badgeStatus">{{ row.status }}</kd-table-cell-value></kd-table-body-cell>
+            <kd-table-body-cell align="right"><kd-table-cell-value align="right">{{ row.amountText }}</kd-table-cell-value></kd-table-body-cell>
           </kd-table-body-row>
         </tbody>
       </kd-table>
@@ -69,21 +64,34 @@ import {
   `,
 })
 export class TableBasicScenarioComponent {
-  row1 = false;
-  row2 = true;
+  orders = [
+    { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badgeStatus: 'success' as const, amountText: 'Rp 450.000' },
+    { id: 'ORD-02', customer: 'Sari Wulandari', email: 'sari@komerce.id', status: 'Diproses', badgeStatus: 'warning' as const, amountText: 'Rp 280.000' },
+  ];
+  selectedIds: string[] = ['ORD-02'];
   sortDir: 'none' | 'asc' | 'desc' = 'none';
 
   get all(): boolean {
-    return this.row1 && this.row2;
+    return this.selectedIds.length === this.orders.length;
   }
 
   get some(): boolean {
-    return (this.row1 || this.row2) && !this.all;
+    return this.selectedIds.length > 0 && !this.all;
+  }
+
+  get sortedOrders() {
+    if (this.sortDir === 'none') return this.orders;
+    return [...this.orders].sort((a, b) =>
+      this.sortDir === 'asc' ? a.customer.localeCompare(b.customer) : b.customer.localeCompare(a.customer)
+    );
   }
 
   toggleAll(v: boolean) {
-    this.row1 = v;
-    this.row2 = v;
+    this.selectedIds = v ? this.orders.map((o) => o.id) : [];
+  }
+
+  toggleRow(id: string, v: boolean) {
+    this.selectedIds = v ? [...this.selectedIds.filter((x) => x !== id), id] : this.selectedIds.filter((x) => x !== id);
   }
 
   cycleSort() {

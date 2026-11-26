@@ -16,7 +16,7 @@ export const BUTTON_SCENARIOS = [
   'button/variants',
   'button/disabled',
   'toast/basic',
-  'alert-dialog/basic',
+  'dialog/basic',
 ] as const;
 
 export class ButtonDocsPage {

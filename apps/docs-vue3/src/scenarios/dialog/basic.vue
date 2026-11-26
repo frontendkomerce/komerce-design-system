@@ -1,0 +1,55 @@
+<script setup>
+import { ref } from 'vue';
+import {
+  Dialog,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+  Button,
+  InputText,
+} from '@komerce-design/vue3';
+
+const open = ref(false);
+const name = ref('Budi Santoso');
+const savedName = ref('Budi Santoso');
+
+function saveProfile() {
+  savedName.value = name.value;
+  open.value = false;
+}
+</script>
+
+<template>
+  <div data-testid="scenario-dialog-basic" class="kd:flex kd:items-center kd:gap-4">
+    <Button variant="primary" @click="open = true">
+      Edit Profil
+    </Button>
+    <span data-testid="dialog-basic-result" class="kd:text-sm kd:text-foreground-muted">
+      Profil: {{ savedName }}
+    </span>
+    <Dialog id="demo-dialog-basic" :open="open" @open-change="open = $event">
+      <DialogHeader>
+        <DialogTitle>Edit Profil Mitra</DialogTitle>
+        <DialogDescription>
+          Perbarui informasi profil toko Anda. Klik simpan setelah selesai.
+        </DialogDescription>
+      </DialogHeader>
+      <div class="kd:flex kd:flex-col kd:gap-3 kd:py-1">
+        <InputText
+          label="Nama Lengkap"
+          :show-label="true"
+          :value="name"
+          @value-change="name = $event"
+        />
+      </div>
+      <DialogFooter>
+        <DialogClose>Batal</DialogClose>
+        <Button variant="primary" @click="saveProfile">
+          Simpan Perubahan
+        </Button>
+      </DialogFooter>
+    </Dialog>
+  </div>
+</template>

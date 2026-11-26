@@ -1,0 +1,5 @@
+{
+  "id": "Identitas DOM opsional untuk elemen deskripsi (otomatis dibuat dan dihubungkan ke aria-describedby bila dikosongkan).",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen paragraf deskripsi.",
+  "children": "Teks atau elemen penjelasan dialog."
+}

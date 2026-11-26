@@ -12,15 +12,27 @@
     TableNoHeaderCell,
   } from '@komerce-design/svelte';
 
-  let row1 = $state(false);
-  let row2 = $state(true);
+  const orders = [
+    { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badgeStatus: 'success' as const, amountText: 'Rp 450.000' },
+    { id: 'ORD-02', customer: 'Sari Wulandari', email: 'sari@komerce.id', status: 'Diproses', badgeStatus: 'warning' as const, amountText: 'Rp 280.000' },
+  ];
+
+  let selectedIds = $state<string[]>(['ORD-02']);
   let sortDir = $state<'none' | 'asc' | 'desc'>('none');
-  let all = $derived(row1 && row2);
-  let some = $derived((row1 || row2) && !all);
+  let all = $derived(selectedIds.length === orders.length);
+  let some = $derived(selectedIds.length > 0 && !all);
+  let sortedOrders = $derived(
+    sortDir === 'none'
+      ? orders
+      : [...orders].sort((a, b) => (sortDir === 'asc' ? a.customer.localeCompare(b.customer) : b.customer.localeCompare(a.customer)))
+  );
 
   function toggleAll(v: boolean) {
-    row1 = v;
-    row2 = v;
+    selectedIds = v ? orders.map((o) => o.id) : [];
+  }
+
+  function toggleRow(id: string, v: boolean) {
+    selectedIds = v ? [...selectedIds.filter((x) => x !== id), id] : selectedIds.filter((x) => x !== id);
   }
 
   function cycleSort() {
@@ -42,20 +54,15 @@
       </TableHeaderRow>
     </thead>
     <tbody>
-      <TableBodyRow selected={row1}>
-        <TableCheckboxBodyCell checked={row1} onCheckedChange={(v) => (row1 = v)} />
-        <TableNoBodyCell no={1} />
-        <TableBodyCell><TableCellValue layout="stacked" secondaryText="budi@komerce.id">Budi Santoso</TableCellValue></TableBodyCell>
-        <TableBodyCell><TableCellValue status="success">Selesai</TableCellValue></TableBodyCell>
-        <TableBodyCell align="right"><TableCellValue align="right">Rp 450.000</TableCellValue></TableBodyCell>
-      </TableBodyRow>
-      <TableBodyRow selected={row2}>
-        <TableCheckboxBodyCell checked={row2} onCheckedChange={(v) => (row2 = v)} />
-        <TableNoBodyCell no={2} />
-        <TableBodyCell><TableCellValue layout="stacked" secondaryText="sari@komerce.id">Sari Wulandari</TableCellValue></TableBodyCell>
-        <TableBodyCell><TableCellValue status="warning">Diproses</TableCellValue></TableBodyCell>
-        <TableBodyCell align="right"><TableCellValue align="right">Rp 280.000</TableCellValue></TableBodyCell>
-      </TableBodyRow>
+      {#each sortedOrders as row, idx (row.id)}
+        <TableBodyRow selected={selectedIds.includes(row.id)}>
+          <TableCheckboxBodyCell checked={selectedIds.includes(row.id)} onCheckedChange={(v) => toggleRow(row.id, v)} />
+          <TableNoBodyCell no={idx + 1} />
+          <TableBodyCell><TableCellValue layout="stacked" secondaryText={row.email}>{row.customer}</TableCellValue></TableBodyCell>
+          <TableBodyCell><TableCellValue status={row.badgeStatus}>{row.status}</TableCellValue></TableBodyCell>
+          <TableBodyCell align="right"><TableCellValue align="right">{row.amountText}</TableCellValue></TableBodyCell>
+        </TableBodyRow>
+      {/each}
     </tbody>
   </Table>
   <span data-testid="table-sort-state" class="kd:text-xs kd:text-foreground-muted">

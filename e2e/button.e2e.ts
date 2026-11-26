@@ -181,17 +181,17 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
     expect(pos.right, 'Toast should be positioned near the right edge of the viewport').toBeGreaterThan(pos.vw - 160);
   });
 
-  test('AlertDialog: menutupi viewport, mengunci scroll, dan menjebak fokus Tab', async ({ page }) => {
+  test('Dialog: menutupi viewport, mengunci scroll, dan menjebak fokus Tab', async ({ page }) => {
     const docs = new ButtonDocsPage(page, FRAMEWORK);
     await docs.gotoButtonPage();
 
-    const dialogBox = docs.demoBox('alert-dialog/basic');
-    await expect(dialogBox, 'Missing demo-box for alert-dialog/basic').toBeVisible();
+    const dialogBox = docs.demoBox('dialog/basic');
+    await expect(dialogBox, 'Missing demo-box for dialog/basic').toBeVisible();
     const trigger = dialogBox.locator('button').first();
     await trigger.click();
 
-    const dialog = page.locator('[role="alertdialog"]').first();
-    await expect(dialog, 'AlertDialog [role="alertdialog"] should be visible').toBeVisible();
+    const dialog = page.locator('[aria-modal="true"]').first();
+    await expect(dialog, 'Dialog [aria-modal="true"] should be visible').toBeVisible();
 
     const lockAndCover = await dialog.evaluate((el) => {
       const layer = el.closest('[data-modal-layer]') || el.parentElement!;
@@ -204,39 +204,39 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
         vh: window.innerHeight,
       };
     });
-    expect(lockAndCover.bodyOverflow, 'Body scroll must be locked while AlertDialog is open').toBe('hidden');
+    expect(lockAndCover.bodyOverflow, 'Body scroll must be locked while Dialog is open').toBe('hidden');
     expect(lockAndCover.width).toBeGreaterThanOrEqual(lockAndCover.vw - 2);
     expect(lockAndCover.height).toBeGreaterThanOrEqual(lockAndCover.vh - 2);
 
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Tab');
       const inside = await dialog.evaluate((el) => el.contains(document.activeElement));
-      expect(inside, `Focus escaped AlertDialog on Tab press #${i + 1}`).toBe(true);
+      expect(inside, `Focus escaped Dialog on Tab press #${i + 1}`).toBe(true);
     }
   });
 
-  test('AlertDialog: tombol Escape menutup dialog dan mengembalikan fokus ke pemicu', async ({ page }) => {
+  test('Dialog: tombol Escape menutup dialog dan mengembalikan fokus ke pemicu', async ({ page }) => {
     const docs = new ButtonDocsPage(page, FRAMEWORK);
     await docs.gotoButtonPage();
 
-    const dialogBox = docs.demoBox('alert-dialog/basic');
-    await expect(dialogBox, 'Missing demo-box for alert-dialog/basic').toBeVisible();
+    const dialogBox = docs.demoBox('dialog/basic');
+    await expect(dialogBox, 'Missing demo-box for dialog/basic').toBeVisible();
     const trigger = dialogBox.locator('button').first();
     await trigger.focus();
     await trigger.click();
 
-    const dialog = page.locator('[role="alertdialog"]').first();
+    const dialog = page.locator('[aria-modal="true"]').first();
     await expect(dialog).toBeVisible();
 
     await page.keyboard.press('Escape');
-    await expect(dialog, 'AlertDialog should close on Escape').toBeHidden();
+    await expect(dialog, 'Dialog should close on Escape').toBeHidden();
 
     const focusAndScroll = await trigger.evaluate((btn) => ({
       activeIsTrigger: document.activeElement === btn || btn.contains(document.activeElement),
       bodyOverflow: document.body.style.overflow,
     }));
     expect(focusAndScroll.activeIsTrigger, 'Focus must return to the trigger button after Escape').toBe(true);
-    expect(focusAndScroll.bodyOverflow, 'Scroll lock must be released after closing AlertDialog').not.toBe('hidden');
+    expect(focusAndScroll.bodyOverflow, 'Scroll lock must be released after closing Dialog').not.toBe('hidden');
   });
 
   test('Rute layar penuh: merender skenario tanpa chrome dokumentasi dan bebas error konsol', async ({

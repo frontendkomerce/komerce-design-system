@@ -14,7 +14,9 @@ const STATIC_ROUTES = [
   'scenarios/button/variants',
   'scenarios/button/disabled',
   'scenarios/toast/basic',
-  'scenarios/alert-dialog/basic',
+  'scenarios/dialog/basic',
+  'scenarios/dialog/confirm',
+  'scenarios/dialog/dismiss',
 ];
 
 export default defineConfig({

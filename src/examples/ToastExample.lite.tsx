@@ -1,6 +1,8 @@
 import { For, Show, useStore } from '@builder.io/mitosis';
 import Toast from '../components/Toast.lite';
 import ToastViewport from '../components/ToastViewport.lite';
+import Toaster from '../components/Toaster.lite';
+import { toast } from '../components/utils';
 
 interface ToastDemoItem {
   id: string;
@@ -15,20 +17,25 @@ export default function ToastExample() {
   const state = useStore({
     seq: 4,
     items: [
-      { id: 't-1', type: 'success', title: 'Manifest ORD-401 Tersinkronisasi', description: 'Geser kartu ke samping (drag) atau tunggu 5 detik untuk auto-dismiss.', duration: 5000, timestamp: 'Baru saja' },
-      { id: 't-2', type: 'info', title: 'Kurir Menuju Gudang Sortir', description: 'Toast persistent (duration=0) tetap aktif hingga di-dismiss.', duration: 0, timestamp: '1m lalu' },
-      { id: 't-3', type: 'warning', title: 'Kapasitas Rak Hampir Penuh', description: 'Klik "+ Burst 4 Toast" di atas untuk menguji scroll daftar aktif.', duration: 0, timestamp: '2m lalu' },
+      { id: 't-1', type: 'success', title: 'Manifest ORD-401 Tersinkronisasi', description: 'Geser kartu ke kiri atau kanan (drag/flick) untuk dismiss.', duration: 0, timestamp: 'Baru saja' },
+      { id: 't-2', type: 'info', title: 'Kurir Menuju Gudang Sortir', description: 'Toast persistent tetap aktif hingga di-dismiss.', duration: 0, timestamp: '1m lalu' },
+      { id: 't-3', type: 'warning', title: 'Kapasitas Rak Hampir Penuh', description: 'Klik "+ Stack Toast" untuk melihat tumpukan floating ala Sonner.', duration: 0, timestamp: '2m lalu' },
     ] as ToastDemoItem[],
     removeItem(id: string) { state.items = state.items.filter((item) => item.id !== id); },
     addTimed() {
       state.seq = state.seq + 1;
       state.items = [{ id: 't-' + String(state.seq), type: 'success', title: 'Auto-Dismiss ORD-' + String(state.seq) + ' (3.5s)', description: 'Akan tertutup sendiri dalam 3.5 detik (jeda saat hover/drag).', duration: 3500, timestamp: '3.5s' }, ...state.items];
     },
+    triggerStack() {
+      const types: Array<'info' | 'success' | 'warning' | 'error'> = ['success', 'info', 'warning', 'error'];
+      state.seq = state.seq + 1;
+      toast('Notifikasi #' + String(state.seq), { type: types[state.seq % types.length] || 'info', description: 'Hover atau tekan Alt+T / F8 untuk expand & navigasi seluruh daftar toast.', showClose: true, duration: 6000 });
+    },
     burstScrollable() {
       const types: Array<'info' | 'success' | 'warning' | 'error'> = ['info', 'success', 'warning', 'error'];
       const batch: ToastDemoItem[] = [0, 1, 2, 3].map((idx) => {
         state.seq = state.seq + 1;
-        return { id: 't-' + String(state.seq), type: types[idx] || 'info', title: 'Antrean Paket ORD-' + String(state.seq), description: 'Scroll daftar aktif atau drag mouse ke kanan/kiri untuk dismiss.', duration: idx % 2 === 0 ? 6000 : 0, timestamp: idx % 2 === 0 ? '6s' : 'Tetap' };
+        return { id: 't-' + String(state.seq), type: types[idx] || 'info', title: 'Antrean Paket ORD-' + String(state.seq), description: 'Scroll daftar aktif atau drag mouse ke kiri/kanan untuk dismiss.', duration: idx % 2 === 0 ? 6000 : 0, timestamp: idx % 2 === 0 ? '6s' : 'Tetap' };
       });
       state.items = [...batch, ...state.items];
     },
@@ -36,13 +43,15 @@ export default function ToastExample() {
 
   return (
     <div class="flex w-full flex-col gap-3">
+      <Toaster placement="top-right" closeButton={true} />
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-medium text-foreground-muted">Aktif: {state.items.length} toast (scroll &amp; drag mouse untuk dismiss)</span>
+        <span class="text-xs font-medium text-foreground-muted">Aktif: {state.items.length} toast (drag kiri/kanan untuk dismiss)</span>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" class="cursor-pointer rounded-kd-md bg-primary-default px-2.5 py-1 text-xs font-medium text-kd-primary-foreground hover:bg-primary-hover" onClick={() => state.addTimed()}>+ Timed (3.5s)</button>
-          <button type="button" class="cursor-pointer rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => state.burstScrollable()}>+ Burst 4 Toast</button>
+          <button type="button" class="cursor-pointer rounded-kd-md bg-primary-default px-2.5 py-1 text-xs font-medium text-kd-primary-foreground hover:bg-primary-hover" onClick={() => state.triggerStack()}>+ Stack Toast</button>
+          <button type="button" class="cursor-pointer rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => state.addTimed()}>+ Timed (3.5s)</button>
+          <button type="button" class="cursor-pointer rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted" onClick={() => state.burstScrollable()}>+ Burst 4</button>
           <Show when={state.items.length > 0}>
-            <button type="button" class="cursor-pointer rounded-kd-md px-2 py-1 text-xs font-medium text-foreground-muted hover:bg-background-muted hover:text-foreground-default" onClick={() => { state.items = []; }}>Clear</button>
+            <button type="button" class="cursor-pointer rounded-kd-md px-2 py-1 text-xs font-medium text-foreground-muted hover:bg-background-muted hover:text-foreground-default" onClick={() => { state.items = []; toast.dismissAll(); }}>Clear</button>
           </Show>
         </div>
       </div>
@@ -58,7 +67,7 @@ export default function ToastExample() {
               placement="inline"
               title={item.title} description={item.description} showDescription={true}
               showClose={true} timestamp={item.timestamp} showTimestamp={true}
-              duration={item.duration} draggable={true} swipeThreshold={72}
+              duration={item.duration} draggable={true} swipeThreshold={56}
               onClose={() => state.removeItem(item.id)}
             />
           )}

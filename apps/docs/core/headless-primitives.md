@@ -123,24 +123,36 @@ const dialog = createDialogState({
 
 ---
 
-## 3. Headless Overlay Controller (`createOverlayController`)
+## 3. Toast Imperatif (`toast` + `<Toaster />`) & Overlay Controller (`createOverlayController`)
 
-Untuk mengelola antrean **Toast** (`<ToastViewport />` / `<Toast />`) dan **AlertDialog** (`<AlertDialog />`) secara terpusat tanpa menyebabkan parent/halaman ikut re-render, gunakan `createOverlayController`:
+Untuk menampilkan multi-toast yang menumpuk rapi (*stacked 3D deck*), mengembang saat hover/fokus/`Alt+T` (`F8`) menjadi daftar scrollable yang bisa dinavigasi keyboard, serta mendukung drag kiri/kanan (*swipe-to-dismiss* dengan deteksi *flick velocity*), cukup pasang `<Toaster />` sekali di root aplikasi dan panggil fungsi `toast()` dari mana saja:
 
-- **Toast Queue & Auto-Dismiss Timer**: Mendukung `notify`, `info`, `success`, `warning`, `error`, dan `promise` (otomatis berubah dari *loading* ke *success*/*error*), lengkap dengan `pauseToast(id?)`, `resumeToast(id?)`, `dismissToast(id?)`, `dismissAllToasts()`, dan `setToastPlacement(placement)`.
-- **AlertDialog Promise (`confirm`)**: Mendukung `openDialog(...)` dan `await overlay.confirm({ heading, description, destructive })` yang mengembalikan `Promise<boolean>`.
-- **Zero Parent Re-render (`bindToast` / `bindDialog`)**: Mengirimkan `__store` yang kompatibel dengan `useSyncExternalStore` (React), Svelte `$store`, maupun RxJS `Subscribable` (Angular).
+```tsx
+import { Toaster, toast, Button } from '@komerce-design/react';
+
+export function App() {
+  return (
+    <>
+      <Toaster placement="top-right" visibleToasts={3} closeButton />
+      <Button onClick={() => toast.success('Order tersimpan', { description: 'Resi otomatis diterbitkan.' })}>
+        Simpan Order
+      </Button>
+    </>
+  );
+}
+```
+
+- **Global `toast()` API**: `toast(title, opts?)`, `toast.success(...)`, `toast.error(...)`, `toast.warning(...)`, `toast.info(...)`, `toast.loading(...)`, `toast.promise(p, msgs)`, `toast.dismiss(id?)`, `toast.dismissAll()`.
+- **Isolated Controller (`createOverlayController`)**: Jika membutuhkan antrean toast terisolasi atau **AlertDialog** berbasis Promise (`await overlay.confirm(...)`), buat controller sendiri dan oper ke `<Toaster controller={overlay} />`:
 
 ```tsx
 import {
   createOverlayController,
-  ToastViewport,
-  Toast,
+  Toaster,
   AlertDialog,
   Button,
 } from '@komerce-design/react';
 
-// Dapat didefinisikan di luar komponen (singleton module store)
 export const overlay = createOverlayController({
   defaultPlacement: 'top-right',
   defaultDuration: 4000,
@@ -150,9 +162,7 @@ export const overlay = createOverlayController({
 export function OverlayHost() {
   return (
     <>
-      <ToastViewport placement={overlay.getToastPlacement()}>
-        <Toast {...overlay.bindToast()} />
-      </ToastViewport>
+      <Toaster controller={overlay} placement="top-right" closeButton />
       <AlertDialog {...overlay.bindDialog()} />
     </>
   );

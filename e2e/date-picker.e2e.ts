@@ -103,6 +103,30 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
     await pastGrid.locator('button[data-day="13"]').click();
     await expect(mmBox.locator('[data-testid="datepicker-minmax-value"]')).toContainText('Riwayat Mundur: 2026-08-13');
 
+    // Range mode with minDate="today" (Aug 2026 + Sep 2026)
+    const futureRangeTrigger = mmBox.locator('[data-floating-anchor]').nth(2);
+    await futureRangeTrigger.click();
+    const futureRangeDialog = mmBox.locator('[role="dialog"]').nth(2);
+    await expect(futureRangeDialog.locator('[role="grid"]').first().locator('button[data-day="16"]')).toBeDisabled();
+    await expect(futureRangeDialog.locator('[role="grid"]').nth(1).locator('button[data-day="26"]')).toBeDisabled();
+    await futureRangeDialog.locator('[role="grid"]').first().locator('button[data-day="20"]').click();
+    await futureRangeDialog.locator('[role="grid"]').nth(1).locator('button[data-day="10"]').click();
+    await expect(mmBox.locator('[data-testid="datepicker-minmax-value"]')).toContainText(
+      'Rentang Maju: 2026-08-20 – 2026-09-10',
+    );
+
+    // Range mode with maxDate="today" (Jul 2026 + Aug 2026)
+    const pastRangeTrigger = mmBox.locator('[data-floating-anchor]').nth(3);
+    await pastRangeTrigger.click();
+    const pastRangeDialog = mmBox.locator('[role="dialog"]').nth(3);
+    await expect(pastRangeDialog.locator('[role="grid"]').first().locator('button[data-day="9"]')).toBeDisabled();
+    await expect(pastRangeDialog.locator('[role="grid"]').nth(1).locator('button[data-day="18"]')).toBeDisabled();
+    await pastRangeDialog.locator('[role="grid"]').first().locator('button[data-day="15"]').click();
+    await pastRangeDialog.locator('[role="grid"]').nth(1).locator('button[data-day="12"]').click();
+    await expect(mmBox.locator('[data-testid="datepicker-minmax-value"]')).toContainText(
+      'Rentang Mundur: 2026-07-15 – 2026-08-12',
+    );
+
     expect(errors).toEqual([]);
   });
 });

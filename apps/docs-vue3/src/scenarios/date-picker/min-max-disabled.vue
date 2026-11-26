@@ -4,6 +4,8 @@ import { DatePicker, TimePicker } from '@komerce-design/vue3';
 
 const futureDate = ref('2026-08-18');
 const pastDate = ref('2026-08-14');
+const futureRange = ref('2026-08-18 – 2026-09-05');
+const pastRange = ref('2026-07-28 – 2026-08-14');
 const workTime = ref('10:00');
 
 function skipWeekend(d) {
@@ -33,6 +35,28 @@ function skipWeekend(d) {
         hint="maxDate='today' + skip Sabtu/Minggu"
         @value-change="(v) => (pastDate = v)"
       />
+      <DatePicker
+        mode="range"
+        label="Rentang Hari Ini & Seterusnya"
+        today="2026-08-17"
+        min-date="today"
+        max-date="2026-09-25"
+        :value="futureRange"
+        :show-hint="true"
+        hint="mode='range' + minDate='today' s/d 25 Sep 2026"
+        @value-change="(v) => (futureRange = v)"
+      />
+      <DatePicker
+        mode="range"
+        label="Rentang Hari Ini & Sebelumnya"
+        today="2026-08-17"
+        min-date="2026-07-10"
+        max-date="today"
+        :value="pastRange"
+        :show-hint="true"
+        hint="mode='range' + 10 Jul 2026 s/d maxDate='today'"
+        @value-change="(v) => (pastRange = v)"
+      />
       <TimePicker
         label="Jam Operasional Kurir"
         format="HH:mm"
@@ -50,6 +74,8 @@ function skipWeekend(d) {
     >
       <span>Jadwal Maju: {{ futureDate }}</span>
       <span>Riwayat Mundur: {{ pastDate }}</span>
+      <span>Rentang Maju: {{ futureRange }}</span>
+      <span>Rentang Mundur: {{ pastRange }}</span>
       <span>Jam Kerja: {{ workTime }}</span>
     </div>
   </div>

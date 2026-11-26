@@ -6034,10 +6034,24 @@ export function getDatePickerState(props: DatePickerStateInput) {
     !isRangeMode && rawValStr !== ''
       ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM, props.today)
       : null;
-  const cal = getCalendarDays(
-    props.year || parsedValDate?.year || parsedRangeStart?.year || today.year,
-    props.month || parsedValDate?.month || parsedRangeStart?.month || today.month
-  );
+  const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
+  const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
+  const minDateKey = minDateParsed ? toDateKey(minDateParsed.year, minDateParsed.month, minDateParsed.day) : 0;
+  const maxDateKey = maxDateParsed ? toDateKey(maxDateParsed.year, maxDateParsed.month, maxDateParsed.day) : 0;
+
+  let initY = props.year || parsedValDate?.year || parsedRangeStart?.year || today.year;
+  let initM = props.month || parsedValDate?.month || parsedRangeStart?.month || today.month;
+  if (isRangeMode && !props.year && !props.month && maxDateParsed) {
+    const rawNext = shiftYearMonth(initY, initM, 1);
+    if (toDateKey(rawNext.year, rawNext.month, 1) > toDateKey(maxDateParsed.year, maxDateParsed.month, 1)) {
+      const prevMax = shiftYearMonth(maxDateParsed.year, maxDateParsed.month, -1);
+      if (!minDateKey || toDateKey(prevMax.year, prevMax.month, 31) >= minDateKey) {
+        initY = prevMax.year;
+        initM = prevMax.month;
+      }
+    }
+  }
+  const cal = getCalendarDays(initY, initM);
   const nextYM = shiftYearMonth(cal.year, cal.month, 1);
   const parsedRangeEnd = rangeParts[1] ? parseDateInput(rangeParts[1], nextYM.year, nextYM.month, props.today) : null;
 
@@ -6116,11 +6130,6 @@ export function getDatePickerState(props: DatePickerStateInput) {
       : mode === 'year'
         ? hasYearSelection ? String(pickedYear) : ''
         : hasSingleSelection ? `${effSelY}-${pad2(effSelM)}-${pad2(effDay)}` : '';
-
-  const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
-  const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
-  const minDateKey = minDateParsed ? toDateKey(minDateParsed.year, minDateParsed.month, minDateParsed.day) : 0;
-  const maxDateKey = maxDateParsed ? toDateKey(maxDateParsed.year, maxDateParsed.month, maxDateParsed.day) : 0;
 
   const firstPanel = buildCalendarPanel(cal.year, cal.month, {
     selectedKey,
@@ -6293,14 +6302,15 @@ export function getDatePickerState(props: DatePickerStateInput) {
         : minDateParsed
           ? toDateKey(cal.year, cal.month, 1) > toDateKey(minDateParsed.year, minDateParsed.month, 1)
           : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+  const lastVisibleYM = isRangeMode ? nextYM : { year: cal.year, month: cal.month };
   const canStepNext =
     viewMode === 'years'
       ? (effMaxYear <= 0 ? true : lastGridYear < effMaxYear)
       : viewMode === 'months'
         ? (effMaxYear <= 0 ? true : cal.year < effMaxYear)
         : maxDateParsed
-          ? toDateKey(cal.year, cal.month, 1) < toDateKey(maxDateParsed.year, maxDateParsed.month, 1)
-          : (effMaxYear <= 0 ? true : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12));
+          ? toDateKey(lastVisibleYM.year, lastVisibleYM.month, 1) < toDateKey(maxDateParsed.year, maxDateParsed.month, 1)
+          : (effMaxYear <= 0 ? true : lastVisibleYM.year < effMaxYear || (lastVisibleYM.year === effMaxYear && lastVisibleYM.month < 12));
 
   return {
     mode,
@@ -7389,12 +7399,12 @@ function moveVisibleMonth(ctx: ControllerContext, nextY: number, nextM: number, 
 
 function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
   const { raw, resolved, state, update } = ctx;
+  const today = resolveToday(resolved.today);
+  const panel = resolved.snapshot?.panels?.[0];
+  const curY = resolved.year || panel?.year || today.year;
+  const curM = resolved.month || panel?.month || today.month;
+  const second = shiftYearMonth(curY, curM, 1);
   if (!state.__rangeSelectingEnd) {
-    const today = resolveToday(resolved.today);
-    const panel = resolved.snapshot?.panels?.[0];
-    const curY = resolved.year || panel?.year || today.year;
-    const curM = resolved.month || panel?.month || today.month;
-    const second = shiftYearMonth(curY, curM, 1);
     const inSecond = sel.year === second.year && sel.month === second.month;
     const navY = inSecond ? curY : sel.year;
     const navM = inSecond ? curM : sel.month;
@@ -7406,8 +7416,11 @@ function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
   const sD = typeof state.value === 'number' && state.value > 0 ? state.value : typeof resolved.value === 'number' && resolved.value > 0 ? resolved.value : sel.day;
   const swap = toDateKey(sel.year, sel.month, sel.day) < toDateKey(sY, sM, sD);
   const [fY, fM, fD, tY, tM, tD] = swap ? [sel.year, sel.month, sel.day, sY, sM, sD] : [sY, sM, sD, sel.year, sel.month, sel.day];
+  const fVisible = (fY === curY && fM === curM) || (fY === second.year && fM === second.month);
+  const navY = fVisible ? curY : fY;
+  const navM = fVisible ? curM : fM;
   const rangeIso = `${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`;
-  update({ year: fY, month: fM, __navYear: fY, __navMonth: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false, __committedValue: rangeIso });
+  update({ year: navY, month: navM, __navYear: navY, __navMonth: navM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false, __committedValue: rangeIso });
   raw.onValueChange?.(rangeIso);
   raw.onBlur?.();
 }
@@ -7504,7 +7517,21 @@ function focusDay(ctx: ControllerContext, val: number | DateSel): void {
 function typeDate(ctx: ControllerContext, text: string): void {
   if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '', __committedValue: '' }); ctx.raw.onValueChange?.(''); return; }
   const today = resolveToday(ctx.resolved.today);
-  const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month, ctx.resolved.today);
+  const baseY = ctx.resolved.year || today.year;
+  const baseM = ctx.resolved.month || today.month;
+  if (pickerMode(ctx) === 'range') {
+    const parts = text.split(/\s*(?:–|—|\s+to\s+|\s+s\/d\s+)\s*/i);
+    const s = parts[0] ? parseDateInput(parts[0], baseY, baseM, ctx.resolved.today) : null;
+    const e = parts[1] ? parseDateInput(parts[1], baseY, baseM, ctx.resolved.today) : null;
+    if (!s || !e || isDateDisabled(s, ctx.resolved) || isDateDisabled(e, ctx.resolved)) { ctx.update({ inputText: text }); return; }
+    const swap = toDateKey(e.year, e.month, e.day) < toDateKey(s.year, s.month, s.day);
+    const [f, t] = swap ? [e, s] : [s, e];
+    const rangeIso = `${isoDate(f.year, f.month, f.day)} – ${isoDate(t.year, t.month, t.day)}`;
+    ctx.update({ inputText: text, startYear: f.year, startMonth: f.month, selectedYear: f.year, selectedMonth: f.month, value: f.day, endYear: t.year, endMonth: t.month, endValue: t.day, focusedDay: t.day, __navFocusedDay: t.day, displayValue: `${shortDate(f.year, f.month, f.day)} – ${shortDate(t.year, t.month, t.day)}`, __rangeSelectingEnd: false, __committedValue: rangeIso });
+    ctx.raw.onValueChange?.(rangeIso);
+    return;
+  }
+  const parsed = parseDateInput(text, baseY, baseM, ctx.resolved.today);
   if (!parsed || isDateDisabled(parsed, ctx.resolved)) { ctx.update({ inputText: text }); return; }
   const committed = isoDate(parsed.year, parsed.month, parsed.day);
   ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day), __committedValue: committed });
@@ -7532,6 +7559,7 @@ export const dateField: ControllerSpec = {
     onFocusedDayChange: (val: number | DateSel) => focusDay(ctx, val),
     onRangeSelect: (sel: DateSel) => { selectDay(ctx, sel); ctx.raw.onRangeSelect?.(sel); ctx.raw.onSelect?.(sel.day); },
     onHoverDate: (sel: DateSel) => {
+      if (sel.day > 0 && isDateDisabled(sel, ctx.resolved)) return;
       const inRange = pickerMode(ctx) === 'range' && (ctx.state.__rangeSelectingEnd || ctx.resolved.endValue === 0);
       if (inRange || (sel.day === 0 && ctx.resolved.hoverValue)) ctx.update({ hoverYear: sel.year, hoverMonth: sel.month, hoverValue: sel.day });
       ctx.raw.onHoverDate?.(sel);

@@ -228,10 +228,24 @@ export function getDatePickerState(props: DatePickerStateInput) {
     !isRangeMode && rawValStr !== ''
       ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM, props.today)
       : null;
-  const cal = getCalendarDays(
-    props.year || parsedValDate?.year || parsedRangeStart?.year || today.year,
-    props.month || parsedValDate?.month || parsedRangeStart?.month || today.month
-  );
+  const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
+  const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
+  const minDateKey = minDateParsed ? toDateKey(minDateParsed.year, minDateParsed.month, minDateParsed.day) : 0;
+  const maxDateKey = maxDateParsed ? toDateKey(maxDateParsed.year, maxDateParsed.month, maxDateParsed.day) : 0;
+
+  let initY = props.year || parsedValDate?.year || parsedRangeStart?.year || today.year;
+  let initM = props.month || parsedValDate?.month || parsedRangeStart?.month || today.month;
+  if (isRangeMode && !props.year && !props.month && maxDateParsed) {
+    const rawNext = shiftYearMonth(initY, initM, 1);
+    if (toDateKey(rawNext.year, rawNext.month, 1) > toDateKey(maxDateParsed.year, maxDateParsed.month, 1)) {
+      const prevMax = shiftYearMonth(maxDateParsed.year, maxDateParsed.month, -1);
+      if (!minDateKey || toDateKey(prevMax.year, prevMax.month, 31) >= minDateKey) {
+        initY = prevMax.year;
+        initM = prevMax.month;
+      }
+    }
+  }
+  const cal = getCalendarDays(initY, initM);
   const nextYM = shiftYearMonth(cal.year, cal.month, 1);
   const parsedRangeEnd = rangeParts[1] ? parseDateInput(rangeParts[1], nextYM.year, nextYM.month, props.today) : null;
 
@@ -310,11 +324,6 @@ export function getDatePickerState(props: DatePickerStateInput) {
       : mode === 'year'
         ? hasYearSelection ? String(pickedYear) : ''
         : hasSingleSelection ? `${effSelY}-${pad2(effSelM)}-${pad2(effDay)}` : '';
-
-  const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
-  const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
-  const minDateKey = minDateParsed ? toDateKey(minDateParsed.year, minDateParsed.month, minDateParsed.day) : 0;
-  const maxDateKey = maxDateParsed ? toDateKey(maxDateParsed.year, maxDateParsed.month, maxDateParsed.day) : 0;
 
   const firstPanel = buildCalendarPanel(cal.year, cal.month, {
     selectedKey,
@@ -487,14 +496,15 @@ export function getDatePickerState(props: DatePickerStateInput) {
         : minDateParsed
           ? toDateKey(cal.year, cal.month, 1) > toDateKey(minDateParsed.year, minDateParsed.month, 1)
           : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+  const lastVisibleYM = isRangeMode ? nextYM : { year: cal.year, month: cal.month };
   const canStepNext =
     viewMode === 'years'
       ? (effMaxYear <= 0 ? true : lastGridYear < effMaxYear)
       : viewMode === 'months'
         ? (effMaxYear <= 0 ? true : cal.year < effMaxYear)
         : maxDateParsed
-          ? toDateKey(cal.year, cal.month, 1) < toDateKey(maxDateParsed.year, maxDateParsed.month, 1)
-          : (effMaxYear <= 0 ? true : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12));
+          ? toDateKey(lastVisibleYM.year, lastVisibleYM.month, 1) < toDateKey(maxDateParsed.year, maxDateParsed.month, 1)
+          : (effMaxYear <= 0 ? true : lastVisibleYM.year < effMaxYear || (lastVisibleYM.year === effMaxYear && lastVisibleYM.month < 12));
 
   return {
     mode,

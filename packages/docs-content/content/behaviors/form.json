@@ -1,0 +1,22 @@
+[
+  {
+    "keys": "Blur / Submit",
+    "description": "Punish Late, Reward Early: error muncul saat blur atau submit, lalu langsung hilang begitu nilai diperbaiki.",
+    "test": "Form: validasi dasar, cross-field password, punish-late/reward-early, dan reset"
+  },
+  {
+    "keys": "Debounce + AbortSignal",
+    "description": "Validasi async membatalkan request lama saat mengetik cepat, menampilkan error server via setFieldError, dan membersihkan via clearFieldErrors.",
+    "test": "Form: validasi async dengan debounce, AbortSignal, setFieldError, dan clearFieldErrors"
+  },
+  {
+    "keys": "bindField / bindCheckboxField / bindRadioField",
+    "description": "Seluruh tipe input (teks, dropdown, checkbox, radio, switch, slider, tanggal, waktu, OTP, file) tersinkronisasi dalam satu form controller.",
+    "test": "Form: matriks komponen all-fields dengan bindCheckboxField dan bindRadioField"
+  },
+  {
+    "keys": "Per-Field Subscription",
+    "description": "Mengetik di satu field hanya memperbarui subscriber field tersebut tanpa memicu update pada field lain.",
+    "test": "Form: isolasi update per-field hanya memperbarui field yang berubah"
+  }
+]

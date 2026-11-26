@@ -1,134 +1,105 @@
-# Headless Form Controller (`createFormController`)
+# Headless Form Controller (`createFormController` & `useForm`)
 
-`@komerce-design/{react,vue3,svelte,vue2,angular}` menyediakan **Headless Form Controller terpusat** (`createFormController`) yang dirancang khusus untuk bekerja *plug-and-play* dengan **seluruh 14 komponen form & input** (`InputText`, `InputTextArea`, `InputDropdown`, `InputOTP`, `InputFileInput`, `InputFileDropZone`, `InputImageUploader`, `InputMultipleFileUpload`, `DatePicker`, `TimePicker`, `Checkbox`, `RadioButton`, `SwitchButton`, dan `Slider`) di **5 framework** tanpa dependency tambahan.
+`@komerce-design/{react,vue3,svelte,vue2,angular}` menyediakan **Headless Form Controller terpusat** (`createFormController`) serta reactive hooks (`useForm` & `useFormField` pada React, Vue 3, dan Vue 2) yang dirancang khusus untuk bekerja *plug-and-play* dengan **seluruh 14 komponen form & input** (`InputText`, `InputTextArea`, `InputDropdown`, `InputOTP`, `InputFileInput`, `InputFileDropZone`, `InputImageUploader`, `InputMultipleFileUpload`, `DatePicker`, `TimePicker`, `Checkbox`, `RadioButton`, `SwitchButton`, dan `Slider`) di **5 framework** tanpa dependency tambahan.
 
-## Live Interactive Playground
-
-Uji secara langsung perilaku **`createFormController`** pada komponen `InputText`, `InputTextArea`, dan `Button` asli di bawah ini:
-- Ketik di **Username** (`admin` / `komerce` vs username lain) untuk melihat **spinner loading `validating={true}`** serta pembatalan otomatis `AbortSignal` di panel log kanan.
-- Perhatikan badge **`updates: N`** di kanan atas tiap field: mengetik di 1 field **hanya meng-update field tersebut** (0 re-render pada field lain).
-- Ketik email yang belum lengkap di **Work Email**, klik di luar input (*blur*) untuk memicu error (*Punish Late*), lalu perbaiki menjadi `nama@komerce.id` untuk melihat error hilang seketika saat mengetik (*Reward Early*).
-
-<HeadlessFormPlayground />
+> **Demo Interaktif 5 Framework**: Uji langsung seluruh skenario form (validasi dasar & cross-field, validasi async + `AbortSignal` + `setFieldError`, matriks 14 komponen form, serta isolasi re-render per-field) di halaman native masing-masing framework:
+> `/react/components/form` · `/vue3/components/form` · `/vue2/components/form` · `/svelte/components/form` · `/angular/components/form`.
 
 ---
 
 ## 1. Mengapa Satu Form Controller Terpusat?
 
-Masalah umum saat membangun form di banyak aplikasi frontend:
-1. **Re-render Satu Form Penuh**: Menyimpan seluruh nilai form di satu state induk yang di-update tiap `onInput` menyebabkan 20+ field ikut re-render setiap kali user mengetik 1 huruf.
-2. **UX Validasi Tidak Konsisten**: Sebagian form langsung menampilkan error merah pada ketikan huruf pertama, sementara form lain baru memvalidasi saat tombol Submit ditekan.
-3. **Race Condition pada Validasi Async (`fetch`)**: Validasi ke server (cek ketersediaan username, email, atau kode kupon) yang tidak di-debounce dan tidak memiliki `AbortController` rawan menimpa input terbaru dengan response lama yang lambat.
+Masalah umum saat membangun form di aplikasi multi-framework:
+1. **Re-render Satu Form Penuh**: Menyimpan seluruh nilai form di satu state induk yang diperbarui tiap `onInput` menyebabkan puluhan field ikut re-render setiap kali user mengetik 1 huruf.
+2. **UX Validasi Tidak Konsisten**: Sebagian form langsung menampilkan error merah pada ketikan pertama, sementara form lain baru memvalidasi saat Submit.
+3. **Race Condition pada Validasi Async (`fetch`)**: Validasi ke server (cek username, email, atau kode kupon) tanpa debounce dan `AbortController` rawan menimpa input terbaru dengan response lama yang lambat.
 4. **Fragmentasi Antar Framework**: *React Hook Form* hanya untuk React, *VeeValidate* hanya untuk Vue, sementara *TanStack Form* tidak mendukung Vue 2.
 
 `createFormController` menyelesaikan keempat masalah tersebut di satu pintu:
 
 ```mermaid
 flowchart TD
-  Input["User Input / Blur"] --> Store["1. Per-Field Store (subscribeField)<br/>Update field yang berubah (0 re-render field lain)"]
-  Store --> Sync["2. Sync Rules Gate<br/>(required, minLength, maxLength, pattern, validate)"]
-  Sync -->|Gagal| Cancel["Batalkan request async aktif + Tampilkan errorMessage"]
-  Sync -->|Lolos & Ada asyncValidate| Async["3. Async Fetch Gate<br/>(validating = true, Debounce 300ms, AbortController, Sequence ID)"]
-  Async -->|Request Baru Masuk| Abort["Abort request sebelumnya (anti race condition)"]
-  Async -->|Selesai & Sequence Cocok| Done["validating = false + Update errorMessage"]
+  Input["User Input / Blur / Submit"] --> Store["1. Per-Field Store (subscribeField / useFormField)<br/>Hanya update field yang berubah (0 re-render field lain)"]
+  Store --> Sync["2. Sync Rules Gate<br/>required · minLength · maxLength · pattern · validate(val, values)"]
+  Sync -->|Gagal| Err["Batalkan async aktif + tampilkan errorMessage"]
+  Sync -->|Lolos & ada asyncValidate| Async["3. Async Fetch Gate<br/>validating=true · debounceMs (0ms saat submit) · AbortController · Sequence ID"]
+  Async -->|Input baru masuk| Abort["Abort request lama (anti race condition)"]
+  Async -->|Selesai & sequence cocok| Done["validating=false + update errorMessage"]
 ```
 
 ---
 
 ## 2. Fitur Utama
 
-### A. Isolasi Re-render Per-Field (`subscribeField`)
-Setiap field memiliki daftar subscriber sendiri (`form.subscribeField('username', callback)`). Saat nilai atau status validasi `username` berubah, subscriber milik `email`, `phone`, atau `address` **tidak akan dipanggil**.
+### A. Isolasi Re-render Per-Field (`useFormField` / `subscribeField`)
+Setiap field memiliki daftar subscriber sendiri (`form.subscribeField('username', callback)` atau hook `useFormField(controller, 'username')`). Saat nilai atau status validasi `username` berubah, subscriber milik `email`, `phone`, atau `address` **tidak akan dipanggil**.
 
 ### B. Timing Validasi *"Punish Late, Reward Early"*
 - **Punish Late (`onBlur` / `handleSubmit`)**: Saat user baru mulai mengetik di field yang belum pernah disentuh (`touched: false`), error belum dimunculkan hingga user keluar dari field (`onBlur`) atau menekan Submit.
 - **Reward Early (`onValueChange` saat `error: true`)**: Begitu field berstatus error (`error: true`), setiap ketikan berikutnya (`setValue` / `onValueChange`) langsung memvalidasi ulang sehingga **begitu input diperbaiki, border merah dan pesan error langsung hilang seketika**.
 
-### C. Validasi Async / Fetch Data (`asyncValidate`)
+### C. Validasi Async (`asyncValidate`) & Server Error (`setFieldError`)
 - **Sync Gate Terlebih Dahulu**: `asyncValidate` **tidak akan pernah dipanggil** jika validasi sinkron (`required`, `minLength`, `pattern`, `validate`) belum lolos atau nilai masih kosong.
 - **Debounce (`debounceMs`, default `300ms`)**: Menunggu user berhenti mengetik sebelum memanggil API. Saat `handleSubmit`, debounce otomatis dilewati (`0ms`) agar submit tidak tertunda.
 - **Pembatalan Otomatis (`AbortSignal` + Sequence Guard)**: Meneruskan `signal: AbortSignal` langsung ke `fetch(url, { signal })`. Jika user mengetik lagi sebelum response selesai, request sebelumnya langsung di-`abort()` dan diabaikan.
-- **Indikator Loading Otomatis (`validating: true`)**: Selama `asyncValidate` berjalan, `bindField` mengirimkan `validating: true` ke `<InputText>`, yang otomatis menampilkan icon spinner (`animate-spin`, `aria-busy="true"`) di sisi kanan input.
+- **Indikator Loading Otomatis (`validating: true`)**: Selama `asyncValidate` berjalan, `bindField` mengirimkan `validating: true` ke `<InputText>`, yang otomatis menampilkan spinner (`animate-spin`, `aria-busy="true"`).
+- **Server-Side Error (`setFieldError` / `clearFieldErrors`)**: Suntikkan pesan error dari response API backend langsung ke field terkait setelah submit, lalu bersihkan secara kolektif bila diperlukan.
 
 ---
 
 ## 3. Contoh Penggunaan di 5 Framework
 
-Gunakan `createFormController` dari paket `@komerce-design/*` sesuai framework proyek Anda:
+React, Vue 3, dan Vue 2 sudah menyediakan reactive hook **`useForm`** & **`useFormField`** langsung dari root paket `@komerce-design/{react,vue3,vue2}` (otomatis menangani langganan dan `dispose()` saat unmount). Svelte 5 dan Angular memakai **`createFormController`** secara langsung.
 
 ::: code-group
 
 ```tsx [React]
 import React from 'react';
-import { createFormController, InputText, Button, type FormFieldState } from '@komerce-design/react';
-
-// Helper hook ringan untuk berlangganan 1 field (isolasi re-render per-field)
-function useFormField<T extends Record<string, any>, K extends keyof T & string>(
-  form: ReturnType<typeof createFormController<T>>,
-  name: K
-): FormFieldState<T[K]> {
-  const [state, setState] = React.useState(() => form.getFieldState(name));
-  React.useEffect(() => form.subscribeField(name, setState), [form, name]);
-  return state;
-}
+import { useForm, InputText, Checkbox, Button } from '@komerce-design/react';
 
 export function RegistrationForm() {
-  const [form] = React.useState(() =>
-    createFormController({
-      initialValues: { username: '', email: '' },
-      rules: {
-        username: {
-          required: 'Username wajib diisi.',
-          minLength: { value: 3, message: 'Username minimal 3 karakter.' },
-          debounceMs: 300,
-          asyncValidate: async (val, signal) => {
-            const res = await fetch(`/api/check-username?u=${encodeURIComponent(val)}`, { signal });
-            const data = await res.json();
-            return data.taken ? 'Username sudah digunakan.' : null;
-          },
-        },
-        email: {
-          required: 'Email wajib diisi.',
-          pattern: {
-            value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-            message: 'Format email tidak valid.',
-          },
+  const form = useForm({
+    initialValues: { username: '', email: '', password: '', confirmPassword: '', agree: false },
+    rules: {
+      username: {
+        required: 'Username wajib diisi.',
+        minLength: { value: 3, message: 'Username minimal 3 karakter.' },
+        debounceMs: 300,
+        asyncValidate: async (val, signal) => {
+          const res = await fetch(`/api/check-username?u=${encodeURIComponent(val)}`, { signal });
+          const data = await res.json();
+          return data.taken ? 'Username sudah digunakan.' : null;
         },
       },
-    })
-  );
-
-  React.useEffect(() => () => form.dispose(), [form]);
-
-  // Masing-masing field terisolasi
-  useFormField(form, 'username');
-  useFormField(form, 'email');
+      email: {
+        required: 'Email wajib diisi.',
+        pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Format email tidak valid.' },
+      },
+      password: { required: 'Kata sandi wajib diisi.', minLength: { value: 6, message: 'Minimal 6 karakter.' } },
+      confirmPassword: {
+        required: 'Konfirmasi wajib diisi.',
+        validate: (val, all) => (val !== all.password ? 'Konfirmasi kata sandi tidak cocok.' : null),
+      },
+      agree: { required: 'Wajib menyetujui syarat & ketentuan.' },
+    },
+  });
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await form.handleSubmit((values) => {
-      console.log('Form valid, siap dikirim:', values);
+    await form.handleSubmit(async (values) => {
+      const res = await fetch('/api/register', { method: 'POST', body: JSON.stringify(values) });
+      if (!res.ok) form.setFieldError('email', 'Email sudah terdaftar di server.');
     });
   };
 
   return (
-    <form onSubmit={onSubmit} className="flex max-w-md flex-col gap-4">
-      <InputText
-        label="Username"
-        placeholder="pilih_username"
-        hint="Minimal 3 karakter, dicek otomatis ke server."
-        {...form.bindField('username')}
-      />
-      <InputText
-        type="email"
-        label="Email"
-        placeholder="nama@komerce.id"
-        showHint={false}
-        {...form.bindField('email')}
-      />
-      <Button variant="primary" htmlType="submit">
-        Daftar Sekarang
-      </Button>
+    <form onSubmit={onSubmit} className="flex max-w-md flex-col gap-4" noValidate>
+      <InputText label="Username" placeholder="pilih_username" {...form.bindField('username')} />
+      <InputText type="email" label="Email" placeholder="nama@komerce.id" showHint={false} {...form.bindField('email')} />
+      <InputText type="password" label="Kata Sandi" showHint={false} {...form.bindField('password')} />
+      <InputText type="password" label="Konfirmasi Kata Sandi" showHint={false} {...form.bindField('confirmPassword')} />
+      <Checkbox {...form.bindCheckboxField('agree')}>Saya menyetujui syarat &amp; ketentuan</Checkbox>
+      <Button variant="primary" type="submit">Daftar Sekarang</Button>
     </form>
   );
 }
@@ -136,11 +107,11 @@ export function RegistrationForm() {
 
 ```vue [Vue 3]
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { createFormController, InputText, Button } from '@komerce-design/vue3';
+import { computed } from 'vue';
+import { useForm, InputText, Checkbox, Button } from '@komerce-design/vue3';
 
-const form = createFormController({
-  initialValues: { username: '', email: '' },
+const form = useForm({
+  initialValues: { username: '', email: '', agree: false },
   rules: {
     username: {
       required: 'Username wajib diisi.',
@@ -156,49 +127,89 @@ const form = createFormController({
       required: 'Email wajib diisi.',
       pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Format email tidak valid.' },
     },
+    agree: { required: 'Wajib menyetujui syarat & ketentuan.' },
   },
 });
 
-const usernameField = ref(form.bindField('username'));
-const emailField = ref(form.bindField('email'));
-
-let unsubUser: (() => void) | undefined;
-let unsubEmail: (() => void) | undefined;
-
-onMounted(() => {
-  unsubUser = form.subscribeField('username', () => { usernameField.value = form.bindField('username'); });
-  unsubEmail = form.subscribeField('email', () => { emailField.value = form.bindField('email'); });
-});
-
-onBeforeUnmount(() => {
-  unsubUser?.();
-  unsubEmail?.();
-  form.dispose();
-});
+const usernameField = computed(() => { void form.values.value; return form.bindField('username'); });
+const emailField = computed(() => { void form.values.value; return form.bindField('email'); });
+const agreeField = computed(() => { void form.values.value; return form.bindCheckboxField('agree'); });
 
 async function onSubmit() {
-  await form.handleSubmit((values) => {
-    console.log('Form valid:', values);
-  });
+  await form.handleSubmit((values) => console.log('Form valid:', values));
 }
 </script>
 
 <template>
-  <form class="flex max-w-md flex-col gap-4" @submit.prevent="onSubmit">
+  <form class="flex max-w-md flex-col gap-4" novalidate @submit.prevent="onSubmit">
     <InputText label="Username" placeholder="pilih_username" v-bind="usernameField" />
-    <InputText type="email" label="Email" placeholder="nama@komerce.id" :showHint="false" v-bind="emailField" />
-    <Button variant="primary" htmlType="submit">Daftar Sekarang</Button>
+    <InputText type="email" label="Email" placeholder="nama@komerce.id" :show-hint="false" v-bind="emailField" />
+    <Checkbox v-bind="agreeField">Saya menyetujui syarat &amp; ketentuan</Checkbox>
+    <Button variant="primary" type="submit">Daftar Sekarang</Button>
   </form>
 </template>
 ```
 
-```svelte [Svelte]
+```vue [Vue 2]
+<script>
+// `useForm` (Vue 2 runtime) membungkus createFormController dengan Vue.observable
+// sehingga `form.bindField(...)` otomatis reaktif tanpa mixin atau subscribe manual.
+import { useForm, InputText, Checkbox, Button } from '@komerce-design/vue2';
+
+export default {
+  components: { InputText, Checkbox, Button },
+  data() {
+    return {
+      form: useForm({
+        initialValues: { username: '', email: '', agree: false },
+        rules: {
+          username: {
+            required: 'Username wajib diisi.',
+            minLength: { value: 3, message: 'Username minimal 3 karakter.' },
+            debounceMs: 300,
+            asyncValidate: async (val, signal) => {
+              const res = await fetch(`/api/check-username?u=${encodeURIComponent(val)}`, { signal });
+              const data = await res.json();
+              return data.taken ? 'Username sudah digunakan.' : null;
+            },
+          },
+          email: {
+            required: 'Email wajib diisi.',
+            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Format email tidak valid.' },
+          },
+          agree: { required: 'Wajib menyetujui syarat & ketentuan.' },
+        },
+      }),
+    };
+  },
+  beforeDestroy() {
+    this.form.dispose();
+  },
+  methods: {
+    async onSubmit() {
+      await this.form.handleSubmit((values) => console.log('Form valid:', values));
+    },
+  },
+};
+</script>
+
+<template>
+  <form class="flex max-w-md flex-col gap-4" novalidate @submit.prevent="onSubmit">
+    <InputText label="Username" placeholder="pilih_username" v-bind="form.bindField('username')" />
+    <InputText type="email" label="Email" placeholder="nama@komerce.id" :show-hint="false" v-bind="form.bindField('email')" />
+    <Checkbox v-bind="form.bindCheckboxField('agree')">Saya menyetujui syarat &amp; ketentuan</Checkbox>
+    <Button variant="primary" type="submit">Daftar Sekarang</Button>
+  </form>
+</template>
+```
+
+```svelte [Svelte 5]
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { createFormController, InputText, Button } from '@komerce-design/svelte';
+  import { createFormController, InputText, Checkbox, Button } from '@komerce-design/svelte';
 
   const form = createFormController({
-    initialValues: { username: '', email: '' },
+    initialValues: { username: '', email: '', agree: false },
     rules: {
       username: {
         required: 'Username wajib diisi.',
@@ -214,107 +225,54 @@ async function onSubmit() {
         required: 'Email wajib diisi.',
         pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Format email tidak valid.' },
       },
+      agree: { required: 'Wajib menyetujui syarat & ketentuan.' },
     },
   });
 
-  let usernameProps = form.bindField('username');
-  let emailProps = form.bindField('email');
+  let usernameProps = $state(form.bindField('username'));
+  let emailProps = $state(form.bindField('email'));
+  let agreeProps = $state(form.bindCheckboxField('agree'));
 
-  const unsubUser = form.subscribeField('username', () => { usernameProps = form.bindField('username'); });
-  const unsubEmail = form.subscribeField('email', () => { emailProps = form.bindField('email'); });
+  const unsub = form.subscribe(() => {
+    usernameProps = form.bindField('username');
+    emailProps = form.bindField('email');
+    agreeProps = form.bindCheckboxField('agree');
+  });
 
   onDestroy(() => {
-    unsubUser();
-    unsubEmail();
+    unsub();
     form.dispose();
   });
 
-  async function onSubmit(e: Event) {
+  async function onSubmit(e: SubmitEvent) {
     e.preventDefault();
-    await form.handleSubmit((values) => {
-      console.log('Form valid:', values);
-    });
+    await form.handleSubmit((values) => console.log('Form valid:', values));
   }
 </script>
 
-<form class="flex max-w-md flex-col gap-4" on:submit={onSubmit}>
+<form class="flex max-w-md flex-col gap-4" novalidate onsubmit={onSubmit}>
   <InputText label="Username" placeholder="pilih_username" {...usernameProps} />
   <InputText type="email" label="Email" placeholder="nama@komerce.id" showHint={false} {...emailProps} />
-  <Button variant="primary" htmlType="submit">Daftar Sekarang</Button>
+  <Checkbox {...agreeProps}>Saya menyetujui syarat &amp; ketentuan</Checkbox>
+  <Button variant="primary" type="submit">Daftar Sekarang</Button>
 </form>
-```
-
-```vue [Vue 2]
-<script>
-// `useForm` (Vue 2 runtime) wraps createFormController in Vue.observable state:
-// templates re-render on every field change without manual subscriptions.
-import { useForm, InputText, Button } from '@komerce-design/vue2';
-
-export default {
-  components: { InputText, Button },
-  created() {
-    this.form = useForm({
-      initialValues: { username: '', email: '' },
-      rules: {
-        username: {
-          required: 'Username wajib diisi.',
-          minLength: { value: 3, message: 'Username minimal 3 karakter.' },
-          debounceMs: 300,
-          asyncValidate: async (val, signal) => {
-            const res = await fetch(`/api/check-username?u=${encodeURIComponent(val)}`, { signal });
-            const data = await res.json();
-            return data.taken ? 'Username sudah digunakan.' : null;
-          },
-        },
-        email: {
-          required: 'Email wajib diisi.',
-          pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Format email tidak valid.' },
-        },
-      },
-    });
-  },
-  beforeDestroy() {
-    this.form.dispose();
-  },
-  computed: {
-    usernameField() {
-      return this.form.bindField('username');
-    },
-    emailField() {
-      return this.form.bindField('email');
-    },
-  },
-  methods: {
-    async onSubmit() {
-      await this.form.handleSubmit((values) => {
-        console.log('Form valid:', values);
-      });
-    },
-  },
-};
-</script>
-
-<template>
-  <form class="flex max-w-md flex-col gap-4" @submit.prevent="onSubmit">
-    <InputText label="Username" placeholder="pilih_username" v-bind="usernameField" />
-    <InputText type="email" label="Email" placeholder="nama@komerce.id" :showHint="false" v-bind="emailField" />
-    <Button variant="primary" htmlType="submit">Daftar Sekarang</Button>
-  </form>
-</template>
 ```
 
 ```ts [Angular]
 import { Component, OnDestroy } from '@angular/core';
-import { createFormController } from '@komerce-design/angular';
+import { ButtonModule, CheckboxModule, InputTextModule, createFormController } from '@komerce-design/angular';
 
 @Component({
   selector: 'app-registration-form',
+  standalone: true,
+  imports: [ButtonModule, CheckboxModule, InputTextModule],
   template: `
-    <form class="flex max-w-md flex-col gap-4" (submit)="onSubmit($event)">
+    <form class="flex max-w-md flex-col gap-4" novalidate (submit)="onSubmit($event)">
       <kd-input-text
         label="Username"
         placeholder="pilih_username"
         [value]="username.value"
+        [error]="username.error"
         [errorMessage]="username.errorMessage"
         [validating]="username.validating"
         (onValueChange)="username.onValueChange($event)"
@@ -326,17 +284,26 @@ import { createFormController } from '@komerce-design/angular';
         placeholder="nama@komerce.id"
         [showHint]="false"
         [value]="email.value"
+        [error]="email.error"
         [errorMessage]="email.errorMessage"
         (onValueChange)="email.onValueChange($event)"
         (onBlur)="email.onBlur()"
       ></kd-input-text>
-      <kd-button variant="primary" htmlType="submit">Daftar Sekarang</kd-button>
+      <kd-checkbox
+        [checked]="agree.checked"
+        [error]="agree.error"
+        [errorMessage]="agree.errorMessage"
+        (onCheckedChange)="agree.onCheckedChange($event)"
+      >
+        Saya menyetujui syarat &amp; ketentuan
+      </kd-checkbox>
+      <kd-button variant="primary" type="submit">Daftar Sekarang</kd-button>
     </form>
   `,
 })
 export class RegistrationFormComponent implements OnDestroy {
   form = createFormController({
-    initialValues: { username: '', email: '' },
+    initialValues: { username: '', email: '', agree: false },
     rules: {
       username: {
         required: 'Username wajib diisi.',
@@ -352,29 +319,27 @@ export class RegistrationFormComponent implements OnDestroy {
         required: 'Email wajib diisi.',
         pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Format email tidak valid.' },
       },
+      agree: { required: 'Wajib menyetujui syarat & ketentuan.' },
     },
   });
 
   username = this.form.bindField('username');
   email = this.form.bindField('email');
+  agree = this.form.bindCheckboxField('agree');
 
-  private unsubUser = this.form.subscribeField('username', () => {
+  private unsub = this.form.subscribe(() => {
     this.username = this.form.bindField('username');
-  });
-  private unsubEmail = this.form.subscribeField('email', () => {
     this.email = this.form.bindField('email');
+    this.agree = this.form.bindCheckboxField('agree');
   });
 
   async onSubmit(e: Event) {
     e.preventDefault();
-    await this.form.handleSubmit((values) => {
-      console.log('Form valid:', values);
-    });
+    await this.form.handleSubmit((values) => console.log('Form valid:', values));
   }
 
   ngOnDestroy() {
-    this.unsubUser();
-    this.unsubEmail();
+    this.unsub();
     this.form.dispose();
   }
 }
@@ -386,7 +351,7 @@ export class RegistrationFormComponent implements OnDestroy {
 
 ## 4. API Reference
 
-### `createFormController(options)`
+### `createFormController(options)` & `useForm(optionsOrController)`
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -397,7 +362,7 @@ export class RegistrationFormComponent implements OnDestroy {
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `required` | `boolean \| string` | `false` | Menolak nilai kosong/whitespace. Berikan `string` untuk pesan error custom. |
+| `required` | `boolean \| string` | `false` | Menolak nilai kosong/whitespace (`false` untuk boolean). Berikan `string` untuk pesan error custom. |
 | `minLength` | `number \| { value: number; message: string }` | — | Panjang karakter minimum (dilewati jika nilai masih kosong). |
 | `maxLength` | `number \| { value: number; message: string }` | — | Panjang karakter maksimum. |
 | `pattern` | `RegExp \| { value: RegExp; message: string }` | — | Validasi pola RegExp (misal email, nomor telepon, kode pos). |
@@ -409,12 +374,16 @@ export class RegistrationFormComponent implements OnDestroy {
 
 | Method | Signature | Description |
 | :--- | :--- | :--- |
-| `bindField` | `(name) => { name, value, errorMessage, error, validating, onValueChange, onBlur }` | Menghasilkan object props siap pakai untuk seluruh 14 komponen form (`Input*`, `DatePicker`, `TimePicker`, `Checkbox`, `RadioButton`, `SwitchButton`, dan `Slider`). |
+| `bindField` | `(name) => { name, value, errorMessage, error, validating, onValueChange, onBlur }` | Binding siap pakai untuk `InputText`, `InputTextArea`, `InputDropdown`, `InputOTP`, `DatePicker`, `TimePicker`, `Slider`, dan komponen file. |
+| `bindCheckboxField` | `(name) => { name, checked, errorMessage, error, onCheckedChange, onBlur }` | Binding boolean untuk `Checkbox` dan `SwitchButton` (langsung memvalidasi saat di-toggle). |
+| `bindRadioField` | `(name, optionValue) => { name, value, checked, errorMessage, error, onValueChange, onChange, onBlur }` | Binding opsi tunggal untuk grup `RadioButton`. |
 | `getFieldState` | `(name) => FormFieldState` | Membaca snapshot `{ value, errorMessage, error, validating, touched, dirty }` milik satu field. |
 | `getValues` | `() => T` | Mengembalikan object seluruh nilai field saat ini. |
 | `setValue` | `(name, value, opts?: { shouldValidate?: boolean }) => void` | Mengubah nilai field, memperbarui `dirty`, dan menjalankan validasi ulang jika field sedang error atau `shouldValidate: true`. |
 | `handleBlur` | `(name) => void` | Menandai `touched = true` dan memicu validasi field. |
 | `validateField` | `(name, trigger?: 'change' \| 'blur' \| 'submit') => Promise<string>` | Menjalankan validasi sinkron & asinkron untuk satu field dan mengembalikan pesan error (`''` jika valid). |
+| `setFieldError` | `(name, message: string) => void` | Membatalkan async aktif pada field dan menyuntikkan pesan error manual (mis. error dari API server). |
+| `clearFieldErrors` | `() => void` | Menghapus seluruh pesan error pada semua field tanpa mengubah nilai input. |
 | `subscribeField` | `(name, listener: (state: FormFieldState) => void) => () => void` | Mendaftarkan listener yang hanya dipanggil saat field `name` berubah. Mengembalikan fungsi `unsubscribe`. |
 | `subscribe` | `(listener: () => void) => () => void` | Mendaftarkan listener level form. |
 | `handleSubmit` | `(onValid: (values: T) => void \| Promise<void>, onInvalid?: (errors: Record<string, string>) => void) => Promise<boolean>` | Memvalidasi seluruh field secara paralel (`debounce = 0ms`). Memanggil `onValid(values)` hanya jika seluruh field valid. |
@@ -423,25 +392,130 @@ export class RegistrationFormComponent implements OnDestroy {
 
 ---
 
-## 5. Matriks 13 Komponen Form *Plug-and-Play* (`form.bindField`)
+## 5. Matriks 14 Komponen Form *Plug-and-Play*
 
-Karena `bindControllerProps` menyinkronkan `value` dengan `checked`, `fileName`, dan `files` secara otomatis, Anda dapat menyebarkan `{...form.bindField('fieldName')}` (atau `v-bind="field"`) langsung ke seluruh 13 komponen form:
-
-| Komponen | Tipe Nilai `value` di `initialValues` | Perilaku `bindField` & Callback Dinamis |
-| :--- | :--- | :--- |
-| `InputText`, `InputTextArea` | `string` | Mengikat `value`, `error`, `errorMessage`, `validating`, `onValueChange`, `onBlur`. Mendukung `hint?: string \| ((val: string) => string)`. |
-| `InputDropdown` | `string` | Mengikat nilai opsi terpilih (`value`), menutup popup otomatis saat memilih opsi (`onBlur`), dan mendukung `displayValue?: string \| ((val: string) => string)`. |
-| `InputOTP` | `string` | Mengikat string kode OTP (`length` digit) dan memvalidasi otomatis saat digit lengkap atau `onBlur`. |
-| `InputFileInput`, `InputFileDropZone`, `InputImageUploader` | `string` | Menyinkronkan nama file terpilih (`fileName` ↔ `value`) serta memicu `onValueChange(fileName)` saat file dipilih atau dihapus. |
-| `InputMultipleFileUpload` | `File[] \| any[]` | Menyinkronkan daftar file (`files` ↔ `value`) dan mendukung `fileCount?: string \| ((count: number) => string)`. |
-| `DatePicker` | `string \| number` | Mengikat output tanggal/rentang ISO (`YYYY-MM-DD`, `YYYY-MM-DD – YYYY-MM-DD`, `YYYY-MM`, atau `YYYY`) dan mendukung `hint`/`displayValue` berbasis fungsi `(date: DatePickerFormatArg) => string`. |
-| `TimePicker` | `string` | Mengikat waktu format (`HH:mm` atau `HH:mm:ss`), mendukung mode 12/24 jam, dan `hint` berbasis fungsi `(time: TimePickerFormatArg) => string`. |
-| `Checkbox`, `RadioButton`, `SwitchButton` | `boolean` | Menyinkronkan `value: boolean` ↔ `checked: boolean` dan memicu `onValueChange(checked)` saat di-toggle. |
-| `Slider` | `number` | Mengikat nilai numerik (`min..max`) dan mendukung `label`, `hint`, serta `formatValue?: (val: number) => string`. |
+| Komponen | Helper Binding | Tipe Nilai `initialValues` | Catatan & Callback Dinamis |
+| :--- | :--- | :--- | :--- |
+| `InputText`, `InputTextArea` | `bindField` | `string` | Mengikat `value`, `error`, `errorMessage`, `validating`, `onValueChange`, `onBlur`. Mendukung `hint?: string \| ((val: string) => string)`. |
+| `InputDropdown` | `bindField` | `string` | Mengikat nilai opsi terpilih (`value`), mendukung `displayValue?: string \| ((val: string) => string)`. |
+| `InputOTP` | `bindField` | `string` | Mengikat string kode OTP (`length` digit) + paste & roving keyboard focus. |
+| `InputFileInput`, `InputFileDropZone`, `InputImageUploader` | `bindField` | `string` | Menyinkronkan `fileName` ↔ `value` serta memicu `onValueChange(fileName)` saat file dipilih atau dihapus. |
+| `InputMultipleFileUpload` | `bindField` | `File[] \| any[]` | Menyinkronkan daftar file (`files` ↔ `value`) dan mendukung `fileCount?: string \| ((count: number) => string)`. |
+| `DatePicker` | `bindField` | `string \| number` | Mengikat output ISO (`YYYY-MM-DD`, rentang, `YYYY-MM`, `YYYY`) dan mendukung `hint`/`displayValue` berbasis fungsi `(date: DatePickerFormatArg) => string`. |
+| `TimePicker` | `bindField` | `string` | Mengikat waktu (`HH:mm` / `HH:mm:ss`), mendukung mode 12/24 jam dan `hint` dinamis. |
+| `Checkbox`, `SwitchButton` | `bindCheckboxField` | `boolean` | Mengikat `checked`, `error`, `errorMessage`, `onCheckedChange`, `onBlur`. |
+| `RadioButton` | `bindRadioField(name, opt)` | `string` | Mengikat opsi radio terpilih (`checked: state.value === optionValue`). |
+| `Slider` | `bindField` | `number` | Mengikat nilai numerik (`min..max`) dan mendukung `label`, `hint`, serta `formatValue?: (val: number) => string`. |
 
 ---
 
-## 6. Headless Primitives untuk OTP, Dropdown & File Upload (`core-form` & `core-file`)
+## 6. Kapan Pakai `useForm` / `createFormController` vs Library Eksternal?
+
+| Kebutuhan | Rekomendasi |
+| :--- | :--- |
+| Proyek baru atau lintas 5 framework (termasuk Vue 2), butuh zero-dependency + validasi async `AbortSignal` | **`useForm` / `createFormController`** bawaan `@komerce-design/*` |
+| Proyek React eksisting sudah memakai **React Hook Form** + Zod / Yup | Pakai `<Controller>` RHF → sambungkan ke `value`, `onValueChange`, `onBlur`, `error`, `errorMessage` |
+| Proyek Vue 3 eksisting sudah memakai **VeeValidate** | Pakai `useField` → sambungkan `value`, `errorMessage`, `@value-change="handleChange"`, `@blur="handleBlur"` |
+| Proyek Angular eksisting sudah memakai **Reactive Forms (`FormGroup`)** | Sambungkan `[value]="ctrl.value"`, `(onValueChange)="ctrl.setValue($event)"`, `(onBlur)="ctrl.markAsTouched()"` |
+
+::: code-group
+
+```tsx [React Hook Form]
+import { Controller, useForm } from 'react-hook-form';
+import { InputText, Button } from '@komerce-design/react';
+
+export function RhForm() {
+  const { control, handleSubmit } = useForm({ defaultValues: { email: '' } });
+  return (
+    <form onSubmit={handleSubmit(console.log)}>
+      <Controller
+        name="email"
+        control={control}
+        rules={{ required: 'Email wajib diisi.' }}
+        render={({ field, fieldState }) => (
+          <InputText
+            label="Email"
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+            error={Boolean(fieldState.error)}
+            errorMessage={fieldState.error?.message}
+          />
+        )}
+      />
+      <Button type="submit">Kirim</Button>
+    </form>
+  );
+}
+```
+
+```vue [VeeValidate (Vue 3)]
+<script setup lang="ts">
+import { useField, useForm } from 'vee-validate';
+import { InputText, Button } from '@komerce-design/vue3';
+
+const { handleSubmit } = useForm();
+const { value: email, errorMessage, handleChange, handleBlur } = useField<string>(
+  'email',
+  (v) => (v && v.includes('@') ? true : 'Email tidak valid.')
+);
+const onSubmit = handleSubmit((vals) => console.log(vals));
+</script>
+
+<template>
+  <form @submit.prevent="onSubmit">
+    <InputText
+      label="Email"
+      :value="email"
+      :error="Boolean(errorMessage)"
+      :error-message="errorMessage"
+      @value-change="handleChange"
+      @blur="handleBlur"
+    />
+    <Button type="submit">Kirim</Button>
+  </form>
+</template>
+```
+
+```ts [Angular Reactive Forms]
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { InputTextModule, ButtonModule } from '@komerce-design/angular';
+
+@Component({
+  selector: 'app-reactive-form',
+  standalone: true,
+  imports: [InputTextModule, ButtonModule],
+  template: `
+    <form (submit)="onSubmit($event)">
+      <kd-input-text
+        label="Email"
+        [value]="emailCtrl.value || ''"
+        [error]="emailCtrl.invalid && emailCtrl.touched"
+        [errorMessage]="emailCtrl.invalid && emailCtrl.touched ? 'Email tidak valid.' : ''"
+        (onValueChange)="emailCtrl.setValue($event)"
+        (onBlur)="emailCtrl.markAsTouched()"
+      ></kd-input-text>
+      <kd-button type="submit">Kirim</kd-button>
+    </form>
+  `,
+})
+export class ReactiveFormExampleComponent {
+  form = new FormGroup({ email: new FormControl('', [Validators.required, Validators.email]) });
+  get emailCtrl() { return this.form.controls.email; }
+  onSubmit(e: Event) {
+    e.preventDefault();
+    this.form.markAllAsTouched();
+    if (this.form.valid) console.log(this.form.value);
+  }
+}
+```
+
+:::
+
+---
+
+## 7. Headless Primitives untuk OTP, Dropdown & File Upload (`core-form` & `core-file`)
 
 Selain `createFormController`, paket `@komerce-design/{react,vue3,svelte,vue2,angular}` juga mengekspor fungsi primitif murni (SSR-safe) untuk membangun input custom:
 
@@ -458,18 +532,3 @@ Selain `createFormController`, paket `@komerce-design/{react,vue3,svelte,vue2,an
 | `extractFilesFromEvent` | `(event: unknown) => { files: unknown[]; firstFileName: string; previewUrl: string }` | Mengekstrak daftar `File` dari event `<input type="file">` maupun drag-and-drop (`dataTransfer.files`) dan membuat Object URL preview gambar secara aman (SSR-safe). |
 | `handleFileSelectEvent` | `(event, onFileNameChange?, onFilesChange?, onPreviewChange?) => ExtractedFileResult` | Handler terpadu untuk perubahan file input / drop zone. |
 | `clearFileInputEvent` | `(event, onFileNameChange?, onFilesChange?, onClear?) => void` | Mereset elemen `<input type="file">` DOM dan mengosongkan state nama/daftar file. |
-
----
-
-## 7. Kontrak Props Komponen `Input*` (Kompatibilitas Eksternal)
-
-Seluruh komponen `Input*` tetap bersifat *presentational* dan mengekspos props standar HTML/form sehingga juga dapat dihubungkan langsung ke **TanStack Form** atau **React Hook Form** bila dibutuhkan pada proyek eksisting:
-
-| Prop | Type | Digunakan Oleh |
-| :--- | :--- | :--- |
-| `value` / `defaultValue` | `string` | Controlled (`createFormController`, TanStack Form) & Uncontrolled (`RHF register`) |
-| `onValueChange` | `(value: string) => void` | `createFormController`, TanStack Form (`field.handleChange`) |
-| `onChange` | `(event: unknown) => void` | React Hook Form (`register('field').onChange`) |
-| `onBlur` / `onFocus` | `(event: unknown) => void` | `createFormController`, TanStack Form (`field.handleBlur`), RHF (`field.onBlur`) |
-| `error` / `errorMessage` | `boolean` / `string` | Mengaktifkan visual `State=Error` (`border-destructive-border ring-2 ring-focus-ring-error`) dan menampilkan pesan error walaupun `showHint={false}` |
-| `validating` | `boolean` | Menampilkan spinner loading otomatis (`animate-spin`, `aria-busy="true"`) di sisi kanan `InputText` saat validasi `fetch` berjalan |

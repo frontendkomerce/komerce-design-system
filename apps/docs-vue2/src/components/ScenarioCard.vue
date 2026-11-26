@@ -1,10 +1,8 @@
 <script>
-import { Badge } from '@komerce-design/vue2';
 import { toAnchorId } from '@komerce-design/docs-content/shell';
 
 export default {
   name: 'DocsVue2ScenarioCard',
-  components: { Badge },
   props: {
     scenario: {
       type: Object,
@@ -24,10 +22,8 @@ export default {
     },
   },
   data() {
-    const isTableScenario = String(this.scenario && this.scenario.id ? this.scenario.id : '').startsWith('table/');
     return {
-      isTableScenario,
-      codeExpanded: !isTableScenario,
+      codeExpanded: false,
       copied: false,
     };
   },
@@ -61,15 +57,6 @@ export default {
     <div class="docs-scenario-header">
       <div class="docs-scenario-title-group">
         <h3 class="docs-scenario-title">{{ customTitle || scenario.title }}</h3>
-        <Badge v-if="!isTableScenario" variant="secondary">
-          <span
-            :data-testid="'scenario-meta-' + scenario.id"
-            :data-lines="scenario.lineCount"
-            :data-props="scenario.propCount"
-          >
-            {{ scenario.lineCount }} baris · {{ scenario.propCount }} props
-          </span>
-        </Badge>
       </div>
 
       <a

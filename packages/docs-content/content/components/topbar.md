@@ -9,20 +9,18 @@ order: 8
 
 Komponen `Topbar` bersama `TopbarTrigger` dan `TopbarContent` membentuk bilah navigasi atas aplikasi.
 
-## 1. Pemakaian Dasar (`topbar/basic`)
+## Contoh
 
+:::scenario{id="topbar/basic" title="Pemakaian Dasar"}
 Klik `TopbarTrigger` untuk memicu aksi buka/tutup menu navigasi.
-
-::scenario{id="topbar/basic" title="Pemakaian Dasar"}
+:::
 
 ## Referensi API
 
 ::api{component="Topbar"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="topbar"}
-
-## Status Verifikasi E2E
 
 ::status{component="topbar"}

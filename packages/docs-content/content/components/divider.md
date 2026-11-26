@@ -9,20 +9,18 @@ order: 5
 
 Komponen `Divider` memisahkan kelompok konten secara visual baik mendatar (`horizontal`) maupun tegak (`vertical`) dengan peran `role="separator"`.
 
-## 1. Orientasi (`divider/basic`)
+## Contoh
 
+:::scenario{id="divider/basic" title="Orientasi Horizontal & Vertikal"}
 Atur `orientation="horizontal"` untuk memisah baris dan `orientation="vertical"` untuk memisah item sejajar.
-
-::scenario{id="divider/basic" title="Orientasi Horizontal & Vertikal"}
+:::
 
 ## Referensi API
 
 ::api{component="Divider"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="divider"}
-
-## Status Verifikasi E2E
 
 ::status{component="divider"}

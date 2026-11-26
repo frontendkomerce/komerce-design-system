@@ -9,20 +9,18 @@ order: 7
 
 Komponen `Sidebar` bersama `SidebarBrand`, `SidebarNav`, dan `SidebarSection` menyediakan bilah navigasi samping yang dapat dilebarkan atau diciutkan melalui prop `expanded`.
 
-## 1. Mode Lebar & Ciut (`sidebar/basic`)
+## Contoh
 
+:::scenario{id="sidebar/basic" title="Mode Lebar & Ciut"}
 Klik tombol untuk mengubah `expanded` antara tampilan penuh dan tampilan ringkas ikon saja.
-
-::scenario{id="sidebar/basic" title="Mode Lebar & Ciut"}
+:::
 
 ## Referensi API
 
 ::api{component="Sidebar"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="sidebar"}
-
-## Status Verifikasi E2E
 
 ::status{component="sidebar"}

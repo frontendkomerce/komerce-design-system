@@ -9,20 +9,18 @@ order: 6
 
 Komponen `DatePicker` menyediakan pemilih tanggal interaktif dengan kalender pop-over, dukungan mode `single`, `range`, `month`, `year`, serta penutupan via `Escape`.
 
-## 1. Pemakaian Dasar (`date-picker/basic`)
+## Contoh
 
+:::scenario{id="date-picker/basic" title="Pemakaian Dasar"}
 Klik pemicu untuk membuka kalender, pilih satu tanggal, atau tekan `Escape` untuk menutup.
-
-::scenario{id="date-picker/basic" title="Pemakaian Dasar"}
+:::
 
 ## Referensi API
 
 ::api{component="DatePicker"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="date-picker"}
-
-## Status Verifikasi E2E
 
 ::status{component="date-picker"}

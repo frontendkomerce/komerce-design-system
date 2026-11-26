@@ -9,20 +9,18 @@ order: 9
 
 Komponen `InputFileDropZone` menyediakan area *drag-and-drop* serta tombol jelajah berkas untuk mengunggah dokumen berukuran besar.
 
-## 1. Pemakaian Dasar (`input-file-drop-zone/basic`)
+## Contoh
 
+:::scenario{id="input-file-drop-zone/basic" title="Pemakaian Dasar"}
 Tarik berkas ke area drop zone atau klik tombol pilih berkas.
-
-::scenario{id="input-file-drop-zone/basic" title="Pemakaian Dasar"}
+:::
 
 ## Referensi API
 
 ::api{component="InputFileDropZone"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="input-file-drop-zone"}
-
-## Status Verifikasi E2E
 
 ::status{component="input-file-drop-zone"}

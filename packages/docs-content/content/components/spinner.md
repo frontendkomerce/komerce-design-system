@@ -9,26 +9,22 @@ order: 4
 
 Komponen `Spinner` menampilkan indikator proses pemuatan dengan peran aksesibilitas `role="status"` dan `aria-live="polite"`.
 
-## 1. Pemakaian Dasar (`spinner/basic`)
+## Contoh
 
+:::scenario{id="spinner/basic" title="Pemakaian Dasar"}
 Sertakan teks label melalui `children` dan `ariaLabel` agar pembaca layar mengumumkan status pemuatan.
+:::
 
-::scenario{id="spinner/basic" title="Pemakaian Dasar"}
-
-## 2. Ukuran & Varian (`spinner/variants`)
-
+:::scenario{id="spinner/variants" title="Ukuran & Varian"}
 Gunakan prop `size` (`12`, `16`, `24`, `32`), `variant`, dan `track` untuk menyesuaikan tampilan indikator.
-
-::scenario{id="spinner/variants" title="Ukuran & Varian"}
+:::
 
 ## Referensi API
 
 ::api{component="Spinner"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="spinner"}
-
-## Status Verifikasi E2E
 
 ::status{component="spinner"}

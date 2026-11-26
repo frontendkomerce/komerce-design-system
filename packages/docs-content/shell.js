@@ -140,10 +140,9 @@ export function buildComponentToc(page, scenarioMap) {
   }
   if (!page || !Array.isArray(page.blocks)) return [];
   const items = [];
-  const isTablePage = page.slug === 'table';
 
   for (const block of page.blocks) {
-    if (block.type === 'prose' && block.html && isTablePage) {
+    if (block.type === 'prose' && block.html) {
       const headingRegex = /<(h2|h3)\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g;
       let match;
       while ((match = headingRegex.exec(block.html)) !== null) {
@@ -159,22 +158,7 @@ export function buildComponentToc(page, scenarioMap) {
     } else if (block.type === 'scenario' && block.id && scenarioMap?.[block.id]) {
       items.push({
         id: toAnchorId('scenario', block.id),
-        text: isTablePage ? `· ${block.title || scenarioMap[block.id].title}` : block.title || scenarioMap[block.id].title,
-      });
-    } else if (block.type === 'api' && !isTablePage) {
-      items.push({
-        id: toAnchorId('api', block.component || page.slug),
-        text: 'Referensi API',
-      });
-    } else if (block.type === 'keyboard' && !isTablePage) {
-      items.push({
-        id: toAnchorId('keyboard', block.component || page.slug),
-        text: 'Interaksi Keyboard',
-      });
-    } else if (block.type === 'status' && !isTablePage) {
-      items.push({
-        id: toAnchorId('status', block.component || page.slug),
-        text: 'Status Verifikasi E2E',
+        text: `· ${block.title || scenarioMap[block.id].title}`,
       });
     }
   }

@@ -107,12 +107,9 @@ export default {
           :data-testid="'api-block-' + (block.component || page.slug)"
           class="docs-section"
         >
-          <h4 v-if="page.slug === 'table'" class="docs-section-title">
+          <h4 class="docs-section-title">
             <code class="docs-inline-code">{{ block.component }}</code>
           </h4>
-          <h2 v-else class="docs-section-title">
-            Referensi API — <code class="docs-inline-code">{{ block.component }}</code>
-          </h2>
           <div class="docs-table-wrap">
             <div class="docs-table-scroll">
               <table data-testid="api-table" class="docs-table">
@@ -148,7 +145,6 @@ export default {
           :data-testid="'keyboard-block-' + (block.component || page.slug)"
           class="docs-section"
         >
-          <h2 v-if="page.slug !== 'table'" class="docs-section-title">Interaksi Keyboard</h2>
           <div class="docs-table-wrap">
             <div class="docs-table-scroll">
               <table data-testid="keyboard-table" class="docs-table">
@@ -156,7 +152,6 @@ export default {
                   <tr>
                     <th>Tombol</th>
                     <th>Perilaku</th>
-                    <th v-if="page.slug !== 'table'">Pengujian</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -167,55 +162,9 @@ export default {
                   >
                     <td><code>{{ row.keys }}</code></td>
                     <td>{{ row.description }}</td>
-                    <td v-if="page.slug !== 'table'"><code>{{ row.test }}</code></td>
                   </tr>
                 </tbody>
               </table>
-            </div>
-          </div>
-        </section>
-
-        <section
-          v-else-if="block.type === 'status'"
-          :id="anchorId('status', block.component || page.slug)"
-          :key="'status-' + (block.component || idx)"
-          :data-testid="'status-block-' + (block.component || page.slug)"
-          class="docs-section"
-        >
-          <h2 class="docs-section-title">Status Verifikasi E2E (Vue 2.7)</h2>
-          <div class="docs-status-card">
-            <div data-testid="status-block">
-              <div v-if="statusEntries(block.status).length > 0" class="docs-table-wrap">
-                <div class="docs-table-scroll">
-                  <table data-testid="status-table" class="docs-table">
-                    <thead>
-                      <tr>
-                        <th>Kasus Uji</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="entry in statusEntries(block.status)" :key="entry.title">
-                        <td>{{ entry.title }}</td>
-                        <td>
-                          <Badge :variant="entry.status === 'passed' ? 'success' : 'destructive'">
-                            {{ entry.status }}
-                          </Badge>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div v-else class="docs-status-empty">
-                <Badge variant="outline">
-                  <span data-testid="status-untested">belum diuji</span>
-                </Badge>
-                <span>
-                  Laporan E2E Playwright untuk komponen ini belum tersedia di
-                  <code class="docs-inline-code">dist/status/vue2.json</code>.
-                </span>
-              </div>
             </div>
           </div>
         </section>

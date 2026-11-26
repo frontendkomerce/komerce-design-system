@@ -65,15 +65,9 @@
           data-testid={'api-block-' + (block.component || page.slug)}
           class="docs-section"
         >
-          {#if page.slug === 'table'}
-            <h4 class="docs-section-title">
-              <code class="docs-inline-code">{block.component}</code>
-            </h4>
-          {:else}
-            <h2 class="docs-section-title">
-              Referensi API — <code class="docs-inline-code">{block.component}</code>
-            </h2>
-          {/if}
+          <h4 class="docs-section-title">
+            <code class="docs-inline-code">{block.component}</code>
+          </h4>
           <div class="docs-table-wrap">
             <div class="docs-table-scroll">
               <table data-testid="api-table" class="docs-table">
@@ -105,9 +99,6 @@
           data-testid={'keyboard-block-' + (block.component || page.slug)}
           class="docs-section"
         >
-          {#if page.slug !== 'table'}
-            <h2 class="docs-section-title">Interaksi Keyboard</h2>
-          {/if}
           <div class="docs-table-wrap">
             <div class="docs-table-scroll">
               <table data-testid="keyboard-table" class="docs-table">
@@ -115,9 +106,6 @@
                   <tr>
                     <th>Tombol</th>
                     <th>Perilaku</th>
-                    {#if page.slug !== 'table'}
-                      <th>Pengujian</th>
-                    {/if}
                   </tr>
                 </thead>
                 <tbody>
@@ -125,61 +113,10 @@
                     <tr data-testid={'keyboard-row-' + rIdx}>
                       <td><code>{row.keys}</code></td>
                       <td>{row.description}</td>
-                      {#if page.slug !== 'table'}
-                        <td><code>{row.test}</code></td>
-                      {/if}
                     </tr>
                   {/each}
                 </tbody>
               </table>
-            </div>
-          </div>
-        </section>
-      {:else if block.type === 'status'}
-        <section
-          id={toAnchorId('status', block.component || page.slug)}
-          data-testid={'status-block-' + (block.component || page.slug)}
-          class="docs-section"
-        >
-          <h2 class="docs-section-title">Status Verifikasi E2E (Svelte 5)</h2>
-          <div class="docs-status-card">
-            <div data-testid="status-block">
-              {#if block.status && Object.keys(block.status).length > 0}
-                <div class="docs-table-wrap">
-                  <div class="docs-table-scroll">
-                    <table data-testid="status-table" class="docs-table">
-                      <thead>
-                        <tr>
-                          <th>Kasus Uji</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {#each Object.entries(block.status) as [testTitle, result] (testTitle)}
-                          <tr>
-                            <td>{testTitle}</td>
-                            <td>
-                              <Badge variant={result === 'passed' ? 'success' : 'destructive'}>
-                                {result}
-                              </Badge>
-                            </td>
-                          </tr>
-                        {/each}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              {:else}
-                <div class="docs-status-empty">
-                  <Badge variant="outline">
-                    <span data-testid="status-untested">belum diuji</span>
-                  </Badge>
-                  <span>
-                    Laporan E2E Playwright untuk komponen ini belum tersedia di{' '}
-                    <code class="docs-inline-code">dist/status/svelte.json</code>.
-                  </span>
-                </div>
-              {/if}
             </div>
           </div>
         </section>

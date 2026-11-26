@@ -9,26 +9,22 @@ order: 2
 
 Komponen `Toast` bersama `ToastViewport` dan `createOverlayController` menampilkan notifikasi singkat di sudut *viewport* browser tanpa mengganggu alur kerja pengguna.
 
-## 1. Notifikasi Mengambang (`toast/basic`)
+## Contoh
 
+:::scenario{id="toast/basic" title="Notifikasi Mengambang"}
 Klik tombol untuk memicu `Toast` di sudut kanan atas *viewport* melalui `createOverlayController`.
+:::
 
-::scenario{id="toast/basic" title="Notifikasi Mengambang"}
-
-## 2. Varian Status (`toast/variants`)
-
+:::scenario{id="toast/variants" title="Varian Status"}
 Gunakan prop `type` (`success`, `info`, `warning`, `error`) untuk membedakan tingkat kepentingan pesan.
-
-::scenario{id="toast/variants" title="Varian Status"}
+:::
 
 ## Referensi API
 
 ::api{component="Toast"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="toast"}
-
-## Status Verifikasi E2E
 
 ::status{component="toast"}

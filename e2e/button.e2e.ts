@@ -112,8 +112,8 @@ test.describe(`Button docs (${FRAMEWORK})`, () => {
       const meta = docs.scenarioMeta(id);
       await expect(
         meta,
-        `Missing scenario metadata element [data-testid="scenario-meta-${id}"]`
-      ).toBeVisible();
+        `Scenario metadata element [data-testid="scenario-meta-${id}"] should be hidden`
+      ).toHaveCount(0);
     }
 
     const disabledBtn = docs.demoBox('button/disabled').locator('button[disabled]').first();

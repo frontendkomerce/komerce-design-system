@@ -9,20 +9,18 @@ order: 4
 
 Komponen `Stat` menampilkan pasangan label dan angka metrik dengan pilihan skala ukuran (`sm`, `md`, `lg`), mode `reversed`, dan `muted`.
 
-## 1. Variasi Metrik (`stat/basic`)
+## Contoh
 
+:::scenario{id="stat/basic" title="Variasi Metrik"}
 Gunakan `label`, `value`, `size`, `reversed`, dan `muted` untuk menonjolkan indikator utama.
-
-::scenario{id="stat/basic" title="Variasi Metrik"}
+:::
 
 ## Referensi API
 
 ::api{component="Stat"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="stat"}
-
-## Status Verifikasi E2E
 
 ::status{component="stat"}

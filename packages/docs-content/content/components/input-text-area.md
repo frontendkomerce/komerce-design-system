@@ -9,20 +9,18 @@ order: 2
 
 Komponen `InputTextArea` digunakan untuk masukan teks panjang dengan dukungan jumlah baris (`rows`), batas panjang (`maxLength`), dan penghitung karakter (`showCharacterCount`).
 
-## 1. Pemakaian Dasar (`input-text-area/basic`)
+## Contoh
 
+:::scenario{id="input-text-area/basic" title="Pemakaian Dasar"}
 Ketik catatan pengiriman untuk melihat pembaruan panjang karakter secara langsung.
-
-::scenario{id="input-text-area/basic" title="Pemakaian Dasar"}
+:::
 
 ## Referensi API
 
 ::api{component="InputTextArea"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="input-text-area"}
-
-## Status Verifikasi E2E
 
 ::status{component="input-text-area"}

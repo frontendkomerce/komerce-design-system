@@ -35,10 +35,7 @@ const activeTocId = ref('');
 let stopTocSpy = null;
 
 function isCodeExpanded(id) {
-  if (String(id || '').startsWith('table/')) {
-    return Boolean(collapsedCodeMap.value[id]);
-  }
-  return !collapsedCodeMap.value[id];
+  return Boolean(collapsedCodeMap.value[id]);
 }
 
 function toggleCode(id) {
@@ -336,15 +333,6 @@ function getStatusEntries(slug) {
                     <h3 class="docs-scenario-title">
                       {{ block.title || getScenario(block.id).title }}
                     </h3>
-                    <Badge v-if="!String(block.id).startsWith('table/')" variant="secondary">
-                      <span
-                        :data-testid="'scenario-meta-' + block.id"
-                        :data-lines="getScenario(block.id).lineCount"
-                        :data-props="getScenario(block.id).propCount"
-                      >
-                        {{ getScenario(block.id).lineCount }} baris · {{ getScenario(block.id).propCount }} props
-                      </span>
-                    </Badge>
                   </div>
 
                   <a
@@ -405,12 +393,9 @@ function getStatusEntries(slug) {
                 :data-testid="'api-block-' + (block.component || activeDoc.slug)"
                 class="docs-section"
               >
-                <h4 v-if="activeDoc.slug === 'table'" class="docs-section-title">
+                <h4 class="docs-section-title">
                   <code class="docs-inline-code">{{ block.component }}</code>
                 </h4>
-                <h2 v-else class="docs-section-title">
-                  Referensi API — <code class="docs-inline-code">{{ block.component }}</code>
-                </h2>
                 <div class="docs-table-wrap">
                   <div class="docs-table-scroll">
                     <table data-testid="api-table" class="docs-table">
@@ -445,7 +430,6 @@ function getStatusEntries(slug) {
                 :data-testid="'keyboard-block-' + (block.component || activeDoc.slug)"
                 class="docs-section"
               >
-                <h2 v-if="activeDoc.slug !== 'table'" class="docs-section-title">Interaksi Keyboard</h2>
                 <div class="docs-table-wrap">
                   <div class="docs-table-scroll">
                     <table data-testid="keyboard-table" class="docs-table">
@@ -453,7 +437,6 @@ function getStatusEntries(slug) {
                         <tr>
                           <th>Tombol</th>
                           <th>Perilaku</th>
-                          <th v-if="activeDoc.slug !== 'table'">Pengujian</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -464,54 +447,9 @@ function getStatusEntries(slug) {
                         >
                           <td><code>{{ formatKeyboardKeys(row.keys ?? row.key) }}</code></td>
                           <td>{{ row.description }}</td>
-                          <td v-if="activeDoc.slug !== 'table'"><code>{{ row.test }}</code></td>
                         </tr>
                       </tbody>
                     </table>
-                  </div>
-                </div>
-              </section>
-
-              <section
-                v-else-if="block.type === 'status'"
-                :id="toAnchorId('status', block.component || activeDoc.slug)"
-                :data-testid="'status-block-' + (block.component || activeDoc.slug)"
-                class="docs-section"
-              >
-                <h2 class="docs-section-title">Status Verifikasi E2E (Vue 3)</h2>
-                <div class="docs-status-card">
-                  <div data-testid="status-block">
-                    <div v-if="getStatusEntries(block.component).length > 0" class="docs-table-wrap">
-                      <div class="docs-table-scroll">
-                        <table data-testid="status-table" class="docs-table">
-                          <thead>
-                            <tr>
-                              <th>Kasus Uji</th>
-                              <th>Status</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr v-for="entry in getStatusEntries(block.component)" :key="entry.title">
-                              <td>{{ entry.title }}</td>
-                              <td>
-                                <Badge :variant="entry.status === 'passed' ? 'success' : 'destructive'">
-                                  {{ entry.status }}
-                                </Badge>
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                    <div v-else class="docs-status-empty">
-                      <Badge variant="outline">
-                        <span data-testid="status-untested">belum diuji</span>
-                      </Badge>
-                      <span>
-                        Laporan E2E Playwright untuk komponen ini belum tersedia di
-                        <code class="docs-inline-code">dist/status/vue3.json</code>.
-                      </span>
-                    </div>
                   </div>
                 </div>
               </section>

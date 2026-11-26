@@ -9,20 +9,18 @@ order: 8
 
 Komponen `InputFileInput` menyediakan kolom unggah berkas tunggal bergaya input teks dengan tombol pilih berkas dan tampilan nama file terpilih.
 
-## 1. Pemakaian Dasar (`input-file-input/basic`)
+## Contoh
 
+:::scenario{id="input-file-input/basic" title="Pemakaian Dasar"}
 Klik tombol pilih berkas atau lampirkan file untuk melihat nama berkas tampil di kolom.
-
-::scenario{id="input-file-input/basic" title="Pemakaian Dasar"}
+:::
 
 ## Referensi API
 
 ::api{component="InputFileInput"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="input-file-input"}
-
-## Status Verifikasi E2E
 
 ::status{component="input-file-input"}

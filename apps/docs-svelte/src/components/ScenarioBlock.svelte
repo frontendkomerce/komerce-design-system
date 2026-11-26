@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Badge } from '@komerce-design/svelte';
   import { toAnchorId } from '@komerce-design/docs-content/shell';
   import type { ScenarioEntry } from '../lib/router';
 
@@ -18,8 +17,7 @@
   } = $props();
 
   let ScenarioComp = $derived(scenario.component);
-  let isTableScenario = $derived(scenario.id.startsWith('table/'));
-  let codeExpanded = $state(!scenario.id.startsWith('table/'));
+  let codeExpanded = $state(false);
   let copied = $state(false);
 
   function handleCopy() {
@@ -41,17 +39,6 @@
   <div class="docs-scenario-header">
     <div class="docs-scenario-title-group">
       <h3 class="docs-scenario-title">{customTitle || scenario.title}</h3>
-      {#if !isTableScenario}
-        <Badge variant="secondary">
-          <span
-            data-testid={'scenario-meta-' + scenario.id}
-            data-lines={scenario.lineCount}
-            data-props={scenario.propCount}
-          >
-            {scenario.lineCount} baris · {scenario.propCount} props
-          </span>
-        </Badge>
-      {/if}
     </div>
 
     <a

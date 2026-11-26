@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Badge } from '@komerce-design/react';
 import { toAnchorId } from '@komerce-design/docs-content/shell';
 import type { ScenarioEntry } from '../lib/router';
 
@@ -14,8 +13,7 @@ export interface ScenarioBlockProps {
 export function ScenarioBlock({ scenario, customTitle, descriptionHtml, codeHtml, onNavigate }: ScenarioBlockProps) {
   const ScenarioComp = scenario.component;
   const fsHref = `/react/scenarios/${scenario.id}`;
-  const isTableScenario = scenario.id.startsWith('table/');
-  const [codeExpanded, setCodeExpanded] = useState(() => !isTableScenario);
+  const [codeExpanded, setCodeExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -35,17 +33,6 @@ export function ScenarioBlock({ scenario, customTitle, descriptionHtml, codeHtml
       <div className="docs-scenario-header">
         <div className="docs-scenario-title-group">
           <h3 className="docs-scenario-title">{customTitle || scenario.title}</h3>
-          {!isTableScenario ? (
-            <Badge variant="secondary">
-              <span
-                data-testid={`scenario-meta-${scenario.id}`}
-                data-lines={scenario.lineCount}
-                data-props={scenario.propCount}
-              >
-                {scenario.lineCount} baris · {scenario.propCount} props
-              </span>
-            </Badge>
-          ) : null}
         </div>
 
         <a

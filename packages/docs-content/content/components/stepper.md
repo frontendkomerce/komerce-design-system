@@ -9,20 +9,18 @@ order: 4
 
 Komponen `Stepper` bersama `StepperItem` memandu pengguna melewati proses bertahap dengan status `completed`, `active`, dan `upcoming`.
 
-## 1. Langkah Horizontal (`stepper/basic`)
+## Contoh
 
+:::scenario{id="stepper/basic" title="Langkah Horizontal"}
 Klik salah satu `StepperItem` untuk berpindah tahap dan memperbarui indikator status langkah.
-
-::scenario{id="stepper/basic" title="Langkah Horizontal"}
+:::
 
 ## Referensi API
 
 ::api{component="Stepper"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="stepper"}
-
-## Status Verifikasi E2E
 
 ::status{component="stepper"}

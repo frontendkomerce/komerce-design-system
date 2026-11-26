@@ -9,20 +9,18 @@ order: 3
 
 Komponen `InputDropdown` bersama `InputDropdownItem` menyediakan menu pilihan dengan navigasi keyboard (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`) serta opsi pencarian (`showSearch`).
 
-## 1. Pemakaian Dasar (`input-dropdown/basic`)
+## Contoh
 
+:::scenario{id="input-dropdown/basic" title="Pemakaian Dasar"}
 Buka dropdown lalu pilih kurir pengiriman menggunakan klik atau keyboard.
-
-::scenario{id="input-dropdown/basic" title="Pemakaian Dasar"}
+:::
 
 ## Referensi API
 
 ::api{component="InputDropdown"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="input-dropdown"}
-
-## Status Verifikasi E2E
 
 ::status{component="input-dropdown"}

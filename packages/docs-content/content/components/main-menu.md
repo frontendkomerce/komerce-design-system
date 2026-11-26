@@ -9,20 +9,18 @@ order: 6
 
 Komponen `MainMenu` digunakan untuk tautan navigasi tingkat atas di dalam `Sidebar` dengan penyorotan status aktif (`aria-current="page"`).
 
-## 1. Pemakaian Dasar (`main-menu/basic`)
+## Contoh
 
+:::scenario{id="main-menu/basic" title="Pemakaian Dasar"}
 Klik item untuk memindahkan status `active` antar menu utama.
-
-::scenario{id="main-menu/basic" title="Pemakaian Dasar"}
+:::
 
 ## Referensi API
 
 ::api{component="MainMenu"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="main-menu"}
-
-## Status Verifikasi E2E
 
 ::status{component="main-menu"}

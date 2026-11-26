@@ -9,20 +9,18 @@ order: 1
 
 Komponen `Badge` menampilkan penanda status, kategori, atau jumlah ringkas dengan tujuh varian semantik.
 
-## 1. Varian Semantik (`badge/basic`)
+## Contoh
 
+:::scenario{id="badge/basic" title="Varian Semantik"}
 Pilih `variant` (`primary`, `secondary`, `success`, `warning`, `destructive`, `info`, `outline`) sesuai makna status.
-
-::scenario{id="badge/basic" title="Varian Semantik"}
+:::
 
 ## Referensi API
 
 ::api{component="Badge"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="badge"}
-
-## Status Verifikasi E2E
 
 ::status{component="badge"}

@@ -31,15 +31,6 @@
         <div class="docs-scenario-header">
           <div class="docs-scenario-title-group">
             <h3 class="docs-scenario-title">{{ block.title || meta.title }}</h3>
-            <kd-badge *ngIf="!block.id.startsWith('table/')" variant="secondary">
-              <span
-                [attr.data-testid]="'scenario-meta-' + block.id"
-                [attr.data-lines]="meta.lineCount"
-                [attr.data-props]="meta.propCount"
-              >
-                {{ meta.lineCount }} baris · {{ meta.propCount }} props
-              </span>
-            </kd-badge>
           </div>
 
           <a
@@ -102,12 +93,9 @@
         [attr.data-testid]="'api-block-' + (block.component || page.slug)"
         class="docs-section"
       >
-        <h4 *ngIf="page.slug === 'table'" class="docs-section-title">
+        <h4 class="docs-section-title">
           <code class="docs-inline-code">{{ block.component }}</code>
         </h4>
-        <h2 *ngIf="page.slug !== 'table'" class="docs-section-title">
-          Referensi API — <code class="docs-inline-code">{{ block.component }}</code>
-        </h2>
         <div class="docs-table-wrap">
           <div class="docs-table-scroll">
             <table data-testid="api-table" class="docs-table">
@@ -141,7 +129,6 @@
         [attr.data-testid]="'keyboard-block-' + (block.component || page.slug)"
         class="docs-section"
       >
-        <h2 *ngIf="page.slug !== 'table'" class="docs-section-title">Interaksi Keyboard</h2>
         <div class="docs-table-wrap">
           <div class="docs-table-scroll">
             <table data-testid="keyboard-table" class="docs-table">
@@ -149,7 +136,6 @@
                 <tr>
                   <th>Tombol</th>
                   <th>Perilaku</th>
-                  <th *ngIf="page.slug !== 'table'">Pengujian</th>
                 </tr>
               </thead>
               <tbody>
@@ -159,54 +145,9 @@
                 >
                   <td><code>{{ row.keys }}</code></td>
                   <td>{{ row.description }}</td>
-                  <td *ngIf="page.slug !== 'table'"><code>{{ row.test }}</code></td>
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-      </section>
-
-      <section
-        *ngIf="block.type === 'status'"
-        [id]="anchorId('status', block.component || page.slug)"
-        [attr.data-testid]="'status-block-' + (block.component || page.slug)"
-        class="docs-section"
-      >
-        <h2 class="docs-section-title">Status Verifikasi E2E (Angular 14)</h2>
-        <div class="docs-status-card">
-          <div data-testid="status-block">
-            <div *ngIf="statusEntries(block.status).length > 0" class="docs-table-wrap">
-              <div class="docs-table-scroll">
-                <table data-testid="status-table" class="docs-table">
-                  <thead>
-                    <tr>
-                      <th>Kasus Uji</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let entry of statusEntries(block.status)">
-                      <td>{{ entry.title }}</td>
-                      <td>
-                        <kd-badge [variant]="entry.status === 'passed' ? 'success' : 'destructive'">
-                          {{ entry.status }}
-                        </kd-badge>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div *ngIf="statusEntries(block.status).length === 0" class="docs-status-empty">
-              <kd-badge variant="outline">
-                <span data-testid="status-untested">belum diuji</span>
-              </kd-badge>
-              <span>
-                Laporan E2E Playwright untuk komponen ini belum tersedia di
-                <code class="docs-inline-code">dist/status/angular.json</code>.
-              </span>
-            </div>
           </div>
         </div>
       </section>

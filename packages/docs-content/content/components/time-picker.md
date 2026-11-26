@@ -9,20 +9,18 @@ order: 7
 
 Komponen `TimePicker` memungkinkan pemilihan jam, menit, dan detik dalam format 24 jam atau 12 jam.
 
-## 1. Pemakaian Dasar (`time-picker/basic`)
+## Contoh
 
+:::scenario{id="time-picker/basic" title="Pemakaian Dasar"}
 Klik kolom pemicu untuk membuka pemilih jam, lalu pilih jam dan menit yang diinginkan.
-
-::scenario{id="time-picker/basic" title="Pemakaian Dasar"}
+:::
 
 ## Referensi API
 
 ::api{component="TimePicker"}
 
-## Interaksi Keyboard & Aksesibilitas
+## Aksesibilitas & Keyboard
 
 ::keyboard{component="time-picker"}
-
-## Status Verifikasi E2E
 
 ::status{component="time-picker"}

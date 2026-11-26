@@ -17,7 +17,6 @@ export interface DocBlocksProps {
 function ApiSection({ block, slug }: { block: DocsBlock; slug: string }) {
   const compName = block.component || slug;
   const rows = block.rows || [];
-  const isTablePage = slug === 'table';
 
   return (
     <section
@@ -25,15 +24,9 @@ function ApiSection({ block, slug }: { block: DocsBlock; slug: string }) {
       data-testid={`api-block-${compName}`}
       className="docs-section"
     >
-      {isTablePage ? (
-        <h4 className="docs-section-title">
-          <code className="docs-inline-code">{compName}</code>
-        </h4>
-      ) : (
-        <h2 className="docs-section-title">
-          Referensi API — <code className="docs-inline-code">{compName}</code>
-        </h2>
-      )}
+      <h4 className="docs-section-title">
+        <code className="docs-inline-code">{compName}</code>
+      </h4>
       <div className="docs-table-wrap">
         <div className="docs-table-scroll">
           <table data-testid="api-table" className="docs-table">
@@ -65,7 +58,6 @@ function ApiSection({ block, slug }: { block: DocsBlock; slug: string }) {
 function KeyboardSection({ block, slug }: { block: DocsBlock; slug: string }) {
   const compName = block.component || slug;
   const rows = block.rows || [];
-  const isTablePage = slug === 'table';
 
   return (
     <section
@@ -73,7 +65,6 @@ function KeyboardSection({ block, slug }: { block: DocsBlock; slug: string }) {
       data-testid={`keyboard-block-${compName}`}
       className="docs-section"
     >
-      {!isTablePage ? <h2 className="docs-section-title">Interaksi Keyboard</h2> : null}
       <div className="docs-table-wrap">
         <div className="docs-table-scroll">
           <table data-testid="keyboard-table" className="docs-table">
@@ -81,7 +72,6 @@ function KeyboardSection({ block, slug }: { block: DocsBlock; slug: string }) {
               <tr>
                 <th>Tombol</th>
                 <th>Perilaku</th>
-                {!isTablePage ? <th>Pengujian</th> : null}
               </tr>
             </thead>
             <tbody data-testid={`keyboard-table-${compName}`}>
@@ -89,7 +79,6 @@ function KeyboardSection({ block, slug }: { block: DocsBlock; slug: string }) {
                 <tr key={`${row.keys}-${idx}`} data-testid={`keyboard-row-${idx}`}>
                   <td><code>{row.keys}</code></td>
                   <td>{row.description}</td>
-                  {!isTablePage ? <td><code>{row.test}</code></td> : null}
                 </tr>
               ))}
             </tbody>
@@ -210,9 +199,6 @@ export function DocBlocks({ page, onNavigate }: DocBlocksProps) {
           }
           if (block.type === 'keyboard') {
             return <KeyboardSection key={`keyboard-${idx}`} block={block} slug={page.slug} />;
-          }
-          if (block.type === 'status') {
-            return <StatusSection key={`status-${idx}`} block={block} slug={page.slug} />;
           }
           return null;
         })}

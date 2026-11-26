@@ -240,6 +240,49 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     );
     assert.strictEqual(rBound.snapshot.displayText, 'Aug 05, 2026 – Sep 18, 2026');
 
+    // minDate="today" (future-only), maxDate="today" (past-only), and disabledDate (skip weekends)
+    let minVal = '2026-08-17';
+    let minState = {};
+    let minBound = bindControllerProps(
+      { mode: 'single', open: true, today: '2026-08-17', minDate: 'today', value: minVal, onValueChange: (v) => { minVal = v; } },
+      minState,
+      (fn) => { minState = fn(minState); },
+      datePickerController
+    );
+    assert.strictEqual(minBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 16).disabled, true);
+    assert.strictEqual(minBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 17).disabled, false);
+    assert.strictEqual(minBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 18).disabled, false);
+    minBound.onSelect({ year: 2026, month: 8, day: 10 });
+    assert.strictEqual(minVal, '2026-08-17', 'clicking a date before minDate is ignored');
+    minBound.onInputChange('2026-08-10');
+    assert.strictEqual(minVal, '2026-08-17', 'typing a date before minDate is ignored');
+    minBound.onSelect({ year: 2026, month: 8, day: 20 });
+    assert.strictEqual(minVal, '2026-08-20', 'clicking a date >= minDate commits');
+
+    let maxVal = '2026-08-17';
+    let maxState = {};
+    let maxBound = bindControllerProps(
+      {
+        mode: 'single',
+        open: true,
+        today: '2026-08-17',
+        maxDate: 'hari ini',
+        disabledDate: (d) => d.weekday === 0 || d.weekday === 6,
+        value: maxVal,
+        onValueChange: (v) => { maxVal = v; },
+      },
+      maxState,
+      (fn) => { maxState = fn(maxState); },
+      datePickerController
+    );
+    assert.strictEqual(maxBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 18).disabled, true, 'day after maxDate disabled');
+    assert.strictEqual(maxBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 16).disabled, true, 'Sunday disabled by disabledDate');
+    assert.strictEqual(maxBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 14).disabled, false, 'Friday <= maxDate enabled');
+    maxBound.onSelect({ year: 2026, month: 8, day: 16 });
+    assert.strictEqual(maxVal, '2026-08-17', 'clicking weekend disabled by disabledDate is ignored');
+    maxBound.onSelect({ year: 2026, month: 8, day: 14 });
+    assert.strictEqual(maxVal, '2026-08-14', 'clicking valid past weekday commits');
+
     // Same-month range selection & adaptive/customizable hint
     const sameMonthRange = getDatePickerState({
       mode: 'range',

@@ -4,6 +4,7 @@ import { cn, ICON_PATHS, bindControllerProps, handleOverlayEscape, type TimePick
 export interface TimePickerProps {
   id?: string; name?: string; value?: string; defaultValue?: string; editable?: boolean; inputText?: string;
   format?: 'HH:mm' | 'HH:mm:ss'; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; stepMinute?: number;
+  minTime?: string; maxTime?: string; disabledTime?: (time: { hour: number; minute: number; second: number; iso: string }) => boolean;
   label?: string; showLabel?: boolean; placeholder?: string; hint?: string | ((time: TimePickerFormatArg) => string); showHint?: boolean;
   required?: boolean; disabled?: boolean; error?: boolean; errorMessage?: string; validating?: boolean; open?: boolean; className?: string;
   selectedHour?: number; selectedMinute?: number; selectedSecond?: number; selectedPeriod?: 'AM' | 'PM'; /** @internal */ snapshot?: TimePickerSnapshot;
@@ -13,7 +14,7 @@ export interface TimePickerProps {
 
 export default function TimePicker(props: TimePickerProps) {
   useDefaultProps({ value: '', defaultValue: '', editable: false, inputText: '',
-    format: 'HH:mm', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, stepMinute: 1,
+    format: 'HH:mm', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, stepMinute: 1, minTime: '', maxTime: '',
     label: '', showLabel: true, placeholder: 'Select time', hint: '', showHint: false,
     required: false, disabled: false, error: false, errorMessage: '', validating: false, open: false, className: '',
     selectedHour: 0, selectedMinute: 0, selectedSecond: 0, selectedPeriod: 'AM',
@@ -42,20 +43,20 @@ export default function TimePicker(props: TimePickerProps) {
           <div class="kd:flex kd:max-h-52 kd:w-14 kd:flex-col kd:gap-1 kd:overflow-y-auto kd:p-1">
             <span class="kd:text-center kd:text-xs kd:font-semibold kd:text-foreground-muted">HR</span>
             <For each={props.snapshot.hourOptions}>{(item) => (
-              <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('kd:flex kd:h-7 kd:w-full kd:items-center kd:justify-center kd:rounded-kd-md kd:text-xs kd:transition-colors kd:motion-reduce:transition-none', item.isSelected ? 'kd:bg-primary-default kd:font-medium kd:text-kd-primary-foreground' : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted')} onClick={() => props.onHourSelect && props.onHourSelect(item.value)}>{item.label}</button>
+              <button key={item.label} type="button" disabled={item.disabled} aria-disabled={item.disabled} aria-pressed={item.isSelected} class={cn('kd:flex kd:h-7 kd:w-full kd:items-center kd:justify-center kd:rounded-kd-md kd:text-xs kd:transition-colors kd:motion-reduce:transition-none', item.disabled ? 'kd:cursor-not-allowed kd:text-foreground-muted kd:opacity-35' : item.isSelected ? 'kd:bg-primary-default kd:font-medium kd:text-kd-primary-foreground' : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted')} onClick={() => !item.disabled && props.onHourSelect && props.onHourSelect(item.value)}>{item.label}</button>
             )}</For>
           </div>
           <div class="kd:flex kd:max-h-52 kd:w-14 kd:flex-col kd:gap-1 kd:overflow-y-auto kd:p-1">
             <span class="kd:text-center kd:text-xs kd:font-semibold kd:text-foreground-muted">MIN</span>
             <For each={props.snapshot.minuteOptions}>{(item) => (
-              <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('kd:flex kd:h-7 kd:w-full kd:items-center kd:justify-center kd:rounded-kd-md kd:text-xs kd:transition-colors kd:motion-reduce:transition-none', item.isSelected ? 'kd:bg-primary-default kd:font-medium kd:text-kd-primary-foreground' : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted')} onClick={() => props.onMinuteSelect && props.onMinuteSelect(item.value)}>{item.label}</button>
+              <button key={item.label} type="button" disabled={item.disabled} aria-disabled={item.disabled} aria-pressed={item.isSelected} class={cn('kd:flex kd:h-7 kd:w-full kd:items-center kd:justify-center kd:rounded-kd-md kd:text-xs kd:transition-colors kd:motion-reduce:transition-none', item.disabled ? 'kd:cursor-not-allowed kd:text-foreground-muted kd:opacity-35' : item.isSelected ? 'kd:bg-primary-default kd:font-medium kd:text-kd-primary-foreground' : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted')} onClick={() => !item.disabled && props.onMinuteSelect && props.onMinuteSelect(item.value)}>{item.label}</button>
             )}</For>
           </div>
           <Show when={props.snapshot.format === 'HH:mm:ss'}>
             <div class="kd:flex kd:max-h-52 kd:w-14 kd:flex-col kd:gap-1 kd:overflow-y-auto kd:p-1">
               <span class="kd:text-center kd:text-xs kd:font-semibold kd:text-foreground-muted">SEC</span>
               <For each={props.snapshot.secondOptions}>{(item) => (
-                <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('kd:flex kd:h-7 kd:w-full kd:items-center kd:justify-center kd:rounded-kd-md kd:text-xs kd:transition-colors kd:motion-reduce:transition-none', item.isSelected ? 'kd:bg-primary-default kd:font-medium kd:text-kd-primary-foreground' : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted')} onClick={() => props.onSecondSelect && props.onSecondSelect(item.value)}>{item.label}</button>
+                <button key={item.label} type="button" disabled={item.disabled} aria-disabled={item.disabled} aria-pressed={item.isSelected} class={cn('kd:flex kd:h-7 kd:w-full kd:items-center kd:justify-center kd:rounded-kd-md kd:text-xs kd:transition-colors kd:motion-reduce:transition-none', item.disabled ? 'kd:cursor-not-allowed kd:text-foreground-muted kd:opacity-35' : item.isSelected ? 'kd:bg-primary-default kd:font-medium kd:text-kd-primary-foreground' : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted')} onClick={() => !item.disabled && props.onSecondSelect && props.onSecondSelect(item.value)}>{item.label}</button>
               )}</For>
             </div>
           </Show>
@@ -63,7 +64,7 @@ export default function TimePicker(props: TimePickerProps) {
             <div class="kd:flex kd:max-h-52 kd:w-14 kd:flex-col kd:gap-1 kd:overflow-y-auto kd:p-1">
               <span class="kd:text-center kd:text-xs kd:font-semibold kd:text-foreground-muted">AM/PM</span>
               <For each={props.snapshot.periodOptions}>{(item) => (
-                <button key={item.label} type="button" aria-pressed={item.isSelected} class={cn('kd:flex kd:h-7 kd:w-full kd:items-center kd:justify-center kd:rounded-kd-md kd:text-xs kd:transition-colors kd:motion-reduce:transition-none', item.isSelected ? 'kd:bg-primary-default kd:font-medium kd:text-kd-primary-foreground' : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted')} onClick={() => props.onPeriodSelect && props.onPeriodSelect(item.value)}>{item.label}</button>
+                <button key={item.label} type="button" disabled={item.disabled} aria-disabled={item.disabled} aria-pressed={item.isSelected} class={cn('kd:flex kd:h-7 kd:w-full kd:items-center kd:justify-center kd:rounded-kd-md kd:text-xs kd:transition-colors kd:motion-reduce:transition-none', item.disabled ? 'kd:cursor-not-allowed kd:text-foreground-muted kd:opacity-35' : item.isSelected ? 'kd:bg-primary-default kd:font-medium kd:text-kd-primary-foreground' : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted')} onClick={() => !item.disabled && props.onPeriodSelect && props.onPeriodSelect(item.value)}>{item.label}</button>
               )}</For>
             </div>
           </Show>

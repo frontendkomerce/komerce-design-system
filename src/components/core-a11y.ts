@@ -520,6 +520,8 @@ export function handleGridKeyDown(
   const day = rawDay > 0 ? rawDay : targetDayAttr > 0 ? targetDayAttr : 1;
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault?.();
+    const targetEl = event.target as (A11yElement & { disabled?: boolean }) | undefined;
+    if (targetEl?.disabled || targetEl?.getAttribute?.('aria-disabled') === 'true') return;
     const sel = { year: current.year, month: current.month, day };
     if (typeof onSelect === 'function') onSelect(sel);
     else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);

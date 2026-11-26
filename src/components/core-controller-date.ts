@@ -1,4 +1,4 @@
-import { formatHumanDate, MONTH_ABBR, MONTH_NAMES, parseDateInput, resolveToday, shiftYearMonth, toDateKey, type DatePickerViewMode } from './core-date.js';
+import { formatHumanDate, isDateDisabled, MONTH_ABBR, MONTH_NAMES, parseDateInput, resolveToday, shiftYearMonth, toDateKey, type DatePickerViewMode } from './core-date.js';
 import { getDatePickerState } from './core-views.js';
 import { composeControllers, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
 
@@ -131,6 +131,7 @@ function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
 }
 
 function selectDay(ctx: ControllerContext, sel: DateSel): void {
+  if (isDateDisabled(sel, ctx.resolved)) return;
   if (pickerMode(ctx) === 'range') { selectRangeDay(ctx, sel); return; }
   const human = formatHumanDate(sel.year, sel.month, sel.day);
   const committed = isoDate(sel.year, sel.month, sel.day);
@@ -222,7 +223,7 @@ function typeDate(ctx: ControllerContext, text: string): void {
   if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '', __committedValue: '' }); ctx.raw.onValueChange?.(''); return; }
   const today = resolveToday(ctx.resolved.today);
   const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month, ctx.resolved.today);
-  if (!parsed) { ctx.update({ inputText: text }); return; }
+  if (!parsed || isDateDisabled(parsed, ctx.resolved)) { ctx.update({ inputText: text }); return; }
   const committed = isoDate(parsed.year, parsed.month, parsed.day);
   ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day), __committedValue: committed });
   ctx.raw.onValueChange?.(committed);

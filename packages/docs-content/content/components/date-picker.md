@@ -31,6 +31,10 @@ Aktifkan `editable={true}` agar pengguna dapat mengetik ekspresi bahasa alami da
 Prop `displayValue` dan `hint` menerima fungsi `(date: DatePickerFormatArg) => string` di mana `date` adalah instance `Date` native yang diperkaya dengan `{ year, month, day, iso, formatted, time, startDate, endDate, range, mode, hasValue }`. Padukan dengan toggle `showTime` dan komponen `TimePicker` untuk alur penjadwalan tanggal beserta jam pengiriman.
 :::
 
+:::scenario{id="date-picker/min-max-disabled" title="Batas Tanggal & Waktu (minDate, maxDate, disabledDate, minTime, maxTime)"}
+Batasi rentang tanggal yang boleh dipilih menggunakan `minDate` (mis. `minDate="today"` / `"hari ini"` agar hanya bisa memilih tanggal sekarang dan seterusnya), `maxDate` (mis. `maxDate="today"` agar hanya bisa memilih tanggal sekarang dan sebelumnya saja), serta predikat `disabledDate={(d) => d.weekday === 0 || d.weekday === 6}` untuk melewati akhir pekan. Pada `TimePicker`, gunakan `minTime`, `maxTime`, dan `disabledTime` untuk membatasi jam/menit di luar jam operasional.
+:::
+
 ## Referensi API
 
 ::api{component="DatePicker"}

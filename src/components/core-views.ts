@@ -10,6 +10,7 @@ import {
   getMonthGridEntries,
   getPaginationEntries,
   getYearGridEntries,
+  isTimeDisabled,
   MONTH_ABBR,
   MONTH_NAMES,
   parseDateInput,
@@ -21,6 +22,8 @@ import {
   type DatePickerFormatArg,
   type DatePickerMode,
   type DatePickerViewMode,
+  type DisabledDateContext,
+  type DisabledTimeContext,
   type TimePickerFormatArg,
 } from './core-date.js';
 import { computeOtpDigits, filterDropdownOptions } from './core-form.js';
@@ -170,6 +173,9 @@ export interface DatePickerStateInput {
   focusedPanel?: number;
   minYear?: number;
   maxYear?: number;
+  minDate?: string;
+  maxDate?: string;
+  disabledDate?: (date: DisabledDateContext) => boolean;
   yearGridTitle?: string;
   inputText?: string;
   displayValue?: string | ((date: DatePickerFormatArg) => string);
@@ -305,6 +311,11 @@ export function getDatePickerState(props: DatePickerStateInput) {
         ? hasYearSelection ? String(pickedYear) : ''
         : hasSingleSelection ? `${effSelY}-${pad2(effSelM)}-${pad2(effDay)}` : '';
 
+  const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
+  const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
+  const minDateKey = minDateParsed ? toDateKey(minDateParsed.year, minDateParsed.month, minDateParsed.day) : 0;
+  const maxDateKey = maxDateParsed ? toDateKey(maxDateParsed.year, maxDateParsed.month, maxDateParsed.day) : 0;
+
   const firstPanel = buildCalendarPanel(cal.year, cal.month, {
     selectedKey,
     rangeStartKey,
@@ -315,6 +326,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
     idPrefix: props.id,
     showPrev: true,
     showNext: !isRangeMode,
+    minDateKey,
+    maxDateKey,
+    disabledDate: props.disabledDate,
   });
   const panels = isRangeMode
     ? [
@@ -329,6 +343,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
           idPrefix: props.id,
           showPrev: false,
           showNext: true,
+          minDateKey,
+          maxDateKey,
+          disabledDate: props.disabledDate,
         }),
       ]
     : [firstPanel];
@@ -436,8 +453,10 @@ export function getDatePickerState(props: DatePickerStateInput) {
     viewMode === 'years'
       ? (props.yearGridTitle && props.yearGridTitle.trim() !== '' ? props.yearGridTitle : 'Select Year')
       : `${MONTH_NAMES[cal.month - 1]} ${cal.year}`;
-  const effMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
-  const effMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
+  const rawMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
+  const effMinYear = minDateParsed ? Math.max(rawMinYear, minDateParsed.year) : rawMinYear;
+  const rawMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
+  const effMaxYear = maxDateParsed ? (rawMaxYear > 0 ? Math.min(rawMaxYear, maxDateParsed.year) : maxDateParsed.year) : rawMaxYear;
   const yearGridBase = cal.year;
   const rawYearEntries = getYearGridEntries(selectedYearForGrid, yearGridBase);
   const gridEntries =
@@ -454,7 +473,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
           value: m.month,
           label: m.label,
           isSelected: m.isSelected,
-          disabled: false,
+          disabled:
+            (minDateKey > 0 && toDateKey(cal.year, m.month, 31) < minDateKey) ||
+            (maxDateKey > 0 && toDateKey(cal.year, m.month, 1) > maxDateKey),
         }));
   const firstGridYear = rawYearEntries[0]?.year ?? 1904;
   const lastGridYear = rawYearEntries[rawYearEntries.length - 1]?.year ?? 2029;
@@ -463,15 +484,17 @@ export function getDatePickerState(props: DatePickerStateInput) {
       ? firstGridYear > effMinYear
       : viewMode === 'months'
         ? cal.year > effMinYear
-        : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+        : minDateParsed
+          ? toDateKey(cal.year, cal.month, 1) > toDateKey(minDateParsed.year, minDateParsed.month, 1)
+          : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
   const canStepNext =
-    effMaxYear <= 0
-      ? true
-      : viewMode === 'years'
-        ? lastGridYear < effMaxYear
-        : viewMode === 'months'
-          ? cal.year < effMaxYear
-          : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12);
+    viewMode === 'years'
+      ? (effMaxYear <= 0 ? true : lastGridYear < effMaxYear)
+      : viewMode === 'months'
+        ? (effMaxYear <= 0 ? true : cal.year < effMaxYear)
+        : maxDateParsed
+          ? toDateKey(cal.year, cal.month, 1) < toDateKey(maxDateParsed.year, maxDateParsed.month, 1)
+          : (effMaxYear <= 0 ? true : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12));
 
   return {
     mode,
@@ -539,6 +562,9 @@ export interface TimePickerStateInput {
   selectedMinute?: number;
   selectedSecond?: number;
   selectedPeriod?: 'AM' | 'PM';
+  minTime?: string;
+  maxTime?: string;
+  disabledTime?: (time: DisabledTimeContext) => boolean;
 }
 
 export function getTimePickerState(props: TimePickerStateInput) {
@@ -592,8 +618,23 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const resolvedHint = hasErrorText ? props.errorMessage! : (customDisplay || (typeof props.hint === 'string' ? props.hint : ''));
   const showHintText = Boolean(props.showHint || hasErrorText);
 
+  const minTimeParsed = props.minTime ? parseTimeInput(props.minTime) : null;
+  const maxTimeParsed = props.maxTime ? parseTimeInput(props.maxTime) : null;
+  const timeGuardOpts = { minTime: props.minTime, maxTime: props.maxTime, disabledTime: props.disabledTime };
+  const isHourDisabled = (h24: number): boolean => {
+    if (minTimeParsed && h24 < minTimeParsed.hour) return true;
+    if (maxTimeParsed && h24 > maxTimeParsed.hour) return true;
+    if (typeof props.disabledTime === 'function') {
+      for (let m = 0; m < 60; m += minuteStep) {
+        if (!isTimeDisabled({ hour: h24, minute: m, second: 0 }, timeGuardOpts)) return false;
+      }
+      return true;
+    }
+    return false;
+  };
+
   // Hour options
-  const hourOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
+  const hourOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
   if (use12Hours) {
     for (let h = 1; h <= 12; h++) {
       const active24 = period === 'PM' ? (h === 12 ? 12 : h + 12) : (h === 12 ? 0 : h);
@@ -601,6 +642,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
         value: active24,
         label: String(h).padStart(2, '0'),
         isSelected: hasValue && selH === active24,
+        disabled: isHourDisabled(active24),
       });
     }
   } else {
@@ -609,35 +651,39 @@ export function getTimePickerState(props: TimePickerStateInput) {
         value: h,
         label: String(h).padStart(2, '0'),
         isSelected: hasValue && selH === h,
+        disabled: isHourDisabled(h),
       });
     }
   }
 
   // Minute options (pure 60: 00..59 by default)
-  const minuteOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
+  const minuteOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
   for (let m = 0; m < 60; m += minuteStep) {
+    const minCheckSec = format === 'HH:mm:ss' ? selS : (minTimeParsed && selH === minTimeParsed.hour && m === minTimeParsed.minute ? minTimeParsed.second : 0);
     minuteOptions.push({
       value: m,
       label: String(m).padStart(2, '0'),
       isSelected: hasValue && selM === m,
+      disabled: isTimeDisabled({ hour: selH, minute: m, second: minCheckSec }, timeGuardOpts),
     });
   }
 
   // Second options (pure 60: 00..59 by default)
-  const secondOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
+  const secondOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
   if (format === 'HH:mm:ss') {
     for (let s = 0; s < 60; s += secondStep) {
       secondOptions.push({
         value: s,
         label: String(s).padStart(2, '0'),
         isSelected: hasValue && selS === s,
+        disabled: isTimeDisabled({ hour: selH, minute: selM, second: s }, timeGuardOpts),
       });
     }
   }
 
   const periodOptions = [
-    { value: 'AM' as const, label: 'AM', isSelected: hasValue && period === 'AM' },
-    { value: 'PM' as const, label: 'PM', isSelected: hasValue && period === 'PM' },
+    { value: 'AM' as const, label: 'AM', isSelected: hasValue && period === 'AM', disabled: Boolean(minTimeParsed && minTimeParsed.hour >= 12) },
+    { value: 'PM' as const, label: 'PM', isSelected: hasValue && period === 'PM', disabled: Boolean(maxTimeParsed && maxTimeParsed.hour < 12) },
   ];
 
   return {

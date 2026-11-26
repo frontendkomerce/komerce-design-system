@@ -8,6 +8,7 @@ const SCENARIOS = [
   'date-picker/month-year',
   'date-picker/natural-language',
   'date-picker/custom-format-time',
+  'date-picker/min-max-disabled',
 ] as const;
 
 test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
@@ -83,6 +84,24 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
     const switchBtn = fmtBox.locator('[role="switch"]').first();
     await switchBtn.click();
     await expect(fmtBox.locator('[data-testid="datepicker-format-value"]')).not.toContainText('14:30 WIB');
+
+    // 5. minDate="today" (future-only), maxDate="today" + disabledDate (past weekdays), minTime/maxTime
+    const mmBox = docs.demoBox('date-picker/min-max-disabled');
+    const futureTrigger = mmBox.locator('[data-floating-anchor]').nth(0);
+    await futureTrigger.click();
+    const futureGrid = mmBox.locator('[role="dialog"]').nth(0).locator('[role="grid"]').first();
+    await expect(futureGrid.locator('button[data-day="16"]')).toBeDisabled();
+    await expect(futureGrid.locator('button[data-day="17"]')).toBeEnabled();
+    await futureGrid.locator('button[data-day="21"]').click();
+    await expect(mmBox.locator('[data-testid="datepicker-minmax-value"]')).toContainText('Jadwal Maju: 2026-08-21');
+
+    const pastTrigger = mmBox.locator('[data-floating-anchor]').nth(1);
+    await pastTrigger.click();
+    const pastGrid = mmBox.locator('[role="dialog"]').nth(1).locator('[role="grid"]').first();
+    await expect(pastGrid.locator('button[data-day="18"]')).toBeDisabled();
+    await expect(pastGrid.locator('button[data-day="16"]')).toBeDisabled(); // Sunday skipped
+    await pastGrid.locator('button[data-day="13"]').click();
+    await expect(mmBox.locator('[data-testid="datepicker-minmax-value"]')).toContainText('Riwayat Mundur: 2026-08-13');
 
     expect(errors).toEqual([]);
   });

@@ -520,6 +520,8 @@ export function handleGridKeyDown(
   const day = rawDay > 0 ? rawDay : targetDayAttr > 0 ? targetDayAttr : 1;
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault?.();
+    const targetEl = event.target as (A11yElement & { disabled?: boolean }) | undefined;
+    if (targetEl?.disabled || targetEl?.getAttribute?.('aria-disabled') === 'true') return;
     const sel = { year: current.year, month: current.month, day };
     if (typeof onSelect === 'function') onSelect(sel);
     else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);
@@ -2641,6 +2643,22 @@ export interface CalendarCell {
   isRangeStart: boolean;
   isRangeEnd: boolean;
   isInRange: boolean;
+  disabled: boolean;
+}
+
+export interface DisabledDateContext {
+  year: number;
+  month: number;
+  day: number;
+  iso: string;
+  weekday: number;
+}
+
+export interface DisabledTimeContext {
+  hour: number;
+  minute: number;
+  second: number;
+  iso: string;
 }
 
 export interface CalendarRow {
@@ -2734,6 +2752,12 @@ export function buildCalendarPanel(
     idPrefix?: string;
     showPrev?: boolean;
     showNext?: boolean;
+    minDate?: string;
+    maxDate?: string;
+    today?: string;
+    minDateKey?: number;
+    maxDateKey?: number;
+    disabledDate?: (ctx: DisabledDateContext) => boolean;
   } = {}
 ): CalendarPanel {
   const cal = getCalendarDays(year, month);
@@ -2741,24 +2765,37 @@ export function buildCalendarPanel(
   const nextYM = shiftYearMonth(cal.year, cal.month, 1);
   const rStart = opts.rangeStartKey && opts.rangeEndKey ? Math.min(opts.rangeStartKey, opts.rangeEndKey) : (opts.rangeStartKey || 0);
   const rEnd = opts.rangeStartKey && opts.rangeEndKey ? Math.max(opts.rangeStartKey, opts.rangeEndKey) : 0;
-  const today = getToday();
+  const today = resolveToday(opts.today);
   const effTodayKey = opts.todayKey !== undefined ? opts.todayKey : toDateKey(today.year, today.month, today.day);
+  const minParsed = opts.minDateKey === undefined && opts.minDate ? parseDateInput(opts.minDate, today.year, today.month, opts.today) : null;
+  const maxParsed = opts.maxDateKey === undefined && opts.maxDate ? parseDateInput(opts.maxDate, today.year, today.month, opts.today) : null;
+  const effMinKey = opts.minDateKey !== undefined ? opts.minDateKey : (minParsed ? toDateKey(minParsed.year, minParsed.month, minParsed.day) : 0);
+  const effMaxKey = opts.maxDateKey !== undefined ? opts.maxDateKey : (maxParsed ? toDateKey(maxParsed.year, maxParsed.month, maxParsed.day) : 0);
+  const checkCellDisabled = (y: number, m: number, d: number): boolean =>
+    isDateDisabled({ year: y, month: m, day: d }, { minDateKey: effMinKey, maxDateKey: effMaxKey, disabledDate: opts.disabledDate });
 
   let selectedInMonthDay = 0;
   let todayInMonthDay = 0;
+  let firstEnabledDay = 0;
   for (const d of cal.days) {
     const k = toDateKey(cal.year, cal.month, d);
     const isSel = opts.selectedKey === k || (rStart > 0 && k === rStart) || (rEnd > 0 && k === rEnd);
     if (isSel && !selectedInMonthDay) selectedInMonthDay = d;
     if (effTodayKey > 0 && k === effTodayKey && !todayInMonthDay) todayInMonthDay = d;
+    if (!firstEnabledDay && !checkCellDisabled(cal.year, cal.month, d)) firstEnabledDay = d;
   }
-  const focusedDay =
+  const candidateFocus =
     opts.focusedDay && opts.focusedDay > 0
       ? Math.min(cal.daysInMonth, Math.max(1, opts.focusedDay))
-      : selectedInMonthDay || todayInMonthDay || 1;
+      : selectedInMonthDay || todayInMonthDay || firstEnabledDay || 1;
+  const focusedDay =
+    !opts.focusedDay && checkCellDisabled(cal.year, cal.month, candidateFocus) && firstEnabledDay > 0
+      ? firstEnabledDay
+      : candidateFocus;
 
   const makeCell = (prefix: string, y: number, m: number, d: number, isOutside: boolean): CalendarCell => {
     const k = toDateKey(y, m, d);
+    const disabled = checkCellDisabled(y, m, d);
     const isRangeStart = rStart > 0 && k === rStart;
     const isRangeEnd = rEnd > 0 && k === rEnd;
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
@@ -2779,6 +2816,7 @@ export function buildCalendarPanel(
       isRangeStart,
       isRangeEnd,
       isInRange,
+      disabled,
     };
   };
 
@@ -2963,6 +3001,83 @@ export function parseDateInput(
     }
   }
   return null;
+}
+
+export function isDateDisabled(
+  date: { year: number; month: number; day: number },
+  opts: {
+    minDate?: string;
+    maxDate?: string;
+    today?: string;
+    minDateKey?: number;
+    maxDateKey?: number;
+    disabledDate?: (ctx: DisabledDateContext) => boolean;
+  } = {}
+): boolean {
+  if (!date || !date.year || !date.month || !date.day || date.day <= 0) return false;
+  const k = toDateKey(date.year, date.month, date.day);
+  if (k <= 0) return false;
+  const today = resolveToday(opts.today);
+  const minParsed =
+    opts.minDateKey === undefined && opts.minDate
+      ? parseDateInput(opts.minDate, today.year, today.month, opts.today)
+      : null;
+  const maxParsed =
+    opts.maxDateKey === undefined && opts.maxDate
+      ? parseDateInput(opts.maxDate, today.year, today.month, opts.today)
+      : null;
+  const minK =
+    opts.minDateKey !== undefined
+      ? opts.minDateKey
+      : minParsed
+        ? toDateKey(minParsed.year, minParsed.month, minParsed.day)
+        : 0;
+  const maxK =
+    opts.maxDateKey !== undefined
+      ? opts.maxDateKey
+      : maxParsed
+        ? toDateKey(maxParsed.year, maxParsed.month, maxParsed.day)
+        : 0;
+  if (minK > 0 && k < minK) return true;
+  if (maxK > 0 && k > maxK) return true;
+  if (typeof opts.disabledDate === 'function') {
+    const iso = formatDateDisplay(date.year, date.month, date.day);
+    const weekday = new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay();
+    return Boolean(opts.disabledDate({ year: date.year, month: date.month, day: date.day, iso, weekday }));
+  }
+  return false;
+}
+
+export function toTimeSeconds(hour: number, minute: number, second = 0): number {
+  return (
+    Math.max(0, Math.min(23, hour || 0)) * 3600 +
+    Math.max(0, Math.min(59, minute || 0)) * 60 +
+    Math.max(0, Math.min(59, second || 0))
+  );
+}
+
+export function isTimeDisabled(
+  time: { hour: number; minute: number; second?: number },
+  opts: {
+    minTime?: string;
+    maxTime?: string;
+    disabledTime?: (ctx: DisabledTimeContext) => boolean;
+  } = {}
+): boolean {
+  if (!time) return false;
+  const h = Math.max(0, Math.min(23, time.hour ?? 0));
+  const m = Math.max(0, Math.min(59, time.minute ?? 0));
+  const s = Math.max(0, Math.min(59, time.second ?? 0));
+  const curSec = toTimeSeconds(h, m, s);
+  const minP = opts.minTime ? parseTimeInput(opts.minTime) : null;
+  const maxP = opts.maxTime ? parseTimeInput(opts.maxTime) : null;
+  if (minP && curSec < toTimeSeconds(minP.hour, minP.minute, minP.second)) return true;
+  if (maxP && curSec > toTimeSeconds(maxP.hour, maxP.minute, maxP.second)) return true;
+  if (typeof opts.disabledTime === 'function') {
+    const iso = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return Boolean(opts.disabledTime({ hour: h, minute: m, second: s, iso }));
+  }
+  return false;
 }
 
 export interface PaginationEntry {
@@ -5864,6 +5979,9 @@ export interface DatePickerStateInput {
   focusedPanel?: number;
   minYear?: number;
   maxYear?: number;
+  minDate?: string;
+  maxDate?: string;
+  disabledDate?: (date: DisabledDateContext) => boolean;
   yearGridTitle?: string;
   inputText?: string;
   displayValue?: string | ((date: DatePickerFormatArg) => string);
@@ -5999,6 +6117,11 @@ export function getDatePickerState(props: DatePickerStateInput) {
         ? hasYearSelection ? String(pickedYear) : ''
         : hasSingleSelection ? `${effSelY}-${pad2(effSelM)}-${pad2(effDay)}` : '';
 
+  const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
+  const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
+  const minDateKey = minDateParsed ? toDateKey(minDateParsed.year, minDateParsed.month, minDateParsed.day) : 0;
+  const maxDateKey = maxDateParsed ? toDateKey(maxDateParsed.year, maxDateParsed.month, maxDateParsed.day) : 0;
+
   const firstPanel = buildCalendarPanel(cal.year, cal.month, {
     selectedKey,
     rangeStartKey,
@@ -6009,6 +6132,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
     idPrefix: props.id,
     showPrev: true,
     showNext: !isRangeMode,
+    minDateKey,
+    maxDateKey,
+    disabledDate: props.disabledDate,
   });
   const panels = isRangeMode
     ? [
@@ -6023,6 +6149,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
           idPrefix: props.id,
           showPrev: false,
           showNext: true,
+          minDateKey,
+          maxDateKey,
+          disabledDate: props.disabledDate,
         }),
       ]
     : [firstPanel];
@@ -6130,8 +6259,10 @@ export function getDatePickerState(props: DatePickerStateInput) {
     viewMode === 'years'
       ? (props.yearGridTitle && props.yearGridTitle.trim() !== '' ? props.yearGridTitle : 'Select Year')
       : `${MONTH_NAMES[cal.month - 1]} ${cal.year}`;
-  const effMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
-  const effMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
+  const rawMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
+  const effMinYear = minDateParsed ? Math.max(rawMinYear, minDateParsed.year) : rawMinYear;
+  const rawMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
+  const effMaxYear = maxDateParsed ? (rawMaxYear > 0 ? Math.min(rawMaxYear, maxDateParsed.year) : maxDateParsed.year) : rawMaxYear;
   const yearGridBase = cal.year;
   const rawYearEntries = getYearGridEntries(selectedYearForGrid, yearGridBase);
   const gridEntries =
@@ -6148,7 +6279,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
           value: m.month,
           label: m.label,
           isSelected: m.isSelected,
-          disabled: false,
+          disabled:
+            (minDateKey > 0 && toDateKey(cal.year, m.month, 31) < minDateKey) ||
+            (maxDateKey > 0 && toDateKey(cal.year, m.month, 1) > maxDateKey),
         }));
   const firstGridYear = rawYearEntries[0]?.year ?? 1904;
   const lastGridYear = rawYearEntries[rawYearEntries.length - 1]?.year ?? 2029;
@@ -6157,15 +6290,17 @@ export function getDatePickerState(props: DatePickerStateInput) {
       ? firstGridYear > effMinYear
       : viewMode === 'months'
         ? cal.year > effMinYear
-        : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+        : minDateParsed
+          ? toDateKey(cal.year, cal.month, 1) > toDateKey(minDateParsed.year, minDateParsed.month, 1)
+          : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
   const canStepNext =
-    effMaxYear <= 0
-      ? true
-      : viewMode === 'years'
-        ? lastGridYear < effMaxYear
-        : viewMode === 'months'
-          ? cal.year < effMaxYear
-          : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12);
+    viewMode === 'years'
+      ? (effMaxYear <= 0 ? true : lastGridYear < effMaxYear)
+      : viewMode === 'months'
+        ? (effMaxYear <= 0 ? true : cal.year < effMaxYear)
+        : maxDateParsed
+          ? toDateKey(cal.year, cal.month, 1) < toDateKey(maxDateParsed.year, maxDateParsed.month, 1)
+          : (effMaxYear <= 0 ? true : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12));
 
   return {
     mode,
@@ -6233,6 +6368,9 @@ export interface TimePickerStateInput {
   selectedMinute?: number;
   selectedSecond?: number;
   selectedPeriod?: 'AM' | 'PM';
+  minTime?: string;
+  maxTime?: string;
+  disabledTime?: (time: DisabledTimeContext) => boolean;
 }
 
 export function getTimePickerState(props: TimePickerStateInput) {
@@ -6286,8 +6424,23 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const resolvedHint = hasErrorText ? props.errorMessage! : (customDisplay || (typeof props.hint === 'string' ? props.hint : ''));
   const showHintText = Boolean(props.showHint || hasErrorText);
 
+  const minTimeParsed = props.minTime ? parseTimeInput(props.minTime) : null;
+  const maxTimeParsed = props.maxTime ? parseTimeInput(props.maxTime) : null;
+  const timeGuardOpts = { minTime: props.minTime, maxTime: props.maxTime, disabledTime: props.disabledTime };
+  const isHourDisabled = (h24: number): boolean => {
+    if (minTimeParsed && h24 < minTimeParsed.hour) return true;
+    if (maxTimeParsed && h24 > maxTimeParsed.hour) return true;
+    if (typeof props.disabledTime === 'function') {
+      for (let m = 0; m < 60; m += minuteStep) {
+        if (!isTimeDisabled({ hour: h24, minute: m, second: 0 }, timeGuardOpts)) return false;
+      }
+      return true;
+    }
+    return false;
+  };
+
   // Hour options
-  const hourOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
+  const hourOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
   if (use12Hours) {
     for (let h = 1; h <= 12; h++) {
       const active24 = period === 'PM' ? (h === 12 ? 12 : h + 12) : (h === 12 ? 0 : h);
@@ -6295,6 +6448,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
         value: active24,
         label: String(h).padStart(2, '0'),
         isSelected: hasValue && selH === active24,
+        disabled: isHourDisabled(active24),
       });
     }
   } else {
@@ -6303,35 +6457,39 @@ export function getTimePickerState(props: TimePickerStateInput) {
         value: h,
         label: String(h).padStart(2, '0'),
         isSelected: hasValue && selH === h,
+        disabled: isHourDisabled(h),
       });
     }
   }
 
   // Minute options (pure 60: 00..59 by default)
-  const minuteOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
+  const minuteOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
   for (let m = 0; m < 60; m += minuteStep) {
+    const minCheckSec = format === 'HH:mm:ss' ? selS : (minTimeParsed && selH === minTimeParsed.hour && m === minTimeParsed.minute ? minTimeParsed.second : 0);
     minuteOptions.push({
       value: m,
       label: String(m).padStart(2, '0'),
       isSelected: hasValue && selM === m,
+      disabled: isTimeDisabled({ hour: selH, minute: m, second: minCheckSec }, timeGuardOpts),
     });
   }
 
   // Second options (pure 60: 00..59 by default)
-  const secondOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
+  const secondOptions: Array<{ value: number; label: string; isSelected: boolean; disabled: boolean }> = [];
   if (format === 'HH:mm:ss') {
     for (let s = 0; s < 60; s += secondStep) {
       secondOptions.push({
         value: s,
         label: String(s).padStart(2, '0'),
         isSelected: hasValue && selS === s,
+        disabled: isTimeDisabled({ hour: selH, minute: selM, second: s }, timeGuardOpts),
       });
     }
   }
 
   const periodOptions = [
-    { value: 'AM' as const, label: 'AM', isSelected: hasValue && period === 'AM' },
-    { value: 'PM' as const, label: 'PM', isSelected: hasValue && period === 'PM' },
+    { value: 'AM' as const, label: 'AM', isSelected: hasValue && period === 'AM', disabled: Boolean(minTimeParsed && minTimeParsed.hour >= 12) },
+    { value: 'PM' as const, label: 'PM', isSelected: hasValue && period === 'PM', disabled: Boolean(maxTimeParsed && maxTimeParsed.hour < 12) },
   ];
 
   return {
@@ -7255,6 +7413,7 @@ function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
 }
 
 function selectDay(ctx: ControllerContext, sel: DateSel): void {
+  if (isDateDisabled(sel, ctx.resolved)) return;
   if (pickerMode(ctx) === 'range') { selectRangeDay(ctx, sel); return; }
   const human = formatHumanDate(sel.year, sel.month, sel.day);
   const committed = isoDate(sel.year, sel.month, sel.day);
@@ -7346,7 +7505,7 @@ function typeDate(ctx: ControllerContext, text: string): void {
   if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '', __committedValue: '' }); ctx.raw.onValueChange?.(''); return; }
   const today = resolveToday(ctx.resolved.today);
   const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month, ctx.resolved.today);
-  if (!parsed) { ctx.update({ inputText: text }); return; }
+  if (!parsed || isDateDisabled(parsed, ctx.resolved)) { ctx.update({ inputText: text }); return; }
   const committed = isoDate(parsed.year, parsed.month, parsed.day);
   ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day), __committedValue: committed });
   ctx.raw.onValueChange?.(committed);
@@ -7402,10 +7561,27 @@ function currentParts({ resolved }: ControllerContext): TimeParts {
   };
 }
 
-function commitTime(ctx: ControllerContext, parts: TimeParts, patch: Record<string, any>, format = ctx.resolved.format || 'HH:mm', use12 = Boolean(ctx.resolved.use12Hours)): void {
+function clampTimeToBounds(parts: TimeParts, resolved: Record<string, any>): TimeParts {
+  let { hour, minute, second } = parts;
+  const minP = resolved.minTime ? parseTimeInput(resolved.minTime) : null;
+  const maxP = resolved.maxTime ? parseTimeInput(resolved.maxTime) : null;
+  if (minP && hour === minP.hour && (minute < minP.minute || (minute === minP.minute && second < minP.second))) {
+    minute = minP.minute;
+    second = Math.max(second, minP.second);
+  }
+  if (maxP && hour === maxP.hour && (minute > maxP.minute || (minute === maxP.minute && second > maxP.second))) {
+    minute = maxP.minute;
+    second = Math.min(second, maxP.second);
+  }
+  return { hour, minute, second };
+}
+
+function commitTime(ctx: ControllerContext, parts: TimeParts, patch: Record<string, any>, format = ctx.resolved.format || 'HH:mm', use12 = Boolean(ctx.resolved.use12Hours)): boolean {
+  if (isTimeDisabled(parts, ctx.resolved)) return false;
   const timeStr = formatTimeDisplay(parts.hour, parts.minute, parts.second, format, use12);
   ctx.update({ ...patch, value: timeStr, inputText: timeStr });
   ctx.raw.onValueChange?.(timeStr);
+  return true;
 }
 
 function typeTime(ctx: ControllerContext, text: string): void {
@@ -7415,7 +7591,7 @@ function typeTime(ctx: ControllerContext, text: string): void {
     return;
   }
   const parsed = parseTimeInput(text);
-  if (!parsed) { ctx.update({ inputText: text, value: ctx.resolved.value }); return; }
+  if (!parsed || isTimeDisabled(parsed, ctx.resolved)) { ctx.update({ inputText: text, value: ctx.resolved.value }); return; }
   const timeStr = formatTimeDisplay(parsed.hour, parsed.minute, parsed.second, ctx.resolved.format || 'HH:mm', Boolean(ctx.resolved.use12Hours));
   ctx.update({ inputText: text, value: timeStr, selectedHour: parsed.hour, selectedMinute: parsed.minute, selectedSecond: parsed.second, selectedPeriod: parsed.period || (parsed.hour >= 12 ? 'PM' : 'AM') });
   ctx.raw.onValueChange?.(timeStr);
@@ -7441,24 +7617,26 @@ export const timeField: ControllerSpec = {
   },
   handlers: (ctx) => ({
     onHourSelect: (hour: number) => {
-      commitTime(ctx, { ...currentParts(ctx), hour }, { selectedHour: hour });
+      const next = clampTimeToBounds({ ...currentParts(ctx), hour }, ctx.resolved);
+      if (!commitTime(ctx, next, { selectedHour: next.hour, selectedMinute: next.minute, selectedSecond: next.second })) return;
       ctx.raw.onHourSelect?.(hour);
     },
     onMinuteSelect: (minute: number) => {
-      commitTime(ctx, { ...currentParts(ctx), minute }, { selectedMinute: minute, open: false });
+      if (!commitTime(ctx, { ...currentParts(ctx), minute }, { selectedMinute: minute, open: false })) return;
       ctx.raw.onMinuteSelect?.(minute);
       ctx.raw.onOpenChange?.(false);
       ctx.raw.onBlur?.();
     },
     onSecondSelect: (second: number) => {
-      commitTime(ctx, { ...currentParts(ctx), second }, { selectedSecond: second }, ctx.resolved.format || 'HH:mm:ss');
+      if (!commitTime(ctx, { ...currentParts(ctx), second }, { selectedSecond: second }, ctx.resolved.format || 'HH:mm:ss')) return;
       ctx.raw.onSecondSelect?.(second);
     },
     onPeriodSelect: (period: 'AM' | 'PM') => {
       const parts = currentParts(ctx);
       if (period === 'PM' && parts.hour < 12) parts.hour += 12;
       if (period === 'AM' && parts.hour >= 12) parts.hour -= 12;
-      commitTime(ctx, parts, { selectedPeriod: period, selectedHour: parts.hour }, ctx.resolved.format || 'HH:mm', true);
+      const next = clampTimeToBounds(parts, ctx.resolved);
+      if (!commitTime(ctx, next, { selectedPeriod: period, selectedHour: next.hour, selectedMinute: next.minute, selectedSecond: next.second }, ctx.resolved.format || 'HH:mm', true)) return;
       ctx.raw.onPeriodSelect?.(period);
     },
     onInputChange: (text: string) => { typeTime(ctx, text); ctx.raw.onInputChange?.(text); },

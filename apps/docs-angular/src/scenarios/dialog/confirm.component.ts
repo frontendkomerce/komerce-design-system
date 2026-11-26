@@ -13,7 +13,7 @@ import { DialogModule, ButtonModule } from '@komerce-design/angular';
       </span>
       <kd-dialog
         id="confirm-delete-dialog"
-        role="alertdialog"
+        [role]="'alertdialog'"
         [open]="open"
         [showFooter]="true"
         [closeOnBackdropClick]="false"

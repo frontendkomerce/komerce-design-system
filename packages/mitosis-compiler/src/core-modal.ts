@@ -154,13 +154,6 @@ export function syncDialogAria(surface: HTMLElement | null | undefined, baseId?:
   if (!surface || typeof surface.querySelector !== 'function') return;
   const prefix = baseId && baseId.trim() !== '' ? baseId.trim() : 'dialog';
   applyDialogAriaNow(surface, prefix);
-  if (typeof queueMicrotask === 'function') {
-    queueMicrotask(() => {
-      if ((surface as { isConnected?: boolean }).isConnected !== false) {
-        applyDialogAriaNow(surface, prefix);
-      }
-    });
-  }
 }
 
 function emitDialogCallback<T>(cb: DialogEmitterOrFn<T> | undefined, value: T): boolean {

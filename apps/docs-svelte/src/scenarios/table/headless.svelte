@@ -2,6 +2,8 @@
   import { onDestroy } from 'svelte';
   import {
     createTableController,
+    Badge,
+    Button,
     InputText,
     Pagination,
     Table,
@@ -17,6 +19,7 @@
     TableNoBodyCell,
     TableCellValue,
     TableEmpty,
+    TableLoading,
   } from '@komerce-design/svelte';
 
   const ORDERS = [
@@ -36,6 +39,7 @@
   });
 
   let snap = $state(table.getState());
+  let isLoading = $state(false);
   const unsub = table.subscribe(() => {
     snap = table.getState();
   });
@@ -47,9 +51,23 @@
     <div class="kd:w-64">
       <InputText label="Cari Pesanan" placeholder="Ketik nama, ID, atau status..." showHint={false} {...table.bindSearch()} />
     </div>
-    <span data-testid="table-headless-summary" class="kd:text-xs kd:text-foreground-muted">
-      Terpilih: {snap.selectedIds.length} · Halaman {snap.currentPage}/{snap.totalPages} ({snap.totalItems} data)
-    </span>
+    <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
+      {#if snap.selectedIds.length > 0}
+        <Badge variant="primary">{snap.selectedIds.length} dipilih</Badge>
+        <Button size="mini" variant="outline" onClick={() => table.clearSelection()}>
+          Reset Pilihan
+        </Button>
+      {/if}
+      <Button size="mini" variant="outline" onClick={() => (isLoading = !isLoading)}>
+        {isLoading ? 'Selesai Loading' : 'Simulasi Loading'}
+      </Button>
+      <Button size="mini" variant="outline" onClick={() => table.setQuery('TIDAK-ADA-999')}>
+        Simulasi Kosong
+      </Button>
+      <span data-testid="table-headless-summary" class="kd:text-xs kd:text-foreground-muted">
+        Terpilih: {snap.selectedIds.length} · Halaman {snap.currentPage}/{snap.totalPages} ({snap.totalItems} data)
+      </span>
+    </div>
   </div>
 
   <Table caption="Tabel pesanan dengan createTableController">
@@ -63,7 +81,9 @@
       </TableHeaderRow>
     </TableHeader>
     <TableBody>
-      {#if !snap.isEmpty}
+      {#if isLoading}
+        <TableLoading colSpan={5} label="Memuat data pesanan..." />
+      {:else if !snap.isEmpty}
         {#each snap.visibleRows as row, idx (row.id)}
           <TableBodyRow {...table.bindRow(row.id)}>
             <TableCheckboxBodyCell {...table.bindRowCheckbox(row.id)} />

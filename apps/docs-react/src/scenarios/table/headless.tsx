@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  createTableController,
+  useTable,
+  Badge,
+  Button,
   InputText,
   Pagination,
   Table,
@@ -16,6 +18,7 @@ import {
   TableNoBodyCell,
   TableCellValue,
   TableEmpty,
+  TableLoading,
 } from '@komerce-design/react';
 
 const ORDERS = [
@@ -27,17 +30,14 @@ const ORDERS = [
 ];
 
 export default function ReactTableHeadlessScenario() {
-  const [table] = useState(() =>
-    createTableController({
-      rows: ORDERS,
-      getRowId: (r) => r.id,
-      searchKeys: ['id', 'customer', 'email', 'status'],
-      initialPageSize: 3,
-      initialSelectedIds: ['ORD-01'],
-    })
-  );
-  const [snap, setSnap] = useState(() => table.getState());
-  useEffect(() => table.subscribe(() => setSnap(table.getState())), [table]);
+  const table = useTable({
+    rows: ORDERS,
+    getRowId: (r) => r.id,
+    searchKeys: ['id', 'customer', 'email', 'status'],
+    initialPageSize: 3,
+    initialSelectedIds: ['ORD-01'],
+  });
+  const [isLoading, setIsLoading] = useState(false);
 
   return (
     <div data-testid="scenario-table-headless" className="kd:flex kd:flex-col kd:gap-3">
@@ -45,12 +45,28 @@ export default function ReactTableHeadlessScenario() {
         <div className="kd:w-64">
           <InputText label="Cari Pesanan" placeholder="Ketik nama, ID, atau status..." showHint={false} {...table.bindSearch()} />
         </div>
-        <span data-testid="table-headless-summary" className="kd:text-xs kd:text-foreground-muted">
-          Terpilih: {snap.selectedIds.length} · Halaman {snap.currentPage}/{snap.totalPages} ({snap.totalItems} data)
-        </span>
+        <div className="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
+          {table.selectedIds.length > 0 && (
+            <>
+              <Badge variant="primary">{table.selectedIds.length} dipilih</Badge>
+              <Button size="mini" variant="outline" onClick={() => table.clearSelection()}>
+                Reset Pilihan
+              </Button>
+            </>
+          )}
+          <Button size="mini" variant="outline" onClick={() => setIsLoading((v) => !v)}>
+            {isLoading ? 'Selesai Loading' : 'Simulasi Loading'}
+          </Button>
+          <Button size="mini" variant="outline" onClick={() => table.setQuery('TIDAK-ADA-999')}>
+            Simulasi Kosong
+          </Button>
+          <span data-testid="table-headless-summary" className="kd:text-xs kd:text-foreground-muted">
+            Terpilih: {table.selectedIds.length} · Halaman {table.currentPage}/{table.totalPages} ({table.totalItems} data)
+          </span>
+        </div>
       </div>
 
-      <Table caption="Tabel pesanan dengan createTableController">
+      <Table caption="Tabel pesanan dengan useTable">
         <TableHeader>
           <TableHeaderRow>
             <TableCheckboxHeaderCell {...table.bindHeaderCheckbox()} />
@@ -61,11 +77,13 @@ export default function ReactTableHeadlessScenario() {
           </TableHeaderRow>
         </TableHeader>
         <TableBody>
-          {!snap.isEmpty ? (
-            snap.visibleRows.map((row, idx) => (
+          {isLoading ? (
+            <TableLoading colSpan={5} label="Memuat data pesanan..." />
+          ) : !table.isEmpty ? (
+            table.visibleRows.map((row, idx) => (
               <TableBodyRow key={row.id} {...table.bindRow(row.id)}>
                 <TableCheckboxBodyCell {...table.bindRowCheckbox(row.id)} />
-                <TableNoBodyCell no={(snap.currentPage - 1) * snap.pageSize + idx + 1} />
+                <TableNoBodyCell no={(table.currentPage - 1) * table.pageSize + idx + 1} />
                 <TableBodyCell><TableCellValue layout="stacked" secondaryText={`${row.id} · ${row.email}`}>{row.customer}</TableCellValue></TableBodyCell>
                 <TableBodyCell><TableCellValue status={row.badge}>{row.status}</TableCellValue></TableBodyCell>
                 <TableBodyCell align="right"><TableCellValue align="right">{row.amountText}</TableCellValue></TableBodyCell>

@@ -8,5 +8,10 @@
     "keys": "createTableController (bindSearch / bindHeaderSort / bindPagination)",
     "description": "Menghubungkan pencarian reaktif, pengurutan tri-state, seleksi halaman aktif, dan paginasi secara headless.",
     "test": "Table: mendukung createTableController, collapsible row, merge cell (colSpan/rowSpan), serta virtual dan infinite scroll"
+  },
+  {
+    "keys": "useTable / getSubRows / sticky / TableLoading / TableEmpty / clearSelection",
+    "description": "Mendukung ekspansi pohon sub-baris bertingkat (getSubRows, expandAll, collapseAll), kolom sticky kiri/kanan, state TableLoading & TableEmpty, serta bulk action clearSelection.",
+    "test": "Table: mendukung tree getSubRows, sticky left/right, TableLoading/TableEmpty, dan bulk action clearSelection"
   }
 ]

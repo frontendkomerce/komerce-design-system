@@ -1,6 +1,8 @@
 <script>
 import {
-  createTableController,
+  useTable,
+  Badge,
+  Button,
   InputText,
   Pagination,
   Table,
@@ -16,6 +18,7 @@ import {
   TableNoBodyCell,
   TableCellValue,
   TableEmpty,
+  TableLoading,
 } from '@komerce-design/vue2';
 
 const ORDERS = [
@@ -29,6 +32,8 @@ const ORDERS = [
 export default {
   name: 'Vue2TableHeadlessScenario',
   components: {
+    Badge,
+    Button,
     InputText,
     Pagination,
     Table,
@@ -44,24 +49,20 @@ export default {
     TableNoBodyCell,
     TableCellValue,
     TableEmpty,
+    TableLoading,
   },
   data() {
-    const table = createTableController({
+    const table = useTable({
       rows: ORDERS,
       getRowId: (r) => r.id,
       searchKeys: ['id', 'customer', 'email', 'status'],
       initialPageSize: 3,
       initialSelectedIds: ['ORD-01'],
     });
-    return { table, snap: table.getState() };
-  },
-  mounted() {
-    this.unsub = this.table.subscribe(() => {
-      this.snap = this.table.getState();
-    });
+    return { table, isLoading: false };
   },
   beforeDestroy() {
-    if (this.unsub) this.unsub();
+    this.table.dispose();
   },
 };
 </script>
@@ -72,12 +73,26 @@ export default {
       <div class="kd:w-64">
         <InputText label="Cari Pesanan" placeholder="Ketik nama, ID, atau status..." :show-hint="false" v-bind="table.bindSearch()" />
       </div>
-      <span data-testid="table-headless-summary" class="kd:text-xs kd:text-foreground-muted">
-        Terpilih: {{ snap.selectedIds.length }} · Halaman {{ snap.currentPage }}/{{ snap.totalPages }} ({{ snap.totalItems }} data)
-      </span>
+      <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
+        <template v-if="table.state.selectedIds.length > 0">
+          <Badge variant="primary">{{ table.state.selectedIds.length }} dipilih</Badge>
+          <Button size="mini" variant="outline" :on-click="() => table.clearSelection()">
+            Reset Pilihan
+          </Button>
+        </template>
+        <Button size="mini" variant="outline" :on-click="() => (isLoading = !isLoading)">
+          {{ isLoading ? 'Selesai Loading' : 'Simulasi Loading' }}
+        </Button>
+        <Button size="mini" variant="outline" :on-click="() => table.setQuery('TIDAK-ADA-999')">
+          Simulasi Kosong
+        </Button>
+        <span data-testid="table-headless-summary" class="kd:text-xs kd:text-foreground-muted">
+          Terpilih: {{ table.state.selectedIds.length }} · Halaman {{ table.state.currentPage }}/{{ table.state.totalPages }} ({{ table.state.totalItems }} data)
+        </span>
+      </div>
     </div>
 
-    <Table caption="Tabel pesanan dengan createTableController">
+    <Table caption="Tabel pesanan dengan useTable">
       <TableHeader>
         <TableHeaderRow>
           <TableCheckboxHeaderCell v-bind="table.bindHeaderCheckbox()" />
@@ -88,10 +103,11 @@ export default {
         </TableHeaderRow>
       </TableHeader>
       <TableBody>
-        <template v-if="!snap.isEmpty">
-          <TableBodyRow v-for="(row, idx) in snap.visibleRows" :key="row.id" v-bind="table.bindRow(row.id)">
+        <TableLoading v-if="isLoading" :col-span="5" label="Memuat data pesanan..." />
+        <template v-else-if="!table.state.isEmpty">
+          <TableBodyRow v-for="(row, idx) in table.state.visibleRows" :key="row.id" v-bind="table.bindRow(row.id)">
             <TableCheckboxBodyCell v-bind="table.bindRowCheckbox(row.id)" />
-            <TableNoBodyCell :no="(snap.currentPage - 1) * snap.pageSize + idx + 1" />
+            <TableNoBodyCell :no="(table.state.currentPage - 1) * table.state.pageSize + idx + 1" />
             <TableBodyCell><TableCellValue layout="stacked" :secondary-text="`${row.id} · ${row.email}`">{{ row.customer }}</TableCellValue></TableBodyCell>
             <TableBodyCell><TableCellValue :status="row.badge">{{ row.status }}</TableCellValue></TableBodyCell>
             <TableBodyCell align="right"><TableCellValue align="right">{{ row.amountText }}</TableCellValue></TableBodyCell>

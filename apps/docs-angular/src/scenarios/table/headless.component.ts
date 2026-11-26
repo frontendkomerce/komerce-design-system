@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy } from '@angular/core';
 import {
   createTableController,
+  BadgeModule,
+  ButtonModule,
   InputTextModule,
   PaginationModule,
   TableModule,
@@ -17,6 +19,7 @@ import {
   TableNoBodyCellModule,
   TableCellValueModule,
   TableEmptyModule,
+  TableLoadingModule,
 } from '@komerce-design/angular';
 
 const ORDERS = [
@@ -32,6 +35,8 @@ const ORDERS = [
   standalone: true,
   imports: [
     CommonModule,
+    BadgeModule,
+    ButtonModule,
     InputTextModule,
     PaginationModule,
     TableModule,
@@ -47,6 +52,7 @@ const ORDERS = [
     TableNoBodyCellModule,
     TableCellValueModule,
     TableEmptyModule,
+    TableLoadingModule,
   ],
   template: `
     <div data-testid="scenario-table-headless" class="kd:flex kd:flex-col kd:gap-3">
@@ -60,9 +66,23 @@ const ORDERS = [
             (onValueChange)="table.setQuery($event)"
           ></kd-input-text>
         </div>
-        <span data-testid="table-headless-summary" class="kd:text-xs kd:text-foreground-muted">
-          Terpilih: {{ snap.selectedIds.length }} · Halaman {{ snap.currentPage }}/{{ snap.totalPages }} ({{ snap.totalItems }} data)
-        </span>
+        <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
+          <ng-container *ngIf="snap.selectedIds.length > 0">
+            <kd-badge variant="primary">{{ snap.selectedIds.length }} dipilih</kd-badge>
+            <kd-button size="mini" variant="outline" (onClick)="table.clearSelection()">
+              Reset Pilihan
+            </kd-button>
+          </ng-container>
+          <kd-button size="mini" variant="outline" (onClick)="isLoading = !isLoading">
+            {{ isLoading ? 'Selesai Loading' : 'Simulasi Loading' }}
+          </kd-button>
+          <kd-button size="mini" variant="outline" (onClick)="table.setQuery('TIDAK-ADA-999')">
+            Simulasi Kosong
+          </kd-button>
+          <span data-testid="table-headless-summary" class="kd:text-xs kd:text-foreground-muted">
+            Terpilih: {{ snap.selectedIds.length }} · Halaman {{ snap.currentPage }}/{{ snap.totalPages }} ({{ snap.totalItems }} data)
+          </span>
+        </div>
       </div>
 
       <kd-table caption="Tabel pesanan dengan createTableController">
@@ -93,7 +113,8 @@ const ORDERS = [
           </kd-table-header-row>
         </kd-table-header>
         <kd-table-body>
-          <ng-container *ngIf="!snap.isEmpty; else emptyBlock">
+          <kd-table-loading *ngIf="isLoading" [colSpan]="5" label="Memuat data pesanan..."></kd-table-loading>
+          <ng-container *ngIf="!isLoading && !snap.isEmpty">
             <kd-table-body-row
               *ngFor="let row of snap.visibleRows; let idx = index"
               [selected]="snap.selectedIds.includes(row.id)"
@@ -114,16 +135,15 @@ const ORDERS = [
               </kd-table-body-cell>
             </kd-table-body-row>
           </ng-container>
-          <ng-template #emptyBlock>
-            <kd-table-empty
-              [colSpan]="5"
-              title="Pesanan tidak ditemukan"
-              description="Coba kata kunci pencarian lain."
-              [showCTA]="true"
-              ctaLabel="Reset Pencarian"
-              (onCtaClick)="table.reset()"
-            ></kd-table-empty>
-          </ng-template>
+          <kd-table-empty
+            *ngIf="!isLoading && snap.isEmpty"
+            [colSpan]="5"
+            title="Pesanan tidak ditemukan"
+            description="Coba kata kunci pencarian lain."
+            [showCTA]="true"
+            ctaLabel="Reset Pencarian"
+            (onCtaClick)="table.reset()"
+          ></kd-table-empty>
         </kd-table-body>
       </kd-table>
 
@@ -146,6 +166,7 @@ export class TableHeadlessScenarioComponent implements OnDestroy {
     initialSelectedIds: ['ORD-01'],
   });
   snap = this.table.getState();
+  isLoading = false;
   private unsub = this.table.subscribe(() => {
     this.snap = this.table.getState();
   });

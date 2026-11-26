@@ -1,6 +1,6 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import {
-  AlertDialog,
+  Dialog,
   FLOATING_PLACEMENTS,
   IconTruckDelivery,
   Progressbar,
@@ -169,5 +169,5 @@ export function IsolatedToastHost(props: { overlay: OverlayInstance; forceExpand
 export function IsolatedDialogHost(props: { overlay: OverlayInstance }) {
   useSyncExternalStore(props.overlay.subscribeDialog, props.overlay.getDialogSnapshot, props.overlay.getDialogSnapshot);
   useRenderCount('overlay:dialog', 'field');
-  return <AlertDialog {...props.overlay.bindDialog()} />;
+  return <Dialog {...props.overlay.bindDialog()} />;
 }

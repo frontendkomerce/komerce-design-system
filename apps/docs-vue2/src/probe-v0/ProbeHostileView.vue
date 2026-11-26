@@ -1,6 +1,6 @@
 <script>
 import {
-  AlertDialog,
+  Dialog,
   Avatar,
   Badge,
   Breadcrumb,
@@ -128,7 +128,7 @@ const SAMPLE_WATERFALL = [
 export default {
   name: 'ProbeHostileView',
   components: {
-    KdAlertDialog: AlertDialog,
+    KdAlertDialog: Dialog,
     KdAvatar: Avatar,
     KdBadge: Badge,
     KdBreadcrumb: Breadcrumb,

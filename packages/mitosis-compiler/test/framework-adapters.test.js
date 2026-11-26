@@ -9,7 +9,7 @@ import {
   datePickerController,
   timePickerController,
   tooltipController,
-  alertDialogController,
+  dialogController,
   toastController,
   disposeController,
 } from '../dist/index.js';
@@ -143,11 +143,18 @@ export default function DemoList(props: DemoListProps) {
     assert.ok(!reactCode.includes('getDatePickerState('), 'compiled React DatePicker must not call getDatePickerState(');
   });
 
-  it('dismiss actions also report onOpenChange(false) so controlled dialogs close', () => {
+  it('dismiss actions also report onOpenChange(false) so controlled dialogs close, and respect preventClose', () => {
     const events = [];
     const props = { open: true, onOpenChange: (o) => events.push(['open', o]), onCancel: () => events.push(['cancel']) };
-    bindControllerProps(props, {}, () => {}, alertDialogController).onCancel();
+    bindControllerProps(props, {}, () => {}, dialogController).onCancel();
     assert.deepStrictEqual(events, [['cancel'], ['open', false]]);
+
+    const blocked = [];
+    const lockedProps = { open: true, preventClose: true, onOpenChange: (o) => blocked.push(['open', o]), onCancel: () => blocked.push(['cancel']), onClose: () => blocked.push(['close']) };
+    const boundLocked = bindControllerProps(lockedProps, {}, () => {}, dialogController);
+    boundLocked.onCancel();
+    boundLocked.onClose();
+    assert.deepStrictEqual(blocked, []);
   });
 
   it('toast controller auto-dismisses, pauses on hover and stops its timer on dispose', async () => {

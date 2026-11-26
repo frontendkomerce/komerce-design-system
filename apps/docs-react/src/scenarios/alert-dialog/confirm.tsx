@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertDialog, Button } from '@komerce-design/react';
+import { Dialog, Button } from '@komerce-design/react';
 
 export default function ReactAlertDialogConfirmScenario() {
   const [open, setOpen] = useState(false);
@@ -13,9 +13,12 @@ export default function ReactAlertDialogConfirmScenario() {
       <span data-testid="alert-dialog-result" className="kd:text-sm kd:text-foreground-muted">
         {result}
       </span>
-      <AlertDialog
+      <Dialog
         id="confirm-publish-dialog"
+        role="alertdialog"
         open={open}
+        showFooter={true}
+        closeOnBackdropClick={false}
         heading="Terbitkan produk ke katalog?"
         description="Produk akan langsung terlihat oleh seluruh pembeli."
         cancelLabel="Batal"

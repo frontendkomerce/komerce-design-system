@@ -80,7 +80,7 @@ function createMockElement(attrs = {}) {
 
 describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A11y)', () => {
   it('injects React.useId() and Vue 3 useId() fallback for omitted/empty props.id', async () => {
-    for (const name of ['InputText', 'InputDropdown', 'AlertDialog']) {
+    for (const name of ['InputText', 'InputDropdown', 'Dialog']) {
       const res = await compileMitosis({
         componentName: name,
         source: readComp(name),
@@ -123,10 +123,10 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
     }
   });
 
-  it('wires AlertDialog with Portal/Teleport and createFocusTrap in React & Vue 3', async () => {
+  it('wires Dialog with Portal/Teleport, syncDialogAria and createFocusTrap in React & Vue 3', async () => {
     const res = await compileMitosis({
-      componentName: 'AlertDialog',
-      source: readComp('AlertDialog'),
+      componentName: 'Dialog',
+      source: readComp('Dialog'),
       targets: ['react', 'vue3'],
       normalize: true,
     });
@@ -135,11 +135,13 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
 
     assert.ok(reactCode.includes('import { createPortal } from "react-dom";'));
     assert.ok(reactCode.includes('createFocusTrap(__dialogRef.current)'));
-    assert.ok(reactCode.includes('ref={__dialogRef} role="alertdialog"'));
+    assert.ok(reactCode.includes('syncDialogAria(__dialogRef.current, props.id)'));
+    assert.match(reactCode, /ref=\{__dialogRef\}\s+aria-modal="true"/);
 
     assert.ok(vue3Code.includes('<Teleport to="body" :disabled="inline">'));
     assert.ok(vue3Code.includes('createFocusTrap(el)'));
-    assert.ok(vue3Code.includes('ref="__dialogRef" role="alertdialog"'));
+    assert.ok(vue3Code.includes('syncDialogAria(el, props.id)'));
+    assert.match(vue3Code, /ref="__dialogRef"\s+aria-modal="true"/);
   });
 
   it('wires InputDropdown with registerClickOutside and handleDropdownKeyDown in React & Vue 3', async () => {

@@ -12,7 +12,7 @@ export interface OverlaySnippetOptions {
 
 const HEADER_TEMPLATE = `import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import {
-  AlertDialog, Button, FLOATING_PLACEMENTS, IconTruckDelivery, Progressbar,
+  Dialog, Button, FLOATING_PLACEMENTS, IconTruckDelivery, Progressbar,
   Toast, ToastViewport, computeDeckOffset, computeStackOffset, computeStackTrackHeight,
   createOverlayController, groupByKey, parseFloatingPlacement, type FloatingPlacement,
 } from '@komerce-design/react';`;
@@ -110,7 +110,7 @@ ${buildTriggerBlock(opts)}
       </Button>
       <Button variant="destructive" onClick={() => void handleConfirmDelete()}>Konfirmasi Hapus</Button>
 ${buildViewportLoop(opts.expanded)}
-      <AlertDialog {...overlay.bindDialog()} />
+      <Dialog {...overlay.bindDialog()} />
     </div>
   );
 }`;

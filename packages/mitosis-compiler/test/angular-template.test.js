@@ -65,7 +65,7 @@ describe('Angular template structure', () => {
     assert.match(out, /\(click\)="go\(\)"/);
     assert.match(out, /\(blur\)="a \|\| b\(\); true"/);
     assert.match(out, /\(focus\)="x && y\(\); true"/);
-    for (const name of ['Checkbox', 'AlertDialog', 'Tooltip']) {
+    for (const name of ['Checkbox', 'Dialog', 'Tooltip']) {
       const code = await compileAngular(name);
       const logical = [...code.matchAll(/\([\w.:-]+\)="([^"]*)"/g)].map((m) => m[1]).filter((b) => /&&|\|\|/.test(b));
       assert.ok(logical.length > 0, name);

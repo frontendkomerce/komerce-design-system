@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
-  AlertDialog, Badge, Button, Checkbox, FLOATING_PLACEMENTS, IconTruckDelivery,
+  Dialog, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Badge, Button, Checkbox, FLOATING_PLACEMENTS, IconTruckDelivery,
   Progressbar, SwitchButton, Toast, ToastViewport, Tooltip, parseFloatingPlacement,
   type FloatingPlacement, type OverlayToastType,
 } from '@komerce-design/react';
@@ -138,7 +139,7 @@ function ImperativeDialogCard(props: { overlay: OverlayInstance }) {
     <div className="flex flex-col justify-between gap-5 rounded-kd-2xl border border-border-default bg-background-default p-6 shadow-xs lg:p-7">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-foreground-default">Imperative AlertDialog</h2>
+          <h2 className="text-base font-bold text-foreground-default">Imperative & Composable Dialog</h2>
           <Badge variant={confirmResult === 'confirmed' ? 'destructive' : confirmResult === 'cancelled' ? 'secondary' : 'outline'}>
             confirm(): {confirmResult === 'idle' ? 'Belum dipicu' : confirmResult === 'confirmed' ? 'true (Dihapus)' : 'false (Batal)'}
           </Badge>
@@ -154,7 +155,16 @@ function ImperativeDialogCard(props: { overlay: OverlayInstance }) {
         </Button>
         <Button variant="destructive" onClick={() => void runDestructiveConfirm()}>await overlay.confirm()</Button>
       </div>
-      <AlertDialog inline open heading="Preview Anatomi AlertDialog" description="Mode inline merender struktur dialog langsung di dalam kartu dokumentasi." confirmLabel="Konfirmasi" cancelLabel="Batal" showCloseButton={false} className="shadow-xs" />
+      <Dialog inline open className="shadow-xs">
+        <DialogHeader>
+          <DialogTitle>Preview Anatomi Dialog</DialogTitle>
+          <DialogDescription>Mode composable ala shadcn/ui mendukung DialogHeader, DialogTitle, DialogDescription, DialogFooter, dan DialogClose.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose>Batal</DialogClose>
+          <Button variant="primary" size="small">Konfirmasi</Button>
+        </DialogFooter>
+      </Dialog>
     </div>
   );
 }
@@ -217,7 +227,7 @@ export function ToastAndOverlaySection(props: {
       </section>
       <CodeShowcaseCard
         title="Composable Overlay Controller & Multi-Viewport Toast"
-        description="Kode mandiri yang dapat langsung disalin untuk merakit 6-corner ToastViewport, kalkulasi offset 3D deck, dan imperative AlertDialog."
+        description="Kode mandiri yang dapat langsung disalin untuk merakit 6-corner ToastViewport, kalkulasi offset 3D deck, dan imperative Dialog."
         helpers={['createOverlayController', 'parseFloatingPlacement', 'computeDeckOffset', 'computeStackOffset', 'computeStackTrackHeight', 'groupByKey']}
         code={buildOverlayCodeSnippet({ placement: cfg.placement, toastType: cfg.toastType, expanded: props.forceExpanded, duration: cfg.duration, showDescription: cfg.showDescription, showAction: cfg.showAction, showClose: cfg.showClose })}
       />

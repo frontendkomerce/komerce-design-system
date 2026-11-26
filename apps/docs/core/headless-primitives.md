@@ -81,11 +81,11 @@ export interface DatePickerValueContext {
 
 ## 2. Headless Overlay, Tabs & Keyboard Navigation (`core-overlay` & `core-a11y`)
 
-Seluruh komponen overlay (`AlertDialog`, `Tooltip`, `Toast`) dan grup navigasi (`Tabs`, `ToggleGroup`, `InputOTP`) mematuhi spesifikasi **WAI-ARIA 1.2** menggunakan helper bebas-framework berikut:
+Seluruh komponen overlay (`Dialog`, `Tooltip`, `Toast`) dan grup navigasi (`Tabs`, `ToggleGroup`, `InputOTP`) mematuhi spesifikasi **WAI-ARIA 1.2** menggunakan helper bebas-framework berikut:
 
 | Fungsi | Signature | Deskripsi |
 | :--- | :--- | :--- |
-| `createDialogState` | `(options?: { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void })` | Menghasilkan `{ isOpen, titleId, descriptionId, getBackdropProps, getContentProps, getTitleProps, getDescriptionProps }` lengkap dengan atribut `role="alertdialog" \| "dialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`, klik backdrop, dan penutupan via tombol `Escape`. |
+| `createDialogState` | `(options?: DialogStateOptions)` | Menghasilkan `{ isOpen, titleId, descriptionId, getBackdropProps, getContentProps, getTitleProps, getDescriptionProps }` lengkap dengan atribut `role="dialog" \| "alertdialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`, serta kontrol `closeOnBackdropClick`, `closeOnEscape`, `preventClose`, `onInteractOutside`, dan `onEscapeKeyDown`. |
 | `createTabsState` | `<T extends { id: string }>(options: { tabs: T[]; activeId?: string; onSelect?: (id: string) => void })` | Menghasilkan `{ activeId, getTabListProps, getTabTriggerProps, getTabPanelProps }` dengan `role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected`, `aria-controls`, dan *roving `tabIndex`* (`0` untuk aktif, `-1` untuk non-aktif). |
 | `createTooltipState` | `(options?: { id?: string }) => { id, getTriggerProps, getContentProps }` | Menghubungkan elemen pemicu (`aria-describedby`) dengan bubble `role="tooltip"`. |
 | `handleGroupKeyDown` | `(event: { key?: string; preventDefault?: () => void; currentTarget?: unknown; target?: unknown }) => void` | Menangani *roving focus* keyboard (`ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`) pada container `[role="tablist"]` atau `[role="group"]` dengan melewati elemen yang `disabled`. |
@@ -143,13 +143,13 @@ export function App() {
 ```
 
 - **Global `toast()` API**: `toast(title, opts?)`, `toast.success(...)`, `toast.error(...)`, `toast.warning(...)`, `toast.info(...)`, `toast.loading(...)`, `toast.promise(p, msgs)`, `toast.dismiss(id?)`, `toast.dismissAll()`.
-- **Isolated Controller (`createOverlayController`)**: Jika membutuhkan antrean toast terisolasi atau **AlertDialog** berbasis Promise (`await overlay.confirm(...)`), buat controller sendiri dan oper ke `<Toaster controller={overlay} />`:
+- **Isolated Controller (`createOverlayController`)**: Jika membutuhkan antrean toast terisolasi atau **Dialog** berbasis Promise (`await overlay.confirm({ heading, description, destructive, closeOnBackdropClick, closeOnEscape })` yang otomatis mengunci `preventClose: true` selama `onConfirm` async berjalan), buat controller sendiri dan oper ke `<Toaster controller={overlay} />` serta `<Dialog {...overlay.bindDialog()} />`:
 
 ```tsx
 import {
   createOverlayController,
   Toaster,
-  AlertDialog,
+  Dialog,
   Button,
 } from '@komerce-design/react';
 
@@ -163,7 +163,7 @@ export function OverlayHost() {
   return (
     <>
       <Toaster controller={overlay} placement="top-right" closeButton />
-      <AlertDialog {...overlay.bindDialog()} />
+      <Dialog {...overlay.bindDialog()} />
     </>
   );
 }

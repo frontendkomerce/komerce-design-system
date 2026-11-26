@@ -98,6 +98,14 @@
       ],
       "updatedAt": "2026-11-26T03:30:00.000Z"
     },
+    "Dialog": {
+      "rules": [
+        "Dialog is the general, shadcn-inspired composable modal component supporting both default props (heading, description, showFooter, cancelLabel, confirmLabel, destructive) and custom composition via DialogHeader, DialogTitle (data-dialog-title), DialogDescription (data-dialog-description), DialogFooter, and DialogClose (data-dialog-close). Never branch on props.children.",
+        "Dialog enforces strict dismiss precedence: preventClose > nested overlay event.defaultPrevented > stacked modal topmost (isTopModal) > onInteractOutside / onEscapeKeyDown event.preventDefault() > closeOnBackdropClick (default true) / closeOnEscape (default true) > drag-select safety (markDialogSurfacePointerDown).",
+        "The top-right close button (showCloseButton, default true) renders at the end of the DOM with absolute top-4 right-4 so initial focus lands on the primary content or [data-dialog-cancel] action rather than the close button."
+      ],
+      "updatedAt": "2026-11-26T10:40:00.000Z"
+    },
     "Checkbox": {
       "rules": [
         "Support size ('small' | 'medium' | 'large' with rounded, rounded-kd-md, rounded-kd-lg), labelPosition ('left' | 'right'), checked, indeterminate, disabled, and {props.children} label.",

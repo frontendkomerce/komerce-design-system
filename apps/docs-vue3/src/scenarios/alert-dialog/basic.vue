@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { AlertDialog, Button } from '@komerce-design/vue3';
+import { Dialog, Button } from '@komerce-design/vue3';
 
 const open = ref(false);
 
@@ -18,9 +18,12 @@ function closeDialog() {
     <Button variant="destructive" @click="openDialog">
       Hapus Produk
     </Button>
-    <AlertDialog
+    <Dialog
       id="demo-alert-dialog"
+      role="alertdialog"
       :open="open"
+      :show-footer="true"
+      :close-on-backdrop-click="false"
       heading="Hapus Produk?"
       description="Tindakan ini tidak dapat dibatalkan."
       cancel-label="Batal"

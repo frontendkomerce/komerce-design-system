@@ -1,9 +1,9 @@
 <script>
-import { AlertDialog, Button } from '@komerce-design/vue2';
+import { Dialog, Button } from '@komerce-design/vue2';
 
 export default {
   name: 'Vue2AlertDialogConfirmScenario',
-  components: { AlertDialog, Button },
+  components: { Dialog, Button },
   data() {
     return { open: false, result: 'Belum ada aksi' };
   },
@@ -29,9 +29,12 @@ export default {
     <span data-testid="alert-dialog-result" class="kd:text-sm kd:text-foreground-muted">
       {{ result }}
     </span>
-    <AlertDialog
+    <Dialog
       id="confirm-publish-dialog"
+      role="alertdialog"
       :open="open"
+      :show-footer="true"
+      :close-on-backdrop-click="false"
       heading="Terbitkan produk ke katalog?"
       description="Produk akan langsung terlihat oleh seluruh pembeli."
       cancel-label="Batal"

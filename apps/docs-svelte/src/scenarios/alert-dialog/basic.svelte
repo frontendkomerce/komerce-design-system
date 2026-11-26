@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AlertDialog, Button } from '@komerce-design/svelte';
+  import { Dialog, Button } from '@komerce-design/svelte';
 
   let open = $state(false);
 </script>
@@ -8,9 +8,12 @@
   <Button variant="destructive" onClick={() => (open = true)}>
     Hapus Produk
   </Button>
-  <AlertDialog
+  <Dialog
     id="demo-alert-dialog"
+    role="alertdialog"
     {open}
+    showFooter={true}
+    closeOnBackdropClick={false}
     heading="Hapus Produk?"
     description="Tindakan ini tidak dapat dibatalkan."
     cancelLabel="Batal"

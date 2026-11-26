@@ -201,7 +201,7 @@ export default defineConfig({
         collapsed: false,
         items: [
           { text: 'Overlay, Date & A11y (Headless)', link: '/core/headless-primitives' },
-          { text: 'Alert Dialog', link: '/components/alert-dialog' },
+          { text: 'Dialog', link: '/components/dialog' },
           { text: 'Toast', link: '/components/toast' },
           { text: 'Tooltip', link: '/components/tooltip' },
           { text: 'Spinner', link: '/components/spinner' },

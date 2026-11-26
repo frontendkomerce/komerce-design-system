@@ -23,7 +23,7 @@ Gunakan `destructive={false}` dengan `onConfirm` dan `onCancel` untuk menangkap 
 
 ## Referensi API
 
-::api{component="AlertDialog"}
+::api{component="Dialog"}
 
 ## Interaksi Keyboard & Aksesibilitas
 

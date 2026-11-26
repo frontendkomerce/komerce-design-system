@@ -1,9 +1,9 @@
 <script>
-import { AlertDialog, Button } from '@komerce-design/vue2';
+import { Dialog, Button } from '@komerce-design/vue2';
 
 export default {
   name: 'Vue2AlertDialogBasicScenario',
-  components: { AlertDialog, Button },
+  components: { Dialog, Button },
   data() {
     return {
       open: false,
@@ -25,9 +25,12 @@ export default {
     <Button variant="destructive" :on-click="openDialog">
       Hapus Produk
     </Button>
-    <AlertDialog
+    <Dialog
       id="demo-alert-dialog"
+      role="alertdialog"
       :open="open"
+      :show-footer="true"
+      :close-on-backdrop-click="false"
       heading="Hapus Produk?"
       description="Tindakan ini tidak dapat dibatalkan."
       cancel-label="Batal"

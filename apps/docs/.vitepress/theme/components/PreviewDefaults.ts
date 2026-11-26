@@ -91,7 +91,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   ChartLegend: {
     items: [{ label: 'Revenue', colorClass: 'kd:bg-chart-series-1' }, { label: 'Orders', colorClass: 'kd:bg-chart-series-2' }, { label: 'Returns', colorClass: 'kd:bg-chart-series-3' }],
   },
-  AlertDialog: { open: true, inline: true, heading: 'Are you absolutely sure?', description: 'This action cannot be undone. This will permanently delete your account and remove your data from our servers.', showDescription: true, showCloseButton: true, cancelLabel: 'Cancel', confirmLabel: 'Continue', destructive: false },
+  Dialog: { open: true, inline: true, role: 'dialog', size: 'md', heading: 'Are you absolutely sure?', description: 'This action cannot be undone. This will permanently delete your account and remove your data from our servers.', showDescription: true, showCloseButton: true, showFooter: true, cancelLabel: 'Cancel', confirmLabel: 'Continue', destructive: false, closeOnBackdropClick: true, closeOnEscape: true, preventClose: false },
   Toast: { type: 'success', title: 'Changes Saved', description: 'Your configuration was successfully updated.', showDescription: true, showAction: true, actionText: 'Undo', showClose: true, timestamp: 'Just now', showTimestamp: true },
   // Plain-text trigger: it needs focusable so keyboard users can reach it (interactive triggers do not).
   Tooltip: { children: 'Hover me', text: 'Label', position: 'top', trigger: 'hover', focusable: true },
@@ -245,7 +245,7 @@ const COMPACT_STAGE_COMPONENTS = new Set(['MainMenu', 'MenuItem']);
 const FORM_STAGE_COMPONENTS = new Set([
   'InputText', 'InputTextArea', 'InputDropdown', 'InputOTP', 'InputFileInput',
   'InputFileDropZone', 'InputImageUploader', 'InputMultipleFileUpload',
-  'Slider', 'ToggleGroup', 'Progressbar', 'Stat', 'Divider', 'ListItem', 'BubbleChat', 'Toast', 'AlertDialog',
+  'Slider', 'ToggleGroup', 'Progressbar', 'Stat', 'Divider', 'ListItem', 'BubbleChat', 'Toast', 'Dialog',
 ]);
 const FULL_STAGE_COMPONENTS = new Set([
   'Card', 'Table', 'TableHeaderRow', 'TableBodyRow', 'Chart', 'ChartBar',

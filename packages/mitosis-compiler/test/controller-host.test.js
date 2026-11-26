@@ -337,24 +337,24 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
     assert.match(v.angular, /this\.onOpenChange\.emit\(open\)/);
   });
 
-  it('traps focus inside the open AlertDialog', async () => {
-    const v = await views('AlertDialog');
-    assert.match(v.vue2, /ref="__dialogRef"\s+role="alertdialog"/);
+  it('traps focus inside the open Dialog', async () => {
+    const v = await views('Dialog');
+    assert.match(v.vue2, /ref="__dialogRef"\s+aria-modal="true"/);
     assert.match(v.vue2, /createFocusTrap\(el\)/);
-    assert.match(v.svelte, /bind:this=\{__dialogRef\}\s+role="alertdialog"/);
+    assert.match(v.svelte, /bind:this=\{__dialogRef\}\s+aria-modal="true"/);
     assert.match(v.svelte, /afterUpdate\(/);
     assert.match(v.angular, /implements [^{]*AfterViewChecked, OnDestroy/);
-    assert.match(v.angular, /querySelector<HTMLElement>\('\[role="alertdialog"\]'\)/);
+    assert.match(v.angular, /querySelector<HTMLElement>\('\[aria-modal="true"\]'\)/);
   });
 
-  it('opens a modal layer (portal on vue2/svelte/angular, inert + scroll lock everywhere) for non-inline AlertDialog', async () => {
-    const res = await compileMitosis({ componentName: 'AlertDialog', source: await read('AlertDialog'), targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'], checks: { lint: false, types: false } });
-    const code = Object.fromEntries(res.artifacts.filter((a) => a.fileName.startsWith('AlertDialog') && (a.target === 'react' || /View\./.test(a.fileName))).map((a) => [a.target, a.code]));
-    assert.match(code.react, /props\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: false \}\)/);
-    assert.match(code.vue3, /props\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: false \}\)/);
-    assert.match(code.vue2, /\(this as any\)\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true \}\)/);
-    assert.match(code.svelte, /inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true \}\)/);
-    assert.match(code.angular, /this\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true \}\)/);
+  it('opens a modal layer (portal on vue2/svelte/angular, inert + scroll lock everywhere) for non-inline Dialog', async () => {
+    const res = await compileMitosis({ componentName: 'Dialog', source: await read('Dialog'), targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'], checks: { lint: false, types: false } });
+    const code = Object.fromEntries(res.artifacts.filter((a) => a.fileName.startsWith('Dialog') && (a.target === 'react' || /View\./.test(a.fileName))).map((a) => [a.target, a.code]));
+    assert.match(code.react, /props\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: false, lockScroll: props\.lockScroll !== false \}\)/);
+    assert.match(code.vue3, /props\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: false, lockScroll: props\.lockScroll !== false \}\)/);
+    assert.match(code.vue2, /\(this as any\)\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true, lockScroll: \(this as any\)\.lockScroll !== false \}\)/);
+    assert.match(code.svelte, /inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true, lockScroll: lockScroll !== false \}\)/);
+    assert.match(code.angular, /this\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true, lockScroll: this\.lockScroll !== false \}\)/);
     for (const t of ['vue2', 'svelte', 'angular']) assert.match(code[t], /data-modal-layer/, `${t} view keeps the layer marker`);
   });
 
@@ -420,8 +420,8 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
     vm.$destroy();
   });
 
-  it('R37: Angular and Vue 2 non-inline AlertDialog keeps portal and focus trap across repeated checks and preserves initial focus when portaling', async () => {
-    const v = await views('AlertDialog');
+  it('R37: Angular and Vue 2 non-inline Dialog keeps portal and focus trap across repeated checks and preserves initial focus when portaling', async () => {
+    const v = await views('Dialog');
     const noopDec = () => () => {};
     class MockEmitter { emit() {} }
     const ngCode = v.angular
@@ -446,6 +446,10 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
         ownerDocument: doc,
         closest: (sel) => (sel === '[data-modal-layer]' ? layerEl : null),
         querySelectorAll: () => [closeBtn],
+        querySelector: () => null,
+        getAttribute: () => null,
+        setAttribute() {},
+        removeAttribute() {},
         contains: (n) => n === closeBtn || n === dialogEl,
         addEventListener() {},
         removeEventListener() {},
@@ -462,7 +466,7 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
           if (!this.children.includes(node)) this.children.push(node);
         },
         querySelector(sel) {
-          return sel === '[role="alertdialog"]' && this.children.includes(layerEl) ? dialogEl : null;
+          return sel === '[aria-modal="true"]' && this.children.includes(layerEl) ? dialogEl : null;
         },
       };
       layerEl.parentNode = hostEl;
@@ -513,14 +517,14 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
       const exportsObj = {};
       new Function(
         'exports', 'Component', 'Directive', 'ContentChild', 'Input', 'Output', 'EventEmitter', 'ElementRef', 'inject',
-        'cn', 'createDialogState', 'bindControllerProps', 'createFocusTrap', 'openModalLayer',
+        'cn', 'createDialogState', 'getDialogSizeClass', 'markDialogSurfacePointerDown', 'handleDialogBackdropClick', 'handleDialogKeyDown', 'handleDialogSurfaceClick', 'bindControllerProps', 'createFocusTrap', 'openModalLayer', 'syncDialogAria',
         ngJs
       )(
         exportsObj, noopDec, noopDec, noopDec, noopDec, noopDec, MockEmitter, class {}, () => ({ nativeElement: dom.hostEl }),
-        () => '', () => ({ titleId: 't', descriptionId: 'd' }), (p) => p, spyCreateFocusTrap, spyOpenModalLayer
+        () => '', () => ({ titleId: 't', descriptionId: 'd' }), () => 'max-w-lg', () => {}, () => {}, () => {}, () => {}, (p) => p, spyCreateFocusTrap, spyOpenModalLayer, () => {}
       );
-      const AlertDialogViewCls = exportsObj.default;
-      const inst = new AlertDialogViewCls();
+      const DialogViewCls = exportsObj.default;
+      const inst = new DialogViewCls();
       inst.open = true;
       inst.inline = false;
 

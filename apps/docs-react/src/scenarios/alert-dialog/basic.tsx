@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertDialog, Button } from '@komerce-design/react';
+import { Dialog, Button } from '@komerce-design/react';
 
 export default function ReactAlertDialogBasicScenario() {
   const [open, setOpen] = useState(false);
@@ -9,9 +9,12 @@ export default function ReactAlertDialogBasicScenario() {
       <Button variant="destructive" onClick={() => setOpen(true)}>
         Hapus Produk
       </Button>
-      <AlertDialog
+      <Dialog
         id="demo-alert-dialog"
+        role="alertdialog"
         open={open}
+        showFooter={true}
+        closeOnBackdropClick={false}
         heading="Hapus Produk?"
         description="Tindakan ini tidak dapat dibatalkan."
         cancelLabel="Batal"

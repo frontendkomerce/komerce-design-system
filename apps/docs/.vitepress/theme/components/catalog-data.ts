@@ -58,8 +58,8 @@ export const KNOWN_COMPONENTS: ComponentItem[] = [
   { name: 'Pagination', slug: 'pagination', category: 'navigation', description: 'Page navigation control with Previous/Next buttons, page numbers, and smart ellipsis.' },
   { name: 'Stepper', slug: 'stepper', category: 'navigation', description: 'Horizontal and vertical multi-step progress tracker with completed, active, and upcoming states.' },
 
-  // Feedback & Overlays (Figma groups: Alert dialog, Toast, Tooltip, Spinner, Bubble)
-  { name: 'AlertDialog', slug: 'alert-dialog', category: 'feedback', description: 'Modal confirmation dialog supporting standard and destructive confirmation actions.' },
+  // Feedback & Overlays (Figma groups: Dialog, Toast, Tooltip, Spinner, Bubble)
+  { name: 'Dialog', slug: 'dialog', category: 'feedback', description: 'Composable modal dialog supporting default confirmation props, custom DialogHeader/DialogFooter anatomy, and configurable backdrop/Escape dismissal.' },
   { name: 'Toast', slug: 'toast', category: 'feedback', description: 'Notification banner across 5 semantic types with solid icon badge, timestamp, action, and close button.' },
   { name: 'Tooltip', slug: 'tooltip', category: 'feedback', description: 'Floating contextual overlay supporting top, bottom, left, and right placements on hover or click.' },
   { name: 'Spinner', slug: 'spinner', category: 'feedback', description: 'Animated SVG loading indicator across 4 Figma pixel sizes (12, 16, 24, 32).' },

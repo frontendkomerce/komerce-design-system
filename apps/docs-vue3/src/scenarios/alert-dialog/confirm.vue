@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { AlertDialog, Button } from '@komerce-design/vue3';
+import { Dialog, Button } from '@komerce-design/vue3';
 
 const open = ref(false);
 const result = ref('Belum ada aksi');
@@ -22,9 +22,12 @@ function onConfirm() {
     <span data-testid="alert-dialog-result" class="kd:text-sm kd:text-foreground-muted">
       {{ result }}
     </span>
-    <AlertDialog
+    <Dialog
       id="confirm-publish-dialog"
+      role="alertdialog"
       :open="open"
+      :show-footer="true"
+      :close-on-backdrop-click="false"
       heading="Terbitkan produk ke katalog?"
       description="Produk akan langsung terlihat oleh seluruh pembeli."
       cancel-label="Batal"

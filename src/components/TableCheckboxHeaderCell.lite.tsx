@@ -6,6 +6,8 @@ export interface TableCheckboxHeaderCellProps {
   indeterminate?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
+  colSpan?: number;
+  rowSpan?: number;
   className?: string;
   onCheckedChange?: (checked: boolean) => void;
 }
@@ -18,6 +20,8 @@ export default function TableCheckboxHeaderCell(props: TableCheckboxHeaderCellPr
   return (
     <th
       scope="col"
+      colSpan={props.colSpan}
+      rowSpan={props.rowSpan}
       class={cn('w-12 whitespace-nowrap bg-background-muted px-4 py-3 text-center', props.className)}
     >
       <span class="relative inline-flex h-3.5 w-3.5 items-center justify-center">

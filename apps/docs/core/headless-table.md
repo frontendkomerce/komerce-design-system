@@ -418,16 +418,21 @@ export class OrdersTableComponent implements OnDestroy {
 
 | Method | Signature | Description |
 | :--- | :--- | :--- |
-| `getState` | `() => TableSnapshot<T>` | Mengembalikan snapshot `{ rows, visibleRows, filteredRows, sortedRows, allRows, visibleIds, query, sortKey, sortDirection, page, currentPage, pageSize, totalPages, totalItems, hasNext, hasPrev, selectedIds, selectionState, isEmpty }`. |
+| `getState` | `() => TableSnapshot<T>` | Mengembalikan snapshot memoized (`O(1)` saat tidak ada mutasi) `{ rows, visibleRows, virtualRows, filteredRows, sortedRows, allRows, visibleIds, rowMeta, rowSpans, virtualWindow, scrollTop, containerHeight, hasMore, isLoadingMore, query, sortKey, sortDirection, page, currentPage, pageSize, totalPages, totalItems, hasNext, hasPrev, selectedIds, expandedIds, selectionState, isEmpty }`. |
 | `subscribe` | `(listener: () => void) => () => void` | Mendaftarkan listener perubahan state tabel; mengembalikan fungsi `unsubscribe`. |
 | `bindSearch` | `() => { value, onValueChange }` | Props siap pakai untuk `<InputText />` pencarian. |
-| `bindHeaderSort` | `(key: keyof T \| string) => { sortable: true, sortDirection, onSort }` | Props siap pakai untuk `<TableHeaderCell />` yang dapat diurutkan. |
+| `bindHeaderSort` | `(key: keyof T \| string) => { sortable: true, sortDirection, onSort }` | Props siap pakai untuk `<TableHeaderCell />` yang dapat diurutkan (mendukung nested path seperti `'partner.name'` & custom `comparators`). |
 | `bindHeaderCheckbox` | `() => { checked, indeterminate, onCheckedChange }` | Props siap pakai untuk `<TableCheckboxHeaderCell />` (select/deselect seluruh baris di halaman aktif). |
-| `bindRow` | `(id: string) => { selected: boolean }` | Props siap pakai untuk `<TableBodyRow />`. |
+| `bindRow` | `(id: string) => { selected: boolean, expanded: boolean }` | Props siap pakai untuk `<TableBodyRow />` (`O(1)` Set lookup). |
 | `bindRowCheckbox` | `(id: string) => { checked: boolean, onCheckedChange }` | Props siap pakai untuk `<TableCheckboxBodyCell />`. |
+| `bindExpandTrigger` | `(id: string) => { expanded: boolean, expandable: boolean, depth: number, onToggle: () => void }` | Props siap pakai untuk `<TableExpandCell />` (tombol chevron collapsible row maupun indentasi tree sub-rows). |
+| `bindExpandableRow` | `(id: string, colSpan?: number) => { expanded: boolean, colSpan: number }` | Props siap pakai untuk `<TableExpandableRow />` (baris panel detail di bawah baris induk). |
 | `bindPagination` | `() => { currentPage, totalPages, onPageChange }` | Props siap pakai untuk `<Pagination />`. |
-| `setRows` | `(nextRows: T[]) => void` | Mengganti data sumber tabel secara reaktif (misalnya setelah fetch API selesai). |
-| `setQuery` | `(nextQuery: string) => void` | Mengubah query pencarian dan mereset `page = 1`. |
+| `bindVirtualScroll` | `() => { stickyHeader: true, maxHeight: string, onScroll: (e) => void }` | Props siap pakai untuk `<Table />` dengan virtual scrolling ribuan baris. |
+| `bindInfiniteScroll` | `() => { reachEndThreshold: number, onReachEnd: () => void, onScroll: (e) => void }` | Props siap pakai untuk `<Table />` dengan infinite scroll (`onLoadMore` + `appendRows`). |
+| `setRows` | `(nextRows: T[]) => void` | Mengganti data sumber tabel secara reaktif dan membersihkan ID seleksi/ekspansi yang tidak lagi valid. |
+| `appendRows` | `(nextRows: T[], opts?: { hasMore?: boolean; dedupe?: boolean }) => void` | Menambahkan batch baris baru untuk infinite scroll dengan deduplikasi ID `O(1)` tanpa mereset posisi scroll atau seleksi. |
+| `setQuery` | `(nextQuery: string) => void` | Mengubah query pencarian dan mereset `page = 1` & `scrollTop = 0`. |
 | `toggleSort` | `(key: keyof T \| string) => void` | Mengubah siklus urutan kolom (`asc` → `desc` → `none`) dan mereset `page = 1`. |
 | `setSort` | `(key: keyof T \| string, direction: 'asc' \| 'desc' \| 'none') => void` | Mengatur urutan kolom secara eksplisit dan mereset `page = 1`. |
 | `setPage` | `(nextPage: number) => void` | Berpindah ke nomor halaman tertentu. |
@@ -435,22 +440,98 @@ export class OrdersTableComponent implements OnDestroy {
 | `toggleRow` | `(id: string, checked?: boolean) => void` | Memilih atau membatalkan pilihan satu baris berdasarkan `id`. |
 | `toggleAllVisible` | `(checked: boolean) => void` | Memilih atau membatalkan pilihan seluruh baris pada halaman yang sedang tampil (`visibleIds`). |
 | `clearSelection` | `() => void` | Mengosongkan seluruh `selectedIds`. |
-| `reset` | `() => void` | Mengembalikan query, sort, page, pageSize, dan selectedIds ke nilai awal `options`. |
+| `isExpanded` | `(id: string) => boolean` | Memeriksa apakah baris `id` sedang dalam status terbuka (`expanded`). |
+| `toggleExpand` | `(id: string, expanded?: boolean) => void` | Membuka atau menutup detail/sub-rows untuk baris `id`. |
+| `expandAll` | `(ids?: string[]) => void` | Membuka seluruh baris yang dapat di-expand. |
+| `collapseAll` | `() => void` | Menutup seluruh baris yang sedang terbuka. |
+| `getCellRowSpan` | `(rowIndex: number, key: keyof T \| string) => number` | Mengembalikan nilai `rowSpan` otomatis (`>= 1` untuk sel induk/anchor, `0` untuk sel tertutup yang harus di-skip) berdasarkan `rowSpanKeys`. |
+| `reset` | `() => void` | Mengembalikan query, sort, page, pageSize, selectedIds, expandedIds, dan scrollTop ke nilai awal `options`. |
 
 ---
 
-## 4. Pure Functional Table & Virtualization Helpers (`core-table`)
+## 4. Collapsible Rows, Sub-Rows, Merge Cell/Row (`colSpan` & `rowSpan`), Virtual Scroll & Infinite Scroll
+
+### A. Collapsible Row Details (`TableExpandCell` & `TableExpandableRow`) dan Hierarchical Sub-Rows (`getSubRows`)
+
+```tsx
+// 1. Row Details Panel (mis. rincian bundling produk)
+<TableBodyRow {...table.bindRow(row.id)}>
+  <TableExpandCell {...table.bindExpandTrigger(row.id)} />
+  <TableBodyCell>{row.customer}</TableBodyCell>
+</TableBodyRow>
+<TableExpandableRow {...table.bindExpandableRow(row.id, 2)}>
+  <div>Rincian item bundling untuk {row.customer}</div>
+</TableExpandableRow>
+
+// 2. Hierarchical Tree Sub-Rows (kolom sama, otomatis di-flatten dengan depth indentasi)
+const treeTable = createTableController({
+  rows: categories,
+  getRowId: (r) => r.id,
+  getSubRows: (r) => r.children,
+  defaultExpandAll: true,
+});
+```
+
+### B. Merge Cell & Row (`colSpan`, `rowSpan`, dan `computeTableRowSpans`)
+
+Seluruh komponen sel (`TableHeaderCell`, `TableBodyCell`, `TableCheckboxHeaderCell`, `TableCheckboxBodyCell`, `TableNoHeaderCell`, `TableNoBodyCell`) mendukung prop `colSpan` dan `rowSpan` (serta `bordered` dan `sticky: 'left' | 'right'`). Untuk menggabungkan baris berurutan yang bernilai sama secara otomatis (menghormati hierarki kolom kiri-ke-kanan):
+
+```tsx
+const table = createTableController({
+  rows: invoiceRows,
+  rowSpanKeys: ['talentName', 'serviceName'],
+});
+
+// Di dalam loop visibleRows:
+const talentSpan = table.getCellRowSpan(rowIndex, 'talentName');
+// Jika talentSpan > 0, render <TableBodyCell rowSpan={talentSpan}>{row.talentName}</TableBodyCell>
+// Jika talentSpan === 0, sel tertutup oleh baris di atasnya (jangan dirender)
+```
+
+### C. Native Table Virtual Scroll (`TableVirtualSpacer` & `bindVirtualScroll`) dan Infinite Scroll (`bindInfiniteScroll` & `appendRows`)
+
+```tsx
+// Virtual Scroll 10.000+ baris di dalam <Table> semantik:
+const vTable = createTableController({
+  rows: largeDataset,
+  virtual: { enabled: true, itemHeight: 48, containerHeight: 420, overscan: 4 },
+  infinite: {
+    enabled: true,
+    hasMore: true,
+    onLoadMore: async () => {
+      const nextBatch = await fetchNextPage();
+      vTable.appendRows(nextBatch.items, { hasMore: nextBatch.hasMore });
+    },
+  },
+});
+
+const snap = vTable.getState();
+// <Table {...vTable.bindVirtualScroll()} ariaRowCount={snap.visibleRows.length}>
+//   <TableHeader>...</TableHeader>
+//   <TableBody>
+//     <TableVirtualSpacer colSpan={5} height={snap.virtualWindow.paddingTop} />
+//     {snap.virtualRows.map((row) => <TableBodyRow key={row.id}>...</TableBodyRow>)}
+//     <TableVirtualSpacer colSpan={5} height={snap.virtualWindow.paddingBottom} />
+//   </TableBody>
+// </Table>
+```
+
+---
+
+## 5. Pure Functional Table & Virtualization Helpers (`core-table` & `core-virtual`)
 
 Bagi aplikasi yang menggunakan state eksternal (seperti URL query params, Redux/Pinia, atau server-side pagination) maupun tabel berukuran puluhan ribu baris, Anda dapat mengimpor fungsi-fungsi murni berikut secara terpisah:
 
 | Helper Function | Signature | Description |
 | :--- | :--- | :--- |
-| `filterTableRows` | `<T>(rows: T[], query: string, searchKeys?: Array<keyof T>) => T[]` | Memfilter array objek secara case-insensitive terhadap `query`. |
-| `sortTableRows` | `<T>(rows: T[], sortKey: keyof T \| string, direction?: 'asc' \| 'desc') => T[]` | Mengurutkan salinan array secara numerik atau natural-string (`{ numeric: true }`) dengan penempatan nilai `null`/`undefined` yang aman. |
+| `filterTableRows` | `<T>(rows: T[], query: string, searchKeys?: Array<keyof T \| string>, getSubRows?: (row: T) => T[] \| undefined) => T[]` | Memfilter array objek secara case-insensitive terhadap `query` (mendukung nested path & sub-rows). |
+| `sortTableRows` | `<T>(rows: T[], sortKey: keyof T \| string, direction?: 'asc' \| 'desc', customComparator?: (a: T, b: T) => number) => T[]` | Mengurutkan salinan array menggunakan singleton `Intl.Collator` (`{ numeric: true }`), mendukung nested key (`'partner.name'`), custom comparator, dan penempatan `null`/`undefined` di akhir. |
+| `computeTableRowSpans` | `<T>(rows: ReadonlyArray<T>, keys: ReadonlyArray<keyof T \| string>) => Record<string, number[]>` | Menghitung matriks `rowSpan` hierarkis (`>= 1` untuk anchor, `0` untuk sel yang di-merge). |
 | `paginateTableRows` | `<T>(rows: T[], page?: number, pageSize?: number) => { data, totalPages, totalItems, currentPage, hasNext, hasPrev }` | Memotong array sesuai halaman dan menghitung metadata paginasi dengan batas aman (`1..totalPages`). |
-| `getSelectionState` | `(visibleIds: string[], selectedIds: string[]) => { checked: boolean; indeterminate: boolean; count: number }` | Menghitung status checkbox header untuk sekumpulan ID baris yang tampil di layar. |
+| `getSelectionState` | `(visibleIds: string[], selectedIds: string[] \| ReadonlySet<string>) => { checked: boolean; indeterminate: boolean; count: number }` | Menghitung status checkbox header untuk sekumpulan ID baris yang tampil di layar (`O(1)` Set lookup). |
 | `toggleSelection` | `(selectedIds: string[], targetIds: string[], checked: boolean) => string[]` | Menambahkan atau menghapus satu/banyak ID dari daftar seleksi tanpa duplikasi (`Set`). |
-| `getVirtualWindow` | `(options: VirtualWindowOptions) => { startIndex, endIndex, virtualItems, paddingTop, paddingBottom, totalHeight }` | Menghitung window baris yang terlihat (`virtualItems: { index, start, size }[]`) beserta spacer `paddingTop`/`paddingBottom` untuk virtual scrolling 10.000+ baris tanpa library tambahan. |
+| `getVirtualWindow` | `(options: VirtualWindowOptions) => { startIndex, endIndex, virtualItems, paddingTop, paddingBottom, totalHeight, clampedScrollTop }` | Menghitung window baris yang terlihat untuk tinggi baris tetap (`O(1)`) maupun tinggi baris dinamis (`itemHeights` dengan binary search `O(log N)`). |
+| `isNearScrollBottom` | `(metrics: { scrollTop, scrollHeight, clientHeight }, threshold?: number) => boolean` | Mendeteksi apakah container scroll sudah mendekati batas bawah untuk memicu infinite scroll. |
 
 ### Contoh Virtual Scrolling (`getVirtualWindow`)
 

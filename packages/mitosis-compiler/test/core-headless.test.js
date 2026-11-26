@@ -54,6 +54,12 @@ import {
   getSliderState,
   createFormController,
   createTableController,
+  sortTableRows,
+  computeTableRowSpans,
+  getTableCellValue,
+  getVirtualWindow,
+  isNearScrollBottom,
+  ICON_PATHS,
   createOverlayController,
   createToastHostController,
   buildFloatingRegions,
@@ -671,6 +677,166 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(table.getState().rows[0].id, '1');
     assert.ok(notifyCount > 0);
     unsub();
+  });
+
+  it('Table engine supports chevronsUpDown, nested/custom sortTableRows, hierarchical computeTableRowSpans, expandable subRows, virtual dynamic heights, infinite scroll appendRows, and O(1) memoized snapshot', () => {
+    // 1. chevronsUpDown icon path exists
+    assert.ok(ICON_PATHS.chevronsUpDown && ICON_PATHS.chevronsUpDown.length > 0);
+
+    // 2. Nested path & custom comparator in sortTableRows + null/undefined always at end (EC-2)
+    const nestedRows = [
+      { id: '1', code: 'ORD-10', partner: { name: 'Zebra' }, priority: 'low', score: null },
+      { id: '2', code: 'ORD-2', partner: { name: 'Alpha' }, priority: 'high', score: 95 },
+      { id: '3', code: 'ORD-1', partner: { name: 'Beta' }, priority: 'medium', score: 80 },
+    ];
+    assert.strictEqual(getTableCellValue(nestedRows[1], 'partner.name'), 'Alpha');
+    assert.strictEqual(getTableCellValue(nestedRows[1], 'partner.missing.deep'), undefined);
+
+    const byPartnerAsc = sortTableRows(nestedRows, 'partner.name', 'asc');
+    assert.deepStrictEqual(byPartnerAsc.map((r) => r.id), ['2', '3', '1']);
+    const byCodeNatural = sortTableRows(nestedRows, 'code', 'asc');
+    assert.deepStrictEqual(byCodeNatural.map((r) => r.code), ['ORD-1', 'ORD-2', 'ORD-10']);
+
+    // Null/undefined always last in both asc and desc
+    const byScoreAsc = sortTableRows(nestedRows, 'score', 'asc');
+    assert.strictEqual(byScoreAsc[2].id, '1');
+    const byScoreDesc = sortTableRows(nestedRows, 'score', 'desc');
+    assert.strictEqual(byScoreDesc[2].id, '1');
+
+    // Custom comparator
+    const prioOrder = { high: 1, medium: 2, low: 3 };
+    const byPrio = sortTableRows(nestedRows, 'priority', 'asc', (a, b) => prioOrder[a.priority] - prioOrder[b.priority]);
+    assert.deepStrictEqual(byPrio.map((r) => r.priority), ['high', 'medium', 'low']);
+
+    // 3. Hierarchical computeTableRowSpans (EC-5: child column must not merge across different parent groups)
+    const spanRows = [
+      { talent: 'Andi', service: 'CS', partner: 'P1' },
+      { talent: 'Andi', service: 'CS', partner: 'P2' },
+      { talent: 'Budi', service: 'CS', partner: 'P3' },
+      { talent: 'Budi', service: 'Ads', partner: 'P4' },
+    ];
+    const spans = computeTableRowSpans(spanRows, ['talent', 'service']);
+    assert.deepStrictEqual(spans.talent, [2, 0, 2, 0]);
+    // Row 2 has service='CS' same as Row 1, but talent changed from Andi to Budi -> service must break!
+    assert.deepStrictEqual(spans.service, [2, 0, 1, 1]);
+
+    // 4. Collapsible / Expandable rows & Hierarchical subRows (SS-6, FI-2, EC-3)
+    const treeData = [
+      {
+        id: 'P-1',
+        name: 'Paket Bundling A',
+        amount: 500,
+        subRows: [
+          { id: 'P-1a', name: 'Item Sepatu', amount: 300 },
+          { id: 'P-1b', name: 'Item Kaos Kaki', amount: 200 },
+        ],
+      },
+      {
+        id: 'P-2',
+        name: 'Produk Satuan B',
+        amount: 150,
+      },
+    ];
+    const treeTable = createTableController({
+      rows: treeData,
+      getRowId: (r) => r.id,
+      getSubRows: (r) => r.subRows,
+      rowSpanKeys: ['name'],
+    });
+
+    // Memoized snapshot referential stability (SS-15, EC-9)
+    const snapA = treeTable.getState();
+    const snapB = treeTable.getState();
+    assert.strictEqual(snapA, snapB, 'getState() must return cached snapshot reference when no mutation occurred');
+    assert.strictEqual(snapA.visibleRows.length, 2);
+    assert.strictEqual(treeTable.bindExpandTrigger('P-1').expandable, true);
+    assert.strictEqual(treeTable.bindExpandTrigger('P-2').expandable, false);
+
+    // Expand P-1 -> subRows flattened into visibleRows with depth=1
+    treeTable.bindExpandTrigger('P-1').onToggle();
+    const snapExpanded = treeTable.getState();
+    assert.notStrictEqual(snapExpanded, snapA);
+    assert.strictEqual(snapExpanded.visibleRows.length, 4);
+    assert.strictEqual(snapExpanded.rowMeta['P-1'].depth, 0);
+    assert.strictEqual(snapExpanded.rowMeta['P-1a'].depth, 1);
+    assert.strictEqual(snapExpanded.rowMeta['P-1a'].parentId, 'P-1');
+    assert.strictEqual(treeTable.isExpanded('P-1'), true);
+    assert.deepStrictEqual(treeTable.bindExpandableRow('P-1', 4), { expanded: true, colSpan: 4 });
+
+    // Search matches deep subRow -> preserves parent row (EC-3)
+    treeTable.setQuery('Kaos Kaki');
+    assert.strictEqual(treeTable.getState().filteredRows.length, 1);
+    assert.strictEqual(treeTable.getState().filteredRows[0].id, 'P-1');
+    treeTable.setQuery('');
+
+    // collapseAll & expandAll
+    treeTable.collapseAll();
+    assert.strictEqual(treeTable.getState().visibleRows.length, 2);
+    treeTable.expandAll();
+    assert.strictEqual(treeTable.getState().visibleRows.length, 4);
+
+    // 5. Dynamic row height virtual scroll & scrollTop clamping (SS-13, EC-8)
+    const dynWin = getVirtualWindow({
+      totalItems: 5,
+      itemHeights: [40, 80, 40, 100, 40], // total = 300
+      containerHeight: 120,
+      scrollTop: 50,
+      overscan: 0,
+    });
+    assert.strictEqual(dynWin.totalHeight, 300);
+    assert.strictEqual(dynWin.startIndex, 1); // offset 40..120 covers 50
+    assert.strictEqual(dynWin.paddingTop, 40);
+
+    // Clamping when scrollTop exceeds maxScroll (EC-8)
+    const clampedWin = getVirtualWindow({
+      totalItems: 5,
+      itemHeight: 40, // total = 200
+      containerHeight: 120,
+      scrollTop: 99999,
+      overscan: 0,
+    });
+    assert.strictEqual(clampedWin.clampedScrollTop, 80);
+    assert.ok(clampedWin.virtualItems.length > 0);
+
+    // 6. Infinite scroll & appendRows with O(1) deduplication (SS-14, EC-7)
+    assert.strictEqual(isNearScrollBottom({ scrollTop: 300, clientHeight: 150, scrollHeight: 500 }, 64), true);
+    assert.strictEqual(isNearScrollBottom({ scrollTop: 100, clientHeight: 150, scrollHeight: 500 }, 64), false);
+
+    let loadMoreCalls = 0;
+    const infTable = createTableController({
+      rows: [
+        { id: '1', name: 'Row 1' },
+        { id: '2', name: 'Row 2' },
+      ],
+      infinite: {
+        enabled: true,
+        hasMore: true,
+        threshold: 50,
+        onLoadMore: () => { loadMoreCalls++; },
+      },
+    });
+    infTable.toggleRow('1', true);
+    const infBind = infTable.bindInfiniteScroll();
+    infBind.onScroll({ currentTarget: { scrollTop: 360, clientHeight: 100, scrollHeight: 500 } });
+    assert.strictEqual(loadMoreCalls, 1);
+    assert.strictEqual(infTable.getState().isLoadingMore, true);
+    // Repeated scroll while loading must not double-trigger (EC-7)
+    infBind.onScroll({ currentTarget: { scrollTop: 380, clientHeight: 100, scrollHeight: 500 } });
+    assert.strictEqual(loadMoreCalls, 1);
+
+    // appendRows deduplicates id '2' and adds '3', '4', keeping selection on '1'
+    infTable.appendRows(
+      [
+        { id: '2', name: 'Row 2 dup' },
+        { id: '3', name: 'Row 3' },
+        { id: '4', name: 'Row 4' },
+      ],
+      { hasMore: false }
+    );
+    assert.strictEqual(infTable.getState().allRows.length, 4);
+    assert.strictEqual(infTable.getState().isLoadingMore, false);
+    assert.strictEqual(infTable.getState().hasMore, false);
+    assert.deepStrictEqual(infTable.getState().selectedIds, ['1']);
   });
 
   it('core-views-data normalizes mixed string and TableCellConfig cells and pageSizeOptions', () => {

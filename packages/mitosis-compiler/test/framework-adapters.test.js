@@ -680,4 +680,54 @@ export default function ${componentName}(props: ${componentName}Props) {
       Vue2.config.warnHandler = prevWarn;
     }
   });
+
+  it('normalizes colSpan and rowSpan across React, Vue 3, Vue 2, Svelte, and Angular and compiles TableExpandCell, TableExpandableRow, TableHeader, TableBody, TableFooter, TableLoading, and TableVirtualSpacer', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const compDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../src/components');
+
+    for (const name of [
+      'Table',
+      'TableHeader',
+      'TableBody',
+      'TableFooter',
+      'TableHeaderRow',
+      'TableHeaderCell',
+      'TableBodyRow',
+      'TableBodyCell',
+      'TableExpandCell',
+      'TableExpandableRow',
+      'TableLoading',
+      'TableVirtualSpacer',
+    ]) {
+      const source = fs.readFileSync(path.join(compDir, `${name}.lite.tsx`), 'utf8');
+      const res = await compileMitosis({
+        componentName: name,
+        source,
+        targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+        checks: { lint: true, types: false, targets: false },
+      });
+      assert.strictEqual(res.success, true, `${name} failed compilation: ${JSON.stringify(res.errors)}`);
+
+      if (name === 'TableHeaderCell' || name === 'TableBodyCell') {
+        const ngView = res.artifacts.find((a) => a.target === 'angular' && (a.fileName.endsWith('View.ts') || a.fileName.endsWith('.ts'))).code;
+        assert.match(ngView, /\[attr\.colspan\]="\(colSpan\) && \(colSpan\) > 1 \? \(colSpan\) : null"/, `${name} Angular must guard colspan`);
+        assert.match(ngView, /\[attr\.rowspan\]="\(rowSpan\) && \(rowSpan\) > 1 \? \(rowSpan\) : null"/, `${name} Angular must guard rowspan`);
+
+        const vue3View = res.artifacts.find((a) => a.target === 'vue3' && (a.fileName.endsWith('View.vue') || a.fileName.endsWith('.vue'))).code;
+        assert.match(vue3View, /:colspan="\(colSpan\) && \(colSpan\) > 1 \? \(colSpan\) : undefined"/, `${name} Vue 3 must guard colspan`);
+        assert.match(vue3View, /:rowspan="\(rowSpan\) && \(rowSpan\) > 1 \? \(rowSpan\) : undefined"/, `${name} Vue 3 must guard rowspan`);
+
+        const svelteView = res.artifacts.find((a) => a.target === 'svelte' && (a.fileName.endsWith('View.svelte') || a.fileName.endsWith('.svelte'))).code;
+        assert.match(svelteView, /colspan=\{colSpan && colSpan > 1 \? colSpan : undefined\}/, `${name} Svelte must guard colspan`);
+        assert.match(svelteView, /rowspan=\{rowSpan && rowSpan > 1 \? rowSpan : undefined\}/, `${name} Svelte must guard rowspan`);
+      }
+
+      if (name === 'TableHeaderCell') {
+        const reactCode = res.artifacts.find((a) => a.target === 'react').code;
+        assert.ok(reactCode.includes('ICON_PATHS.chevronsUpDown'), 'TableHeaderCell must render chevronsUpDown when sortDirection is none');
+      }
+    }
+  });
 });

@@ -114,6 +114,11 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
   let code = countIconSlotsInConditions(fixedComputed, 'vue3')
     .replace(/(?<=[\s<])@focus="/g, '@focusin="')
     .replace(/(?<=[\s<])@blur="/g, '@focusout="')
+    .replace(/<(?:th|td)\b(?:[^>"']|"[^"]*"|'[^']*')*>/g, (tag) =>
+      tag
+        .replace(/:colSpan="([^"]*)"/g, ':colspan="($1) && ($1) > 1 ? ($1) : undefined"')
+        .replace(/:rowSpan="([^"]*)"/g, ':rowspan="($1) && ($1) > 1 ? ($1) : undefined"')
+    )
     .replace(
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
       '<component :is="$1" v-if="$1" class="h-4 w-4 shrink-0" /><slot v-else name="$1" />'

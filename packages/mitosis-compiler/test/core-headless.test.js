@@ -211,6 +211,35 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(bound.endMonth, 7);
     assert.strictEqual(bound.endValue, 10);
 
+    // Controlled mode="range" (value string + onValueChange): clicking start day then end day
+    // updates the controlled range string without corrupting start day or falling back to day 25.
+    let controlledRange = '2026-08-10 – 2026-08-17';
+    let rangeCtrlState = {};
+    const setRangeCtrl = (fn) => { rangeCtrlState = fn(rangeCtrlState); };
+    let rBound = bindControllerProps(
+      { mode: 'range', open: true, value: controlledRange, onValueChange: (v) => { controlledRange = v; } },
+      rangeCtrlState,
+      setRangeCtrl,
+      datePickerController
+    );
+    rBound.onSelect({ year: 2026, month: 8, day: 5 });
+    rBound = bindControllerProps(
+      { mode: 'range', open: true, value: controlledRange, onValueChange: (v) => { controlledRange = v; } },
+      rangeCtrlState,
+      setRangeCtrl,
+      datePickerController
+    );
+    assert.strictEqual(rBound.snapshot.displayText, 'Aug 05, 2026 – ...');
+    rBound.onSelect({ year: 2026, month: 9, day: 18 });
+    assert.strictEqual(controlledRange, '2026-08-05 – 2026-09-18');
+    rBound = bindControllerProps(
+      { mode: 'range', open: true, value: controlledRange, onValueChange: (v) => { controlledRange = v; } },
+      rangeCtrlState,
+      setRangeCtrl,
+      datePickerController
+    );
+    assert.strictEqual(rBound.snapshot.displayText, 'Aug 05, 2026 – Sep 18, 2026');
+
     // Same-month range selection & adaptive/customizable hint
     const sameMonthRange = getDatePickerState({
       mode: 'range',

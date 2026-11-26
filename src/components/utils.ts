@@ -7158,23 +7158,30 @@ function syncControlledDateValue({ raw, resolved, state }: ControllerContext): v
   if (raw.value === undefined) { delete state.__rawValue; return; }
   const prevRaw = state.__rawValue;
   state.__rawValue = raw.value;
-  if (state.__rangeSelectingEnd) return;
   const committed = state.__committedValue;
   const matchesCommit = committed !== undefined && (raw.value === committed || raw.value === state.value);
-  if ((prevRaw !== undefined && raw.value !== prevRaw && !matchesCommit) || (committed !== undefined && !matchesCommit)) {
+  const externalChange = prevRaw !== undefined && raw.value !== prevRaw && !matchesCommit;
+  if (!externalChange && state.__rangeSelectingEnd) {
+    if (state.value !== undefined) resolved.value = state.value;
+    return;
+  }
+  if (externalChange || (committed !== undefined && !matchesCommit)) {
     for (const key of DATE_VALUE_COMPANION_KEYS) {
       delete state[key];
       if (raw[key] === undefined) delete resolved[key];
     }
     delete state.value;
     delete state.__committedValue;
+    delete state.__rangeSelectingEnd;
     delete state.__navYear;
     delete state.__navMonth;
     delete state.__navFocusedDay;
     if (raw.year === undefined) delete resolved.year;
     if (raw.month === undefined) delete resolved.month;
     if (raw.focusedDay === undefined) delete resolved.focusedDay;
+    return;
   }
+  if (state.value !== undefined) resolved.value = state.value;
 }
 
 function syncNavigatedState({ raw, resolved, state }: ControllerContext): void {
@@ -7225,12 +7232,20 @@ function moveVisibleMonth(ctx: ControllerContext, nextY: number, nextM: number, 
 function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
   const { raw, resolved, state, update } = ctx;
   if (!state.__rangeSelectingEnd) {
-    update({ year: sel.year, month: sel.month, __navYear: sel.year, __navMonth: sel.month, startYear: sel.year, startMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(sel.year, sel.month, sel.day)} – ...`, __rangeSelectingEnd: true });
+    const today = resolveToday(resolved.today);
+    const panel = resolved.snapshot?.panels?.[0];
+    const curY = resolved.year || panel?.year || today.year;
+    const curM = resolved.month || panel?.month || today.month;
+    const second = shiftYearMonth(curY, curM, 1);
+    const inSecond = sel.year === second.year && sel.month === second.month;
+    const navY = inSecond ? curY : sel.year;
+    const navM = inSecond ? curM : sel.month;
+    update({ year: navY, month: navM, __navYear: navY, __navMonth: navM, startYear: sel.year, startMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, __focusedPanel: inSecond ? 1 : 0, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(sel.year, sel.month, sel.day)} – ...`, __rangeSelectingEnd: true });
     return;
   }
-  const sY = resolved.startYear || resolved.selectedYear || resolved.year || sel.year;
-  const sM = resolved.startMonth || resolved.selectedMonth || resolved.month || sel.month;
-  const sD = resolved.value || sel.day;
+  const sY = state.startYear || resolved.startYear || resolved.selectedYear || resolved.year || sel.year;
+  const sM = state.startMonth || resolved.startMonth || resolved.selectedMonth || resolved.month || sel.month;
+  const sD = typeof state.value === 'number' && state.value > 0 ? state.value : typeof resolved.value === 'number' && resolved.value > 0 ? resolved.value : sel.day;
   const swap = toDateKey(sel.year, sel.month, sel.day) < toDateKey(sY, sM, sD);
   const [fY, fM, fD, tY, tM, tD] = swap ? [sel.year, sel.month, sel.day, sY, sM, sD] : [sY, sM, sD, sel.year, sel.month, sel.day];
   const rangeIso = `${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`;

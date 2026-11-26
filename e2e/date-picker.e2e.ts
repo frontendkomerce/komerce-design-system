@@ -35,9 +35,15 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
     const docs = new ComponentDocsPage(page, FRAMEWORK, 'date-picker');
     await docs.goto();
 
-    // 1. Mode range
+    // 1. Mode range (interactive calendar start + end click AND preset buttons)
     const rangeBox = docs.demoBox('date-picker/range');
     await expect(rangeBox.locator('[data-testid="datepicker-range-value"]')).toContainText('2026-08-10 – 2026-08-17');
+    await rangeBox.locator('[data-floating-anchor]').first().click();
+    const rangeDialog = rangeBox.locator('[role="dialog"]').first();
+    await expect(rangeDialog).toBeVisible();
+    await rangeDialog.locator('[role="grid"]').first().locator('button[data-day="5"]').click();
+    await rangeDialog.locator('[role="grid"]').nth(1).locator('button[data-day="18"]').click();
+    await expect(rangeBox.locator('[data-testid="datepicker-range-value"]')).toContainText('2026-08-05 – 2026-09-18');
     await rangeBox.locator('button').filter({ hasText: '10–20 Agu 2026' }).click();
     await expect(rangeBox.locator('[data-testid="datepicker-range-value"]')).toContainText('2026-08-10 – 2026-08-20');
 

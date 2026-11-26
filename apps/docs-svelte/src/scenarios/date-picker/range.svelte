@@ -9,8 +9,6 @@
     mode="range"
     label="Periode Laporan Pengiriman"
     placeholder="Pilih rentang tanggal"
-    year={2026}
-    month={8}
     value={range}
     showHint={true}
     onValueChange={(v) => (range = v)}

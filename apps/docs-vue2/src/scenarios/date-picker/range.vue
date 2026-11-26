@@ -23,8 +23,6 @@ export default {
       mode="range"
       label="Periode Laporan Pengiriman"
       placeholder="Pilih rentang tanggal"
-      :year="2026"
-      :month="8"
       :value="range"
       :show-hint="true"
       @value-change="setRange"

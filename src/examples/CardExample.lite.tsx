@@ -5,6 +5,8 @@ import CardFooter from '../components/CardFooter.lite';
 import Stat from '../components/Stat.lite';
 import Divider from '../components/Divider.lite';
 import ListItem from '../components/ListItem.lite';
+import ListItemTitle from '../components/ListItemTitle.lite';
+import ListItemTrailing from '../components/ListItemTrailing.lite';
 import Badge from '../components/Badge.lite';
 import Progressbar from '../components/Progressbar.lite';
 import ChartLine from '../components/ChartLine.lite';
@@ -48,16 +50,12 @@ export default function CardExample() {
         <ChartHorizontalBar stacked={true} data={[{ label: 'Organic', value: 54 }, { label: 'Direct', value: 31 }, { label: 'Referral', value: 15 }]} barClassName="kd:h-2" />
         <div role="list" class="kd:flex kd:flex-col kd:gap-1.5">
           <ListItem dotTone="series-1">
-            <div class="kd:flex kd:w-full kd:items-center kd:justify-between kd:gap-2">
-              <span class="kd:truncate">Organic Search</span>
-              <span class="kd:shrink-0 kd:font-semibold">5,420</span>
-            </div>
+            <ListItemTitle>Organic Search</ListItemTitle>
+            <ListItemTrailing>5,420</ListItemTrailing>
           </ListItem>
           <ListItem dotTone="series-2">
-            <div class="kd:flex kd:w-full kd:items-center kd:justify-between kd:gap-2">
-              <span class="kd:truncate">Direct Traffic</span>
-              <span class="kd:shrink-0 kd:font-semibold">4,110</span>
-            </div>
+            <ListItemTitle>Direct Traffic</ListItemTitle>
+            <ListItemTrailing>4,110</ListItemTrailing>
           </ListItem>
         </div>
       </Card>

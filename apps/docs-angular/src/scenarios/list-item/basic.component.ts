@@ -1,29 +1,28 @@
 import { Component } from '@angular/core';
-import { ListModule, ListItemModule } from '@komerce-design/angular';
+import {
+  ListModule,
+  ListItemModule,
+  ListItemTitleModule,
+  ListItemTrailingModule,
+} from '@komerce-design/angular';
 
 @Component({
   selector: 'scenario-list-item-basic',
   standalone: true,
-  imports: [ListModule, ListItemModule],
+  imports: [ListModule, ListItemModule, ListItemTitleModule, ListItemTrailingModule],
   template: `
     <kd-list gap="sm" className="kd:max-w-sm">
       <kd-list-item dotTone="series-1">
-        <div class="kd:flex kd:w-full kd:items-center kd:justify-between kd:gap-2">
-          <span>JNE Reguler</span>
-          <span class="kd:font-semibold">540</span>
-        </div>
+        <kd-list-item-title>JNE Reguler</kd-list-item-title>
+        <kd-list-item-trailing>540</kd-list-item-trailing>
       </kd-list-item>
       <kd-list-item dotTone="series-2">
-        <div class="kd:flex kd:w-full kd:items-center kd:justify-between kd:gap-2">
-          <span>SiCepat Express</span>
-          <span class="kd:font-semibold">320</span>
-        </div>
+        <kd-list-item-title>SiCepat Express</kd-list-item-title>
+        <kd-list-item-trailing>320</kd-list-item-trailing>
       </kd-list-item>
       <kd-list-item marker="TOP">
-        <div class="kd:flex kd:w-full kd:items-center kd:justify-between kd:gap-2">
-          <span>J&amp;T Express</span>
-          <span class="kd:font-semibold">210</span>
-        </div>
+        <kd-list-item-title>J&amp;T Express</kd-list-item-title>
+        <kd-list-item-trailing>210</kd-list-item-trailing>
       </kd-list-item>
     </kd-list>
   `,

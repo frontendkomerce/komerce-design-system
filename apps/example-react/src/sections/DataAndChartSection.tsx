@@ -3,6 +3,7 @@ import {
   Badge, Button, Card, CardFooter, CardHeader, Chart, ChartBar, ChartFunnel,
   ChartGauge, ChartHorizontalBar, ChartLegend, ChartLegendItem, ChartLine,
   ChartPie, ChartRadar, ChartScatter, ChartWaterfall, Divider, List, ListItem,
+  ListItemContent, ListItemDescription, ListItemTitle, ListItemTrailing,
   Progressbar, Stat, SwitchButton,
   computeNiceTicks, filterActiveSeries, getChartBarState, getChartLineState,
   getChartPieState, getSmoothBezierPath, muteSeriesValues, scaleBand,
@@ -78,22 +79,19 @@ function KpiMetricsRow() {
         />
         <List gap="sm" className="mt-1">
           <ListItem dotTone="series-1">
-            <div className="flex w-full items-center justify-between gap-2">
-              <span>SiCepat BEST</span>
-              <span className="font-semibold">44%</span>
-            </div>
+            <ListItemContent>
+              <ListItemTitle>SiCepat BEST</ListItemTitle>
+              <ListItemDescription>Same-day &amp; next-day hub</ListItemDescription>
+            </ListItemContent>
+            <ListItemTrailing>44%</ListItemTrailing>
           </ListItem>
           <ListItem dotTone="series-2">
-            <div className="flex w-full items-center justify-between gap-2">
-              <span>JNE Reguler</span>
-              <span className="font-semibold">32%</span>
-            </div>
+            <ListItemTitle>JNE Reguler</ListItemTitle>
+            <ListItemTrailing>32%</ListItemTrailing>
           </ListItem>
           <ListItem dotTone="series-3">
-            <div className="flex w-full items-center justify-between gap-2">
-              <span>J&amp;T Express</span>
-              <span className="font-semibold">24%</span>
-            </div>
+            <ListItemTitle>J&amp;T Express</ListItemTitle>
+            <ListItemTrailing>24%</ListItemTrailing>
           </ListItem>
         </List>
       </Card>

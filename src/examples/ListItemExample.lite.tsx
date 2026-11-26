@@ -1,6 +1,10 @@
 import { useStore, For, Show } from '@builder.io/mitosis';
 import List from '../components/List.lite';
 import ListItem from '../components/ListItem.lite';
+import ListItemContent from '../components/ListItemContent.lite';
+import ListItemTitle from '../components/ListItemTitle.lite';
+import ListItemDescription from '../components/ListItemDescription.lite';
+import ListItemTrailing from '../components/ListItemTrailing.lite';
 import { cn, type ListMarkerType } from '../components/utils';
 
 export default function ListItemExample() {
@@ -37,20 +41,38 @@ export default function ListItemExample() {
       </div>
       <List ordered={state.mode === 'decimal' || state.mode === 'lower-alpha' || state.mode === 'upper-alpha' || state.mode === 'lower-roman' || state.mode === 'upper-roman'} gap="sm">
         <ListItem size="md" markerType={state.mode} marker={state.useEmoji ? '🚀' : ''} dotTone={state.mode === 'check' ? 'success' : 'series-1'}>
-          Instant &amp; Express Shipping
+          <ListItemContent>
+            <ListItemTitle>Instant &amp; Express Shipping</ListItemTitle>
+            <ListItemDescription>Express same-day and next-day courier fulfilment</ListItemDescription>
+          </ListItemContent>
+          <ListItemTrailing>5,420</ListItemTrailing>
         </ListItem>
         <ListItem size="md" markerType={state.mode} marker={state.useEmoji ? '📦' : ''} dotTone={state.mode === 'check' ? 'success' : 'series-2'}>
-          Warehouse Fulfilment &amp; Automated Packing
+          <ListItemContent>
+            <ListItemTitle>Warehouse Fulfilment</ListItemTitle>
+            <ListItemDescription>Multi-warehouse inventory sync and automated packing</ListItemDescription>
+          </ListItemContent>
+          <ListItemTrailing>4,110</ListItemTrailing>
         </ListItem>
         <ListItem size="md" markerType={state.mode} marker={state.useEmoji ? '🔥' : ''} dotTone={state.mode === 'check' ? 'success' : 'series-3'}>
-          Automated COD Reconciliation &amp; Instant Payout
+          <ListItemContent>
+            <ListItemTitle>COD Settlement</ListItemTitle>
+            <ListItemDescription>Automated COD reconciliation and instant payout</ListItemDescription>
+          </ListItemContent>
+          <ListItemTrailing>2,950</ListItemTrailing>
         </ListItem>
       </List>
       <Show when={state.useEmoji}>
         <div class="kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-subtle kd:p-3">
           <List gap="sm">
-            <ListItem size="sm" marker="⚡">Webhook Dispatch Latency (120ms)</ListItem>
-            <ListItem size="sm" marker="✅">99.4% Top SLA Performance</ListItem>
+            <ListItem size="sm" marker="⚡">
+              <ListItemTitle>Webhook Dispatch Latency</ListItemTitle>
+              <ListItemTrailing>120ms</ListItemTrailing>
+            </ListItem>
+            <ListItem size="sm" marker="✅">
+              <ListItemTitle>Top SLA Performance</ListItemTitle>
+              <ListItemTrailing>99.4%</ListItemTrailing>
+            </ListItem>
           </List>
         </div>
       </Show>

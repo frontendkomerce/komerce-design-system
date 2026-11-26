@@ -254,12 +254,13 @@
     },
     "ListItem": {
       "rules": [
-        "ListItem is a clean, general-purpose list primitive (role=\"listitem\") that pairs a configurable leading marker with open-ended children content (no opinionated description, value, trailing, or badge props; no forced single-line truncation on children).",
+        "ListItem is a composable list primitive (role=\"listitem\") that pairs a configurable leading marker with either direct text children or composable sub-components (ListItemContent, ListItemTitle, ListItemDescription, ListItemTrailing).",
         "Marker props: markerType ('dot' | 'disc' | 'circle' | 'square' | 'decimal' | 'lower-alpha' | 'upper-alpha' | 'lower-roman' | 'upper-roman' | 'check' | 'dash' | 'none', default 'dot'), custom marker?: any (emoji, string, ReactNode, or named slot #marker / slot=\"marker\"), index?: number (1-based with automatic CSS counter fallback inside <List>), dotTone ('series-1' | 'series-2' | 'series-3' | 'primary' | 'success' | 'warning' | 'destructive' | 'muted' | 'none', default 'series-1'), and size ('sm' | 'md' | 'lg', default 'sm').",
         "List is an accessible list container (role=\"list\" data-kd-list) resetting the CSS counter kd-list-item and supporting ordered?: boolean, gap?: 'none' | 'sm' | 'md' | 'lg' (default 'sm'), divided?: boolean, and ariaLabel?: string.",
-        "ListItemExample uses useStore to interactively switch across decimal (1, 2, 3), disc, lower-alpha (a, b, c), upper-alpha, lower-roman (i, ii, iii), upper-roman, circle, square, dash, check, custom emoji/node markers, dot, and none."
+        "ListItemContent stacks ListItemTitle and ListItemDescription vertically; ListItemTrailing aligns trailing metric values, badges, or controls to the right without requiring raw utility wrappers in consumer code.",
+        "ListItemExample uses useStore to interactively switch across decimal (1, 2, 3), disc, lower-alpha (a, b, c), upper-alpha, lower-roman (i, ii, iii), upper-roman, circle, square, dash, check, custom emoji/node markers, dot, and none while composing ListItemContent, ListItemTitle, ListItemDescription, and ListItemTrailing."
       ],
-      "updatedAt": "2026-11-26T13:50:00.000Z"
+      "updatedAt": "2026-11-26T14:07:00.000Z"
     }
   }
 }

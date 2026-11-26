@@ -5,9 +5,11 @@ apg:
 order: 6
 ---
 
-# List & ListItem (Daftar Berurutan & Tak Berurutan)
+# List & ListItem (Composable List & Marker Primitive)
 
-Komponen `List` (`role="list"`) dan `ListItem` (`role="listitem"`) merupakan primitif daftar general-purpose yang memisahkan konfigurasi penanda (`markerType`, `marker` / slot `#marker`, `index`, `dotTone`, `size`) dari isi konten (`children` bebas tanpa pemotongan `truncate` paksa).
+Komponen `List` (`role="list"`) dan `ListItem` (`role="listitem"`) merupakan keluarga komponen daftar composable ala shadcn/ui yang memisahkan konfigurasi penanda (`markerType`, `marker` / slot `#marker`, `index`, `dotTone`, `size`) dari struktur konten di dalamnya:
+- Untuk **daftar sederhana** (`1, 2, 3`, `a, b, c`, `i, ii, iii`, `disc`, `check`), tulis teks langsung sebagai `children` dari `<ListItem>`.
+- Untuk **baris terstruktur** (judul, deskripsi multi-baris, nilai metrik, atau badge/aksi di kanan), susun dengan sub-komponen **`ListItemContent`**, **`ListItemTitle`**, **`ListItemDescription`**, dan **`ListItemTrailing`** tanpa perlu merakit `div` manual.
 
 ## 1. Mode Penanda: 1, 2, 3 (Ordered) & Bullet (Unordered) (`list-item/markers`)
 
@@ -17,17 +19,17 @@ Pilih `markerType` untuk mengatur gaya penanda daftar:
 
 ::scenario{id="list-item/markers" title="Mode Penanda (1, 2, 3 · a, b, c · i, ii, iii · Disc · Check)"}
 
-## 2. Penanda Kustom (Emoji / Node / Slot `#marker`) (`list-item/custom`)
+## 2. Composable Multi-Line, Custom Marker & Trailing (`list-item/custom`)
 
-Gunakan prop `marker` (atau named slot `#marker` / `slot="marker"`) untuk mengganti penanda bawaan dengan emoji, teks bebas, atau komponen seperti `<Badge>`, sementara isi `children` bebas diisi teks maupun komposisi kustom.
+Padukan prop/slot `marker` (emoji, teks, atau komponen) dengan `ListItemContent`, `ListItemTitle`, `ListItemDescription`, dan `ListItemTrailing` untuk merakit baris kaya informasi secara deklaratif.
 
-::scenario{id="list-item/custom" title="Penanda Kustom (Emoji, Badge & Slot #marker)"}
+::scenario{id="list-item/custom" title="Composable ListItemContent, ListItemTitle, ListItemDescription & ListItemTrailing"}
 
-## 3. Komposisi Baris dengan `dotTone` & `children` Bebas (`list-item/basic`)
+## 3. Daftar Metrik Ringkas (`list-item/basic`)
 
-Karena `children` tidak dikunci ke struktur tertentu, Anda dapat menaruh teks sederhana atau menyusun layout `flex justify-between` sendiri di dalam `children` (misalnya untuk daftar metrik di dalam `Card`).
+Gunakan `ListItemTitle` dan `ListItemTrailing` di dalam `ListItem` untuk menampilkan pasangan label dan angka metrik (misalnya di dalam `Card`).
 
-::scenario{id="list-item/basic" title="Komposisi Baris dengan dotTone & children Bebas"}
+::scenario{id="list-item/basic" title="Daftar Metrik dengan ListItemTitle & ListItemTrailing"}
 
 ## Referensi API (`ListItem`)
 
@@ -36,6 +38,22 @@ Karena `children` tidak dikunci ke struktur tertentu, Anda dapat menaruh teks se
 ## Referensi API (`List`)
 
 ::api{component="List"}
+
+## Referensi API (`ListItemContent`)
+
+::api{component="ListItemContent"}
+
+## Referensi API (`ListItemTitle`)
+
+::api{component="ListItemTitle"}
+
+## Referensi API (`ListItemDescription`)
+
+::api{component="ListItemDescription"}
+
+## Referensi API (`ListItemTrailing`)
+
+::api{component="ListItemTrailing"}
 
 ## Interaksi Keyboard & Aksesibilitas
 

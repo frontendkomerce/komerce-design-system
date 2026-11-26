@@ -1,18 +1,44 @@
 import React from 'react';
-import { List, ListItem, Badge } from '@komerce-design/react';
+import {
+  List,
+  ListItem,
+  ListItemContent,
+  ListItemTitle,
+  ListItemDescription,
+  ListItemTrailing,
+  Badge,
+} from '@komerce-design/react';
 
 export default function ReactListItemCustomScenario() {
   return (
     <div data-testid="scenario-list-item-custom" className="kd:flex kd:max-w-md kd:flex-col kd:gap-2">
-      <List gap="md">
+      <List gap="md" divided={true}>
         <ListItem size="md" marker="🚀">
-          Instant Courier — pengiriman instan dalam kota maksimal 3 jam sampai
+          <ListItemContent>
+            <ListItemTitle>Instant Courier</ListItemTitle>
+            <ListItemDescription>Pengiriman instan dalam kota maksimal 3 jam sampai</ListItemDescription>
+          </ListItemContent>
+          <ListItemTrailing>
+            <span>Rp 18.000</span>
+            <Badge variant="success">Tercepat</Badge>
+          </ListItemTrailing>
         </ListItem>
         <ListItem size="md" marker="📦">
-          Reguler Express — estimasi tiba 1–2 hari kerja ke seluruh kota utama
+          <ListItemContent>
+            <ListItemTitle>Reguler Express</ListItemTitle>
+            <ListItemDescription>Estimasi tiba 1–2 hari kerja ke seluruh kota utama</ListItemDescription>
+          </ListItemContent>
+          <ListItemTrailing>
+            <span>Rp 11.000</span>
+            <Badge variant="primary">Populer</Badge>
+          </ListItemTrailing>
         </ListItem>
-        <ListItem size="md" marker={<Badge variant="success">NEW</Badge>}>
-          Same-Day Hub — penjemputan terjadwal langsung dari gudang mitra
+        <ListItem size="md" marker={<Badge variant="outline">NEW</Badge>}>
+          <ListItemContent>
+            <ListItemTitle>Same-Day Hub</ListItemTitle>
+            <ListItemDescription>Penjemputan terjadwal langsung dari gudang mitra</ListItemDescription>
+          </ListItemContent>
+          <ListItemTrailing>Rp 15.000</ListItemTrailing>
         </ListItem>
       </List>
     </div>

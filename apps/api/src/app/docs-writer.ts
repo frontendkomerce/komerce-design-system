@@ -8,7 +8,7 @@ import { generateComponentDoc, generateComponentsIndexDoc, generateTokensDoc } f
 
 const COMPOUND_PARENTS = [
   'InputMultipleFileUpload', 'InputDropdown', 'ToggleGroup', 'Breadcrumb', 'BubbleChat',
-  'Card', 'Chart', 'Dialog', 'Topbar', 'Sidebar', 'Stepper', 'Table', 'Toast',
+  'Card', 'Chart', 'Dialog', 'ListItem', 'Topbar', 'Sidebar', 'Stepper', 'Table', 'Toast',
 ] as const;
 
 export function inferCompoundParent(compName: string): string | undefined {

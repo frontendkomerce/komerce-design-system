@@ -27,7 +27,7 @@ export default function ListItem(props: ListItemProps) {
           <span>{getListItemState({ markerType: props.markerType, index: props.index, dotTone: props.dotTone }).markerText}</span>
         </span>
       </Show>
-      <div class={cn('kd:min-w-0 kd:flex-1 kd:font-normal kd:text-foreground-default', getListItemState({ size: props.size }).titleTextClass)}>
+      <div class={cn('kd:flex kd:min-w-0 kd:flex-1 kd:flex-row kd:items-center kd:justify-between kd:gap-2 kd:font-normal kd:text-foreground-default', getListItemState({ size: props.size }).titleTextClass)}>
         {props.children}
       </div>
     </div>

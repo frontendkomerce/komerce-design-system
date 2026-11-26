@@ -330,11 +330,39 @@
       "angular": 895
     },
     "ListItem": {
-      "react": 714,
-      "vue3": 1132,
-      "vue2": 872,
-      "svelte": 2550,
-      "angular": 1661
+      "react": 729,
+      "vue3": 1146,
+      "vue2": 889,
+      "svelte": 2565,
+      "angular": 1680
+    },
+    "ListItemContent": {
+      "react": 274,
+      "vue3": 450,
+      "vue2": 359,
+      "svelte": 930,
+      "angular": 709
+    },
+    "ListItemDescription": {
+      "react": 269,
+      "vue3": 445,
+      "vue2": 355,
+      "svelte": 929,
+      "angular": 713
+    },
+    "ListItemTitle": {
+      "react": 259,
+      "vue3": 436,
+      "vue2": 343,
+      "svelte": 920,
+      "angular": 699
+    },
+    "ListItemTrailing": {
+      "react": 292,
+      "vue3": 469,
+      "vue2": 379,
+      "svelte": 953,
+      "angular": 735
     },
     "MainMenu": {
       "react": 1141,

@@ -200,7 +200,7 @@ function isTypeAny(before: string, after: string): boolean {
 }
 
 function isChildrenMember(bare: string, index: number, before: string, after: string): boolean {
-  if (!/(?:^|[{;,\n])\s*(?:readonly\s+)?(?:children|content|marker|icon|[a-zA-Z0-9_]+Icon)\s*\??\s*:\s*$/.test(before)) return false;
+  if (!/(?:^|[{;,\n])\s*(?:readonly\s+)?(?:children|content|marker|prefix|suffix|icon|[a-zA-Z0-9_]+Icon)\s*\??\s*:\s*$/.test(before)) return false;
   if (!/^\s*(?:[;,}\n]|$)/.test(after)) return false;
   return enclosingOpener(bare, index) === '{';
 }

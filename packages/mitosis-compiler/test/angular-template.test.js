@@ -107,7 +107,7 @@ describe('Angular template structure', () => {
     assert.match(inputHost, /@Directive\(\{\s*standalone:\s*false,\s*selector:\s*"\[leftIcon\],\[slot=leftIcon\]"\s*\}\)\s*export class InputTextLeftIconSlot/);
     assert.match(inputHost, /\[__hasSlot_leftIcon\]="__hasSlot_leftIcon"/);
     assert.match(inputHost, /\[__hasSlot_rightIcon\]="__hasSlot_rightIcon"/);
-    assert.match(inputHost, /exports:\s*\[InputText,\s*InputTextLeftIconSlot,\s*InputTextRightIconSlot\]/);
+    assert.match(inputHost, /exports:\s*\[InputText,\s*InputTextPrefixSlot,\s*InputTextLeftIconSlot,\s*InputTextRightIconSlot,\s*InputTextSuffixSlot\]/);
 
     const listItemRes = await compileMitosis({
       componentName: 'ListItem',
@@ -122,7 +122,7 @@ describe('Angular template structure', () => {
     assert.match(liVue3, /<slot name="marker">\{\{ marker \}\}<\/slot>/);
     assert.match(liVue3, /v-if="\(marker \|\| \$slots\.marker\)"/);
     const liSvelte = listItemRes.artifacts.find((a) => a.target === 'svelte').code;
-    assert.match(liSvelte, /<slot name="marker">\{marker \?\? ""\}<\/slot>/);
+    assert.match(liSvelte, /\{#if \$\$slots\.marker\}<slot name="marker" \/>\{:else\}\{marker \?\? ""\}\{\/if\}/);
     assert.match(liSvelte, /\{#if \(marker \|\| \$\$slots\.marker\)\}/);
     const liAngular = listItemRes.artifacts.find((a) => a.target === 'angular').code;
     assert.match(liAngular, /export class ListItemMarkerSlot/);
@@ -143,5 +143,27 @@ describe('Angular template structure', () => {
       assert.doesNotMatch(code, /\[attr\.value\]="value"/, `${name} must not emit [attr.value] on native input/textarea`);
       assert.match(code, /\[value\]="\(value\) \?\? ''"/, `${name} must bind live DOM [value] property`);
     }
+  });
+
+  it('compiles prefix and suffix as universal ReactNode/slot props on InputText across all 5 frameworks', async () => {
+    const res = await compileMitosis({
+      componentName: 'InputText',
+      source: readComp('InputText'),
+      targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'],
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true, JSON.stringify(res.errors));
+    const reactCode = res.artifacts.find((a) => a.target === 'react').code;
+    assert.match(reactCode, /prefix\?:\s*React\.ReactNode/);
+    assert.match(reactCode, /suffix\?:\s*React\.ReactNode/);
+    const vue3View = res.artifacts.find((a) => a.target === 'vue3' && a.fileName === 'InputTextView.vue').code;
+    assert.match(vue3View, /<slot name="prefix">\{\{ prefix \}\}<\/slot>/);
+    assert.match(vue3View, /<slot name="suffix">\{\{ suffix \}\}<\/slot>/);
+    const svelteView = res.artifacts.find((a) => a.target === 'svelte' && a.fileName === 'InputTextView.svelte').code;
+    assert.match(svelteView, /<slot name="prefix" \/>\{:else\}\{prefix \?\? ""\}\{\/if\}/);
+    assert.match(svelteView, /<slot name="suffix" \/>\{:else\}\{suffix \?\? ""\}\{\/if\}/);
+    const angularHost = res.artifacts.find((a) => a.target === 'angular' && a.fileName === 'InputText.ts').code;
+    assert.match(angularHost, /export class InputTextPrefixSlot/);
+    assert.match(angularHost, /export class InputTextSuffixSlot/);
   });
 });

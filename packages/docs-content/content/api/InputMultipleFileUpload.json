@@ -12,7 +12,6 @@
   "errorMessage": "Pesan kesalahan validasi saat error bernilai true.",
   "validating": "Menandakan validasi asinkron sedang berlangsung.",
   "accept": "Tipe MIME atau ekstensi berkas yang diizinkan.",
-  "state": "Varian tampilan status komponen.",
   "disabled": "Menonaktifkan interaksi penambahan berkas.",
   "required": "Menandai unggah berkas sebagai wajib diisi.",
   "showLabel": "Menampilkan atau menyembunyikan label.",

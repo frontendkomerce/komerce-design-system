@@ -5,7 +5,7 @@ export interface ClickOutsideSpec {
 }
 
 export const CLICK_OUTSIDE_SPECS: readonly ClickOutsideSpec[] = [
-  { componentName: 'InputDropdown', hasStateDisabled: true, hasDropdownKeyDown: true },
+  { componentName: 'InputDropdown', hasStateDisabled: false, hasDropdownKeyDown: true },
   { componentName: 'DatePicker', hasStateDisabled: false, hasDropdownKeyDown: false },
   { componentName: 'TimePicker', hasStateDisabled: false, hasDropdownKeyDown: false },
 ];

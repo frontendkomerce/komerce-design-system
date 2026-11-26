@@ -26,5 +26,7 @@
   "onValueChange": "Callback yang dipanggil dengan nilai teks terbaru setiap kali diketik.",
   "onChange": "Callback perubahan nilai alternatif.",
   "onBlur": "Callback saat area teks kehilangan fokus.",
-  "onFocus": "Callback saat area teks menerima fokus."
+  "onFocus": "Callback saat area teks menerima fokus.",
+  "prefix": "Elemen atau teks awalan di sisi kiri atas area teks.",
+  "suffix": "Elemen atau teks akhiran di sisi kanan atas area teks."
 }

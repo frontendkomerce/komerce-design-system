@@ -21,12 +21,13 @@
   "showRightIcon": "Menampilkan ikon panah kanan bawaan bila rightIcon tidak diisi.",
   "leftIcon": "Ikon kustom di sisi kiri tombol pemicu.",
   "rightIcon": "Ikon kustom di sisi kanan tombol pemicu.",
-  "state": "Varian tampilan status visual dropdown.",
   "children": "Daftar komponen InputDropdownItem sebagai pilihan dropdown.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus dropdown.",
   "onValueChange": "Callback dengan nilai opsi terpilih baru saat pilihan berubah.",
   "onSelect": "Callback tambahan saat item opsi dipilih.",
   "onSearchChange": "Callback saat kata kunci pencarian diubah.",
   "onOpenChange": "Callback saat status buka/tutup popup dropdown berubah.",
-  "onBlur": "Callback saat kontrol dropdown kehilangan fokus."
+  "onBlur": "Callback saat kontrol dropdown kehilangan fokus.",
+  "prefix": "Elemen atau teks awalan di dalam tombol pemicu dropdown sebelum teks terpilih.",
+  "suffix": "Elemen atau teks akhiran di dalam tombol pemicu dropdown sebelum ikon panah."
 }

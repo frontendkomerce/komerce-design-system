@@ -175,7 +175,7 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
       '<ng-container *ngIf="$1"><ng-container *ngComponentOutlet="$1"></ng-container></ng-container><ng-container *ngIf="!$1"><ng-content select="[$1],[slot=$1]"></ng-content></ng-container>'
     )
     .replace(
-      /\{\{\s*(content|marker)\s*\}\}/g,
+      /\{\{\s*(content|marker|prefix|suffix)\s*\}\}/g,
       '<ng-content select="[$1],[slot=$1]"></ng-content><ng-container *ngIf="$1">{{ $1 }}</ng-container>'
     )
     .replace(

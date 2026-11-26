@@ -26,5 +26,8 @@
   "onValueChange": "Callback yang dipanggil dengan nilai string terbaru setiap pengguna mengetik.",
   "onChange": "Callback perubahan nilai alternatif kompatibel handler input.",
   "onBlur": "Callback saat kolom input kehilangan fokus.",
-  "onFocus": "Callback saat kolom input menerima fokus."
+  "onFocus": "Callback saat kolom input menerima fokus.",
+  "prefix": "Elemen atau teks awalan (seperti Rp, +62, https://, atau ikon) di sisi kiri input.",
+  "suffix": "Elemen atau teks akhiran (seperti kg, %, .komerce.id, atau tombol aksi) di sisi kanan input.",
+  "affixVariant": "Gaya tampilan prefix/suffix: inline (di dalam padding input) atau addon (blok terpisah berlatar muted dengan garis pemisah)."
 }

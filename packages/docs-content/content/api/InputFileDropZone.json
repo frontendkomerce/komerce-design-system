@@ -16,7 +16,6 @@
   "validating": "Menandakan validasi asinkron sedang berlangsung.",
   "accept": "Tipe MIME atau ekstensi berkas yang diizinkan.",
   "icon": "Ikon kustom di dalam area drop zone.",
-  "state": "Varian tampilan status zona unggah.",
   "isDragging": "Status visual saat berkas sedang diseret di atas area drop zone.",
   "disabled": "Menonaktifkan interaksi tarik-dan-lepas serta pilih berkas.",
   "required": "Menandai unggah berkas sebagai wajib diisi.",

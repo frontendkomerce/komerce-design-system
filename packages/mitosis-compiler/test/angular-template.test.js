@@ -118,17 +118,14 @@ describe('Angular template structure', () => {
     assert.strictEqual(listItemRes.success, true, JSON.stringify(listItemRes.errors));
     const liReact = listItemRes.artifacts.find((a) => a.target === 'react').code;
     assert.match(liReact, /marker\?:\s*React\.ReactNode/);
-    assert.match(liReact, /trailing\?:\s*React\.ReactNode/);
     const liVue3 = listItemRes.artifacts.find((a) => a.target === 'vue3').code;
     assert.match(liVue3, /<slot name="marker">\{\{ marker \}\}<\/slot>/);
-    assert.match(liVue3, /<slot name="trailing">\{\{ trailing \}\}<\/slot>/);
     assert.match(liVue3, /v-if="\(marker \|\| \$slots\.marker\)"/);
     const liSvelte = listItemRes.artifacts.find((a) => a.target === 'svelte').code;
     assert.match(liSvelte, /<slot name="marker">\{marker \?\? ""\}<\/slot>/);
     assert.match(liSvelte, /\{#if \(marker \|\| \$\$slots\.marker\)\}/);
     const liAngular = listItemRes.artifacts.find((a) => a.target === 'angular').code;
     assert.match(liAngular, /export class ListItemMarkerSlot/);
-    assert.match(liAngular, /export class ListItemTrailingSlot/);
     assert.match(liAngular, /<ng-content select="\[marker\],\[slot=marker\]"><\/ng-content><ng-container \*ngIf="marker">\{\{ marker \}\}<\/ng-container>/);
   });
 

@@ -254,11 +254,12 @@
     },
     "ListItem": {
       "rules": [
-        "ListItem is a general-purpose composable list row supporting markerType ('dot' | 'disc' | 'circle' | 'square' | 'decimal' | 'lower-alpha' | 'upper-alpha' | 'lower-roman' | 'upper-roman' | 'check' | 'dash' | 'none', default 'dot'), custom marker?: any (emoji, string, ReactNode, or named slot #marker / slot=\"marker\"), index?: number (1-based with automatic CSS counter fallback inside <List>), badge?: string (leaderboard pill), dotTone ('series-1' | 'series-2' | 'series-3' | 'primary' | 'success' | 'warning' | 'destructive' | 'muted' | 'none', default 'series-1'), description?: string (secondary line), value?: string, trailing?: any (ReactNode or named slot #trailing / slot=\"trailing\"), size ('sm' | 'md' | 'lg', default 'sm'), divider?: boolean, and interactive states (href via sanitizeHref, onClick, selected, disabled).",
+        "ListItem is a clean, general-purpose list primitive (role=\"listitem\") that pairs a configurable leading marker with open-ended children content (no opinionated description, value, trailing, or badge props; no forced single-line truncation on children).",
+        "Marker props: markerType ('dot' | 'disc' | 'circle' | 'square' | 'decimal' | 'lower-alpha' | 'upper-alpha' | 'lower-roman' | 'upper-roman' | 'check' | 'dash' | 'none', default 'dot'), custom marker?: any (emoji, string, ReactNode, or named slot #marker / slot=\"marker\"), index?: number (1-based with automatic CSS counter fallback inside <List>), dotTone ('series-1' | 'series-2' | 'series-3' | 'primary' | 'success' | 'warning' | 'destructive' | 'muted' | 'none', default 'series-1'), and size ('sm' | 'md' | 'lg', default 'sm').",
         "List is an accessible list container (role=\"list\" data-kd-list) resetting the CSS counter kd-list-item and supporting ordered?: boolean, gap?: 'none' | 'sm' | 'md' | 'lg' (default 'sm'), divided?: boolean, and ariaLabel?: string.",
-        "ListItemExample uses useStore to interactively switch across disc, decimal (1, 2, 3), lower-alpha (a, b, c), lower-roman (i, ii, iii), check, custom emoji/node markers, and metric dots with selectable rows."
+        "ListItemExample uses useStore to interactively switch across decimal (1, 2, 3), disc, lower-alpha (a, b, c), upper-alpha, lower-roman (i, ii, iii), upper-roman, circle, square, dash, check, custom emoji/node markers, dot, and none."
       ],
-      "updatedAt": "2026-11-26T11:05:00.000Z"
+      "updatedAt": "2026-11-26T13:50:00.000Z"
     }
   }
 }

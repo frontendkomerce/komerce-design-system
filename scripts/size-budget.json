@@ -330,11 +330,11 @@
       "angular": 895
     },
     "ListItem": {
-      "react": 1487,
-      "vue3": 2207,
-      "vue2": 1710,
-      "svelte": 4944,
-      "angular": 2827
+      "react": 714,
+      "vue3": 1132,
+      "vue2": 872,
+      "svelte": 2550,
+      "angular": 1661
     },
     "MainMenu": {
       "react": 1141,

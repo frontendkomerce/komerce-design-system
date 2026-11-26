@@ -5954,7 +5954,6 @@ export function getListItemState(props: {
   markerType?: ListMarkerType | string;
   marker?: unknown;
   index?: number;
-  badge?: string;
   dotTone?: ListDotTone | string;
   size?: ListSize | string;
 }) {
@@ -5962,10 +5961,9 @@ export function getListItemState(props: {
   const dotTone = (props.dotTone || 'series-1') as ListDotTone;
   const size: ListSize = props.size === 'md' || props.size === 'lg' ? props.size : 'sm';
   const hasCustomMarker = props.marker !== undefined && props.marker !== null && props.marker !== '';
-  const hasBadge = Boolean(!hasCustomMarker && props.badge && props.badge !== '');
-  const isHidden = !hasCustomMarker && !hasBadge && (markerType === 'none' || dotTone === 'none');
-  const isDot = !hasCustomMarker && !hasBadge && !isHidden && markerType === 'dot';
-  const isCheck = !hasCustomMarker && !hasBadge && !isHidden && markerType === 'check';
+  const isHidden = !hasCustomMarker && (markerType === 'none' || dotTone === 'none');
+  const isDot = !hasCustomMarker && !isHidden && markerType === 'dot';
+  const isCheck = !hasCustomMarker && !isHidden && markerType === 'check';
   const isOrdered =
     markerType === 'decimal' ||
     markerType === 'lower-alpha' ||
@@ -5973,14 +5971,13 @@ export function getListItemState(props: {
     markerType === 'lower-roman' ||
     markerType === 'upper-roman';
   const hasExplicitIndex = typeof props.index === 'number' && Number.isFinite(props.index) && props.index > 0;
-  const useCssCounter = !hasCustomMarker && !hasBadge && !isHidden && isOrdered && !hasExplicitIndex;
-  const markerText = !hasCustomMarker && !hasBadge && !isHidden && !isDot ? formatListMarker(markerType, props.index) : '';
+  const useCssCounter = !hasCustomMarker && !isHidden && isOrdered && !hasExplicitIndex;
+  const markerText = !hasCustomMarker && !isHidden && !isDot ? formatListMarker(markerType, props.index) : '';
   return {
     markerType,
     dotTone,
     size,
     hasCustomMarker,
-    hasBadge,
     isHidden,
     isDot,
     isCheck,
@@ -5992,8 +5989,6 @@ export function getListItemState(props: {
     toneTextClass: DOT_TONE_TEXT[dotTone] || 'kd:text-foreground-default',
     dotSizeClass: size === 'lg' ? 'kd:h-2.5 kd:w-2.5' : size === 'md' ? 'kd:h-2 kd:w-2' : 'kd:h-1.5 kd:w-1.5',
     titleTextClass: size === 'lg' ? 'kd:text-base' : size === 'md' ? 'kd:text-sm' : 'kd:text-xs',
-    descTextClass: size === 'lg' ? 'kd:text-sm' : 'kd:text-xs',
-    badgeSizeClass: size === 'lg' ? 'kd:h-6 kd:px-2 kd:text-sm' : size === 'md' ? 'kd:h-5 kd:px-1.5 kd:text-xs' : 'kd:h-5 kd:px-1 kd:py-0.5 kd:text-xs',
     rowGapClass: size === 'lg' ? 'kd:gap-3' : size === 'md' ? 'kd:gap-2.5' : 'kd:gap-2',
   };
 }

@@ -19,31 +19,13 @@ import { ListModule, ListItemModule, ButtonModule, ListMarkerType } from '@komer
         </kd-button>
       </div>
       <kd-list [ordered]="isOrdered" gap="sm">
-        <kd-list-item
-          size="md"
-          [markerType]="mode"
-          [index]="1"
-          [dotTone]="mode === 'check' ? 'success' : 'series-1'"
-          value="Step 1"
-        >
+        <kd-list-item size="md" [markerType]="mode" [index]="1" [dotTone]="mode === 'check' ? 'success' : 'series-1'">
           Verifikasi alamat penjemputan paket
         </kd-list-item>
-        <kd-list-item
-          size="md"
-          [markerType]="mode"
-          [index]="2"
-          [dotTone]="mode === 'check' ? 'success' : 'series-1'"
-          value="Step 2"
-        >
+        <kd-list-item size="md" [markerType]="mode" [index]="2" [dotTone]="mode === 'check' ? 'success' : 'series-1'">
           Pilih layanan ekspedisi &amp; cetak resi
         </kd-list-item>
-        <kd-list-item
-          size="md"
-          [markerType]="mode"
-          [index]="3"
-          [dotTone]="mode === 'check' ? 'success' : 'series-1'"
-          value="Step 3"
-        >
+        <kd-list-item size="md" [markerType]="mode" [index]="3" [dotTone]="mode === 'check' ? 'success' : 'series-1'">
           Serahkan paket ke kurir pickup
         </kd-list-item>
       </kd-list>

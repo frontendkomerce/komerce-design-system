@@ -1346,19 +1346,12 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(ordWithIdx.useCssCounter, false);
     assert.strictEqual(ordWithIdx.markerText, 'iii.');
 
-    // Custom marker (emoji or 0) overrides badge and markerType
-    const emojiState = getListItemState({ marker: '🔥', badge: '#1', markerType: 'decimal' });
+    // Custom marker (emoji or 0) overrides markerType
+    const emojiState = getListItemState({ marker: '🔥', markerType: 'decimal' });
     assert.strictEqual(emojiState.hasCustomMarker, true);
-    assert.strictEqual(emojiState.hasBadge, false);
     assert.strictEqual(emojiState.isDot, false);
     assert.strictEqual(getListItemState({ marker: 0 }).hasCustomMarker, true);
     assert.strictEqual(getListItemState({ marker: '' }).hasCustomMarker, false);
-
-    // Badge overrides markerType when marker is empty
-    const badgeState = getListItemState({ badge: '#1', markerType: 'disc' });
-    assert.strictEqual(badgeState.hasBadge, true);
-    assert.strictEqual(badgeState.isDot, false);
-    assert.strictEqual(badgeState.markerText, '');
 
     // Hidden when markerType="none" or dotTone="none"
     assert.strictEqual(getListItemState({ markerType: 'none' }).isHidden, true);

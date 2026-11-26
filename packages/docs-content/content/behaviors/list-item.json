@@ -1,17 +1,12 @@
 [
   {
-    "keys": "Alur Baca (Non-interaktif)",
-    "description": "Menampilkan baris daftar berpasangan label, titik indikator atau lencana, dan nilai.",
-    "test": "ListItem: merender baris daftar dengan dotTone, badge, dan nilai"
+    "keys": "Alur Baca (role=\"list\" & role=\"listitem\")",
+    "description": "Menampilkan daftar berurutan, tak berurutan, atau komposisi bebas di dalam children.",
+    "test": "ListItem: merender baris daftar dengan dotTone, marker kustom, dan children bebas"
   },
   {
     "keys": "1, 2, 3 / Disc / Alpha / Roman / Check",
-    "description": "Mengganti gaya penanda daftar berurutan (decimal, lower-alpha, lower-roman) maupun tak berurutan (disc, check).",
-    "test": "ListItem: mendukung mode penanda 123 (decimal), alpha, roman, disc, check, dan custom marker interaktif"
-  },
-  {
-    "keys": "Click / Enter / Space",
-    "description": "Memilih baris ListItem interaktif (aria-current=\"true\") yang menggunakan custom marker, description, dan trailing.",
-    "test": "ListItem: mendukung mode penanda 123 (decimal), alpha, roman, disc, check, dan custom marker interaktif"
+    "description": "Mengganti gaya penanda daftar berurutan (decimal, lower-alpha, lower-roman) maupun tak berurutan (disc, circle, square, dash, check).",
+    "test": "ListItem: mendukung mode penanda 123 (decimal), alpha, roman, disc, check, dan custom marker"
   }
 ]

@@ -61,7 +61,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   Card: { children: 'General purpose card container composable with CardHeader, Stat, Divider, and Chart.' },
   Stat: { label: 'Total Revenue', value: 'Rp 148.500.000', size: 'md', muted: false, reversed: false },
   Divider: { orientation: 'horizontal' },
-  ListItem: { badge: '#1', value: '5,420', dotTone: 'series-1', children: 'Organic Search' },
+  ListItem: { markerType: 'decimal', dotTone: 'series-1', size: 'md', children: 'Instant & Express Shipping' },
   ChartBar: { data: SAMPLE_CHART_POINTS, yTicks: [100, 75, 50, 25, 0], maxValue: 100, showGridLines: true, showDataLabels: true, ariaLabel: 'Weekly Bar Chart' },
   ChartLine: { data: SAMPLE_CHART_POINTS, yTicks: [100, 75, 50, 25, 0], maxValue: 100, area: true, showGridLines: true, showDataLabels: false, showAxisLabels: true, ariaLabel: 'Revenue Trend Line Chart' },
   ChartPie: {

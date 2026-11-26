@@ -77,9 +77,24 @@ function KpiMetricsRow() {
           barClassName="h-2"
         />
         <List gap="sm" className="mt-1">
-          <ListItem badge="#1" dotTone="series-1" value="44%">SiCepat BEST</ListItem>
-          <ListItem badge="#2" dotTone="series-2" value="32%">JNE Reguler</ListItem>
-          <ListItem badge="#3" dotTone="series-3" value="24%">J&amp;T Express</ListItem>
+          <ListItem dotTone="series-1">
+            <div className="flex w-full items-center justify-between gap-2">
+              <span>SiCepat BEST</span>
+              <span className="font-semibold">44%</span>
+            </div>
+          </ListItem>
+          <ListItem dotTone="series-2">
+            <div className="flex w-full items-center justify-between gap-2">
+              <span>JNE Reguler</span>
+              <span className="font-semibold">32%</span>
+            </div>
+          </ListItem>
+          <ListItem dotTone="series-3">
+            <div className="flex w-full items-center justify-between gap-2">
+              <span>J&amp;T Express</span>
+              <span className="font-semibold">24%</span>
+            </div>
+          </ListItem>
         </List>
       </Card>
       <Card>

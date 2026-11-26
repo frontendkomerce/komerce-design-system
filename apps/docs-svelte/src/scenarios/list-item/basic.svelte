@@ -1,9 +1,24 @@
 <script lang="ts">
-  import { ListItem } from '@komerce-design/svelte';
+  import { List, ListItem } from '@komerce-design/svelte';
 </script>
 
-<div class="kd:flex kd:max-w-sm kd:flex-col kd:gap-2">
-  <ListItem dotTone="series-1" value="540">JNE Reguler</ListItem>
-  <ListItem dotTone="series-2" value="320">SiCepat Express</ListItem>
-  <ListItem badge="TOP" value="210">J&amp;T Express</ListItem>
-</div>
+<List gap="sm" className="kd:max-w-sm">
+  <ListItem dotTone="series-1">
+    <div class="kd:flex kd:w-full kd:items-center kd:justify-between kd:gap-2">
+      <span>JNE Reguler</span>
+      <span class="kd:font-semibold">540</span>
+    </div>
+  </ListItem>
+  <ListItem dotTone="series-2">
+    <div class="kd:flex kd:w-full kd:items-center kd:justify-between kd:gap-2">
+      <span>SiCepat Express</span>
+      <span class="kd:font-semibold">320</span>
+    </div>
+  </ListItem>
+  <ListItem marker="TOP">
+    <div class="kd:flex kd:w-full kd:items-center kd:justify-between kd:gap-2">
+      <span>J&amp;T Express</span>
+      <span class="kd:font-semibold">210</span>
+    </div>
+  </ListItem>
+</List>

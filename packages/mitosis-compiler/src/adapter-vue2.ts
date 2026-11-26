@@ -149,7 +149,7 @@ export function adaptVue2Output(rawCode: string, source?: string): string {
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
       '<component :is="$1" v-if="$1" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="$1" />'
     ).replace(
-      /\{\{\s*(content|marker|trailing)\s*\}\}/g,
+      /\{\{\s*(content|marker)\s*\}\}/g,
       '<slot name="$1">{{ $1 }}</slot>'
     )
   ).replace(

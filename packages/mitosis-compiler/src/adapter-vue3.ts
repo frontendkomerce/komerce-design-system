@@ -120,7 +120,7 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
       '<component :is="$1" v-if="$1" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="$1" />'
     )
     .replace(
-      /\{\{\s*(content|marker|trailing)\s*\}\}/g,
+      /\{\{\s*(content|marker)\s*\}\}/g,
       '<slot name="$1">{{ $1 }}</slot>'
     )
     .replace(

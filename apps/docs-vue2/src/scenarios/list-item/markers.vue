@@ -47,31 +47,13 @@ export default {
       </Button>
     </div>
     <List :ordered="isOrdered" gap="sm">
-      <ListItem
-        size="md"
-        :marker-type="mode"
-        :index="1"
-        :dot-tone="mode === 'check' ? 'success' : 'series-1'"
-        value="Step 1"
-      >
+      <ListItem size="md" :marker-type="mode" :index="1" :dot-tone="mode === 'check' ? 'success' : 'series-1'">
         Verifikasi alamat penjemputan paket
       </ListItem>
-      <ListItem
-        size="md"
-        :marker-type="mode"
-        :index="2"
-        :dot-tone="mode === 'check' ? 'success' : 'series-1'"
-        value="Step 2"
-      >
+      <ListItem size="md" :marker-type="mode" :index="2" :dot-tone="mode === 'check' ? 'success' : 'series-1'">
         Pilih layanan ekspedisi &amp; cetak resi
       </ListItem>
-      <ListItem
-        size="md"
-        :marker-type="mode"
-        :index="3"
-        :dot-tone="mode === 'check' ? 'success' : 'series-1'"
-        value="Step 3"
-      >
+      <ListItem size="md" :marker-type="mode" :index="3" :dot-tone="mode === 'check' ? 'success' : 'series-1'">
         Serahkan paket ke kurir pickup
       </ListItem>
     </List>

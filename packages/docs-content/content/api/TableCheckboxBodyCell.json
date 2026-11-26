@@ -1,0 +1,8 @@
+{
+  "checked": "Status centang baris saat ini.",
+  "ariaLabel": "Label aksesibilitas untuk checkbox baris.",
+  "colSpan": "Jumlah kolom yang digabungkan secara horizontal (colspan).",
+  "rowSpan": "Jumlah baris yang digabungkan secara vertikal (rowspan).",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td.",
+  "onCheckedChange": "Callback yang dipanggil saat status centang baris berubah."
+}

@@ -1,0 +1,5 @@
+{
+  "sticky": "Menempelkan bagian tfoot di bagian bawah saat tabel di-scroll secara vertikal.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tfoot.",
+  "children": "Baris ringkasan/total footer tabel (TableBodyRow)."
+}

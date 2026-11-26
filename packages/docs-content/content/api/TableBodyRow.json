@@ -1,0 +1,8 @@
+{
+  "selected": "Menandai baris sedang terpilih (aria-selected dan sorotan latar).",
+  "expanded": "Menandai baris sedang dibuka detail/sub-barisnya (data-expanded).",
+  "ariaRowIndex": "Nomor indeks baris (1-based) pada dataset penuh untuk aksesibilitas virtual scroll.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tr.",
+  "children": "Sel-sel data pada baris (TableBodyCell, TableCheckboxBodyCell, TableNoBodyCell, TableExpandCell).",
+  "onClick": "Callback yang dipanggil saat baris diklik."
+}

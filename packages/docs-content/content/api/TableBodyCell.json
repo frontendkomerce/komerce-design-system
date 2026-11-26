@@ -1,0 +1,9 @@
+{
+  "align": "Perataan teks horizontal di dalam sel data ('left' | 'center' | 'right').",
+  "colSpan": "Jumlah kolom yang digabungkan secara horizontal (colspan).",
+  "rowSpan": "Jumlah baris yang digabungkan secara vertikal (rowspan).",
+  "sticky": "Menempelkan kolom di sisi kiri atau kanan saat tabel di-scroll horizontal ('left' | 'right').",
+  "bordered": "Menampilkan garis batas kanan pada sel data.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td.",
+  "children": "Konten atau nilai sel (mis. TableCellValue, Badge, Avatar)."
+}

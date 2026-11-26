@@ -1,0 +1,4 @@
+{
+  "colSpan": "Jumlah kolom tabel yang direntangkan oleh baris spacer virtual.",
+  "height": "Tinggi spacer dalam piksel (paddingTop atau paddingBottom dari getVirtualWindow)."
+}

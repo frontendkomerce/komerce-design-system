@@ -1,0 +1,4 @@
+{
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tbody.",
+  "children": "Baris isi tabel (TableBodyRow, TableExpandableRow, TableEmpty, TableLoading, atau TableVirtualSpacer)."
+}

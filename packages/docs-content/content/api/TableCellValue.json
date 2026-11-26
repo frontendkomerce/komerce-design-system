@@ -1,0 +1,11 @@
+{
+  "layout": "Tata letak konten sel ('row' sejajar horizontal atau 'stacked' bertumpuk vertikal).",
+  "align": "Perataan konten sel ('left' | 'center' | 'right').",
+  "status": "Menampilkan titik indikator status semantik ('none' | 'success' | 'warning' | 'destructive' | 'info').",
+  "secondaryText": "Teks sekunder di bawah atau di samping teks utama (mis. email atau sub-ID).",
+  "badgeText": "Teks badge kapsul ringkas di samping nilai sel.",
+  "imageSrc": "URL gambar avatar atau thumbnail di dalam sel.",
+  "imageAlt": "Teks alternatif aksesibilitas untuk gambar thumbnail.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus nilai sel.",
+  "children": "Teks atau nilai utama sel."
+}

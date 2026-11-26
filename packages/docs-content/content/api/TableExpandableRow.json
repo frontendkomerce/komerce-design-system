@@ -1,0 +1,7 @@
+{
+  "id": "ID elemen tr untuk dihubungkan dengan aria-controls pada TableExpandCell.",
+  "expanded": "Menampilkan baris panel detail ketika bernilai true.",
+  "colSpan": "Jumlah kolom tabel yang direntangkan oleh sel detail (colspan).",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td detail.",
+  "children": "Konten panel detail collapsible (mis. rincian item, sub-tabel, atau histori pengiriman)."
+}

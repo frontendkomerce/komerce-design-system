@@ -3,5 +3,10 @@
     "keys": "Tab / Space / Enter",
     "description": "Menyeleksi baris melalui checkbox tabel dan mengubah arah pengurutan pada TableHeaderCell sortable.",
     "test": "Table: merender baris data, seleksi checkbox, dan pengurutan kolom"
+  },
+  {
+    "keys": "createTableController (bindSearch / bindHeaderSort / bindPagination)",
+    "description": "Menghubungkan pencarian reaktif, pengurutan tri-state, seleksi halaman aktif, dan paginasi secara headless.",
+    "test": "Table: mendukung createTableController, collapsible row, merge cell (colSpan/rowSpan), serta virtual dan infinite scroll"
   }
 ]

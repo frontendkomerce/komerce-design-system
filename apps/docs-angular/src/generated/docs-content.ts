@@ -5516,17 +5516,57 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Table (Tabel Data)</h1>\n<p>Komponen <code>Table</code> bersama sub-komponen <code>TableHeaderRow</code>, <code>TableHeaderCell</code>, <code>TableBodyRow</code>, <code>TableBodyCell</code>, <code>TableCheckboxHeaderCell</code>, <code>TableCheckboxBodyCell</code>, dan <code>TableCellValue</code> menyediakan tabel data dengan seleksi baris, status <em>indeterminate</em>, dan pengurutan kolom.</p>\n<h2>1. Seleksi &#x26; Pengurutan (<code>table/basic</code>)</h2>\n<p>Klik checkbox baris atau header untuk menyeleksi data, dan klik header kolom <em>Pelanggan</em> untuk mengganti arah pengurutan (<code>asc</code>/<code>desc</code>/<code>none</code>).</p>"
+        "html": "<h1>Table &#x26; Headless Table Controller (<code>createTableController</code>)</h1>\n<p>Keluarga komponen <code>Table</code> (<code>Table</code>, <code>TableHeader</code>, <code>TableBody</code>, <code>TableFooter</code>, <code>TableHeaderRow</code>, <code>TableHeaderCell</code>, <code>TableBodyRow</code>, <code>TableBodyCell</code>, <code>TableCheckboxHeaderCell</code>, <code>TableCheckboxBodyCell</code>, <code>TableNoHeaderCell</code>, <code>TableNoBodyCell</code>, <code>TableExpandCell</code>, <code>TableExpandableRow</code>, <code>TableCellValue</code>, <code>TableEmpty</code>, <code>TableLoading</code>, dan <code>TableVirtualSpacer</code>) dirancang <em>composition-first</em> dan terintegrasi langsung dengan <strong>Headless Table Controller (<code>createTableController</code>)</strong> maupun fungsi murni (<code>sortTableRows</code>, <code>computeTableRowSpans</code>, <code>getVirtualWindow</code>, <code>isNearScrollBottom</code>) di 5 framework.</p>\n<h2>1. Seleksi &#x26; Pengurutan Dasar (<code>table/basic</code>)</h2>\n<p>Klik checkbox baris atau header untuk menyeleksi data (termasuk status <em>indeterminate</em>), dan klik header kolom <em>Pelanggan</em> untuk mengganti arah pengurutan (<code>asc</code> → <code>desc</code> → <code>none</code>). Saat <code>sortDirection === 'none'</code>, header tampil bersih tanpa ikon panah.</p>"
       },
       {
         "type": "scenario",
         "id": "table/basic",
-        "title": "Seleksi & Pengurutan",
+        "title": "Seleksi & Pengurutan Dasar",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Daftar pesanan pelanggan\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;thead></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [checked]=\"all\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [indeterminate]=\"some\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onCheckedChange)=\"toggleAll($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >&#x3C;/kd-table-checkbox-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-header-cell>&#x3C;/kd-table-no-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [sortable]=\"true\" [sortDirection]=\"sortDir\" (onSort)=\"cycleSort()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              Pelanggan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Status&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\">Total&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/thead></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;tbody></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row *ngFor=\"let row of sortedOrders; let idx = index\" [selected]=\"selectedIds.includes(row.id)\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-body-cell [checked]=\"selectedIds.includes(row.id)\" (onCheckedChange)=\"toggleRow(row.id, $event)\">&#x3C;/kd-table-checkbox-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-body-cell [no]=\"idx + 1\">&#x3C;/kd-table-no-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value layout=\"stacked\" [secondaryText]=\"row.email\">{{ row.customer }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value [status]=\"row.badgeStatus\">{{ row.status }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\">&#x3C;kd-table-cell-value align=\"right\">{{ row.amountText }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/tbody></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"table-sort-state\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Urutan: {{ sortDir }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  orders</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { id: </span><span style=\"color:#9ECBFF\">'ORD-01'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Budi Santoso'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'budi@komerce.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Selesai'</span><span style=\"color:#E1E4E8\">, badgeStatus: </span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 450.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { id: </span><span style=\"color:#9ECBFF\">'ORD-02'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Sari Wulandari'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'sari@komerce.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Diproses'</span><span style=\"color:#E1E4E8\">, badgeStatus: </span><span style=\"color:#9ECBFF\">'warning'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 280.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  selectedIds</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\">[] </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#9ECBFF\">'ORD-02'</span><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  sortDir</span><span style=\"color:#F97583\">:</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#F97583\"> |</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> |</span><span style=\"color:#9ECBFF\"> 'desc'</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> all</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.selectedIds.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#F97583\"> ===</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.orders.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> some</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.selectedIds.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#F97583\"> ></span><span style=\"color:#79B8FF\"> 0</span><span style=\"color:#F97583\"> &#x26;&#x26;</span><span style=\"color:#F97583\"> !</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.all;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> sortedOrders</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    if</span><span style=\"color:#E1E4E8\"> (</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.orders;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#F97583\">...</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.orders].</span><span style=\"color:#B392F0\">sort</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">a</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#FFAB70\">b</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">      this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#E1E4E8\"> a.customer.</span><span style=\"color:#B392F0\">localeCompare</span><span style=\"color:#E1E4E8\">(b.customer) </span><span style=\"color:#F97583\">:</span><span style=\"color:#E1E4E8\"> b.customer.</span><span style=\"color:#B392F0\">localeCompare</span><span style=\"color:#E1E4E8\">(a.customer)</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    );</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  toggleAll</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">v</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.selectedIds </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> v </span><span style=\"color:#F97583\">?</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.orders.</span><span style=\"color:#B392F0\">map</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">o</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> o.id) </span><span style=\"color:#F97583\">:</span><span style=\"color:#E1E4E8\"> [];</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  toggleRow</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">id</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#FFAB70\">v</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> boolean</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.selectedIds </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> v </span><span style=\"color:#F97583\">?</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#F97583\">...</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.selectedIds.</span><span style=\"color:#B392F0\">filter</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">x</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> x </span><span style=\"color:#F97583\">!==</span><span style=\"color:#E1E4E8\"> id), id] </span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.selectedIds.</span><span style=\"color:#B392F0\">filter</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">x</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> x </span><span style=\"color:#F97583\">!==</span><span style=\"color:#E1E4E8\"> id);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  cycleSort</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> :</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.sortDir </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'asc'</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#9ECBFF\"> 'desc'</span><span style=\"color:#F97583\"> :</span><span style=\"color:#9ECBFF\"> 'none'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableBasicScenarioComponent;</span></span></code></pre>"
       },
       {
         "type": "prose",
-        "html": "<h2>Referensi API</h2>"
+        "html": "<h2>2. Headless Table Controller: Search, Sort, Selection &#x26; Pagination (<code>table/headless</code>)</h2>\n<p>Gunakan <code>createTableController</code> untuk mengelola state pencarian (<code>bindSearch</code>), pengurutan tri-state berbasis <code>Intl.Collator</code> (<code>bindHeaderSort</code>), seleksi halaman aktif (<code>bindHeaderCheckbox</code>, <code>bindRow</code>, <code>bindRowCheckbox</code>), dan paginasi (<code>bindPagination</code>) secara <em>plug-and-play</em> bersama <code>InputText</code> dan <code>Pagination</code> tanpa <em>boilerplate</em> state manual.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "table/headless",
+        "title": "Headless Table Controller (bindSearch, bindHeaderSort, bindHeaderCheckbox, bindPagination)",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTableController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  InputTextModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  PaginationModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableEmptyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> ORDERS</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-01'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Budi Santoso'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'budi@komerce.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Selesai'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">450000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 450.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-02'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Sari Wulandari'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'sari@komship.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Diproses'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'warning'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">280000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 280.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-03'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Andi Wijaya'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'andi@kompack.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Selesai'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">1250000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 1.250.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-04'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Dewi Lestari'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'dewi@komtim.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Dikirim'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'info'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">640000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 640.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'ORD-05'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Rizky Pratama'</span><span style=\"color:#E1E4E8\">, email: </span><span style=\"color:#9ECBFF\">'rizky@komads.id'</span><span style=\"color:#E1E4E8\">, status: </span><span style=\"color:#9ECBFF\">'Selesai'</span><span style=\"color:#E1E4E8\">, badge: </span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#F97583\"> as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#79B8FF\">890000</span><span style=\"color:#E1E4E8\">, amountText: </span><span style=\"color:#9ECBFF\">'Rp 890.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-headless'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    InputTextModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    PaginationModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCheckboxBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableNoBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableEmptyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-headless\" class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-end kd:justify-between kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div class=\"kd:w-64\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-input-text</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            label=\"Cari Pesanan\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            placeholder=\"Ketik nama, ID, atau status...\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [showHint]=\"false\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [value]=\"snap.query\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            (onValueChange)=\"table.setQuery($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          >&#x3C;/kd-input-text></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span data-testid=\"table-headless-summary\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          Terpilih: {{ snap.selectedIds.length }} · Halaman {{ snap.currentPage }}/{{ snap.totalPages }} ({{ snap.totalItems }} data)</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Tabel pesanan dengan createTableController\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-checkbox-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [checked]=\"snap.selectionState.checked\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [indeterminate]=\"snap.selectionState.indeterminate\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onCheckedChange)=\"table.toggleAllVisible($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >&#x3C;/kd-table-checkbox-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-no-header-cell>No&#x3C;/kd-table-no-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortDirection]=\"snap.sortKey === 'customer' ? snap.sortDirection : 'none'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onSort)=\"table.toggleSort('customer')\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >Pelanggan&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortDirection]=\"snap.sortKey === 'status' ? snap.sortDirection : 'none'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onSort)=\"table.toggleSort('status')\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >Status&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              align=\"right\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [sortDirection]=\"snap.sortKey === 'amount' ? snap.sortDirection : 'none'\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onSort)=\"table.toggleSort('amount')\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >Total&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;ng-container *ngIf=\"!snap.isEmpty; else emptyBlock\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-row</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              *ngFor=\"let row of snap.visibleRows; let idx = index\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [selected]=\"snap.selectedIds.includes(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-checkbox-body-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                [checked]=\"snap.selectedIds.includes(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                (onCheckedChange)=\"table.toggleRow(row.id, $event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              >&#x3C;/kd-table-checkbox-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-no-body-cell [no]=\"(snap.currentPage - 1) * snap.pageSize + idx + 1\">&#x3C;/kd-table-no-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-table-cell-value layout=\"stacked\" [secondaryText]=\"row.id + ' · ' + row.email\">{{ row.customer }}&#x3C;/kd-table-cell-value></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-table-cell-value [status]=\"row.badge\">{{ row.status }}&#x3C;/kd-table-cell-value></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell align=\"right\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-table-cell-value align=\"right\">{{ row.amountText }}&#x3C;/kd-table-cell-value></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/ng-container></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;ng-template #emptyBlock></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-empty</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [colSpan]=\"5\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              title=\"Pesanan tidak ditemukan\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              description=\"Coba kata kunci pencarian lain.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [showCTA]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              ctaLabel=\"Reset Pencarian\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              (onCtaClick)=\"table.reset()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >&#x3C;/kd-table-empty></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/ng-template></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:items-center kd:justify-end\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-pagination</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [currentPage]=\"snap.currentPage\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [totalPages]=\"snap.totalPages\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPageChange)=\"table.setPage($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-pagination></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableHeadlessScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  table</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTableController</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    rows: </span><span style=\"color:#79B8FF\">ORDERS</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">    getRowId</span><span style=\"color:#E1E4E8\">: (</span><span style=\"color:#FFAB70\">r</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> r.id,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    searchKeys: [</span><span style=\"color:#9ECBFF\">'id'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'customer'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'email'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'status'</span><span style=\"color:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    initialPageSize: </span><span style=\"color:#79B8FF\">3</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    initialSelectedIds: [</span><span style=\"color:#9ECBFF\">'ORD-01'</span><span style=\"color:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">subscribe</span><span style=\"color:#E1E4E8\">(() </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableHeadlessScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>3. Collapsible Row Details (<code>table/collapsible</code>)</h2>\n<p>Gunakan <code>TableExpandCell</code> (<code>bindExpandTrigger(id)</code>) dan <code>TableExpandableRow</code> (<code>bindExpandableRow(id, colSpan)</code>) untuk membuka/menutup panel rincian di bawah baris induk (misalnya rincian bundling produk atau resi ekspedisi). Untuk tabel pohon hierarkis (sub-rows dengan kolom yang sama), berikan opsi <code>getSubRows: (row) => row.children</code> pada <code>createTableController</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "table/collapsible",
+        "title": "Collapsible Row Details (TableExpandCell & TableExpandableRow)",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTableController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableExpandCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableExpandableRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> BUNDLES</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'BND-01'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Budi Santoso'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'JNE Reguler'</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#9ECBFF\">'Rp 1.450.000'</span><span style=\"color:#E1E4E8\">, detail: </span><span style=\"color:#9ECBFF\">'2x Sepatu Lari Pro + 1x Kaos Kaki Olahraga (Resi: JNE-882910)'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'BND-02'</span><span style=\"color:#E1E4E8\">, customer: </span><span style=\"color:#9ECBFF\">'Sari Wulandari'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'SiCepat BEST'</span><span style=\"color:#E1E4E8\">, amount: </span><span style=\"color:#9ECBFF\">'Rp 850.000'</span><span style=\"color:#E1E4E8\">, detail: </span><span style=\"color:#9ECBFF\">'1x Jaket Windbreaker Outdoor + 1x Topi Rimba (Resi: SCP-991023)'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-collapsible'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableExpandCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableExpandableRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableCellValueModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-collapsible\" class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Tabel pesanan dengan baris detail collapsible\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell className=\"kd:w-11\">&#x3C;span class=\"kd:sr-only\">Detail&#x3C;/span>&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>ID Paket&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Pelanggan&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Ekspedisi&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\">Total&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;ng-container *ngFor=\"let row of snap.visibleRows\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-row [expanded]=\"table.isExpanded(row.id)\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-expand-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                [expanded]=\"table.isExpanded(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                (onToggle)=\"table.toggleExpand(row.id)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              >&#x3C;/kd-table-expand-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell className=\"kd:font-medium\">{{ row.id }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell>&#x3C;kd-table-cell-value>{{ row.customer }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell>&#x3C;kd-badge variant=\"secondary\">{{ row.courier }}&#x3C;/kd-badge>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-table-body-cell align=\"right\">&#x3C;kd-table-cell-value align=\"right\">{{ row.amount }}&#x3C;/kd-table-cell-value>&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-expandable-row [expanded]=\"table.isExpanded(row.id)\" [colSpan]=\"5\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;span>&#x3C;strong>Rincian {{ row.id }}:&#x3C;/strong> {{ row.detail }}&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-badge variant=\"primary\">Collapsible Detail&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-expandable-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/ng-container></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableCollapsibleScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  table</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTableController</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    rows: </span><span style=\"color:#79B8FF\">BUNDLES</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">    getRowId</span><span style=\"color:#E1E4E8\">: (</span><span style=\"color:#FFAB70\">r</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> r.id,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    initialExpandedIds: [</span><span style=\"color:#9ECBFF\">'BND-01'</span><span style=\"color:#E1E4E8\">],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">subscribe</span><span style=\"color:#E1E4E8\">(() </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableCollapsibleScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>4. Merge Cell / Row (<code>colSpan</code>, <code>rowSpan</code> &#x26; <code>computeTableRowSpans</code>) (<code>table/span</code>)</h2>\n<p>Seluruh komponen sel mendukung prop <code>colSpan</code>, <code>rowSpan</code>, <code>bordered</code>, dan <code>sticky: 'left' | 'right'</code>. Untuk menggabungkan baris berurutan yang bernilai sama secara otomatis (menghormati hierarki kolom kiri-ke-kanan), gunakan <code>computeTableRowSpans(rows, ['partner'])</code> atau opsi <code>rowSpanKeys</code> + <code>table.getCellRowSpan(rowIndex, key)</code> di <code>createTableController</code>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "table/span",
+        "title": "Multi-Row Header, RowSpan Otomatis & Merged Footer (colSpan / rowSpan)",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  computeTableRowSpans,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableFooterModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> INVOICE_ROWS</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'1'</span><span style=\"color:#E1E4E8\">, partner: </span><span style=\"color:#9ECBFF\">'Mitra Bandung'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'JNE Reguler'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">18</span><span style=\"color:#E1E4E8\">, feeText: </span><span style=\"color:#9ECBFF\">'Rp 180.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'2'</span><span style=\"color:#E1E4E8\">, partner: </span><span style=\"color:#9ECBFF\">'Mitra Bandung'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'SiCepat BEST'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">12</span><span style=\"color:#E1E4E8\">, feeText: </span><span style=\"color:#9ECBFF\">'Rp 144.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { id: </span><span style=\"color:#9ECBFF\">'3'</span><span style=\"color:#E1E4E8\">, partner: </span><span style=\"color:#9ECBFF\">'Mitra Surabaya'</span><span style=\"color:#E1E4E8\">, courier: </span><span style=\"color:#9ECBFF\">'J&#x26;T Express'</span><span style=\"color:#E1E4E8\">, parcels: </span><span style=\"color:#79B8FF\">25</span><span style=\"color:#E1E4E8\">, feeText: </span><span style=\"color:#9ECBFF\">'Rp 275.000'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-span'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableFooterModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-span\" class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table caption=\"Rekap biaya ekspedisi dengan merge cell\" [bordered]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [rowSpan]=\"2\" [bordered]=\"true\">Mitra Gudang&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [colSpan]=\"2\" align=\"center\" [bordered]=\"true\">Volume Pengiriman&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [rowSpan]=\"2\" align=\"right\">Biaya&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell [bordered]=\"true\">Ekspedisi&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\" [bordered]=\"true\">Paket&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row *ngFor=\"let row of rows; let idx = index\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              *ngIf=\"getPartnerSpan(idx) > 0\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [rowSpan]=\"getPartnerSpan(idx)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              [bordered]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              className=\"kd:font-medium\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            >{{ row.partner }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell [bordered]=\"true\">{{ row.courier }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\" [bordered]=\"true\">{{ row.parcels }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\">{{ row.feeText }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-footer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell [colSpan]=\"3\" align=\"right\" [bordered]=\"true\" className=\"kd:font-semibold\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              Total Tagihan Ekspedisi (colSpan=3)</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\" className=\"kd:font-semibold\">Rp 599.000&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-footer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableSpanScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  rows</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> INVOICE_ROWS</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  spans</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> computeTableRowSpans</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">INVOICE_ROWS</span><span style=\"color:#E1E4E8\">, [</span><span style=\"color:#9ECBFF\">'partner'</span><span style=\"color:#E1E4E8\">]);</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  getPartnerSpan</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">idx</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">)</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.spans[</span><span style=\"color:#9ECBFF\">'partner'</span><span style=\"color:#E1E4E8\">]?.[idx] </span><span style=\"color:#F97583\">??</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableSpanScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>5. Virtual Scroll &#x26; Infinite Scroll (<code>table/virtual</code>)</h2>\n<p>Untuk dataset ribuan baris, aktifkan <code>virtual: { enabled: true, itemHeight, containerHeight }</code> dan <code>infinite: { enabled: true, hasMore, onLoadMore }</code> pada <code>createTableController</code>. Render <code>&#x3C;TableVirtualSpacer></code> untuk <code>paddingTop</code> dan <code>paddingBottom</code> di dalam <code>&#x3C;TableBody></code> sehingga hanya baris di dalam <em>viewport</em> (<code>snap.virtualRows</code>) yang dirender ke DOM sementara lebar kolom <code>&#x3C;table></code> tetap presisi dan <code>&#x3C;thead></code> tetap <em>sticky</em>.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "table/virtual",
+        "title": "Virtual Scroll (TableVirtualSpacer) & Infinite Scroll (appendRows)",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTableController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TableVirtualSpacerModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">function</span><span style=\"color:#B392F0\"> createBatch</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">start</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#FFAB70\">count</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  return</span><span style=\"color:#E1E4E8\"> Array.</span><span style=\"color:#B392F0\">from</span><span style=\"color:#E1E4E8\">({ length: count }, (</span><span style=\"color:#FFAB70\">_</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#FFAB70\">i</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    const</span><span style=\"color:#79B8FF\"> idx</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> start </span><span style=\"color:#F97583\">+</span><span style=\"color:#E1E4E8\"> i </span><span style=\"color:#F97583\">+</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      id: </span><span style=\"color:#9ECBFF\">`AWB-${</span><span style=\"color:#79B8FF\">1000</span><span style=\"color:#F97583\"> +</span><span style=\"color:#E1E4E8\"> idx</span><span style=\"color:#9ECBFF\">}`</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      merchant: </span><span style=\"color:#9ECBFF\">`Merchant #${</span><span style=\"color:#E1E4E8\">idx</span><span style=\"color:#9ECBFF\">}`</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      courier: idx </span><span style=\"color:#F97583\">%</span><span style=\"color:#79B8FF\"> 2</span><span style=\"color:#F97583\"> ===</span><span style=\"color:#79B8FF\"> 0</span><span style=\"color:#F97583\"> ?</span><span style=\"color:#9ECBFF\"> 'JNE Reguler'</span><span style=\"color:#F97583\"> :</span><span style=\"color:#9ECBFF\"> 'SiCepat BEST'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      amountText: </span><span style=\"color:#9ECBFF\">`Rp ${</span><span style=\"color:#9ECBFF\">(</span><span style=\"color:#E1E4E8\">idx</span><span style=\"color:#F97583\"> *</span><span style=\"color:#79B8FF\"> 25000</span><span style=\"color:#9ECBFF\">).</span><span style=\"color:#B392F0\">toLocaleString</span><span style=\"color:#9ECBFF\">(</span><span style=\"color:#9ECBFF\">'id-ID'</span><span style=\"color:#9ECBFF\">)</span><span style=\"color:#9ECBFF\">}`</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    };</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-table-virtual'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    BadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableHeaderCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyRowModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableBodyCellModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    TableVirtualSpacerModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-table-virtual\" class=\"kd:flex kd:flex-col kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;div class=\"kd:flex kd:items-center kd:gap-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-badge variant=\"primary\">DOM Aktif: {{ snap.virtualRows.length }} baris&#x3C;/kd-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;span data-testid=\"table-virtual-total\" class=\"kd:text-xs kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            Dataset: {{ snap.allRows.length }} baris (Window #{{ snap.virtualWindow.startIndex + 1 }}–#{{ snap.virtualWindow.endIndex }})</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button *ngIf=\"snap.hasMore\" size=\"mini\" variant=\"outline\" (onClick)=\"table.triggerLoadMore()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          + Muat 30 Baris Lagi</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-table</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        caption=\"Virtual &#x26; infinite scroll manifest\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [striped]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [compact]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [stickyHeader]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        maxHeight=\"220px\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [ariaRowCount]=\"snap.visibleRows.length\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onScroll)=\"handleScroll($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onReachEnd)=\"table.triggerLoadMore()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-header [sticky]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Resi AWB&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Merchant&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell>Ekspedisi&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-header-cell align=\"right\">Nilai COD&#x3C;/kd-table-header-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-header-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-header></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-virtual-spacer [colSpan]=\"4\" [height]=\"snap.virtualWindow.paddingTop\">&#x3C;/kd-table-virtual-spacer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-body-row</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            *ngFor=\"let row of snap.virtualRows; let idx = index\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            [ariaRowIndex]=\"snap.virtualWindow.startIndex + idx + 1\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell className=\"kd:font-mono kd:text-xs\">{{ row.id }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>{{ row.merchant }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell>{{ row.courier }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-table-body-cell align=\"right\">{{ row.amountText }}&#x3C;/kd-table-body-cell></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-table-body-row></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-table-virtual-spacer [colSpan]=\"4\" [height]=\"snap.virtualWindow.paddingBottom\">&#x3C;/kd-table-virtual-spacer></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-table-body></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-table></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> TableVirtualScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  table</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTableController</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    rows: </span><span style=\"color:#B392F0\">createBatch</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">0</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">60</span><span style=\"color:#E1E4E8\">),</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">    getRowId</span><span style=\"color:#E1E4E8\">: (</span><span style=\"color:#FFAB70\">r</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> r.id,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    virtual: { enabled: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">, itemHeight: </span><span style=\"color:#79B8FF\">44</span><span style=\"color:#E1E4E8\">, containerHeight: </span><span style=\"color:#79B8FF\">220</span><span style=\"color:#E1E4E8\">, overscan: </span><span style=\"color:#79B8FF\">2</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    infinite: {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      enabled: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      hasMore: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      threshold: </span><span style=\"color:#79B8FF\">48</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#B392F0\">      onLoadMore</span><span style=\"color:#E1E4E8\">: () </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">        const</span><span style=\"color:#79B8FF\"> cur</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">().allRows.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">        if</span><span style=\"color:#E1E4E8\"> (cur </span><span style=\"color:#F97583\">>=</span><span style=\"color:#79B8FF\"> 120</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">          this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">setHasMore</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">false</span><span style=\"color:#E1E4E8\">);</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">          return</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">        }</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">        this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">appendRows</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#B392F0\">createBatch</span><span style=\"color:#E1E4E8\">(cur, </span><span style=\"color:#79B8FF\">30</span><span style=\"color:#E1E4E8\">), { hasMore: cur </span><span style=\"color:#F97583\">+</span><span style=\"color:#79B8FF\"> 30</span><span style=\"color:#F97583\"> &#x3C;</span><span style=\"color:#79B8FF\"> 120</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">subscribe</span><span style=\"color:#E1E4E8\">(() </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">getState</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  handleScroll</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">e</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> unknown</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    const</span><span style=\"color:#79B8FF\"> target</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> (e </span><span style=\"color:#F97583\">as</span><span style=\"color:#E1E4E8\"> { </span><span style=\"color:#FFAB70\">currentTarget</span><span style=\"color:#F97583\">?:</span><span style=\"color:#E1E4E8\"> { </span><span style=\"color:#FFAB70\">scrollTop</span><span style=\"color:#F97583\">?:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\"> } })?.currentTarget;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    if</span><span style=\"color:#E1E4E8\"> (target </span><span style=\"color:#F97583\">&#x26;&#x26;</span><span style=\"color:#F97583\"> typeof</span><span style=\"color:#E1E4E8\"> target.scrollTop </span><span style=\"color:#F97583\">===</span><span style=\"color:#9ECBFF\"> 'number'</span><span style=\"color:#E1E4E8\">) {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">      this</span><span style=\"color:#E1E4E8\">.table.</span><span style=\"color:#B392F0\">setScrollTop</span><span style=\"color:#E1E4E8\">(target.scrollTop);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> TableVirtualScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>Table</code>)</h2>"
       },
       {
         "type": "api",
@@ -5602,6 +5642,704 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
+        "html": "<h2>Referensi API (<code>TableHeaderCell</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableHeaderCell",
+        "rows": [
+          {
+            "name": "align",
+            "type": "'left' | 'center' | 'right'",
+            "default": "'left'",
+            "description": "Perataan teks horizontal di dalam sel header ('left' | 'center' | 'right')."
+          },
+          {
+            "name": "sortable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengaktifkan tombol pemicu pengurutan kolom beserta atribut aria-sort."
+          },
+          {
+            "name": "sortDirection",
+            "type": "'asc' | 'desc' | 'none'",
+            "default": "'none'",
+            "description": "Arah urutan kolom saat ini ('asc' | 'desc' | 'none'). Ikon panah hanya muncul saat 'asc' atau 'desc'."
+          },
+          {
+            "name": "sortIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau slot ikon pengurutan kustom."
+          },
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
+          },
+          {
+            "name": "rowSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah baris header yang digabungkan secara vertikal (rowspan)."
+          },
+          {
+            "name": "scope",
+            "type": "'col' | 'row' | 'colgroup' | 'rowgroup'",
+            "default": "'col'",
+            "description": "Cakupan aksesibilitas sel header ('col' | 'row' | 'colgroup' | 'rowgroup')."
+          },
+          {
+            "name": "sticky",
+            "type": "'left' | 'right'",
+            "default": "-",
+            "description": "Menempelkan kolom di sisi kiri atau kanan saat tabel di-scroll horizontal ('left' | 'right')."
+          },
+          {
+            "name": "bordered",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan garis batas kanan pada sel header."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th."
+          },
+          {
+            "name": "onSort",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol header sortable diklik."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableBodyRow</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableBodyRow",
+        "rows": [
+          {
+            "name": "selected",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai baris sedang terpilih (aria-selected dan sorotan latar)."
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "-",
+            "description": "Menandai baris sedang dibuka detail/sub-barisnya (data-expanded)."
+          },
+          {
+            "name": "ariaRowIndex",
+            "type": "number",
+            "default": "-",
+            "description": "Nomor indeks baris (1-based) pada dataset penuh untuk aksesibilitas virtual scroll."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tr."
+          },
+          {
+            "name": "onClick",
+            "type": "(event: unknown) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat baris diklik."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableBodyCell</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableBodyCell",
+        "rows": [
+          {
+            "name": "align",
+            "type": "\"left\" | \"center\" | \"right\"",
+            "default": "'left'",
+            "description": "Perataan teks horizontal di dalam sel data ('left' | 'center' | 'right')."
+          },
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
+          },
+          {
+            "name": "rowSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
+          },
+          {
+            "name": "sticky",
+            "type": "\"left\" | \"right\"",
+            "default": "-",
+            "description": "Menempelkan kolom di sisi kiri atau kanan saat tabel di-scroll horizontal ('left' | 'right')."
+          },
+          {
+            "name": "bordered",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan garis batas kanan pada sel data."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableExpandCell</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableExpandCell",
+        "rows": [
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Status apakah detail baris atau sub-rows sedang terbuka."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status terbuka awal untuk penggunaan uncontrolled."
+          },
+          {
+            "name": "expandable",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menentukan apakah tombol panah ekspansi ditampilkan pada baris ini."
+          },
+          {
+            "name": "depth",
+            "type": "number",
+            "default": "0",
+            "description": "Kedalaman tingkat hierarki sub-row (0, 1, 2, ...) untuk indentasi otomatis."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas untuk tombol pemicu ekspansi."
+          },
+          {
+            "name": "ariaControls",
+            "type": "string",
+            "default": "-",
+            "description": "ID elemen baris detail yang dikendalikan oleh tombol ini."
+          },
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "1",
+            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
+          },
+          {
+            "name": "rowSpan",
+            "type": "number",
+            "default": "1",
+            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td."
+          },
+          {
+            "name": "onToggle",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol ekspansi diklik."
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(expanded: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil dengan nilai boolean expanded terbaru."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableExpandableRow</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableExpandableRow",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "ID elemen tr untuk dihubungkan dengan aria-controls pada TableExpandCell."
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan baris panel detail ketika bernilai true."
+          },
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "5",
+            "description": "Jumlah kolom tabel yang direntangkan oleh sel detail (colspan)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td detail."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableCheckboxHeaderCell</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableCheckboxHeaderCell",
+        "rows": [
+          {
+            "name": "checked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Status centang seluruh baris pada halaman aktif."
+          },
+          {
+            "name": "indeterminate",
+            "type": "boolean",
+            "default": "false",
+            "description": "Status terpilih sebagian (mixed) ketika hanya beberapa baris yang dicentang."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi checkbox header."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Select all rows'",
+            "description": "Label aksesibilitas untuk tombol checkbox header."
+          },
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
+          },
+          {
+            "name": "rowSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat status centang header berubah."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableCheckboxBodyCell</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableCheckboxBodyCell",
+        "rows": [
+          {
+            "name": "checked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Status centang baris saat ini."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Select row'",
+            "description": "Label aksesibilitas untuk checkbox baris."
+          },
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
+          },
+          {
+            "name": "rowSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat status centang baris berubah."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableNoHeaderCell</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableNoHeaderCell",
+        "rows": [
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
+          },
+          {
+            "name": "rowSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableNoBodyCell</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableNoBodyCell",
+        "rows": [
+          {
+            "name": "no",
+            "type": "number",
+            "default": "1",
+            "description": "Nomor urut baris yang ditampilkan."
+          },
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah kolom yang digabungkan secara horizontal (colspan)."
+          },
+          {
+            "name": "rowSpan",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah baris yang digabungkan secara vertikal (rowspan)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen td."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableCellValue</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableCellValue",
+        "rows": [
+          {
+            "name": "layout",
+            "type": "\"row\" | \"stacked\"",
+            "default": "'row'",
+            "description": "Tata letak konten sel ('row' sejajar horizontal atau 'stacked' bertumpuk vertikal)."
+          },
+          {
+            "name": "align",
+            "type": "\"left\" | \"center\" | \"right\"",
+            "default": "'left'",
+            "description": "Perataan konten sel ('left' | 'center' | 'right')."
+          },
+          {
+            "name": "status",
+            "type": "\"none\" | \"success\" | \"warning\" | \"destructive\" | \"info\"",
+            "default": "'none'",
+            "description": "Menampilkan titik indikator status semantik ('none' | 'success' | 'warning' | 'destructive' | 'info')."
+          },
+          {
+            "name": "secondaryText",
+            "type": "string",
+            "default": "''",
+            "description": "Teks sekunder di bawah atau di samping teks utama (mis. email atau sub-ID)."
+          },
+          {
+            "name": "badgeText",
+            "type": "string",
+            "default": "''",
+            "description": "Teks badge kapsul ringkas di samping nilai sel."
+          },
+          {
+            "name": "imageSrc",
+            "type": "string",
+            "default": "''",
+            "description": "URL gambar avatar atau thumbnail di dalam sel."
+          },
+          {
+            "name": "imageAlt",
+            "type": "string",
+            "default": "''",
+            "description": "Teks alternatif aksesibilitas untuk gambar thumbnail."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus nilai sel."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableHeader</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableHeader",
+        "rows": [
+          {
+            "name": "sticky",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menempelkan bagian thead di bagian atas saat tabel di-scroll secara vertikal."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen thead."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableBody</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableBody",
+        "rows": [
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tbody."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableFooter</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableFooter",
+        "rows": [
+          {
+            "name": "sticky",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menempelkan bagian tfoot di bagian bawah saat tabel di-scroll secara vertikal."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tfoot."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableHeaderRow</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableHeaderRow",
+        "rows": [
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tr header."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableEmpty</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableEmpty",
+        "rows": [
+          {
+            "name": "title",
+            "type": "string",
+            "default": "''",
+            "description": "Judul utama pada tampilan kosong (empty state)."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "default": "''",
+            "description": "Deskripsi penjelas di bawah judul empty state."
+          },
+          {
+            "name": "ctaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Teks tombol aksi pemulihan (mis. 'Reset Filter')."
+          },
+          {
+            "name": "showIcon",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan ikon ilustrasi pencarian kosong."
+          },
+          {
+            "name": "icon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau slot ikon kustom untuk empty state."
+          },
+          {
+            "name": "showTitle",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan elemen judul empty state."
+          },
+          {
+            "name": "showDescription",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan elemen deskripsi empty state."
+          },
+          {
+            "name": "showCTA",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan tombol aksi (CTA) pada empty state."
+          },
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "5",
+            "description": "Jumlah kolom tabel yang direntangkan oleh baris empty state."
+          },
+          {
+            "name": "onCtaClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol CTA diklik."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer empty state."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableLoading</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableLoading",
+        "rows": [
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "5",
+            "description": "Jumlah kolom tabel yang direntangkan oleh baris skeleton loading."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "'Loading table data...'",
+            "description": "Teks status aksesibilitas (aria-label & sr-only) saat data sedang dimuat."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada sel loading."
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2>Referensi API (<code>TableVirtualSpacer</code>)</h2>"
+      },
+      {
+        "type": "api",
+        "component": "TableVirtualSpacer",
+        "rows": [
+          {
+            "name": "colSpan",
+            "type": "number",
+            "default": "5",
+            "description": "Jumlah kolom tabel yang direntangkan oleh baris spacer virtual."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "0",
+            "description": "Tinggi spacer dalam piksel (paddingTop atau paddingBottom dari getVirtualWindow)."
+          }
+        ]
+      },
+      {
+        "type": "prose",
         "html": "<h2>Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
@@ -5612,6 +6350,11 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "keys": "Tab / Space / Enter",
             "description": "Menyeleksi baris melalui checkbox tabel dan mengubah arah pengurutan pada TableHeaderCell sortable.",
             "test": "Table: merender baris data, seleksi checkbox, dan pengurutan kolom"
+          },
+          {
+            "keys": "createTableController (bindSearch / bindHeaderSort / bindPagination)",
+            "description": "Menghubungkan pencarian reaktif, pengurutan tri-state, seleksi halaman aktif, dan paginasi secara headless.",
+            "test": "Table: mendukung createTableController, collapsible row, merge cell (colSpan/rowSpan), serta virtual dan infinite scroll"
           }
         ]
       },
@@ -5623,7 +6366,8 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         "type": "status",
         "component": "table",
         "status": {
-          "Table: merender baris data, seleksi checkbox, dan pengurutan kolom": "passed"
+          "Table: merender baris data, seleksi checkbox, dan pengurutan kolom": "passed",
+          "Table: mendukung createTableController, collapsible row, merge cell (colSpan/rowSpan), serta virtual dan infinite scroll": "passed"
         }
       }
     ]

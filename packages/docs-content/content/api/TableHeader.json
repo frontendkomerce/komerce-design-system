@@ -1,0 +1,5 @@
+{
+  "sticky": "Menempelkan bagian thead di bagian atas saat tabel di-scroll secara vertikal.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen thead.",
+  "children": "Baris header tabel (TableHeaderRow)."
+}

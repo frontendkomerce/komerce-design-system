@@ -1,0 +1,10 @@
+{
+  "checked": "Status centang seluruh baris pada halaman aktif.",
+  "indeterminate": "Status terpilih sebagian (mixed) ketika hanya beberapa baris yang dicentang.",
+  "disabled": "Menonaktifkan interaksi checkbox header.",
+  "ariaLabel": "Label aksesibilitas untuk tombol checkbox header.",
+  "colSpan": "Jumlah kolom yang digabungkan secara horizontal (colspan).",
+  "rowSpan": "Jumlah baris yang digabungkan secara vertikal (rowspan).",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th.",
+  "onCheckedChange": "Callback yang dipanggil saat status centang header berubah."
+}

@@ -1,0 +1,168 @@
+<div class="docs-guide-shell" *ngIf="page">
+  <article [attr.data-testid]="'component-page-' + page.slug" class="docs-page">
+    <div class="docs-meta-row">
+      <kd-badge variant="secondary">{{ page.family }}</kd-badge>
+      <a
+        *ngIf="page.apg"
+        [href]="page.apg"
+        target="_blank"
+        rel="noreferrer"
+        data-testid="apg-link"
+        class="docs-apg-link"
+      >
+        Spesifikasi WAI-ARIA APG
+      </a>
+    </div>
+
+    <ng-container *ngFor="let block of page.blocks">
+      <div
+        *ngIf="block.type === 'prose' && block.html"
+        data-testid="prose-block"
+        class="docs-prose"
+        [innerHTML]="block.html"
+      ></div>
+
+      <section
+        *ngIf="block.type === 'scenario' && block.id && getScenario(block.id) as meta"
+        [id]="anchorId('scenario', block.id)"
+        [attr.data-testid]="'scenario-card-' + block.id"
+        class="docs-scenario-card"
+      >
+        <div class="docs-scenario-header">
+          <div class="docs-scenario-title-group">
+            <h3 class="docs-scenario-title">{{ block.title || meta.title }}</h3>
+          </div>
+
+          <a
+            [href]="'/angular/scenarios/' + block.id"
+            [attr.data-testid]="'fullscreen-link-' + block.id"
+            class="docs-fullscreen-link"
+            (click)="onNavigate('/angular/scenarios/' + block.id, $event)"
+          >
+            Buka layar penuh
+          </a>
+        </div>
+
+        <div
+          *ngIf="block.descriptionHtml"
+          class="docs-prose docs-scenario-desc"
+          [innerHTML]="trustHtml(block.descriptionHtml)"
+        ></div>
+
+        <div [attr.data-testid]="'demo-box-' + block.id" class="docs-demo-box">
+          <ng-container *ngComponentOutlet="meta.component"></ng-container>
+        </div>
+
+        <div class="docs-code-wrap">
+          <div class="docs-code-toolbar">
+            <div class="docs-code-source">
+              Sumber: <code class="docs-inline-code">{{ meta.relPath }}</code>
+            </div>
+            <div class="docs-code-actions">
+              <button
+                type="button"
+                class="docs-code-toggle-btn"
+                (click)="copyCode(block.id, meta.code)"
+              >{{ copiedId === block.id ? 'Tersalin!' : 'Salin' }}</button>
+              <button
+                type="button"
+                [attr.aria-expanded]="isCodeExpanded(block.id) ? 'true' : 'false'"
+                [attr.data-testid]="'code-toggle-' + block.id"
+                class="docs-code-toggle-btn"
+                (click)="toggleCode(block.id)"
+              >{{ isCodeExpanded(block.id) ? 'Sembunyikan Kode' : 'Tampilkan Kode' }}</button>
+            </div>
+          </div>
+          <div
+            *ngIf="isCodeExpanded(block.id) && block.codeHtml"
+            [attr.data-testid]="'code-block-' + block.id"
+            class="docs-code-card"
+            [innerHTML]="trustHtml(block.codeHtml)"
+          ></div>
+          <pre
+            *ngIf="isCodeExpanded(block.id) && !block.codeHtml"
+            [attr.data-testid]="'code-block-' + block.id"
+            class="docs-code-block"
+          ><code>{{ meta.code }}</code></pre>
+        </div>
+      </section>
+
+      <section
+        *ngIf="block.type === 'api'"
+        [id]="anchorId('api', block.component || page.slug)"
+        [attr.data-testid]="'api-block-' + (block.component || page.slug)"
+        class="docs-section"
+      >
+        <h4 class="docs-section-title">
+          <code class="docs-inline-code">{{ block.component }}</code>
+        </h4>
+        <div class="docs-table-wrap">
+          <div class="docs-table-scroll">
+            <table data-testid="api-table" class="docs-table">
+              <thead>
+                <tr>
+                  <th>Prop</th>
+                  <th>Tipe</th>
+                  <th>Default</th>
+                  <th>Deskripsi</th>
+                </tr>
+              </thead>
+              <tbody [attr.data-testid]="'api-table-' + (block.component || page.slug)">
+                <tr
+                  *ngFor="let row of block.rows || []"
+                  [attr.data-testid]="'api-row-' + row.name"
+                >
+                  <td><code>{{ row.name }}</code></td>
+                  <td><code>{{ row.type }}</code></td>
+                  <td><code>{{ row.default }}</code></td>
+                  <td>{{ row.description }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section
+        *ngIf="block.type === 'keyboard'"
+        [id]="anchorId('keyboard', block.component || page.slug)"
+        [attr.data-testid]="'keyboard-block-' + (block.component || page.slug)"
+        class="docs-section"
+      >
+        <div class="docs-table-wrap">
+          <div class="docs-table-scroll">
+            <table data-testid="keyboard-table" class="docs-table">
+              <thead>
+                <tr>
+                  <th>Tombol</th>
+                  <th>Perilaku</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let row of block.rows || []; let rIdx = index"
+                  [attr.data-testid]="'keyboard-row-' + rIdx"
+                >
+                  <td><code>{{ row.keys }}</code></td>
+                  <td>{{ row.description }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+  </article>
+
+  <aside *ngIf="tocItems.length > 0" class="docs-guide-toc" aria-label="Di Halaman Ini">
+    <div class="docs-guide-toc-title">Di Halaman Ini</div>
+    <nav class="docs-guide-toc-list">
+      <a
+        *ngFor="let item of tocItems"
+        [href]="'#' + item.id"
+        [class]="activeTocId === item.id ? 'docs-guide-toc-link is-active' : 'docs-guide-toc-link'"
+        (click)="activeTocId = item.id"
+      >{{ item.text }}</a>
+    </nav>
+  </aside>
+</div>

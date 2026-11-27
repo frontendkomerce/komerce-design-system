@@ -23,7 +23,8 @@ const CHART_COMP_MAP: Record<ChartMode, string> = {
 };
 
 function buildActiveChartJsx(o: ChartSnippetOptions): string {
-  const s = `showDataLabels={${o.showDataLabels}} showTooltip={${o.showTooltip}} tooltipPosition="${o.tooltipPosition}" formatValue={formatValue} formatTooltip={formatTooltip}`;
+  const tipBind = o.showTooltip ? ' {...tip.bindChart()}' : '';
+  const s = `showDataLabels={${o.showDataLabels}} formatValue={formatValue} formatTooltip={formatTooltip}${tipBind}`;
   const g = `yTicks={niceTicks.ticks} maxValue={niceTicks.max} showGridLines={${o.showGridLines}} ${s}`;
   switch (o.chartMode) {
     case 'bar': return `<ChartBar data={singleData} ${g} />`;
@@ -35,7 +36,7 @@ function buildActiveChartJsx(o: ChartSnippetOptions): string {
     case 'donut': return `<ChartPie data={activeSliceData} innerRadius={28} ${s} />`;
     case 'hbar': return `<ChartHorizontalBar data={singleData} maxValue={niceTicks.max} ${s} />`;
     case 'scatter': return `<ChartScatter data={activeScatter} yTicks={niceTicks.ticks} maxY={niceTicks.max} showGridLines={${o.showGridLines}} ${s} />`;
-    case 'radar': return `<ChartRadar data={activeMultiData} maxValue={120} showTooltip={${o.showTooltip}} tooltipPosition="${o.tooltipPosition}" formatValue={formatValue} formatTooltip={formatTooltip} />`;
+    case 'radar': return `<ChartRadar data={activeMultiData} maxValue={120} formatValue={formatValue} formatTooltip={formatTooltip}${tipBind} />`;
     case 'gauge': return `<ChartGauge value={86} min={0} max={100} ${s} />`;
     case 'funnel': return `<ChartFunnel data={activeSliceData} ${s} />`;
     case 'waterfall': return `<ChartWaterfall data={waterfallData} ${g} />`;
@@ -44,10 +45,10 @@ function buildActiveChartJsx(o: ChartSnippetOptions): string {
 
 function buildSnippetHeader(comp: string): string {
   return [
-    `import React, { useState } from 'react';`,
+    `import React, { useMemo, useState } from 'react';`,
     `import {`,
-    `  Chart, ${comp}, ChartLegend, ChartLegendItem,`,
-    `  toggleListItem, muteSeriesValues, filterActiveSeries, computeNiceTicks,`,
+    `  Chart, ${comp}, ChartLegend, ChartLegendItem, Tooltip,`,
+    `  createTooltipController, toggleListItem, muteSeriesValues, filterActiveSeries, computeNiceTicks,`,
     `} from '@komerce-design/react';`,
     ``,
     `// Every chart renders an sr-only <ChartDataTable> with its data for screen readers;`,
@@ -79,6 +80,7 @@ export function buildChartCodeSnippet(opts: ChartSnippetOptions): string {
   const body = [
     `export function ShipmentAnalyticsChart() {`,
     `  const [mutedSeries, setMutedSeries] = useState<number[]>(${JSON.stringify(opts.mutedSeries)});`,
+    `  const tip = useMemo(() => createTooltipController({ position: '${opts.tooltipPosition}' }), []);`,
     `  const singleData = MULTI_DATA.map(({ label, value }) => ({ label, value }));`,
     `  const activeMultiData = muteSeriesValues(MULTI_DATA, mutedSeries);`,
     `  const activeSliceData = muteSeriesValues(singleData.slice(0, 3), mutedSeries);`,
@@ -92,6 +94,7 @@ export function buildChartCodeSnippet(opts: ChartSnippetOptions): string {
     `  return (`,
     `    <Chart title="Analitik Pengiriman (${opts.chartMode})" description="Klik item legenda untuk mute/unmute seri secara live.">`,
     `      ${chartJsx}`,
+    ...(opts.showTooltip ? [`      <Tooltip {...tip.bindTooltip()} />`] : []),
     `      <ChartLegend className="mt-4">`,
     `        {SERIES_META.map((s, idx) => (`,
     `          <ChartLegendItem key={s.label} interactive active={!mutedSeries.includes(idx)} colorClass={s.colorClass}`,

@@ -1,0 +1,16 @@
+{
+  "id": "Toaster",
+  "controller": "Controller overlay kustom; default memakai singleton global `toast`.",
+  "placement": "Posisi tumpukan toast di viewport (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`).",
+  "visibleToasts": "Jumlah maksimum toast yang terlihat saat tumpukan terlipat.",
+  "expand": "Memperluas daftar toast secara permanen tanpa perlu hover atau fokus.",
+  "gap": "Jarak vertikal antar toast (dalam px) saat tumpukan diperluas.",
+  "maxHeight": "Tinggi maksimum area daftar toast yang dapat di-scroll (dalam px).",
+  "closeButton": "Menampilkan tombol tutup default pada setiap toast di dalam Toaster.",
+  "draggable": "Mengaktifkan gestur drag/swipe untuk menutup toast.",
+  "swipeThreshold": "Jarak geser minimum (dalam px) agar toast otomatis tertutup.",
+  "swipeDirections": "Arah swipe yang diizinkan untuk menutup toast (`left`, `right`, `up`, `down`).",
+  "hotkey": "Shortcut keyboard untuk memfokuskan/memperluas daftar toast (default `Alt+T` / `F8`).",
+  "ariaLabel": "Label aksesibilitas untuk region daftar notifikasi.",
+  "className": "Kelas CSS tambahan pada elemen kontainer Toaster."
+}

@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Enter / Space",
+    "description": "Memicu kemunculan Toast dari tombol pemicu dan menutup Toast melalui tombol tutup.",
+    "test": "Toast: muncul di sudut kanan atas viewport dan dapat ditutup"
+  }
+]

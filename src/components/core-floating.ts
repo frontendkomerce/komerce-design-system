@@ -24,16 +24,18 @@ export function parseFloatingPlacement(placement?: string, fallback: FloatingPla
 export function computeDeckOffset(
   slot: number,
   vertical: 'top' | 'bottom' = 'top',
-  peek = 10
+  peek = 10,
+  visibleToasts = 3
 ): { offsetY: number; scale: number; opacity: number; zIndex: number; hidden: boolean } {
+  const safeVisible = Math.max(1, Math.floor(visibleToasts || 3));
   const safeSlot = Math.max(0, Math.floor(slot || 0));
-  const clamped = Math.min(safeSlot, 3);
+  const clamped = Math.min(safeSlot, safeVisible);
   const sign = vertical === 'bottom' ? -1 : 1;
   const offsetY = sign * clamped * Math.max(0, peek);
-  const scale = Number((1 - clamped * 0.045).toFixed(4));
-  const opacity = safeSlot > 2 ? 0 : Number((1 - clamped * 0.16).toFixed(4));
+  const scale = Number(Math.max(0.82, 1 - clamped * 0.045).toFixed(4));
+  const hidden = safeSlot >= safeVisible;
+  const opacity = hidden ? 0 : Number(Math.max(0.25, 1 - clamped * 0.16).toFixed(4));
   const zIndex = Math.max(1, 50 - safeSlot);
-  const hidden = safeSlot > 2;
   return { offsetY, scale, opacity, zIndex, hidden };
 }
 
@@ -68,15 +70,74 @@ export function computeStackTrackHeight(
   return total + (norm.length - 1) * Math.max(0, gap) + 8;
 }
 
+export type SwipeDirection = 'left' | 'right' | 'up' | 'down';
+
+export const DEFAULT_SWIPE_DIRECTIONS: readonly SwipeDirection[] = ['left', 'right'] as const;
+export const DEFAULT_SWIPE_THRESHOLD = 56;
+export const SWIPE_FLICK_VELOCITY = 0.11;
+
+const lastSwipeDirections = new Map<string, SwipeDirection>();
+let activeToastDragCount = 0;
+const toastDragListeners = new Set<(dragging: boolean) => void>();
+
+export function notifyToastDragState(active: boolean): void {
+  const prev = activeToastDragCount > 0;
+  activeToastDragCount = Math.max(0, activeToastDragCount + (active ? 1 : -1));
+  const next = activeToastDragCount > 0;
+  if (prev !== next) toastDragListeners.forEach((fn) => fn(next));
+}
+
+export function subscribeToastDragState(listener: (dragging: boolean) => void): () => void {
+  toastDragListeners.add(listener);
+  return () => { toastDragListeners.delete(listener); };
+}
+
+export function isToastDragActive(): boolean {
+  return activeToastDragCount > 0;
+}
+
+export function recordToastSwipeDirection(id?: string, direction?: SwipeDirection | null): void {
+  if (!id || !direction) return;
+  if (lastSwipeDirections.size >= 32) {
+    const first = lastSwipeDirections.keys().next().value;
+    if (first) lastSwipeDirections.delete(first);
+  }
+  lastSwipeDirections.set(id, direction);
+}
+
+export function consumeToastSwipeDirection(id?: string): SwipeDirection | null {
+  if (!id) return null;
+  const dir = lastSwipeDirections.get(id) ?? null;
+  lastSwipeDirections.delete(id);
+  return dir;
+}
+
 export interface SwipeDisplacement {
   offsetX: number;
   offsetY: number;
   opacity: number;
   progress: number;
   shouldDismiss: boolean;
+  direction?: SwipeDirection | null;
 }
 
-function makeSwipeResult(offsetX: number, offsetY: number, rawProgress: number, shouldDismiss: boolean): SwipeDisplacement {
+export function resolveSwipeDirections(
+  placement?: string,
+  swipeDirections?: readonly SwipeDirection[]
+): readonly SwipeDirection[] {
+  if (swipeDirections && swipeDirections.length > 0) return swipeDirections;
+  if (placement === 'top-center') return ['left', 'right', 'up'];
+  if (placement === 'bottom-center') return ['left', 'right', 'down'];
+  return DEFAULT_SWIPE_DIRECTIONS;
+}
+
+function makeSwipeResult(
+  offsetX: number,
+  offsetY: number,
+  rawProgress: number,
+  shouldDismiss: boolean,
+  direction: SwipeDirection | null = null
+): SwipeDisplacement {
   const progress = Math.min(1, Math.max(0, rawProgress));
   return {
     offsetX: Math.round(offsetX),
@@ -84,6 +145,7 @@ function makeSwipeResult(offsetX: number, offsetY: number, rawProgress: number, 
     opacity: Number(Math.max(0, 1 - progress * 0.85).toFixed(4)),
     progress: Number(progress.toFixed(4)),
     shouldDismiss,
+    direction,
   };
 }
 
@@ -91,28 +153,33 @@ export function computeSwipeDisplacement(
   deltaX: number,
   deltaY: number,
   placement?: string,
-  threshold = 88
+  threshold = DEFAULT_SWIPE_THRESHOLD,
+  swipeDirections?: readonly SwipeDirection[],
+  elapsedMs?: number
 ): SwipeDisplacement {
-  const safeThreshold = Number.isFinite(threshold) && threshold > 12 ? threshold : 88;
+  const safeThreshold = Number.isFinite(threshold) && threshold > 12 ? threshold : DEFAULT_SWIPE_THRESHOLD;
   const dx = Number.isFinite(deltaX) ? deltaX : 0;
   const dy = Number.isFinite(deltaY) ? deltaY : 0;
-  if (dx === 0 && dy === 0) return { offsetX: 0, offsetY: 0, opacity: 1, progress: 0, shouldDismiss: false };
-  if (!placement || placement === 'inline') {
-    return makeSwipeResult(dx, 0, Math.abs(dx) / safeThreshold, Math.abs(dx) >= safeThreshold);
-  }
-  const { vertical, horizontal } = parseFloatingPlacement(placement);
-  if (horizontal === 'right') {
-    return makeSwipeResult(dx >= 0 ? dx : dx * 0.2, 0, dx > 0 ? dx / safeThreshold : 0, dx >= safeThreshold);
-  }
-  if (horizontal === 'left') {
-    return makeSwipeResult(dx <= 0 ? dx : dx * 0.2, 0, dx < 0 ? Math.abs(dx) / safeThreshold : 0, dx <= -safeThreshold);
-  }
-  const verticalDismiss = vertical === 'top' ? dy < 0 : dy > 0;
-  if (Math.abs(dy) > Math.abs(dx) && (verticalDismiss || Math.abs(dx) < 8)) {
+  if (dx === 0 && dy === 0) return { offsetX: 0, offsetY: 0, opacity: 1, progress: 0, shouldDismiss: false, direction: null };
+  const dirs = resolveSwipeDirections(placement, swipeDirections);
+  const allowsVertical = dirs.includes('up') || dirs.includes('down');
+  const allowsHorizontal = dirs.includes('left') || dirs.includes('right');
+  const vDir: SwipeDirection = dy < 0 ? 'up' : 'down';
+  const hDir: SwipeDirection = dx < 0 ? 'left' : 'right';
+  const useVertical = allowsVertical && (!allowsHorizontal || (Math.abs(dy) > Math.abs(dx) && (dirs.includes(vDir) || Math.abs(dx) < 8)));
+  if (useVertical) {
+    const allowed = dirs.includes(vDir);
+    const dist = Math.abs(dy);
     const vThresh = safeThreshold * 0.75;
-    return makeSwipeResult(0, verticalDismiss ? dy : dy * 0.2, verticalDismiss ? Math.abs(dy) / vThresh : 0, verticalDismiss && Math.abs(dy) >= vThresh);
+    const velocity = elapsedMs && elapsedMs > 0 ? dist / elapsedMs : 0;
+    const flick = dist >= 16 && velocity > SWIPE_FLICK_VELOCITY;
+    return makeSwipeResult(0, allowed ? dy : dy * 0.2, allowed ? dist / vThresh : 0, allowed && (dist >= vThresh || flick), allowed ? vDir : null);
   }
-  return makeSwipeResult(dx, 0, Math.abs(dx) / safeThreshold, Math.abs(dx) >= safeThreshold);
+  const allowed = dirs.includes(hDir);
+  const dist = Math.abs(dx);
+  const velocity = elapsedMs && elapsedMs > 0 ? dist / elapsedMs : 0;
+  const flick = dist >= 18 && velocity > SWIPE_FLICK_VELOCITY;
+  return makeSwipeResult(allowed ? dx : dx * 0.2, 0, allowed ? dist / safeThreshold : 0, allowed && (dist >= safeThreshold || flick), allowed ? hDir : null);
 }
 
 export function isInteractiveDragTarget(target: unknown): boolean {
@@ -133,11 +200,26 @@ export function mergeDragStyle(
   deltaX: number,
   deltaY: number,
   placement?: string,
-  threshold = 88
+  threshold = DEFAULT_SWIPE_THRESHOLD,
+  swipeDirections?: readonly SwipeDirection[],
+  dismissedDirection?: SwipeDirection | null
 ): Record<string, string> | undefined {
+  if (dismissedDirection) {
+    const tx = dismissedDirection === 'left' ? '-120%' : dismissedDirection === 'right' ? '120%' : '0px';
+    const ty = dismissedDirection === 'up' ? '-120%' : dismissedDirection === 'down' ? '120%' : '0px';
+    return {
+      ...(baseStyle || {}),
+      transform: `translate3d(${tx}, ${ty}, 0)`,
+      opacity: '0',
+      pointerEvents: 'none',
+      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out',
+    };
+  }
   if (!dragging && deltaX === 0 && deltaY === 0) return baseStyle;
-  const swipe = computeSwipeDisplacement(deltaX, deltaY, placement, threshold);
+  const swipe = computeSwipeDisplacement(deltaX, deltaY, placement, threshold, swipeDirections);
   if (!dragging && swipe.offsetX === 0 && swipe.offsetY === 0) return baseStyle;
+  const dirs = resolveSwipeDirections(placement, swipeDirections);
+  const allowsVertical = dirs.includes('up') || dirs.includes('down');
   const baseTransform = baseStyle?.transform ? `${baseStyle.transform} ` : '';
   const baseOpacity = baseStyle?.opacity !== undefined ? Number(baseStyle.opacity) : 1;
   const mergedOpacity = Number.isFinite(baseOpacity) ? Number((baseOpacity * swipe.opacity).toFixed(4)) : swipe.opacity;
@@ -145,9 +227,9 @@ export function mergeDragStyle(
     ...(baseStyle || {}),
     transform: `${baseTransform}translate3d(${swipe.offsetX}px, ${swipe.offsetY}px, 0)`.trim(),
     opacity: String(mergedOpacity),
-    transition: dragging ? 'none' : (baseStyle?.transition || 'transform 180ms ease, opacity 150ms ease'),
+    transition: dragging ? 'none' : (baseStyle?.transition || 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease'),
     userSelect: dragging ? 'none' : (baseStyle?.userSelect || ''),
-    touchAction: 'pan-y',
+    touchAction: allowsVertical ? 'none' : 'pan-y',
   };
 }
 
@@ -168,6 +250,11 @@ export interface DragTimerBag {
   startY: number;
   deltaX: number;
   deltaY: number;
+  startedDragAt: number;
+  pointerId: number | null;
+  hasMoved: boolean;
+  lastSwipeDirection: SwipeDirection | null;
+  windowCleanup: (() => void) | null;
   timerId: number;
   startedAt: number;
   remainingMs: number;
@@ -175,11 +262,33 @@ export interface DragTimerBag {
 }
 
 export function createDragTimerBag(): DragTimerBag {
-  return { isDragging: false, startX: 0, startY: 0, deltaX: 0, deltaY: 0, timerId: 0, startedAt: 0, remainingMs: 0, isPaused: false };
+  return {
+    isDragging: false, startX: 0, startY: 0, deltaX: 0, deltaY: 0,
+    startedDragAt: 0, pointerId: null, hasMoved: false, lastSwipeDirection: null, windowCleanup: null,
+    timerId: 0, startedAt: 0, remainingMs: 0, isPaused: false,
+  };
 }
 
 export function getBagDeltaX(bag: DragTimerBag): number { return bag.deltaX; }
 export function getBagDeltaY(bag: DragTimerBag): number { return bag.deltaY; }
+
+function detachWindowDragListeners(bag: DragTimerBag): void {
+  if (bag.windowCleanup) {
+    bag.windowCleanup();
+    bag.windowCleanup = null;
+  }
+}
+
+export function stopBagDrag(bag: DragTimerBag): void {
+  const wasDragging = bag.isDragging;
+  detachWindowDragListeners(bag);
+  bag.isDragging = false;
+  bag.deltaX = 0;
+  bag.deltaY = 0;
+  bag.pointerId = null;
+  bag.hasMoved = false;
+  if (wasDragging) notifyToastDragState(false);
+}
 
 export function stopBagTimer(bag: DragTimerBag): void {
   if (bag.timerId) {
@@ -214,40 +323,84 @@ export function resumeBagTimer(bag: DragTimerBag, open: boolean | undefined, onE
 
 export function startBagDrag(
   bag: DragTimerBag,
-  e: { button?: number; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown },
-  draggable?: boolean
+  e: { button?: number; buttons?: number; pointerType?: string; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown },
+  draggable?: boolean,
+  onForcedEnd?: (ev: unknown, cancelled: boolean) => void
 ): boolean {
   if (draggable === false || (typeof e.button === 'number' && e.button !== 0) || isInteractiveDragTarget(e.target)) return false;
+  if (bag.isDragging) stopBagDrag(bag);
   pauseBagTimer(bag);
   bag.isDragging = true;
   bag.startX = e.clientX || 0;
   bag.startY = e.clientY || 0;
   bag.deltaX = 0;
   bag.deltaY = 0;
-  setPointerCaptureSafe(e.currentTarget, e.pointerId, true);
+  bag.startedDragAt = Date.now();
+  bag.pointerId = typeof e.pointerId === 'number' ? e.pointerId : null;
+  bag.hasMoved = false;
+  bag.lastSwipeDirection = null;
+  setPointerCaptureSafe(e.currentTarget, bag.pointerId ?? undefined, true);
+  notifyToastDragState(true);
+  const targetEl = e.currentTarget as { ownerDocument?: { defaultView?: Window | null } } | null | undefined;
+  const win = targetEl?.ownerDocument?.defaultView || (typeof window !== 'undefined' ? window : null);
+  if (win && typeof win.addEventListener === 'function' && onForcedEnd) {
+    const onWinUp = (ev: Event) => { if (bag.isDragging) onForcedEnd(ev, false); };
+    const onWinCancel = (ev: Event) => { if (bag.isDragging) onForcedEnd(ev, true); };
+    win.addEventListener('pointerup', onWinUp, true);
+    win.addEventListener('pointercancel', onWinCancel, true);
+    win.addEventListener('blur', onWinCancel);
+    bag.windowCleanup = () => {
+      win.removeEventListener('pointerup', onWinUp, true);
+      win.removeEventListener('pointercancel', onWinCancel, true);
+      win.removeEventListener('blur', onWinCancel);
+    };
+  }
   return true;
 }
 
-export function moveBagDrag(bag: DragTimerBag, e: { clientX?: number; clientY?: number }): boolean {
+export function moveBagDrag(
+  bag: DragTimerBag,
+  e: { clientX?: number; clientY?: number; buttons?: number; pointerType?: string; pointerId?: number; currentTarget?: unknown },
+  onForcedEnd?: (ev: unknown, cancelled: boolean) => void
+): boolean {
   if (!bag.isDragging) return false;
-  bag.deltaX = (e.clientX || 0) - bag.startX;
-  bag.deltaY = (e.clientY || 0) - bag.startY;
+  if (e.pointerType !== 'touch' && typeof e.buttons === 'number' && e.buttons === 0) {
+    if (onForcedEnd) onForcedEnd(e, true);
+    else stopBagDrag(bag);
+    return false;
+  }
+  const dx = (e.clientX || 0) - bag.startX;
+  const dy = (e.clientY || 0) - bag.startY;
+  if (!bag.hasMoved) {
+    if (Math.hypot(dx, dy) < 4) return false;
+    bag.hasMoved = true;
+  }
+  bag.deltaX = dx;
+  bag.deltaY = dy;
   return true;
 }
 
 export function endBagDrag(
   bag: DragTimerBag,
-  e: { pointerId?: number; currentTarget?: unknown },
+  e: { pointerId?: number; currentTarget?: unknown } | undefined,
   placement?: string,
   threshold?: number,
-  cancelled = false
+  cancelled = false,
+  swipeDirections?: readonly SwipeDirection[]
 ): boolean {
   if (!bag.isDragging) return false;
-  setPointerCaptureSafe(e.currentTarget, e.pointerId, false);
-  const hit = !cancelled && computeSwipeDisplacement(bag.deltaX, bag.deltaY, placement, threshold).shouldDismiss;
+  detachWindowDragListeners(bag);
+  setPointerCaptureSafe(e?.currentTarget, bag.pointerId ?? e?.pointerId, false);
+  const elapsedMs = Math.max(1, Date.now() - bag.startedDragAt);
+  const swipe = computeSwipeDisplacement(bag.deltaX, bag.deltaY, placement, threshold, swipeDirections, elapsedMs);
+  const hit = !cancelled && swipe.shouldDismiss;
+  bag.lastSwipeDirection = hit ? (swipe.direction ?? null) : null;
   bag.isDragging = false;
   bag.deltaX = 0;
   bag.deltaY = 0;
+  bag.pointerId = null;
+  bag.hasMoved = false;
+  notifyToastDragState(false);
   return hit;
 }
 
@@ -260,9 +413,11 @@ export interface FloatingCardStyleOptions {
   vertical: 'top' | 'bottom';
   horizontal: 'left' | 'center' | 'right';
   isDismissing?: boolean;
+  dismissDirection?: SwipeDirection | null;
   offsetY?: number;
   isEntering?: boolean;
   gapPx?: number;
+  visibleToasts?: number;
 }
 
 export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record<string, string> {
@@ -271,18 +426,21 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
   const gap = opts.gapPx ?? 10;
 
   if (opts.isDismissing) {
-    const slideX = opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
-    const targetY = opts.horizontal === 'center'
-      ? (opts.vertical === 'bottom' ? '120%' : '-120%')
-      : `${opts.offsetY || 0}px`;
+    const dir = opts.dismissDirection;
+    const slideX = dir === 'left' ? '-120%' : dir === 'right' ? '120%' : dir === 'up' || dir === 'down' ? '0px'
+      : opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
+    const targetY = opts.expanded
+      ? (dir === 'up' ? '-120%' : dir === 'down' ? '120%' : '0px')
+      : (dir === 'up' ? '-120%' : dir === 'down' ? '120%'
+        : !dir && opts.horizontal === 'center' ? (opts.vertical === 'bottom' ? '120%' : '-120%') : `${opts.offsetY || 0}px`);
     return {
-      ...base,
-      transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.92)`,
+      ...(opts.expanded ? { position: 'relative', width: '100%' } : base),
+      transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.95)`,
       opacity: '0',
       visibility: 'visible',
       zIndex: '100',
       pointerEvents: 'none',
-      transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out',
+      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out',
     };
   }
 
@@ -301,7 +459,7 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
   }
 
   if (!opts.expanded) {
-    const deck = computeDeckOffset(opts.slot, opts.vertical, gap);
+    const deck = computeDeckOffset(opts.slot, opts.vertical, gap, opts.visibleToasts);
     return {
       ...base,
       transform: `translate3d(0, ${deck.offsetY}px, 0) scale(${deck.scale})`,
@@ -315,13 +473,14 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
 
   const stack = computeStackOffset(opts.slot, opts.heights, opts.vertical, gap);
   return {
-    ...base,
-    transform: `translate3d(0, ${stack.offsetY}px, 0) scale(1)`,
+    position: 'relative',
+    width: '100%',
+    transform: 'translate3d(0, 0, 0) scale(1)',
     opacity: '1',
     visibility: 'visible',
     zIndex: String(stack.zIndex),
     pointerEvents: 'auto',
-    transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+    transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease',
   };
 }
 
@@ -343,28 +502,35 @@ export interface FloatingRegion<T extends FloatingRegionItem> {
   expanded: boolean;
   trackH: number;
   viewportH: number;
+  activeCount: number;
+  hiddenCount: number;
   cards: FloatingRegionCard<T>[];
 }
 
 export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
   items: readonly T[];
   dismissingMap?: Readonly<Record<string, boolean>>;
+  dismissDirections?: Readonly<Record<string, SwipeDirection>>;
   enteringMap?: Readonly<Record<string, boolean>>;
   hoveredByPlacement?: Readonly<Record<string, boolean>>;
   heights?: Readonly<Record<string, number>>;
   dismissingOffsets?: Readonly<Record<string, number>>;
   maxExpandedViewportPx?: number;
   gapPx?: number;
+  visibleToasts?: number;
+  forceExpanded?: boolean;
 }): FloatingRegion<T>[] {
   const list = opts.items || [];
   if (list.length === 0) return [];
   const dismissingMap = opts.dismissingMap || {};
+  const dismissDirections = opts.dismissDirections || {};
   const enteringMap = opts.enteringMap || {};
   const hoveredByPlacement = opts.hoveredByPlacement || {};
   const heights = opts.heights || {};
   const dismissingOffsets = opts.dismissingOffsets || {};
   const maxViewport = opts.maxExpandedViewportPx ?? MAX_EXPANDED_VIEWPORT_PX;
   const gap = opts.gapPx ?? 10;
+  const visibleToasts = Math.max(1, Math.floor(opts.visibleToasts ?? 3));
   const grouped = groupByKey(list, (item) => item.placement || 'top-right');
 
   return FLOATING_PLACEMENTS.reduce<FloatingRegion<T>[]>((acc, placement) => {
@@ -372,12 +538,11 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
     if (!entries || entries.length === 0) return acc;
 
     const activeEntries = entries.filter((e) => !dismissingMap[e.id]);
-    const expanded = activeEntries.length > 1 && Boolean(hoveredByPlacement[placement]);
+    const expanded = Boolean(opts.forceExpanded || (activeEntries.length > 1 && hoveredByPlacement[placement]));
     const parsed = parseFloatingPlacement(placement);
-    const measured = entries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
     const activeMeasured = activeEntries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
     const trackH = computeStackTrackHeight(activeMeasured.length > 0 ? activeMeasured : [56], expanded, gap, gap);
-    const viewportH = expanded ? Math.min(trackH + 28, maxViewport) : trackH;
+    const viewportH = expanded ? Math.min(trackH + 24, maxViewport) : trackH;
 
     let activeSlot = 0;
     const cards = entries.map((entry) => {
@@ -387,8 +552,8 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
       const offsetY = isDismissing
         ? (dismissingOffsets[entry.id] || 0)
         : expanded
-          ? computeStackOffset(slot, measured, parsed.vertical, gap).offsetY
-          : computeDeckOffset(slot, parsed.vertical, gap).offsetY;
+          ? computeStackOffset(slot, activeMeasured, parsed.vertical, gap).offsetY
+          : computeDeckOffset(slot, parsed.vertical, gap, visibleToasts).offsetY;
       return {
         entry,
         isDismissing,
@@ -396,18 +561,28 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
         style: resolveFloatingCardStyle({
           slot,
           expanded,
-          heights: measured,
+          heights: activeMeasured,
           vertical: parsed.vertical,
           horizontal: parsed.horizontal,
           isDismissing,
+          dismissDirection: dismissDirections[entry.id] || null,
           offsetY,
           isEntering,
           gapPx: gap,
+          visibleToasts,
         }),
       };
     });
 
-    acc.push({ placement, expanded, trackH, viewportH, cards });
+    acc.push({
+      placement,
+      expanded,
+      trackH,
+      viewportH,
+      activeCount: activeEntries.length,
+      hiddenCount: Math.max(0, activeEntries.length - visibleToasts),
+      cards,
+    });
     return acc;
   }, []);
 }

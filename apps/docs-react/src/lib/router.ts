@@ -1,0 +1,115 @@
+import type React from 'react';
+
+const scenarioModules = import.meta.glob<{ default: React.ComponentType }>('../scenarios/*/*.tsx', {
+  eager: true,
+});
+const scenarioRawModules = import.meta.glob<string>('../scenarios/*/*.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+export interface ScenarioEntry {
+  id: string;
+  title: string;
+  relPath: string;
+  component: React.ComponentType;
+  code: string;
+  lineCount: number;
+  propCount: number;
+}
+
+export interface ParsedRoute {
+  mode: 'home' | 'component' | 'fullscreen';
+  slug: string | null;
+  scenarioId: string | null;
+  subpath: string;
+}
+
+export const FRAMEWORKS = [
+  { id: 'react', label: 'React 19' },
+  { id: 'vue3', label: 'Vue 3' },
+  { id: 'vue2', label: 'Vue 2.7' },
+  { id: 'svelte', label: 'Svelte 5' },
+  { id: 'angular', label: 'Angular 14' },
+] as const;
+
+function countComponentProps(rawCode: string): number {
+  const importMatch = rawCode.match(/import\s+\{([^}]+)\}\s+from\s+['"]@komerce-design\/react['"]/);
+  if (!importMatch) return 0;
+  const imported = importMatch[1]
+    .split(',')
+    .map((s) => s.trim())
+    .filter((name) => /^[A-Z]/.test(name));
+
+  let totalProps = 0;
+  for (const comp of imported) {
+    const tagRegex = new RegExp(`<${comp}\\b([\\s\\S]*?)(?:\\/?>)`, 'g');
+    let match: RegExpExecArray | null;
+    while ((match = tagRegex.exec(rawCode)) !== null) {
+      const attrs = match[1];
+      const namedProps = attrs.match(/\b[a-zA-Z_][\w:-]*\s*=/g) || [];
+      totalProps += namedProps.length;
+    }
+  }
+  return totalProps;
+}
+
+function createScenario(
+  id: string,
+  title: string,
+  relPath: string,
+  component: React.ComponentType,
+  rawSource: string
+): ScenarioEntry {
+  const code = rawSource.trim();
+  const lineCount = code.split(/\r?\n/).length;
+  const propCount = countComponentProps(code);
+  return { id, title, relPath, component, code, lineCount, propCount };
+}
+
+export const SCENARIO_MAP: Record<string, ScenarioEntry> = {};
+
+for (const [filePath, mod] of Object.entries(scenarioModules)) {
+  const match = filePath.match(/^\.\.\/scenarios\/([^/]+)\/([^/]+)\.tsx$/);
+  if (!match) continue;
+  const id = `${match[1]}/${match[2]}`;
+  const raw = scenarioRawModules[filePath] || '';
+  SCENARIO_MAP[id] = createScenario(
+    id,
+    id,
+    `src/scenarios/${id}.tsx`,
+    mod.default,
+    raw
+  );
+}
+
+export function slugifyId(id: string): string {
+  return id.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+}
+
+export function parseRoute(pathname: string): ParsedRoute {
+  const stripped = pathname.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
+  if (!stripped || stripped === '/react') {
+    return { mode: 'home', slug: null, scenarioId: null, subpath: '' };
+  }
+  const fsMatch = stripped.match(/^\/react\/scenarios\/([^/]+\/[^/]+)$/);
+  if (fsMatch) {
+    return {
+      mode: 'fullscreen',
+      slug: null,
+      scenarioId: fsMatch[1],
+      subpath: `scenarios/${fsMatch[1]}`,
+    };
+  }
+  const compMatch = stripped.match(/^\/react\/components\/([^/]+)$/);
+  if (compMatch) {
+    return {
+      mode: 'component',
+      slug: compMatch[1],
+      scenarioId: null,
+      subpath: `components/${compMatch[1]}`,
+    };
+  }
+  return { mode: 'home', slug: null, scenarioId: null, subpath: '' };
+}

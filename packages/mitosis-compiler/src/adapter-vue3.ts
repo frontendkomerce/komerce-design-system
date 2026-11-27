@@ -53,10 +53,10 @@ function injectVue3UseId(code: string): string {
   return `${templatePart}${out.slice(scriptIdx)}`;
 }
 
-function wireVue3AlertDialog(code: string): string {
-  if (!/\bexport\s+interface\s+AlertDialogProps\b/.test(code)) return code;
+function wireVue3Dialog(code: string): string {
+  if (!/\bexport\s+interface\s+DialogProps\b/.test(code)) return code;
   let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
-  out = appendNamedImport(out, './utils', ['createFocusTrap', 'openModalLayer']);
+  out = appendNamedImport(out, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
 
   const hookBlock = `const __dialogRef = ref<HTMLElement | null>(null);
 let __cleanupFocusTrap: (() => void) | null = null;
@@ -68,8 +68,9 @@ watch(
       __cleanupFocusTrap = null;
     }
     if (isOpen && el) {
+      syncDialogAria(el, props.id);
+      const stopLayer = props.inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: false, lockScroll: props.lockScroll !== false });
       const stopTrap = createFocusTrap(el);
-      const stopLayer = props.inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: false });
       __cleanupFocusTrap = () => {
         stopLayer();
         stopTrap();
@@ -86,7 +87,7 @@ onBeforeUnmount(() => {
 });
 `;
   out = out.replace(/(<\/script>)/, `${hookBlock}$1`);
-  out = out.replace(/(<div\b[^>]*\brole="alertdialog")/, '<div ref="__dialogRef" role="alertdialog"');
+  out = out.replace(/(<div\b[^>]*?)(\s+aria-modal="true")/, '$1 ref="__dialogRef"$2');
   out = out.replace(
     /(<template v-if="open">\s*\n)/,
     '$1    <Teleport to="body" :disabled="inline">\n'
@@ -114,9 +115,18 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
   let code = countIconSlotsInConditions(fixedComputed, 'vue3')
     .replace(/(?<=[\s<])@focus="/g, '@focusin="')
     .replace(/(?<=[\s<])@blur="/g, '@focusout="')
+    .replace(/<(?:th|td)\b(?:[^>"']|"[^"]*"|'[^']*')*>/g, (tag) =>
+      tag
+        .replace(/:colSpan="([^"]*)"/g, ':colspan="($1) && ($1) > 1 ? ($1) : undefined"')
+        .replace(/:rowSpan="([^"]*)"/g, ':rowspan="($1) && ($1) > 1 ? ($1) : undefined"')
+    )
     .replace(
       /\{\{\s*(icon|[a-zA-Z0-9_]+Icon)\s*\}\}/g,
-      '<component :is="$1" v-if="$1" class="h-4 w-4 shrink-0" /><slot v-else name="$1" />'
+      '<component :is="$1" v-if="$1" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="$1" />'
+    )
+    .replace(
+      /\{\{\s*(content|marker|prefix|suffix)\s*\}\}/g,
+      '<slot name="$1">{{ $1 }}</slot>'
     )
     .replace(
       /\{\{\s*content\s*\}\}/g,
@@ -177,7 +187,7 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
   }
 
   code = injectVue3UseId(code);
-  code = wireVue3AlertDialog(code);
+  code = wireVue3Dialog(code);
   code = wireVue3ClickOutside(code);
 
   return code;

@@ -1,0 +1,5 @@
+{
+  "layout": "Tata letak submenu: 'inline' (indentasi vertikal) atau 'dropdown' (panel mengambang untuk menu horizontal).",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer MenuSub.",
+  "children": "Daftar MenuSubItem atau MenuItem bersarang di dalam submenu."
+}

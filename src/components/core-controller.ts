@@ -269,8 +269,32 @@ export const tooltipDismissField: ControllerSpec = {
   }),
 };
 
+export const dialogDismissField: ControllerSpec = {
+  keys: ['open'],
+  handlers: ({ raw, update }) => ({
+    onCancel: () => {
+      if (raw.preventClose) return;
+      update({ open: false });
+      raw.onCancel?.();
+      raw.onClose?.();
+      raw.onOpenChange?.(false);
+    },
+    onConfirm: () => {
+      update({ open: false });
+      raw.onConfirm?.();
+      raw.onOpenChange?.(false);
+    },
+    onClose: () => {
+      if (raw.preventClose) return;
+      update({ open: false });
+      raw.onClose?.();
+      raw.onOpenChange?.(false);
+    },
+  }),
+};
+
 export const tooltipController = /* @__PURE__ */ composeControllers(openField, tooltipDismissField);
-export const alertDialogController = /* @__PURE__ */ composeControllers(openField, dismissField);
+export const dialogController = /* @__PURE__ */ composeControllers(openField, dialogDismissField);
 
 export const expandedField: ControllerSpec = {
   keys: ['expanded'],

@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Enter / ArrowDown / Escape",
+    "description": "Membuka daftar pilihan InputDropdown, memilih opsi, dan menutup popup dengan Escape.",
+    "test": "InputDropdown: klik membuka opsi dan memilih item memperbarui nilai"
+  }
+]

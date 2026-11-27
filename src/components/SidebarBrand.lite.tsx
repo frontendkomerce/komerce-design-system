@@ -14,10 +14,10 @@ export default function SidebarBrand(props: SidebarBrandProps) {
   });
 
   return (
-    <div
+    <div data-kd
       class={cn(
-        'flex w-full flex-row items-center gap-2',
-        props.expanded ? 'justify-start px-2 py-4' : 'justify-center px-2 pt-4 pb-2',
+        'kd:flex kd:w-full kd:flex-row kd:items-center kd:gap-2',
+        props.expanded ? 'kd:justify-start kd:px-2 kd:py-4' : 'kd:justify-center kd:px-2 kd:pt-4 kd:pb-2',
         props.className
       )}
     >

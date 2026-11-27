@@ -21,33 +21,33 @@ export default function InputMultipleFileUploadItem(props: InputMultipleFileUplo
   });
 
   return (
-    <li class={cn('flex w-full flex-row items-center justify-start gap-2 rounded-kd-lg border border-border-default bg-background-default px-3 py-3', props.className)}>
-      <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <li data-kd class={cn('kd:flex kd:w-full kd:flex-row kd:items-center kd:justify-start kd:gap-2 kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:px-3 kd:py-3', props.className)}>
+      <svg aria-hidden="true" class="kd:h-6 kd:w-6 kd:shrink-0 kd:text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d={ICON_PATHS.file} stroke-linecap="round" stroke-linejoin="round" />
       </svg>
-      <div class="flex min-w-0 flex-1 flex-col items-start justify-start gap-2">
-        <div class="flex w-full flex-row items-start justify-between gap-2">
-          <span class="truncate text-sm font-medium text-foreground-default">{props.children}</span>
+      <div class="kd:flex kd:min-w-0 kd:flex-1 kd:flex-col kd:items-start kd:justify-start kd:gap-2">
+        <div class="kd:flex kd:w-full kd:flex-row kd:items-start kd:justify-between kd:gap-2">
+          <span class="kd:truncate kd:text-sm kd:font-medium kd:text-foreground-default">{props.children}</span>
           <Show when={props.statusText !== ''}>
-            <span class={cn('shrink-0 text-xs font-normal', props.status === 'error' ? 'text-destructive-default' : 'text-foreground-muted')}>
+            <span class={cn('kd:shrink-0 kd:text-xs kd:font-normal', props.status === 'error' ? 'kd:text-destructive-default' : 'kd:text-foreground-muted')}>
               {props.statusText}
             </span>
           </Show>
         </div>
       </div>
-      <span class="flex h-6 w-6 shrink-0 flex-row items-center justify-center">
+      <span class="kd:flex kd:h-6 kd:w-6 kd:shrink-0 kd:flex-row kd:items-center kd:justify-center">
         <Show when={props.status === 'completed'}>
-          <svg aria-hidden="true" class="h-6 w-6 text-success-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg aria-hidden="true" class="kd:h-6 kd:w-6 kd:text-success-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d={ICON_PATHS.check} stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </Show>
         <Show when={props.status === 'uploading'}>
-          <svg aria-hidden="true" class="h-6 w-6 animate-spin text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg aria-hidden="true" class="kd:h-6 kd:w-6 kd:animate-spin kd:text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round" />
           </svg>
         </Show>
         <Show when={props.status === 'error'}>
-          <svg aria-hidden="true" class="h-6 w-6 text-destructive-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg aria-hidden="true" class="kd:h-6 kd:w-6 kd:text-destructive-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d={ICON_PATHS.close} stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </Show>
@@ -55,7 +55,7 @@ export default function InputMultipleFileUploadItem(props: InputMultipleFileUplo
       <button
         type="button"
         disabled={props.disabled}
-        class="inline-flex shrink-0 flex-row items-center justify-center gap-1.5 rounded-kd-lg px-2 py-0.5 text-center text-sm font-medium text-foreground-muted hover:bg-background-subtle hover:text-foreground-default focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:pointer-events-none disabled:opacity-50"
+        class="kd:inline-flex kd:shrink-0 kd:flex-row kd:items-center kd:justify-center kd:gap-1.5 kd:rounded-kd-lg kd:px-2 kd:py-0.5 kd:text-center kd:text-sm kd:font-medium kd:text-foreground-muted kd:hover:bg-background-subtle kd:hover:text-foreground-default kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:pointer-events-none kd:disabled:opacity-50"
         onClick={() => !props.disabled && props.onRemove && props.onRemove()}
       >
         {props.removeText}

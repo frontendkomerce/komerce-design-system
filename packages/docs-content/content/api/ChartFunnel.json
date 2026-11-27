@@ -1,0 +1,9 @@
+{
+  "data": "Array tahapan konversi dari atas ke bawah ({ label, value, tooltip? }).",
+  "showDataLabels": "Menampilkan angka nilai di sebelah kanan setiap pita tahapan.",
+  "formatTooltip": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string.",
+  "formatValue": "Fungsi pemformat angka nilai tahapan konversi.",
+  "onPointHover": "Callback saat kursor berada di atas tahapan funnel (via tip.bindChart()).",
+  "ariaLabel": "Label aksesibilitas untuk grafik Funnel.",
+  "className": "Kelas utilitas CSS tambahan pada wadah ChartFunnel."
+}

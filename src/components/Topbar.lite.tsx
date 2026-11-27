@@ -14,10 +14,10 @@ export default function Topbar(props: TopbarProps) {
   });
 
   return (
-    <header
+    <header data-kd
       aria-label={props.ariaLabel}
       class={cn(
-        'flex h-16 w-full flex-row items-center justify-start gap-2.5 border-b border-border-default bg-background-default px-4 py-3',
+        'kd:flex kd:h-16 kd:w-full kd:flex-row kd:items-center kd:justify-start kd:gap-2.5 kd:border-b kd:border-border-default kd:bg-background-default kd:px-4 kd:py-3',
         props.className
       )}
     >

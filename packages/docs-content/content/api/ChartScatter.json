@@ -1,0 +1,18 @@
+{
+  "data": "Array titik koordinat 2D ({ label?, x, y, series?, tooltip? }).",
+  "yTicks": "Daftar nilai label sumbu vertikal (Y).",
+  "xTicks": "Daftar nilai label sumbu horizontal (X).",
+  "maxX": "Nilai maksimum domain sumbu X.",
+  "maxY": "Nilai maksimum domain sumbu Y.",
+  "seriesNames": "Daftar nama kelompok seri titik scatter.",
+  "seriesColors": "Daftar warna kustom per seri.",
+  "hideZeroDataLabels": "Menyembunyikan label titik ketika nilai y adalah 0.",
+  "dataLabelBadge": "Menampilkan label titik dalam bentuk badge berwarna.",
+  "showGridLines": "Menampilkan garis bantu horizontal pada area plot.",
+  "showDataLabels": "Menampilkan teks label di atas setiap titik koordinat.",
+  "formatTooltip": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string.",
+  "formatValue": "Fungsi pemformat tampilan nilai koordinat X dan Y.",
+  "onPointHover": "Callback saat kursor berada di atas titik scatter (via tip.bindChart()).",
+  "ariaLabel": "Label aksesibilitas untuk grafik scatter.",
+  "className": "Kelas utilitas CSS tambahan pada wadah ChartScatter."
+}

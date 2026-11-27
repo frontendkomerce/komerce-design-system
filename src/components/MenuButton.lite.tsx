@@ -29,7 +29,7 @@ export default function MenuButton(props: MenuButtonProps) {
   });
 
   return (
-    <div data-slot="menu-button-wrap" class="w-full">
+    <div data-kd data-slot="menu-button-wrap" class="kd:w-full">
       <Show when={getMenuSafeHref(props.href, props.disabled) !== ''}>
         <a
           data-slot="menu-button"
@@ -43,10 +43,10 @@ export default function MenuButton(props: MenuButtonProps) {
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}
-          <Show when={props.showLabel}><span class="flex-1 truncate text-left">{props.label}{props.children}</span></Show>
+          <Show when={props.showLabel}><span class="kd:flex-1 kd:truncate kd:text-left">{props.label}{props.children}</span></Show>
           {props.trailingIcon}
           <Show when={(props.hasSubmenu || props.showTrailingIcon) && !props.trailingIcon && props.showLabel}>
-            <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg aria-hidden="true" class={cn('kd:h-4 kd:w-4 kd:shrink-0 kd:transition-transform kd:motion-reduce:transition-none kd:duration-150', props.expanded && 'kd:rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </Show>
@@ -64,10 +64,10 @@ export default function MenuButton(props: MenuButtonProps) {
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}
-          <Show when={props.showLabel}><span class="flex-1 truncate text-left">{props.label}{props.children}</span></Show>
+          <Show when={props.showLabel}><span class="kd:flex-1 kd:truncate kd:text-left">{props.label}{props.children}</span></Show>
           {props.trailingIcon}
           <Show when={(props.hasSubmenu || props.showTrailingIcon) && !props.trailingIcon && props.showLabel}>
-            <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg aria-hidden="true" class={cn('kd:h-4 kd:w-4 kd:shrink-0 kd:transition-transform kd:motion-reduce:transition-none kd:duration-150', props.expanded && 'kd:rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </Show>

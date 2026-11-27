@@ -20,7 +20,7 @@ export default function MenuItem(props: MenuItemProps) {
   });
 
   return (
-    <div role="listitem" data-slot="menu-item" class={cn('relative flex w-full flex-col gap-1', props.className)}>
+    <div data-kd role="listitem" data-slot="menu-item" class={cn('kd:relative kd:flex kd:w-full kd:flex-col kd:gap-1', props.className)}>
       <Show when={props.label !== '' && getMenuSafeHref(props.href, props.disabled) !== ''}>
         <a
           href={getMenuSafeHref(props.href, props.disabled)}
@@ -31,11 +31,11 @@ export default function MenuItem(props: MenuItemProps) {
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}
-          <Show when={props.showLabel}><span class="flex-1 truncate text-left">{props.label}</span></Show>
+          <Show when={props.showLabel}><span class="kd:flex-1 kd:truncate kd:text-left">{props.label}</span></Show>
           <Show when={props.showBadge && props.showLabel}><span class={getMenuBadgeClass({ active: props.active, parentVariant: props.variant })}>{props.badgeLabel}</span></Show>
           {props.trailingIcon}
           <Show when={(props.hasSubmenu || props.showTrailingIcon) && !props.trailingIcon && props.showLabel}>
-            <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg aria-hidden="true" class={cn('kd:h-4 kd:w-4 kd:shrink-0 kd:transition-transform kd:motion-reduce:transition-none kd:duration-150', props.expanded && 'kd:rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </Show>
@@ -50,18 +50,18 @@ export default function MenuItem(props: MenuItemProps) {
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}
-          <Show when={props.showLabel}><span class="flex-1 truncate text-left">{props.label}</span></Show>
+          <Show when={props.showLabel}><span class="kd:flex-1 kd:truncate kd:text-left">{props.label}</span></Show>
           <Show when={props.showBadge && props.showLabel}><span class={getMenuBadgeClass({ active: props.active, parentVariant: props.variant })}>{props.badgeLabel}</span></Show>
           {props.trailingIcon}
           <Show when={(props.hasSubmenu || props.showTrailingIcon) && !props.trailingIcon && props.showLabel}>
-            <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg aria-hidden="true" class={cn('kd:h-4 kd:w-4 kd:shrink-0 kd:transition-transform kd:motion-reduce:transition-none kd:duration-150', props.expanded && 'kd:rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </Show>
         </button>
       </Show>
       <Show when={props.label === '' || props.expanded}>
-        <div role={props.label !== '' ? 'list' : undefined} class={props.label !== '' ? getMenuSubClass(props.submenuLayout) : 'relative flex w-full flex-col gap-1'}>
+        <div role={props.label !== '' ? 'list' : undefined} class={props.label !== '' ? getMenuSubClass(props.submenuLayout) : 'kd:relative kd:flex kd:w-full kd:flex-col kd:gap-1'}>
           {props.children}
         </div>
       </Show>

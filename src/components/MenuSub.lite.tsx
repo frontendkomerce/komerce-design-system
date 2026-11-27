@@ -14,7 +14,7 @@ export default function MenuSub(props: MenuSubProps) {
   });
 
   return (
-    <div
+    <div data-kd
       role="list"
       data-slot="menu-sub"
       data-layout={props.layout}

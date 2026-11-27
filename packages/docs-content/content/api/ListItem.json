@@ -1,0 +1,9 @@
+{
+  "markerType": "Gaya penanda daftar ('dot', 'disc', 'circle', 'square', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman', 'check', 'dash', atau 'none').",
+  "marker": "Penanda kustom (emoji, teks, ikon, atau node/slot #marker) yang menggantikan markerType bawaan.",
+  "index": "Nomor urut eksplisit (1-based) untuk markerType bernomor; jika 0/kosong di dalam <List>, penomoran dihitung otomatis lewat CSS counter.",
+  "dotTone": "Warna semantik penanda di sisi kiri ('series-1', 'series-2', 'series-3', 'primary', 'success', 'warning', 'destructive', 'muted', atau 'none').",
+  "size": "Ukuran kepadatan baris dan tipografi ('sm', 'md', atau 'lg').",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada baris ListItem.",
+  "children": "Konten bebas di dalam baris daftar (teks biasa, paragraf, atau elemen komposisi bebas)."
+}

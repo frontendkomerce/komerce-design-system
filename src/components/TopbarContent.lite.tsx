@@ -12,8 +12,8 @@ export default function TopbarContent(props: TopbarContentProps) {
   });
 
   return (
-    <div
-      class={cn('ml-auto flex flex-1 items-center justify-end gap-2.5', props.className)}
+    <div data-kd
+      class={cn('kd:ml-auto kd:flex kd:flex-1 kd:items-center kd:justify-end kd:gap-2.5', props.className)}
     >
       {props.children}
     </div>

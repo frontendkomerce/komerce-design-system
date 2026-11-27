@@ -19,19 +19,19 @@ export default function Chart(props: ChartProps) {
   });
 
   return (
-    <figure
+    <figure data-kd
       class={cn(
-        'flex w-full flex-col items-start justify-start gap-4 rounded-kd-lg border border-border-default bg-background-default px-5 py-5 shadow-sm',
+        'kd:flex kd:w-full kd:flex-col kd:items-start kd:justify-start kd:gap-4 kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:px-5 kd:py-5 kd:shadow-sm',
         props.className
       )}
     >
       <Show when={props.title || props.description}>
-        <figcaption class="flex flex-col items-start justify-start gap-1">
+        <figcaption class="kd:flex kd:flex-col kd:items-start kd:justify-start kd:gap-1">
           <Show when={props.title}>
-            <span class="text-base leading-6 font-semibold text-foreground-default">{props.title}</span>
+            <span class="kd:text-base kd:leading-6 kd:font-semibold kd:text-foreground-default">{props.title}</span>
           </Show>
           <Show when={props.description}>
-            <span class="text-sm font-normal text-foreground-muted">{props.description}</span>
+            <span class="kd:text-sm kd:font-normal kd:text-foreground-muted">{props.description}</span>
           </Show>
         </figcaption>
       </Show>

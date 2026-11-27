@@ -13,13 +13,13 @@ export default function TabPanel(props: TabPanelProps) {
   useDefaultProps<TabPanelProps>({ active: false, className: '' });
 
   return (
-    <div
+    <div data-kd
       role="tabpanel"
       id={props.id}
       aria-labelledby={props.labelledBy}
       tabIndex={0}
       hidden={!props.active}
-      class={cn('focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary', props.className)}
+      class={cn('kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary', props.className)}
     >
       {props.children}
     </div>

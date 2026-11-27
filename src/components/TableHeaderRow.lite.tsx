@@ -12,9 +12,9 @@ export default function TableHeaderRow(props: TableHeaderRowProps) {
   });
 
   return (
-    <tr
+    <tr data-kd
       class={cn(
-        'border-b border-border-default bg-background-muted',
+        'kd:border-b kd:border-border-default kd:bg-background-muted',
         props.className,
       )}
     >

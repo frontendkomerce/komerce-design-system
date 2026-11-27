@@ -17,22 +17,22 @@ export default function CardHeader(props: CardHeaderProps) {
   });
 
   return (
-    <div class={cn('flex items-start justify-between gap-2', props.className)}>
+    <div data-kd class={cn('kd:flex kd:items-start kd:justify-between kd:gap-2', props.className)}>
       <Show when={props.title || props.subtitle}>
-        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div class="kd:flex kd:min-w-0 kd:flex-1 kd:flex-col kd:gap-0.5">
           <Show when={props.title}>
-            <span class="truncate text-xs font-medium text-foreground-muted">{props.title}</span>
+            <span class="kd:truncate kd:text-xs kd:font-medium kd:text-foreground-muted">{props.title}</span>
           </Show>
           <Show when={props.subtitle}>
-            <span class="truncate text-xs font-normal text-foreground-muted">{props.subtitle}</span>
+            <span class="kd:truncate kd:text-xs kd:font-normal kd:text-foreground-muted">{props.subtitle}</span>
           </Show>
         </div>
       </Show>
       <Show when={props.children}>
-        <div class="flex shrink-0 items-center gap-2">{props.children}</div>
+        <div class="kd:flex kd:shrink-0 kd:items-center kd:gap-2">{props.children}</div>
       </Show>
       <Show when={props.icon}>
-        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-kd-md bg-background-muted p-1 text-foreground-default" aria-hidden="true">
+        <span class="kd:flex kd:h-6 kd:w-6 kd:shrink-0 kd:items-center kd:justify-center kd:rounded-kd-md kd:bg-background-muted kd:p-1 kd:text-foreground-default" aria-hidden="true">
           {props.icon}
         </span>
       </Show>

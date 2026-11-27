@@ -1,0 +1,17 @@
+{
+  "label": "Teks label opsional bila tidak memakai children.",
+  "href": "URL tujuan; bila valid (lolos sanitizeHref), dirender sebagai tautan <a>.",
+  "target": "Atribut target HTML untuk elemen tautan <a>.",
+  "rel": "Atribut rel HTML untuk elemen tautan <a>.",
+  "size": "Ukuran padding dan teks tombol submenu ('sm', 'md', atau 'lg').",
+  "active": "Menandai item submenu sebagai destinasi aktif (aria-current='page').",
+  "expanded": "Menandai status keterbukaan sub-submenu di bawahnya (aria-expanded).",
+  "hasSubmenu": "Menandakan item submenu ini memiliki sub-submenu bersarang.",
+  "disabled": "Menonaktifkan interaksi klik dan fokus pada tombol submenu.",
+  "showTrailingIcon": "Menampilkan ikon panah kanan bila trailingIcon tidak diisi.",
+  "leadingIcon": "Komponen atau slot ikon kustom di sisi kiri label submenu.",
+  "trailingIcon": "Komponen atau slot ikon kustom di sisi kanan label submenu.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuSubButton.",
+  "children": "Teks atau konten label tombol submenu.",
+  "onClick": "Callback yang dipanggil saat tombol submenu diklik."
+}

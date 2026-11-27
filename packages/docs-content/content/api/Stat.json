@@ -1,0 +1,9 @@
+{
+  "label": "Teks label penjelasan di atas atau di bawah angka metrik.",
+  "value": "Nilai angka atau teks metrik utama yang ditampilkan.",
+  "size": "Skala ukuran tipografi angka metrik ('sm', 'md', atau 'lg').",
+  "muted": "Menampilkan warna angka metrik yang lebih redup.",
+  "reversed": "Menempatkan label di bawah angka metrik alih-alih di atas.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Stat.",
+  "children": "Konten tambahan opsional di bawah pasangan label dan nilai."
+}

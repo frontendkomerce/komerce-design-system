@@ -11,15 +11,15 @@ export default function StepperExample() {
   });
 
   return (
-    <div class="flex w-full flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-end gap-1.5">
+    <div class="kd:flex kd:w-full kd:flex-col kd:gap-4">
+      <div class="kd:flex kd:flex-wrap kd:items-center kd:justify-end kd:gap-1.5">
         <button
           type="button"
           class={cn(
-            'cursor-pointer rounded-kd-md border px-2.5 py-1 text-xs font-medium transition-colors',
+            'kd:cursor-pointer kd:rounded-kd-md kd:border kd:px-2.5 kd:py-1 kd:text-xs kd:font-medium kd:transition-colors',
             state.orientation === 'responsive'
-              ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
-              : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default'
+              ? 'kd:border-primary-default kd:bg-primary-default kd:text-kd-primary-foreground'
+              : 'kd:border-border-default kd:bg-background-default kd:text-foreground-muted kd:hover:text-foreground-default'
           )}
           onClick={() => {
             state.orientation = 'responsive';
@@ -30,10 +30,10 @@ export default function StepperExample() {
         <button
           type="button"
           class={cn(
-            'cursor-pointer rounded-kd-md border px-2.5 py-1 text-xs font-medium transition-colors',
+            'kd:cursor-pointer kd:rounded-kd-md kd:border kd:px-2.5 kd:py-1 kd:text-xs kd:font-medium kd:transition-colors',
             state.orientation === 'horizontal'
-              ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
-              : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default'
+              ? 'kd:border-primary-default kd:bg-primary-default kd:text-kd-primary-foreground'
+              : 'kd:border-border-default kd:bg-background-default kd:text-foreground-muted kd:hover:text-foreground-default'
           )}
           onClick={() => {
             state.orientation = 'horizontal';
@@ -44,10 +44,10 @@ export default function StepperExample() {
         <button
           type="button"
           class={cn(
-            'cursor-pointer rounded-kd-md border px-2.5 py-1 text-xs font-medium transition-colors',
+            'kd:cursor-pointer kd:rounded-kd-md kd:border kd:px-2.5 kd:py-1 kd:text-xs kd:font-medium kd:transition-colors',
             state.orientation === 'vertical'
-              ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
-              : 'border-border-default bg-background-default text-foreground-muted hover:text-foreground-default'
+              ? 'kd:border-primary-default kd:bg-primary-default kd:text-kd-primary-foreground'
+              : 'kd:border-border-default kd:bg-background-default kd:text-foreground-muted kd:hover:text-foreground-default'
           )}
           onClick={() => {
             state.orientation = 'vertical';

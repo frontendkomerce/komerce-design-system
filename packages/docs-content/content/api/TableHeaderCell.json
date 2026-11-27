@@ -1,0 +1,14 @@
+{
+  "align": "Perataan teks horizontal di dalam sel header ('left' | 'center' | 'right').",
+  "sortable": "Mengaktifkan tombol pemicu pengurutan kolom beserta atribut aria-sort.",
+  "sortDirection": "Arah urutan kolom saat ini ('asc' | 'desc' | 'none'). Ikon panah hanya muncul saat 'asc' atau 'desc'.",
+  "sortIcon": "Komponen atau slot ikon pengurutan kustom.",
+  "colSpan": "Jumlah kolom yang digabungkan secara horizontal (colspan).",
+  "rowSpan": "Jumlah baris header yang digabungkan secara vertikal (rowspan).",
+  "scope": "Cakupan aksesibilitas sel header ('col' | 'row' | 'colgroup' | 'rowgroup').",
+  "sticky": "Menempelkan kolom di sisi kiri atau kanan saat tabel di-scroll horizontal ('left' | 'right').",
+  "bordered": "Menampilkan garis batas kanan pada sel header.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th.",
+  "children": "Label atau konten sel header.",
+  "onSort": "Callback yang dipanggil saat tombol header sortable diklik."
+}

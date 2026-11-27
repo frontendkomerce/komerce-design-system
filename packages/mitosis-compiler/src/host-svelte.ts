@@ -6,10 +6,24 @@ export function collectNamedSlots(viewCode: string): string[] {
   return [...new Set([...viewCode.matchAll(/<slot\s+name="([A-Za-z][\w-]*)"/g)].map((m) => m[1]!))];
 }
 
+export function renameSvelteView(code: string, namedSlots: string[]): string {
+  if (namedSlots.length === 0) return code;
+  const slotExports = namedSlots
+    .filter((s) => /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(s))
+    .map((s) => `  export let __hasSlot_${s}: boolean | undefined = undefined;`)
+    .join('\n');
+  let out = code.replace(/(interface\s+\$\$Slots\s*\{[\s\S]*?\})/, `$1\n${slotExports}`);
+  for (const s of namedSlots) {
+    out = out.split(`$$slots.${s}`).join(`(__hasSlot_${s} !== false && $$slots.${s})`);
+  }
+  return out;
+}
+
 export function buildSvelteHost(componentName: string, namedSlots: string[], hasId: boolean, info?: PropsInterfaceInfo): string {
   const forwards = namedSlots
     .map((slot) => `<svelte:fragment slot="${slot}"><slot name="${slot}" /></svelte:fragment>`)
     .join('');
+  const slotPresenceProps = namedSlots.map((slot) => ` __hasSlot_${slot}={Boolean($$slots.${slot})}`).join('');
   const ifaceName = info?.interfaceName ?? `${componentName}Props`;
   const typeImports = info?.utilsTypeImports ?? [];
   const moduleImport = typeImports.length ? `  import type { ${typeImports.join(', ')} } from './utils';\n  export type { ${typeImports.join(', ')} };\n\n` : '';
@@ -50,9 +64,9 @@ ${slotLines}
 </script>
 
 {#if $$slots.default}
-  <View {...resolved}><slot />${forwards}</View>
+  <View {...resolved}${slotPresenceProps}><slot />${forwards}</View>
 {:else}
-  <View {...resolved}>${forwards}</View>
+  <View {...resolved}${slotPresenceProps}>${forwards}</View>
 {/if}
 `;
 }

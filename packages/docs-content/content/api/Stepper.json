@@ -1,0 +1,6 @@
+{
+  "orientation": "Arah tata letak langkah ('horizontal', 'vertical', atau 'responsive').",
+  "ariaLabel": "Label aksesibilitas untuk landmark navigasi tahapan proses.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen nav Stepper.",
+  "children": "Daftar komponen StepperItem yang membentuk alur tahapan."
+}

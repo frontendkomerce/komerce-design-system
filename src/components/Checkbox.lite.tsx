@@ -30,16 +30,16 @@ export default function Checkbox(props: CheckboxProps) {
   });
 
   return (
-    <label
+    <label data-kd
       class={cn(
-        'inline-flex items-center',
-        props.labelPosition === 'left' || (props.leftLabel && !props.rightLabel) ? 'flex-row-reverse' : 'flex-row',
-        cva(props.size, { small: 'gap-1.5', medium: 'gap-2', large: 'gap-2.5' }, 'medium'),
-        props.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+        'kd:inline-flex kd:items-center',
+        props.labelPosition === 'left' || (props.leftLabel && !props.rightLabel) ? 'kd:flex-row-reverse' : 'kd:flex-row',
+        cva(props.size, { small: 'kd:gap-1.5', medium: 'kd:gap-2', large: 'kd:gap-2.5' }, 'medium'),
+        props.disabled ? 'kd:cursor-not-allowed kd:opacity-50' : 'kd:cursor-pointer',
         props.className
       )}
     >
-      <span class="relative inline-flex shrink-0 items-center justify-center">
+      <span class="kd:relative kd:inline-flex kd:shrink-0 kd:items-center kd:justify-center">
         <button
           type="button"
           role="checkbox"
@@ -49,7 +49,7 @@ export default function Checkbox(props: CheckboxProps) {
           aria-required={props.required || undefined}
           aria-invalid={props.error || Boolean(props.errorMessage) || undefined}
           aria-label={props.ariaLabel || undefined}
-          class="peer absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          class="kd:peer kd:absolute kd:inset-0 kd:h-full kd:w-full kd:cursor-pointer kd:opacity-0 kd:disabled:cursor-not-allowed"
           onClick={() => !props.disabled && (props.onCheckedChange ? props.onCheckedChange(!props.checked) : props.onValueChange && props.onValueChange(!props.checked))}
           onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
           onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)}
@@ -57,22 +57,22 @@ export default function Checkbox(props: CheckboxProps) {
         <span
           aria-hidden="true"
           class={cn(
-            'inline-flex items-center justify-center border shadow-xs transition-colors motion-reduce:transition-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary',
-            cva(props.size, { small: 'h-3.5 w-3.5 rounded', medium: 'h-4 w-4 rounded-kd-md', large: 'h-5 w-5 rounded-kd-lg' }, 'medium'),
+            'kd:inline-flex kd:items-center kd:justify-center kd:border kd:shadow-xs kd:transition-colors kd:motion-reduce:transition-none kd:peer-focus-visible:ring-2 kd:peer-focus-visible:ring-focus-ring-primary',
+            cva(props.size, { small: 'kd:h-3.5 kd:w-3.5 kd:rounded', medium: 'kd:h-4 kd:w-4 kd:rounded-kd-md', large: 'kd:h-5 kd:w-5 kd:rounded-kd-lg' }, 'medium'),
             props.checked || props.indeterminate
-              ? 'border-primary-default bg-primary-default text-kd-primary-foreground'
-              : 'border-border-default bg-background-default'
+              ? 'kd:border-primary-default kd:bg-primary-default kd:text-kd-primary-foreground'
+              : 'kd:border-border-default kd:bg-background-default'
           )}
         >
           <Show when={props.checked || props.indeterminate}>
-            <svg class={cn('shrink-0', cva(props.size, { small: 'h-2.5 w-2.5', medium: 'h-3 w-3', large: 'h-3.5 w-3.5' }, 'medium'))} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg class={cn('kd:shrink-0', cva(props.size, { small: 'kd:h-2.5 kd:w-2.5', medium: 'kd:h-3 kd:w-3', large: 'kd:h-3.5 kd:w-3.5' }, 'medium'))} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d={props.indeterminate ? ICON_PATHS.minus : ICON_PATHS.check} stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </Show>
         </span>
       </span>
       <Show when={props.children}>
-        <span class="text-sm text-foreground-default">{props.children}</span>
+        <span class="kd:text-sm kd:text-foreground-default">{props.children}</span>
       </Show>
       <Show when={props.name && props.checked && !props.disabled}><input type="hidden" name={props.name} value={props.value || 'on'} /></Show>
     </label>

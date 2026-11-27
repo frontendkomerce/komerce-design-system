@@ -14,7 +14,7 @@
  * and `!disabled && …` blocked link clicks. Logical statements end with `; true` instead.
  */
 const NG_CONTENT_RE = /<ng-content(\s+select="[^"]*")?\s*>\s*<\/ng-content\s*>/g;
-const LI_ROOT_RE = /(template:\s*`\s*<li\b)/;
+const LI_ROOT_RE = /(template:\s*`\s*<li\b|\brole="listitem")/;
 
 export function hoistRepeatedProjections(code: string): string {
   const counts = new Map<string, number>();
@@ -34,13 +34,16 @@ export function hasListItemRoot(code: string): boolean {
 }
 
 export function promoteListItemHost(code: string): string {
-  const root = code.match(/template:\s*`\s*<li\b[^>]*>/);
+  const root = code.match(/template:\s*`\s*<(?:li\b[^>]*|div\b[^>]*\brole="listitem"[^>]*)>/);
   if (!root || root.index === undefined) return code;
+  const isDivListItem = /^template:\s*`\s*<div\b/.test(root[0]);
   const bound = (attr: string) => root[0].match(new RegExp(`\\s\\[attr\\.${attr}\\]="([^"]*)"`));
   const role = bound('role');
   const hidden = bound('aria-hidden');
-  const li = root[0].replace(/\s\[attr\.(role|aria-hidden)\]="[^"]*"/g, '').replace(/<li\b/, '<li role="none"');
-  const out = code.slice(0, root.index) + li + code.slice(root.index + root[0].length);
+  const inner = isDivListItem
+    ? root[0].replace(/\srole="listitem"/, ' role="none"')
+    : root[0].replace(/\s\[attr\.(role|aria-hidden)\]="[^"]*"/g, '').replace(/<li\b/, '<li role="none"');
+  const out = code.slice(0, root.index) + inner + code.slice(root.index + root[0].length);
   if (/selector:\s*"[\w-]+-view"/.test(out)) return out;
   const host = [
     role ? `'[attr.role]': ${JSON.stringify(`(${role[1]}) ?? 'listitem'`)}` : 'role: "listitem"',

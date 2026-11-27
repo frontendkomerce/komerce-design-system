@@ -1,5 +1,14 @@
 import clsx, { type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+const twMerge = extendTailwindMerge({
+  prefix: 'kd',
+  extend: {
+    classGroups: {
+      rounded: [{ 'rounded-kd': ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] }],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
@@ -131,9 +140,15 @@ export function createFocusTrap(container: A11yElement | null | undefined): () =
   if (!container || !doc) return () => {};
   const previouslyFocused = doc.activeElement ?? null;
   const initialFocusable = getFocusableElements(container);
-  if (initialFocusable.length > 0) {
+  const explicitTarget = container.querySelector?.('[data-dialog-initial-focus]:not([disabled])') ?? null;
+  const safeAlertTarget =
+    container.getAttribute?.('role') === 'alertdialog'
+      ? container.querySelector?.('[data-dialog-cancel]:not([disabled])') ?? null
+      : null;
+  const preferredInitial = explicitTarget ?? safeAlertTarget ?? initialFocusable[0] ?? null;
+  if (preferredInitial) {
     if (!container.contains?.(doc.activeElement)) {
-      focusElementSafely(initialFocusable[0]);
+      focusElementSafely(preferredInitial);
     }
   } else {
     focusElementSafely(container);
@@ -164,7 +179,9 @@ export function createFocusTrap(container: A11yElement | null | undefined): () =
   container.addEventListener?.('keydown', onKeyDown);
   return () => {
     container.removeEventListener?.('keydown', onKeyDown);
-    focusElementSafely(previouslyFocused);
+    if ((previouslyFocused as { isConnected?: boolean } | null)?.isConnected !== false) {
+      focusElementSafely(previouslyFocused);
+    }
   };
 }
 
@@ -279,7 +296,7 @@ export function findOverlayTrigger(source: unknown): A11yElement | null {
     cur = ((cur.parentElement ?? cur.parent) as typeof cur) ?? null;
   }
   const byClosest = (source as { closest?: (s: string) => A11yElement | null } | null | undefined)?.closest?.(
-    '[data-floating-root], .relative'
+    '[data-floating-root], .kd\\:relative, .relative'
   );
   return findTriggerInContainer(byClosest);
 }
@@ -503,6 +520,8 @@ export function handleGridKeyDown(
   const day = rawDay > 0 ? rawDay : targetDayAttr > 0 ? targetDayAttr : 1;
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault?.();
+    const targetEl = event.target as (A11yElement & { disabled?: boolean }) | undefined;
+    if (targetEl?.disabled || targetEl?.getAttribute?.('aria-disabled') === 'true') return;
     const sel = { year: current.year, month: current.month, day };
     if (typeof onSelect === 'function') onSelect(sel);
     else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);

@@ -1,0 +1,5 @@
+{
+  "variant": "Varian warna semantik lencana ('primary', 'secondary', 'destructive', 'success', 'warning', 'info', atau 'outline').",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen Badge.",
+  "children": "Teks atau konten yang ditampilkan di dalam lencana."
+}

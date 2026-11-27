@@ -9,7 +9,7 @@ export default function BreadcrumbExample() {
   });
 
   return (
-    <div class="flex flex-col items-start gap-2">
+    <div class="kd:flex kd:flex-col kd:items-start kd:gap-2">
       <Breadcrumb>
         <BreadcrumbItem href="#home">Home</BreadcrumbItem>
         <Show when={!state.expanded}>
@@ -25,7 +25,7 @@ export default function BreadcrumbExample() {
       </Breadcrumb>
       <button
         type="button"
-        class="text-xs font-medium text-primary-default hover:underline"
+        class="kd:text-xs kd:font-medium kd:text-primary-default kd:hover:underline"
         onClick={() => {
           state.expanded = !state.expanded;
         }}

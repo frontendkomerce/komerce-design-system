@@ -1,0 +1,13 @@
+{
+  "type": "Jenis atribut HTML tombol ('button', 'submit', atau 'reset').",
+  "variant": "Varian tampilan tombol mengambang ('primary', 'secondary', atau 'outline').",
+  "size": "Ukuran dimensi FAB ('small', 'regular', 'large', atau 'extended' dengan teks).",
+  "placement": "Posisi penempatan FAB ('inline' di dalam alur layout atau posisi mengambang sudut layar).",
+  "disabled": "Menonaktifkan interaksi klik dan fokus keyboard pada FAB.",
+  "showIcon": "Menampilkan atau menyembunyikan ikon di dalam tombol FAB.",
+  "icon": "Komponen atau elemen ikon kustom yang ditampilkan di dalam FAB.",
+  "ariaLabel": "Label aksesibilitas (aria-label) untuk pembaca layar, wajib diisi bila FAB hanya berisi ikon.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen FAB.",
+  "children": "Label teks atau konten tambahan (terutama untuk ukuran 'extended').",
+  "onClick": "Handler callback yang dipanggil saat FAB yang aktif diklik atau diaktifkan via keyboard."
+}

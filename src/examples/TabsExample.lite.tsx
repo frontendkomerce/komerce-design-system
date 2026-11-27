@@ -14,7 +14,7 @@ export default function TabsExample() {
   });
 
   return (
-    <div class="flex flex-col gap-3">
+    <div class="kd:flex kd:flex-col kd:gap-3">
       <Tabs ariaLabel="Account sections">
         <For each={state.sections}>
           {(section) => (
@@ -35,7 +35,7 @@ export default function TabsExample() {
       <For each={state.sections}>
         {(section) => (
           <TabPanel key={section.id} id={`panel-${section.id}`} labelledBy={`tab-${section.id}`} active={state.activeTab === section.id}>
-            <p class="text-sm text-foreground-muted">{section.body}</p>
+            <p class="kd:text-sm kd:text-foreground-muted">{section.body}</p>
           </TabPanel>
         )}
       </For>

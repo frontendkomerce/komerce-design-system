@@ -7,6 +7,7 @@ export const ICON_PATHS: Record<string, string> = {
   arrowLeft: 'M19 12H5M12 19l-7-7 7-7',
   chevronDown: 'm6 9 6 6 6-6',
   chevronUp: 'm18 15-6-6-6 6',
+  chevronsUpDown: 'm7 15 5 5 5-5M7 9l5-5 5 5',
   chevronLeft: 'm15 18-6-6 6-6',
   chevronRight: 'm9 18 6-6-6-6',
   close: 'M18 6 6 18M6 6l12 12',

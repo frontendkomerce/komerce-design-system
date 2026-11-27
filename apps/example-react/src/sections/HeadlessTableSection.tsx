@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Avatar, Badge, Button, InputText, Pagination, Table, TableBodyCell, TableBodyRow,
+  Avatar, Badge, Button, InputText, Pagination, Table, TableBody, TableBodyCell, TableBodyRow,
   TableCellValue, TableCheckboxBodyCell, TableCheckboxHeaderCell, TableEmpty,
-  TableHeaderCell, TableHeaderRow, TableNoBodyCell, TableNoHeaderCell,
+  TableExpandableRow, TableExpandCell, TableFooter, TableHeader, TableHeaderCell, TableHeaderRow,
+  TableLoading, TableNoBodyCell, TableNoHeaderCell,
   createTableController, filterByCriteria, retainValidIds,
 } from '@komerce-design/react';
 import type { OverlayInstance } from '../OverlayHosts';
@@ -100,34 +101,55 @@ function BulkActionBar(props: {
 
 function OrderDataTable(props: { table: ReturnType<typeof createTableController<OrderRow>>; onResetFilters: () => void }) {
   const state = props.table.getState();
+  const visibleSum = state.visibleRows.reduce((acc, r) => acc + r.amount, 0);
   return (
     <div className="flex flex-col gap-4 w-full">
       <Table caption="Daftar Operasional Order Pengiriman Komerce" className="w-full">
-        <thead>
+        <TableHeader>
           <TableHeaderRow>
+            <TableHeaderCell className="w-11"><span className="sr-only">Detail</span></TableHeaderCell>
             <TableCheckboxHeaderCell {...props.table.bindHeaderCheckbox()} /><TableNoHeaderCell>No</TableNoHeaderCell>
             <TableHeaderCell {...props.table.bindHeaderSort('customer')}>Merchant &amp; Order ID</TableHeaderCell>
             <TableHeaderCell {...props.table.bindHeaderSort('courier')}>Ekspedisi</TableHeaderCell>
             <TableHeaderCell {...props.table.bindHeaderSort('status')}>Status Pengiriman</TableHeaderCell>
             <TableHeaderCell align="right" {...props.table.bindHeaderSort('amount')}>Nilai COD</TableHeaderCell>
           </TableHeaderRow>
-        </thead>
-        <tbody>
-          {!state.isEmpty ? state.visibleRows.map((row, idx) => (
-            <TableBodyRow key={row.id} {...props.table.bindRow(row.id)}>
-              <TableCheckboxBodyCell {...props.table.bindRowCheckbox(row.id)} /><TableNoBodyCell no={(state.currentPage - 1) * state.pageSize + idx + 1} />
-              <TableBodyCell className="py-3.5">
-                <div className="flex items-center gap-3">
-                  <Avatar size="small" type="initials" initialsText={row.initials} status="online" showStatus />
-                  <TableCellValue layout="stacked" secondaryText={`${row.id} • ${row.email}`}>{row.customer}</TableCellValue>
+        </TableHeader>
+        <TableBody>
+          {state.isLoadingMore ? (
+            <TableLoading colSpan={7} label="Memuat order tambahan..." />
+          ) : !state.isEmpty ? state.visibleRows.map((row, idx) => (
+            <React.Fragment key={row.id}>
+              <TableBodyRow {...props.table.bindRow(row.id)}>
+                <TableExpandCell {...props.table.bindExpandTrigger(row.id)} />
+                <TableCheckboxBodyCell {...props.table.bindRowCheckbox(row.id)} /><TableNoBodyCell no={(state.currentPage - 1) * state.pageSize + idx + 1} />
+                <TableBodyCell className="py-3.5">
+                  <div className="flex items-center gap-3">
+                    <Avatar size="small" type="initials" initialsText={row.initials} status="online" showStatus />
+                    <TableCellValue layout="stacked" secondaryText={`${row.id} • ${row.email}`}>{row.customer}</TableCellValue>
+                  </div>
+                </TableBodyCell>
+                <TableBodyCell className="py-3.5"><Badge variant="secondary">{row.courier}</Badge></TableBodyCell>
+                <TableBodyCell className="py-3.5"><TableCellValue status={row.badgeStatus}>{row.status}</TableCellValue></TableBodyCell>
+                <TableBodyCell align="right" className="py-3.5 font-medium"><TableCellValue align="right">Rp {row.amount.toLocaleString('id-ID')}</TableCellValue></TableBodyCell>
+              </TableBodyRow>
+              <TableExpandableRow {...props.table.bindExpandableRow(row.id, 7)}>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span><strong>Manifest {row.id}:</strong> Pengiriman via {row.courier} untuk {row.customer} ({row.email})</span>
+                  <Badge variant="outline">Status: {row.status}</Badge>
                 </div>
-              </TableBodyCell>
-              <TableBodyCell className="py-3.5"><Badge variant="secondary">{row.courier}</Badge></TableBodyCell>
-              <TableBodyCell className="py-3.5"><TableCellValue status={row.badgeStatus}>{row.status}</TableCellValue></TableBodyCell>
-              <TableBodyCell align="right" className="py-3.5 font-medium"><TableCellValue align="right">Rp {row.amount.toLocaleString('id-ID')}</TableCellValue></TableBodyCell>
+              </TableExpandableRow>
+            </React.Fragment>
+          )) : <TableEmpty colSpan={7} title="Order Tidak Ditemukan" description="Tidak ada order yang cocok dengan kombinasi pencarian atau filter aktif." showCTA ctaLabel="Reset Semua Filter" onCtaClick={props.onResetFilters} />}
+        </TableBody>
+        {!state.isEmpty && (
+          <TableFooter>
+            <TableBodyRow>
+              <TableBodyCell colSpan={6} align="right" className="font-semibold">Total Nilai COD Halaman Aktif (Merged colSpan=6)</TableBodyCell>
+              <TableBodyCell align="right" className="font-semibold">Rp {visibleSum.toLocaleString('id-ID')}</TableBodyCell>
             </TableBodyRow>
-          )) : <TableEmpty colSpan={6} title="Order Tidak Ditemukan" description="Tidak ada order yang cocok dengan kombinasi pencarian atau filter aktif." showCTA ctaLabel="Reset Semua Filter" onCtaClick={props.onResetFilters} />}
-        </tbody>
+          </TableFooter>
+        )}
       </Table>
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <span className="text-xs text-foreground-muted">Menampilkan <strong>{state.visibleRows.length}</strong> dari <strong>{state.totalItems}</strong> order terfilter (dataset: {state.allRows.length} order)</span>
@@ -207,7 +229,7 @@ export function HeadlessTableSection(props: {
           </div>
         ) : <VirtualTablePanel />}
       </section>
-      <CodeShowcaseCard title="Composable Headless Table & Virtual Stream" description="Kombinasi penuh createTableController, filterByCriteria, retainValidIds, AlertDialog confirm, dan getVirtualWindow." helpers={['createTableController()', 'setFilter()', 'setRows()', 'retainValidIds()', 'filterByCriteria()', 'overlay.confirm()', 'getVirtualWindow()']} code={buildTableCodeSnippet({ viewMode, activeStatus, minHighValue: minAmount, pageSize: state.pageSize })} />
+      <CodeShowcaseCard title="Composable Headless Table & Virtual Stream" description="Kombinasi penuh createTableController, filterByCriteria, retainValidIds, Dialog confirm, dan getVirtualWindow." helpers={['createTableController()', 'setFilter()', 'setRows()', 'retainValidIds()', 'filterByCriteria()', 'overlay.confirm()', 'getVirtualWindow()']} code={buildTableCodeSnippet({ viewMode, activeStatus, minHighValue: minAmount, pageSize: state.pageSize })} />
     </div>
   );
 }

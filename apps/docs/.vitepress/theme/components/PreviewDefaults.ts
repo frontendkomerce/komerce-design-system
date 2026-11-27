@@ -61,7 +61,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   Card: { children: 'General purpose card container composable with CardHeader, Stat, Divider, and Chart.' },
   Stat: { label: 'Total Revenue', value: 'Rp 148.500.000', size: 'md', muted: false, reversed: false },
   Divider: { orientation: 'horizontal' },
-  ListItem: { badge: '#1', value: '5,420', dotTone: 'series-1', children: 'Organic Search' },
+  ListItem: { markerType: 'decimal', dotTone: 'series-1', size: 'md', children: 'Instant & Express Shipping' },
   ChartBar: { data: SAMPLE_CHART_POINTS, yTicks: [100, 75, 50, 25, 0], maxValue: 100, showGridLines: true, showDataLabels: true, ariaLabel: 'Weekly Bar Chart' },
   ChartLine: { data: SAMPLE_CHART_POINTS, yTicks: [100, 75, 50, 25, 0], maxValue: 100, area: true, showGridLines: true, showDataLabels: false, showAxisLabels: true, ariaLabel: 'Revenue Trend Line Chart' },
   ChartPie: {
@@ -89,9 +89,9 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
     data: [{ label: 'Start', value: 120 }, { label: '+Rev', value: 35 }, { label: '+Svc', value: 20 }, { label: '-Cost', value: -30 }, { label: '-Tax', value: -20 }, { label: 'Total', value: 125, isTotal: true }],
   },
   ChartLegend: {
-    items: [{ label: 'Revenue', colorClass: 'bg-chart-series-1' }, { label: 'Orders', colorClass: 'bg-chart-series-2' }, { label: 'Returns', colorClass: 'bg-chart-series-3' }],
+    items: [{ label: 'Revenue', colorClass: 'kd:bg-chart-series-1' }, { label: 'Orders', colorClass: 'kd:bg-chart-series-2' }, { label: 'Returns', colorClass: 'kd:bg-chart-series-3' }],
   },
-  AlertDialog: { open: true, inline: true, heading: 'Are you absolutely sure?', description: 'This action cannot be undone. This will permanently delete your account and remove your data from our servers.', showDescription: true, showCloseButton: true, cancelLabel: 'Cancel', confirmLabel: 'Continue', destructive: false },
+  Dialog: { open: true, inline: true, role: 'dialog', size: 'md', heading: 'Are you absolutely sure?', description: 'This action cannot be undone. This will permanently delete your account and remove your data from our servers.', showDescription: true, showCloseButton: true, showFooter: true, cancelLabel: 'Cancel', confirmLabel: 'Continue', destructive: false, closeOnBackdropClick: true, closeOnEscape: true, preventClose: false },
   Toast: { type: 'success', title: 'Changes Saved', description: 'Your configuration was successfully updated.', showDescription: true, showAction: true, actionText: 'Undo', showClose: true, timestamp: 'Just now', showTimestamp: true },
   // Plain-text trigger: it needs focusable so keyboard users can reach it (interactive triggers do not).
   Tooltip: { children: 'Hover me', text: 'Label', position: 'top', trigger: 'hover', focusable: true },
@@ -109,7 +109,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   TableCheckboxBodyCell: { checked: true },
   TableNoHeaderCell: { label: 'No.' },
   TableNoBodyCell: { no: 1 },
-  Sidebar: { expanded: true, brand: 'Komerce', accountLabel: 'Lionel Messi', accountMeta: 'messi@gmail.com', accountInitials: 'LM', brandInitials: 'K', className: 'min-h-[260px] rounded-kd-xl border border-border-default' },
+  Sidebar: { expanded: true, brand: 'Komerce', accountLabel: 'Lionel Messi', accountMeta: 'messi@gmail.com', accountInitials: 'LM', brandInitials: 'K', className: 'kd:min-h-[260px] kd:rounded-kd-xl kd:border kd:border-border-default' },
   Topbar: { showSearch: true, searchPlaceholder: 'Search components...', showSidebarToggle: true },
   MenuItem: { label: 'Products', variant: 'primary', active: true, showLabel: true, showLeadingIcon: true, showTrailingIcon: true, showBadge: true, badgeLabel: '4' },
   IconPlaceholder: { size: 32 },
@@ -244,7 +244,7 @@ const COMPACT_STAGE_COMPONENTS = new Set(['MenuItem']);
 const FORM_STAGE_COMPONENTS = new Set([
   'InputText', 'InputTextArea', 'InputDropdown', 'InputOTP', 'InputFileInput',
   'InputFileDropZone', 'InputImageUploader', 'InputMultipleFileUpload',
-  'Slider', 'ToggleGroup', 'Progressbar', 'Stat', 'Divider', 'ListItem', 'BubbleChat', 'Toast', 'AlertDialog',
+  'Slider', 'ToggleGroup', 'Progressbar', 'Stat', 'Divider', 'ListItem', 'BubbleChat', 'Toast', 'Dialog',
 ]);
 const FULL_STAGE_COMPONENTS = new Set([
   'Card', 'Table', 'TableHeaderRow', 'TableBodyRow', 'Chart', 'ChartBar',
@@ -267,7 +267,7 @@ export function measurePopoverSpacing(stage: HTMLElement | null): { top: number;
   const baseRect = compRoot.getBoundingClientRect();
   if (baseRect.width === 0 && baseRect.height === 0) return { top: 0, bottom: 0 };
   const win = compRoot.ownerDocument?.defaultView || window;
-  const popovers = compRoot.querySelectorAll('[role="dialog"], [role="listbox"], .absolute:not([role="tooltip"])');
+  const popovers = compRoot.querySelectorAll('[role="dialog"], [role="listbox"], .absolute:not([role="tooltip"]), .kd\\:absolute:not([role="tooltip"])');
   let maxTop = 0;
   let maxBottom = 0;
   for (let i = 0; i < popovers.length; i++) {

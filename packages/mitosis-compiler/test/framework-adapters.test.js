@@ -9,7 +9,7 @@ import {
   datePickerController,
   timePickerController,
   tooltipController,
-  alertDialogController,
+  dialogController,
   toastController,
   disposeController,
 } from '../dist/index.js';
@@ -68,6 +68,38 @@ export default function DemoList(props: DemoListProps) {
     const res = await compileMitosis({ componentName: 'DemoList', source, targets: ['vue3'], normalize: true });
     assert.strictEqual(res.success, true);
     assert.ok(res.artifacts[0].code.includes('items: () => []'));
+  });
+
+  it('preserves static className prop passed to child components in Vue 3 and Vue 2 output', async () => {
+    const source = `import { useDefaultProps } from '@builder.io/mitosis';
+import Tooltip from './Tooltip.lite';
+
+export interface BarHostProps {
+  label?: string;
+}
+
+export default function BarHost(props: BarHostProps) {
+  useDefaultProps<BarHostProps>({ label: 'Mon' });
+  return (
+    <div class="w-full">
+      <Tooltip text={props.label} className="kd:h-full kd:w-full">
+        <div class="kd:h-full kd:w-full kd:bg-chart-series-1" />
+      </Tooltip>
+    </div>
+  );
+}`;
+    const res = await compileMitosis({
+      componentName: 'BarHost',
+      source,
+      targets: ['vue3', 'vue2'],
+      checks: { lint: false, types: false, targets: false },
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true);
+    const vue3Code = res.artifacts.find((a) => a.target === 'vue3').code;
+    const vue2Code = res.artifacts.find((a) => a.target === 'vue2').code;
+    assert.match(vue3Code, /:className="['"]kd:h-full kd:w-full['"]"/, 'Vue 3 must pass static className to child component');
+    assert.match(vue2Code, /:className="['"]kd:h-full kd:w-full['"]"/, 'Vue 2 must pass static className to child component');
   });
 
   it('bindControllerProps keeps uncontrolled state and lets controlled props win', () => {
@@ -143,11 +175,18 @@ export default function DemoList(props: DemoListProps) {
     assert.ok(!reactCode.includes('getDatePickerState('), 'compiled React DatePicker must not call getDatePickerState(');
   });
 
-  it('dismiss actions also report onOpenChange(false) so controlled dialogs close', () => {
+  it('dismiss actions also report onOpenChange(false) so controlled dialogs close, and respect preventClose', () => {
     const events = [];
     const props = { open: true, onOpenChange: (o) => events.push(['open', o]), onCancel: () => events.push(['cancel']) };
-    bindControllerProps(props, {}, () => {}, alertDialogController).onCancel();
+    bindControllerProps(props, {}, () => {}, dialogController).onCancel();
     assert.deepStrictEqual(events, [['cancel'], ['open', false]]);
+
+    const blocked = [];
+    const lockedProps = { open: true, preventClose: true, onOpenChange: (o) => blocked.push(['open', o]), onCancel: () => blocked.push(['cancel']), onClose: () => blocked.push(['close']) };
+    const boundLocked = bindControllerProps(lockedProps, {}, () => {}, dialogController);
+    boundLocked.onCancel();
+    boundLocked.onClose();
+    assert.deepStrictEqual(blocked, []);
   });
 
   it('toast controller auto-dismisses, pauses on hover and stops its timer on dispose', async () => {
@@ -544,20 +583,20 @@ export default function Button(props: ButtonProps) {
     assert.ok(reactArt.code.includes('React.createElement(props.rightIcon'));
 
     // Vue 3: dynamic <component :is="leftIcon"> + named <slot name="leftIcon" /> + defineSlots
-    assert.ok(vue3Art.code.includes('<component :is="leftIcon" v-if="leftIcon" class="h-4 w-4 shrink-0" /><slot v-else name="leftIcon" />'));
-    assert.ok(vue3Art.code.includes('<component :is="rightIcon" v-if="rightIcon" class="h-4 w-4 shrink-0" /><slot v-else name="rightIcon" />'));
+    assert.ok(vue3Art.code.includes('<component :is="leftIcon" v-if="leftIcon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="leftIcon" />'));
+    assert.ok(vue3Art.code.includes('<component :is="rightIcon" v-if="rightIcon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="rightIcon" />'));
     assert.ok(vue3Art.code.includes('leftIcon?: () => any'));
     assert.ok(vue3Art.code.includes('rightIcon?: () => any'));
 
     // Svelte: <svelte:component this={leftIcon}> + named <slot name="leftIcon" /> + $$Slots
-    assert.ok(svelteArt.code.includes('<svelte:component this={leftIcon} class="h-4 w-4 shrink-0" />'));
+    assert.ok(svelteArt.code.includes('<svelte:component this={leftIcon} class="kd:h-4 kd:w-4 kd:shrink-0" />'));
     assert.ok(svelteArt.code.includes('<slot name="leftIcon" />'));
     assert.ok(svelteArt.code.includes('leftIcon: Record<string, never>'));
     assert.ok(svelteArt.code.includes('rightIcon: Record<string, never>'));
 
     // Vue 2: dynamic <component :is="leftIcon"> + named <slot name="leftIcon" />
-    assert.ok(vue2Art.code.includes('<component :is="leftIcon" v-if="leftIcon" class="h-4 w-4 shrink-0" /><slot v-else name="leftIcon" />'));
-    assert.ok(vue2Art.code.includes('<component :is="rightIcon" v-if="rightIcon" class="h-4 w-4 shrink-0" /><slot v-else name="rightIcon" />'));
+    assert.ok(vue2Art.code.includes('<component :is="leftIcon" v-if="leftIcon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="leftIcon" />'));
+    assert.ok(vue2Art.code.includes('<component :is="rightIcon" v-if="rightIcon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="rightIcon" />'));
 
     // Angular: *ngComponentOutlet + content projection select="[leftIcon],[slot=leftIcon]"
     assert.ok(angularArt.code.includes('*ngComponentOutlet="leftIcon"'));
@@ -588,9 +627,9 @@ export default function FAB(props: FABProps) {
     });
     assert.strictEqual(fabRes.success, true, JSON.stringify(fabRes.errors));
     assert.ok(fabRes.artifacts.find((a) => a.target === 'react').code.includes('icon?: React.ReactNode | React.ComponentType<any>'));
-    assert.ok(fabRes.artifacts.find((a) => a.target === 'vue3').code.includes('<component :is="icon" v-if="icon" class="h-4 w-4 shrink-0" /><slot v-else name="icon" />'));
-    assert.ok(fabRes.artifacts.find((a) => a.target === 'svelte').code.includes('<svelte:component this={icon} class="h-4 w-4 shrink-0" />'));
-    assert.ok(fabRes.artifacts.find((a) => a.target === 'vue2').code.includes('<component :is="icon" v-if="icon" class="h-4 w-4 shrink-0" /><slot v-else name="icon" />'));
+    assert.ok(fabRes.artifacts.find((a) => a.target === 'vue3').code.includes('<component :is="icon" v-if="icon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="icon" />'));
+    assert.ok(fabRes.artifacts.find((a) => a.target === 'svelte').code.includes('<svelte:component this={icon} class="kd:h-4 kd:w-4 kd:shrink-0" />'));
+    assert.ok(fabRes.artifacts.find((a) => a.target === 'vue2').code.includes('<component :is="icon" v-if="icon" class="kd:h-4 kd:w-4 kd:shrink-0" /><slot v-else name="icon" />'));
     assert.ok(fabRes.artifacts.find((a) => a.target === 'angular').code.includes('*ngComponentOutlet="icon"'));
   });
 
@@ -678,6 +717,56 @@ export default function ${componentName}(props: ${componentName}Props) {
       assert.deepStrictEqual(warnings, [], `Unexpected Vue 2 warnings: ${warnings.join('; ')}`);
     } finally {
       Vue2.config.warnHandler = prevWarn;
+    }
+  });
+
+  it('normalizes colSpan and rowSpan across React, Vue 3, Vue 2, Svelte, and Angular and compiles TableExpandCell, TableExpandableRow, TableHeader, TableBody, TableFooter, TableLoading, and TableVirtualSpacer', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const compDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../src/components');
+
+    for (const name of [
+      'Table',
+      'TableHeader',
+      'TableBody',
+      'TableFooter',
+      'TableHeaderRow',
+      'TableHeaderCell',
+      'TableBodyRow',
+      'TableBodyCell',
+      'TableExpandCell',
+      'TableExpandableRow',
+      'TableLoading',
+      'TableVirtualSpacer',
+    ]) {
+      const source = fs.readFileSync(path.join(compDir, `${name}.lite.tsx`), 'utf8');
+      const res = await compileMitosis({
+        componentName: name,
+        source,
+        targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+        checks: { lint: true, types: false, targets: false },
+      });
+      assert.strictEqual(res.success, true, `${name} failed compilation: ${JSON.stringify(res.errors)}`);
+
+      if (name === 'TableHeaderCell' || name === 'TableBodyCell') {
+        const ngView = res.artifacts.find((a) => a.target === 'angular' && (a.fileName.endsWith('View.ts') || a.fileName.endsWith('.ts'))).code;
+        assert.match(ngView, /\[attr\.colspan\]="\(colSpan\) && \(colSpan\) > 1 \? \(colSpan\) : null"/, `${name} Angular must guard colspan`);
+        assert.match(ngView, /\[attr\.rowspan\]="\(rowSpan\) && \(rowSpan\) > 1 \? \(rowSpan\) : null"/, `${name} Angular must guard rowspan`);
+
+        const vue3View = res.artifacts.find((a) => a.target === 'vue3' && (a.fileName.endsWith('View.vue') || a.fileName.endsWith('.vue'))).code;
+        assert.match(vue3View, /:colspan="\(colSpan\) && \(colSpan\) > 1 \? \(colSpan\) : undefined"/, `${name} Vue 3 must guard colspan`);
+        assert.match(vue3View, /:rowspan="\(rowSpan\) && \(rowSpan\) > 1 \? \(rowSpan\) : undefined"/, `${name} Vue 3 must guard rowspan`);
+
+        const svelteView = res.artifacts.find((a) => a.target === 'svelte' && (a.fileName.endsWith('View.svelte') || a.fileName.endsWith('.svelte'))).code;
+        assert.match(svelteView, /colspan=\{colSpan && colSpan > 1 \? colSpan : undefined\}/, `${name} Svelte must guard colspan`);
+        assert.match(svelteView, /rowspan=\{rowSpan && rowSpan > 1 \? rowSpan : undefined\}/, `${name} Svelte must guard rowspan`);
+      }
+
+      if (name === 'TableHeaderCell') {
+        const reactCode = res.artifacts.find((a) => a.target === 'react').code;
+        assert.ok(reactCode.includes("sortDirection !== 'none'") || reactCode.includes('sortDirection !== "none"'), 'TableHeaderCell must only render sort icon when sortDirection !== none');
+      }
     }
   });
 });

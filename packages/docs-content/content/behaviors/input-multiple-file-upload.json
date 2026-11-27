@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab / Enter",
+    "description": "Menampilkan tombol tambah berkas dan daftar item lampiran pada InputMultipleFileUpload.",
+    "test": "InputMultipleFileUpload: merender area unggah dan daftar item berkas terlampir"
+  }
+]

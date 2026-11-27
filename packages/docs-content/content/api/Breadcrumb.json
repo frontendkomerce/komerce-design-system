@@ -1,0 +1,5 @@
+{
+  "ariaLabel": "Label aksesibilitas (aria-label) untuk landmark navigasi breadcrumb.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen nav Breadcrumb.",
+  "children": "Daftar komponen BreadcrumbItem dan BreadcrumbEllipsis di dalam breadcrumb."
+}

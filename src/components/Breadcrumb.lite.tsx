@@ -14,11 +14,11 @@ export default function Breadcrumb(props: BreadcrumbProps) {
   });
 
   return (
-    <nav
+    <nav data-kd
       aria-label={props.ariaLabel}
-      class={cn('w-full', props.className)}
+      class={cn('kd:w-full', props.className)}
     >
-      <ol class="flex flex-row flex-wrap justify-start items-center gap-1.5 text-sm font-normal text-foreground-muted">
+      <ol class="kd:flex kd:flex-row kd:flex-wrap kd:justify-start kd:items-center kd:gap-1.5 kd:text-sm kd:font-normal kd:text-foreground-muted">
         {props.children}
       </ol>
     </nav>

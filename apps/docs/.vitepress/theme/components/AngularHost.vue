@@ -47,7 +47,7 @@ function getAngularIconComponent(iconKey: string): any {
       decls: 2,
       vars: 0,
       consts: [
-        ['aria-hidden', 'true', 'viewBox', '0 0 24 24', 'fill', 'none', 'stroke', 'currentColor', 'stroke-width', '1.5', 1, 'h-4', 'w-4', 'shrink-0'],
+        ['aria-hidden', 'true', 'viewBox', '0 0 24 24', 'fill', 'none', 'stroke', 'currentColor', 'stroke-width', '1.5', 1, 'kd:h-4', 'kd:w-4', 'kd:shrink-0'],
         ['stroke-linecap', 'round', 'stroke-linejoin', 'round', 'd', pathData],
       ],
       template: function PreviewIcon_Template(rf: number) {

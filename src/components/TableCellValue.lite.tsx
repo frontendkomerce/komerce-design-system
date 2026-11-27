@@ -19,29 +19,29 @@ export default function TableCellValue(props: TableCellValueProps) {
   });
 
   return (
-    <span
+    <span data-kd
       class={cn(
-        'flex min-w-0 text-sm text-foreground-default',
-        cva(props.layout, { row: 'flex-row items-center gap-2 font-normal', stacked: 'flex-col items-start gap-0.5 font-medium' }, 'row'),
-        cva(props.align, { left: 'justify-start text-left', center: 'justify-center text-center', right: 'justify-end text-right tabular-nums' }, 'left'),
+        'kd:flex kd:min-w-0 kd:text-sm kd:text-foreground-default',
+        cva(props.layout, { row: 'kd:flex-row kd:items-center kd:gap-2 kd:font-normal', stacked: 'kd:flex-col kd:items-start kd:gap-0.5 kd:font-medium' }, 'row'),
+        cva(props.align, { left: 'kd:justify-start kd:text-left', center: 'kd:justify-center kd:text-center', right: 'kd:justify-end kd:text-right kd:tabular-nums' }, 'left'),
         props.className
       )}
     >
       <Show when={props.imageSrc !== ''}>
-        <img src={props.imageSrc} alt={props.imageAlt} class="h-7 w-7 shrink-0 rounded object-cover" />
+        <img src={props.imageSrc} alt={props.imageAlt} class="kd:h-7 kd:w-7 kd:shrink-0 kd:rounded kd:object-cover" />
       </Show>
       <Show when={props.status !== 'none'}>
         <span
-          class={cn('h-2 w-2 shrink-0 rounded-full', cva(props.status, { none: 'hidden', success: 'bg-success-default', warning: 'bg-warning-default', destructive: 'bg-destructive-default', info: 'bg-info-default' }, 'none'))}
+          class={cn('kd:h-2 kd:w-2 kd:shrink-0 kd:rounded-full', cva(props.status, { none: 'kd:hidden', success: 'kd:bg-success-default', warning: 'kd:bg-warning-default', destructive: 'kd:bg-destructive-default', info: 'kd:bg-info-default' }, 'none'))}
           aria-hidden="true"
         />
       </Show>
       <Show when={props.children}>{props.children}</Show>
       <Show when={props.secondaryText !== ''}>
-        <span class="text-xs font-normal text-foreground-muted">{props.secondaryText}</span>
+        <span class="kd:text-xs kd:font-normal kd:text-foreground-muted">{props.secondaryText}</span>
       </Show>
       <Show when={props.badgeText !== ''}>
-        <span class="inline-flex h-5 items-center rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-medium text-primary-subtle-foreground">{props.badgeText}</span>
+        <span class="kd:inline-flex kd:h-5 kd:items-center kd:rounded-full kd:bg-primary-subtle kd:px-2 kd:py-0.5 kd:text-xs kd:font-medium kd:text-primary-subtle-foreground">{props.badgeText}</span>
       </Show>
     </span>
   );

@@ -24,7 +24,7 @@ interface ShellState {
 }
 
 const SECTION_TABS: Array<{ id: SectionKey; label: string; subtitle: string; count: string }> = [
-  { id: 'overlays', label: 'Toast & Overlays', count: '6 Pos', subtitle: 'Demonstrasi penuh penempatan 6 titik layar, tumpukan 3D/expanded, promise toast, custom children, AlertDialog, dan Tooltip.' },
+  { id: 'overlays', label: 'Toast & Overlays', count: '6 Pos', subtitle: 'Demonstrasi penuh penempatan 6 titik layar, tumpukan 3D/expanded, promise toast, custom children, Dialog, dan Tooltip.' },
   { id: 'form', label: 'Headless Form', count: '13', subtitle: 'Validasi tersinkronisasi & async AbortSignal pada 13 kontrol input dengan re-render terisolasi per field.' },
   { id: 'table', label: 'Headless Table', count: '14', subtitle: 'Pencarian, multi-filter kriteria & predikat terbuka, tri-state sorting, bulk actions, dan virtualisasi 10.000 baris.' },
   { id: 'charts', label: 'Charts & Metrics', count: '18', subtitle: 'Studio interaktif 12 mode visualisasi grafik, toggle seri legenda real-time, dan komposisi Card + Stat.' },
@@ -56,7 +56,7 @@ function AppTopbar(props: {
       </div>
       <TopbarContent className="flex items-center gap-2">
         <Button size="small" variant="outline" onClick={() => props.onTriggerToast('success', 'Toast Aktif', 'Posisi mengikuti konfigurasi FloatingPlacement saat ini.')}>+ Quick Toast</Button>
-        <Button size="small" variant="secondary" onClick={props.onOpenDialog}>AlertDialog</Button>
+        <Button size="small" variant="secondary" onClick={props.onOpenDialog}>Dialog</Button>
         <Button size="small" variant={props.shell.showProfiler ? 'primary' : 'ghost'} onClick={props.onToggleProfiler}>⚡ Profiler</Button>
         <Button size="small" variant="ghost" onClick={props.onToggleDark}>{props.shell.isDark ? '☀️ Light' : '🌙 Dark'}</Button>
         <Avatar size="small" type="initials" initialsText="KD" status="online" showStatus />
@@ -154,7 +154,7 @@ export function App() {
     defaultPlacement: 'top-right',
     maxToasts: 20,
     initialToast: { open: true, type: 'info', title: 'Selamat Datang di Komerce Showcase (#1)', description: 'Ubah posisi Toast ke 6 titik layar secara live di halaman Toast & Overlays.', duration: 5000 },
-    initialDialog: { id: 'showcase-alert-dialog', open: false, heading: 'Konfirmasi Sinkronisasi Produksi', description: 'Apakah Anda yakin ingin mempublikasikan perubahan konfigurasi ke environment produksi?', cancelLabel: 'Batal', confirmLabel: 'Ya, Publikasikan' },
+    initialDialog: { id: 'showcase-dialog', open: false, heading: 'Konfirmasi Sinkronisasi Produksi', description: 'Apakah Anda yakin ingin mempublikasikan perubahan konfigurasi ke environment produksi?', cancelLabel: 'Batal', confirmLabel: 'Ya, Publikasikan' },
   }), []);
 
   useEffect(() => { document.documentElement.classList.toggle('dark', shell.isDark); }, [shell.isDark]);
@@ -166,7 +166,7 @@ export function App() {
     overlay.notify({ type, title: `${title} (#${toastSeqRef.current})`, description });
   };
   const openPublishDialog = () => {
-    overlay.openDialog({ onConfirm: () => { overlay.success('Konfigurasi Dipublikasikan', { description: 'AlertDialog onConfirm berhasil dieksekusi.' }); } });
+    overlay.openDialog({ onConfirm: () => { overlay.success('Konfigurasi Dipublikasikan', { description: 'Dialog onConfirm berhasil dieksekusi.' }); } });
   };
 
   return (

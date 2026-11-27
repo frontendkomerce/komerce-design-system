@@ -1,0 +1,21 @@
+{
+  "id": "Atribut id unik pada elemen tombol switch untuk keterkaitan label atau formulir.",
+  "name": "Nama field formulir untuk mengirimkan nilai melalui input tersembunyi saat switch aktif.",
+  "value": "Nilai string yang dikirimkan oleh input tersembunyi saat switch dalam kondisi aktif (bawaan 'on').",
+  "checked": "Menentukan status aktif atau nonaktif switch (mode terkontrol).",
+  "disabled": "Menonaktifkan interaksi klik dan aktivasi keyboard pada switch.",
+  "required": "Menandai switch wajib diaktifkan melalui atribut aria-required.",
+  "error": "Menandai status galat validasi dengan mengatur atribut aria-invalid pada switch.",
+  "errorMessage": "Pesan galat validasi yang juga memicu atribut aria-invalid saat tidak kosong.",
+  "validating": "Menandakan proses validasi asinkron sedang berlangsung saat terhubung dengan form controller.",
+  "size": "Ukuran dimensi trek dan tombol geser switch ('small', 'medium', atau 'large').",
+  "labelPosition": "Posisi teks label terhadap sakelar ('left' atau 'right').",
+  "leftLabel": "Penanda singkat untuk menempatkan label di sebelah kiri sakelar.",
+  "rightLabel": "Penanda singkat untuk menempatkan label di sebelah kanan sakelar.",
+  "ariaLabel": "Label aksesibilitas (aria-label) untuk pembaca layar bila switch tidak memiliki teks label terlihat.",
+  "children": "Konten atau teks label yang ditampilkan di samping sakelar.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen pembungkus label.",
+  "onCheckedChange": "Handler callback yang dipanggil dengan nilai boolean status terbaru saat switch diubah.",
+  "onValueChange": "Handler alternatif yang kompatibel dengan form controller, dipanggil dengan nilai boolean status terbaru.",
+  "onBlur": "Handler callback yang dipanggil saat fokus meninggalkan tombol switch."
+}

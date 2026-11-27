@@ -18,7 +18,7 @@ export default function MenuBadge(props: MenuBadgeProps) {
   });
 
   return (
-    <span
+    <span data-kd
       data-slot="menu-badge"
       class={getMenuBadgeClass({
         variant: props.variant,

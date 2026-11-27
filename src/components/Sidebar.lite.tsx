@@ -16,12 +16,12 @@ export default function Sidebar(props: SidebarProps) {
   });
 
   return (
-    <aside
+    <aside data-kd
       data-expanded={props.expanded ? 'true' : 'false'}
       aria-label={props.ariaLabel}
       class={cn(
-        'flex h-full shrink-0 flex-col justify-between border-r border-border-default bg-background-default pt-0 pb-2',
-        props.expanded ? 'w-60 items-start' : 'w-16 items-center',
+        'kd:flex kd:h-full kd:shrink-0 kd:flex-col kd:justify-between kd:border-r kd:border-border-default kd:bg-background-default kd:pt-0 kd:pb-2',
+        props.expanded ? 'kd:w-60 kd:items-start' : 'kd:w-16 kd:items-center',
         props.className
       )}
     >

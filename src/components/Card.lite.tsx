@@ -12,9 +12,9 @@ export default function Card(props: CardProps) {
   });
 
   return (
-    <article
+    <article data-kd
       class={cn(
-        'flex w-full flex-col gap-2 rounded-kd-lg border border-border-default bg-background-default p-4 shadow-sm',
+        'kd:flex kd:w-full kd:flex-col kd:gap-2 kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-4 kd:shadow-sm',
         props.className
       )}
     >

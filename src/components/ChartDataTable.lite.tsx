@@ -11,7 +11,7 @@ export default function ChartDataTable(props: ChartDataTableProps) {
   useDefaultProps<ChartDataTableProps>({ caption: 'Chart data' });
 
   return (
-    <table class="sr-only">
+    <table data-kd class="kd:sr-only">
       <caption>{props.caption}</caption>
       <thead>
         <tr>

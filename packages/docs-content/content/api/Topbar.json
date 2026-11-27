@@ -1,0 +1,5 @@
+{
+  "ariaLabel": "Label aksesibilitas untuk landmark header Topbar.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen header Topbar.",
+  "children": "Sub-komponen TopbarTrigger, TopbarContent, dan kontrol header lainnya."
+}

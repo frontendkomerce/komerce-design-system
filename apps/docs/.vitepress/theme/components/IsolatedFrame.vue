@@ -53,7 +53,7 @@ function updateHeight() {
   if (!el) return;
   const rootRect = el.getBoundingClientRect();
   let maxBottom = Math.ceil(rootRect.height);
-  const popovers = el.querySelectorAll('[role="dialog"], [role="listbox"], [role="tooltip"], .absolute');
+  const popovers = el.querySelectorAll('[role="dialog"], [role="listbox"], [role="tooltip"], .absolute, .kd\\:absolute');
   const win = doc.defaultView;
   for (let i = 0; i < popovers.length; i++) {
     const node = popovers[i] as HTMLElement;

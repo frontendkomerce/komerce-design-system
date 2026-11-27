@@ -1,0 +1,12 @@
+[
+  {
+    "keys": "Space",
+    "description": "Mengubah status centang Checkbox antara tercentang dan tidak tercentang saat fokus.",
+    "test": "Checkbox: klik dan tombol Space mengubah status centang"
+  },
+  {
+    "keys": "Space (Indeterminate)",
+    "description": "Mengubah Checkbox berstatus aria-checked='mixed' menjadi terpilih seluruhnya.",
+    "test": "Checkbox: status indeterminate menampilkan aria-checked=mixed dan memilih semua"
+  }
+]

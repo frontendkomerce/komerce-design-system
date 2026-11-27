@@ -17,12 +17,12 @@ export default function IconTruckDelivery(props: IconTruckDeliveryProps) {
   });
 
   return (
-    <svg
+    <svg data-kd
       role="img"
       aria-label={props.ariaLabel}
       width={props.size}
       height={props.size}
-      class={cn('inline-block shrink-0 text-foreground-default', props.className)}
+      class={cn('kd:inline-block kd:shrink-0 kd:text-foreground-default', props.className)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

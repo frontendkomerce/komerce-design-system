@@ -41,10 +41,12 @@ const TYPE_ONLY_UTILS_EXPORTS = new Set([
   'SwipeDisplacement', 'DragTimerBag', 'DatePickerViewMode', 'DatePickerFormatArg', 'DatePickerSnapshot',
   'TimePickerFormatArg', 'TimePickerSnapshot', 'SliderSnapshot', 'InputSnapshot',
   'OtpSnapshot', 'DropdownSnapshot', 'FileSnapshot',
-  'FormFieldState', 'FormControllerOptions', 'TableControllerOptions',
+  'FormFieldState', 'FormControllerOptions', 'TableControllerOptions', 'TableComparator', 'TableRowMeta',
+  'TableVirtualConfig', 'TableInfiniteConfig', 'VirtualWindowItem', 'VirtualWindowOptions', 'VirtualWindowResult', 'ScrollBottomMetrics',
   'OverlayControllerOptions', 'OverlayDialogState', 'OverlayToastEntry',
   'FloatingAttachOptions', 'FloatingTriggerPatch', 'TooltipControllerOptions', 'TooltipSnapshot', 'ChartPointHoverEvent',
   'ChartTooltipContext', 'ChartZoomRange',
+  'ListMarkerType', 'ListDotTone', 'ListSize',
 ]);
 
 function restoreTypeOnlyUtilsImports(code: string): string {
@@ -166,9 +168,9 @@ function applyReactForwardRefAndRest(code: string): string {
   return out;
 }
 
-function wireReactAlertDialog(code: string): string {
-  if (!/\bfunction\s+AlertDialog\b/.test(code)) return code;
-  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer']);
+function wireReactDialog(code: string): string {
+  if (!/\bfunction\s+Dialog\b/.test(code)) return code;
+  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
   if (!/\bcreatePortal\b/.test(out)) {
     out = out.replace(
       /(import\s+\*\s+as\s+React\s+from\s+["']react["'];)/,
@@ -178,12 +180,12 @@ function wireReactAlertDialog(code: string): string {
 
   out = out.replace(
     /(\n\s*return\s*\()/,
-    `\n  const __dialogRef = React.useRef<HTMLDivElement>(null);\n  React.useEffect(() => {\n    if (!props.open || !__dialogRef.current) return;\n    const __stopTrap = createFocusTrap(__dialogRef.current);\n    const __stopLayer = props.inline ? () => {} : openModalLayer(__dialogRef.current.closest('[data-modal-layer]') as HTMLElement | null, { portal: false });\n    return () => {\n      __stopLayer();\n      __stopTrap();\n    };\n  }, [props.open, props.inline]);\n  const __renderOverlay = (node: React.ReactNode) =>\n    !props.inline && typeof document !== "undefined" ? createPortal(node, document.body) : node;$1`
+    `\n  const __dialogRef = React.useRef<HTMLDivElement>(null);\n  React.useEffect(() => {\n    if (!props.open || !__dialogRef.current) return;\n    syncDialogAria(__dialogRef.current, props.id);\n    const __stopLayer = props.inline ? () => {} : openModalLayer(__dialogRef.current.closest('[data-modal-layer]') as HTMLElement | null, { portal: false, lockScroll: props.lockScroll !== false });\n    const __stopTrap = createFocusTrap(__dialogRef.current);\n    return () => {\n      __stopLayer();\n      __stopTrap();\n    };\n  }, [props.open, props.inline, props.lockScroll, props.id]);\n  const __renderOverlay = (node: React.ReactNode) =>\n    !props.inline && typeof document !== "undefined" ? createPortal(node, document.body) : node;$1`
   );
 
   out = out.replace(
-    /(<div\b[^>]*\brole="alertdialog")/,
-    '<div ref={__dialogRef} role="alertdialog"'
+    /(<div\b[^>]*?)(\s+aria-modal="true")/,
+    '$1 ref={__dialogRef}$2'
   );
 
   out = out.replace(
@@ -201,11 +203,11 @@ export function adaptReactOutput(code: string): string {
     .replace(/\bfor=/g, 'htmlFor=')
     .replace(/\bmaxLength="(\d+)"/g, 'maxLength={$1}')
     .replace(/\bchildren\s*\?\s*:\s*any\b/g, 'children?: React.ReactNode')
-    .replace(/\bcontent\s*\?\s*:\s*(?:any|unknown)\b/g, 'content?: React.ReactNode')
+    .replace(/\b(content|marker|prefix|suffix)\s*\?\s*:\s*(?:any|unknown)\b/g, '$1?: React.ReactNode')
     .replace(/\b(icon|[a-zA-Z0-9_]+Icon)\s*\?\s*:\s*any\b/g, '$1?: React.ReactNode | React.ComponentType<any>')
     .replace(
       /\{props\.(icon|[a-zA-Z0-9_]+Icon)\}/g,
-      "{props.$1 ? (typeof props.$1 === 'function' || (typeof props.$1 === 'object' && 'render' in props.$1 && !React.isValidElement(props.$1)) ? React.createElement(props.$1 as React.ComponentType<any>, { className: 'h-4 w-4 shrink-0' }) : props.$1) : null}"
+      "{props.$1 ? (typeof props.$1 === 'function' || (typeof props.$1 === 'object' && 'render' in props.$1 && !React.isValidElement(props.$1)) ? React.createElement(props.$1 as React.ComponentType<any>, { className: 'kd:h-4 kd:w-4 kd:shrink-0' }) : props.$1) : null}"
     );
 
   // Convert Mitosis `<input ... onInput={` and `<textarea ... onInput={` to idiomatic React `onChange={`
@@ -241,7 +243,7 @@ export function adaptReactOutput(code: string): string {
   out = annotateUntypedStoreFunctions(out);
 
   out = injectReactUseId(out);
-  out = wireReactAlertDialog(out);
+  out = wireReactDialog(out);
   out = wireReactClickOutside(out);
   out = applyReactForwardRefAndRest(out);
 

@@ -1,0 +1,16 @@
+{
+  "children": "Daftar komponen Toast yang dirender di dalam viewport.",
+  "id": "Identitas unik elemen viewport.",
+  "placement": "Posisi viewport di layar (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`).",
+  "inline": "Merender viewport secara inline di dalam kontainer alih-alih posisi fixed.",
+  "expanded": "Menandai status tumpukan toast sedang diperluas.",
+  "scrollable": "Mengaktifkan scroll internal ketika daftar toast melebihi batas tinggi.",
+  "ariaLabel": "Label aksesibilitas untuk region viewport toast.",
+  "inlineStyle": "Gaya inline tambahan untuk penyesuaian layout viewport.",
+  "className": "Kelas CSS tambahan pada elemen ToastViewport.",
+  "onMouseEnter": "Callback saat pointer masuk ke area viewport.",
+  "onMouseLeave": "Callback saat pointer keluar dari area viewport.",
+  "onFocus": "Callback saat fokus keyboard masuk ke viewport.",
+  "onBlur": "Callback saat fokus keyboard keluar dari viewport.",
+  "onKeyDown": "Callback keyboard pada viewport (mis. navigasi atau shortcut)."
+}

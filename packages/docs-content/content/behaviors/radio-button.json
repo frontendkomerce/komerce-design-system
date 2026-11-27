@@ -1,0 +1,17 @@
+[
+  {
+    "keys": "ArrowDown / ArrowRight",
+    "description": "Memindahkan fokus dan memilih opsi radio berikutnya di dalam grup dengan atribut name yang sama.",
+    "test": "RadioButton: klik dan tombol panah keyboard mengubah opsi terpilih"
+  },
+  {
+    "keys": "ArrowUp / ArrowLeft",
+    "description": "Memindahkan fokus dan memilih opsi radio sebelumnya di dalam grup dengan atribut name yang sama.",
+    "test": "RadioButton: klik dan tombol panah keyboard mengubah opsi terpilih"
+  },
+  {
+    "keys": "Tab / Shift+Tab",
+    "description": "Memindahkan fokus keyboard masuk ke opsi terpilih dalam grup atau keluar dari grup, melewati opsi yang disabled.",
+    "test": "RadioButton: status disabled tidak dapat dipilih dan error menandai aria-invalid"
+  }
+]

@@ -43,3 +43,4 @@ apps/docs/.vitepress/theme/preview/registry.ts
 apps/docs/.vitepress/theme/preview/example-usage.ts
 apps/docs/.vitepress/theme/preview/utils.ts
 apps/docs/.vitepress/theme/tokens/
+library/*/*.css

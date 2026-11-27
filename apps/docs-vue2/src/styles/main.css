@@ -1,0 +1,8 @@
+body:not([data-v0-probe]) {
+  margin: 0;
+  padding: 0;
+  background-color: var(--kd-color-background-default, rgb(255, 255, 255));
+  color: var(--kd-color-foreground-default, rgb(10, 10, 10));
+  font-family: var(--kd-font-body, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}

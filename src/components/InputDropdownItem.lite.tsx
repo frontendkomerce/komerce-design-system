@@ -20,7 +20,7 @@ export default function InputDropdownItem(props: InputDropdownItemProps) {
   });
 
   return (
-    <button
+    <button data-kd
       id={props.id}
       type="button"
       role="option"
@@ -28,15 +28,15 @@ export default function InputDropdownItem(props: InputDropdownItemProps) {
       aria-selected={props.selected}
       disabled={props.disabled}
       class={cn(
-        'flex w-full flex-row items-center justify-start gap-2.5 rounded-kd-sm px-2 py-2 text-left text-sm transition-colors motion-reduce:transition-none focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'kd:flex kd:w-full kd:flex-row kd:items-center kd:justify-start kd:gap-2.5 kd:rounded-kd-sm kd:px-2 kd:py-2 kd:text-left kd:text-sm kd:transition-colors kd:motion-reduce:transition-none kd:focus:outline-none kd:disabled:cursor-not-allowed kd:disabled:opacity-50',
         props.selected
-          ? 'bg-background-muted font-medium text-foreground-default'
-          : 'text-foreground-default hover:bg-background-muted',
+          ? 'kd:bg-background-muted kd:font-medium kd:text-foreground-default'
+          : 'kd:text-foreground-default kd:hover:bg-background-muted',
         props.className
       )}
       onClick={() => !props.disabled && props.onSelect && props.onSelect(props.value || '')}
     >
-      <span class="truncate">{props.children}</span>
+      <span class="kd:truncate">{props.children}</span>
     </button>
   );
 }

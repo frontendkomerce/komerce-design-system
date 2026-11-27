@@ -22,7 +22,7 @@ import {
   inputImageUploaderController,
   checkboxController,
   switchButtonController,
-  alertDialogController,
+  dialogController,
   menuItemController,
   getMenuClass,
   getMenuButtonClass,
@@ -60,6 +60,12 @@ import {
   getSliderState,
   createFormController,
   createTableController,
+  sortTableRows,
+  computeTableRowSpans,
+  getTableCellValue,
+  getVirtualWindow,
+  isNearScrollBottom,
+  ICON_PATHS,
   createOverlayController,
   createToastHostController,
   buildFloatingRegions,
@@ -210,6 +216,78 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(bound.value, 20);
     assert.strictEqual(bound.endMonth, 7);
     assert.strictEqual(bound.endValue, 10);
+
+    // Controlled mode="range" (value string + onValueChange): clicking start day then end day
+    // updates the controlled range string without corrupting start day or falling back to day 25.
+    let controlledRange = '2026-08-10 – 2026-08-17';
+    let rangeCtrlState = {};
+    const setRangeCtrl = (fn) => { rangeCtrlState = fn(rangeCtrlState); };
+    let rBound = bindControllerProps(
+      { mode: 'range', open: true, value: controlledRange, onValueChange: (v) => { controlledRange = v; } },
+      rangeCtrlState,
+      setRangeCtrl,
+      datePickerController
+    );
+    rBound.onSelect({ year: 2026, month: 8, day: 5 });
+    rBound = bindControllerProps(
+      { mode: 'range', open: true, value: controlledRange, onValueChange: (v) => { controlledRange = v; } },
+      rangeCtrlState,
+      setRangeCtrl,
+      datePickerController
+    );
+    assert.strictEqual(rBound.snapshot.displayText, 'Aug 05, 2026 – ...');
+    rBound.onSelect({ year: 2026, month: 9, day: 18 });
+    assert.strictEqual(controlledRange, '2026-08-05 – 2026-09-18');
+    rBound = bindControllerProps(
+      { mode: 'range', open: true, value: controlledRange, onValueChange: (v) => { controlledRange = v; } },
+      rangeCtrlState,
+      setRangeCtrl,
+      datePickerController
+    );
+    assert.strictEqual(rBound.snapshot.displayText, 'Aug 05, 2026 – Sep 18, 2026');
+
+    // minDate="today" (future-only), maxDate="today" (past-only), and disabledDate (skip weekends)
+    let minVal = '2026-08-17';
+    let minState = {};
+    let minBound = bindControllerProps(
+      { mode: 'single', open: true, today: '2026-08-17', minDate: 'today', value: minVal, onValueChange: (v) => { minVal = v; } },
+      minState,
+      (fn) => { minState = fn(minState); },
+      datePickerController
+    );
+    assert.strictEqual(minBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 16).disabled, true);
+    assert.strictEqual(minBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 17).disabled, false);
+    assert.strictEqual(minBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 18).disabled, false);
+    minBound.onSelect({ year: 2026, month: 8, day: 10 });
+    assert.strictEqual(minVal, '2026-08-17', 'clicking a date before minDate is ignored');
+    minBound.onInputChange('2026-08-10');
+    assert.strictEqual(minVal, '2026-08-17', 'typing a date before minDate is ignored');
+    minBound.onSelect({ year: 2026, month: 8, day: 20 });
+    assert.strictEqual(minVal, '2026-08-20', 'clicking a date >= minDate commits');
+
+    let maxVal = '2026-08-17';
+    let maxState = {};
+    let maxBound = bindControllerProps(
+      {
+        mode: 'single',
+        open: true,
+        today: '2026-08-17',
+        maxDate: 'hari ini',
+        disabledDate: (d) => d.weekday === 0 || d.weekday === 6,
+        value: maxVal,
+        onValueChange: (v) => { maxVal = v; },
+      },
+      maxState,
+      (fn) => { maxState = fn(maxState); },
+      datePickerController
+    );
+    assert.strictEqual(maxBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 18).disabled, true, 'day after maxDate disabled');
+    assert.strictEqual(maxBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 16).disabled, true, 'Sunday disabled by disabledDate');
+    assert.strictEqual(maxBound.snapshot.panels[0].cells.find((c) => !c.isOutside && c.day === 14).disabled, false, 'Friday <= maxDate enabled');
+    maxBound.onSelect({ year: 2026, month: 8, day: 16 });
+    assert.strictEqual(maxVal, '2026-08-17', 'clicking weekend disabled by disabledDate is ignored');
+    maxBound.onSelect({ year: 2026, month: 8, day: 14 });
+    assert.strictEqual(maxVal, '2026-08-14', 'clicking valid past weekday commits');
 
     // Same-month range selection & adaptive/customizable hint
     const sameMonthRange = getDatePickerState({
@@ -401,14 +479,14 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(barState.max, 90);
     assert.strictEqual(barState.total, 225);
     assert.strictEqual(barState.rows[0].bars.length, 2);
-    assert.strictEqual(barState.rows[0].bars[0].colorClass, 'bg-chart-series-1');
-    assert.strictEqual(barState.rows[0].bars[1].colorClass, 'bg-chart-series-2');
+    assert.strictEqual(barState.rows[0].bars[0].colorClass, 'kd:bg-chart-series-1');
+    assert.strictEqual(barState.rows[0].bars[1].colorClass, 'kd:bg-chart-series-2');
     assert.strictEqual(barState.rows[1].bars[0].height, '100%');
 
     const lineState = getChartLineState(multiData);
     assert.strictEqual(lineState.lines.length, 2);
-    assert.strictEqual(lineState.lines[0].strokeClass, 'stroke-chart-series-1');
-    assert.strictEqual(lineState.lines[1].strokeClass, 'stroke-chart-series-2');
+    assert.strictEqual(lineState.lines[0].strokeClass, 'kd:stroke-chart-series-1');
+    assert.strictEqual(lineState.lines[1].strokeClass, 'kd:stroke-chart-series-2');
     assert.ok(lineState.lines[0].linePath.startsWith('M '));
     assert.ok(lineState.lines[0].areaPath.endsWith('Z'));
     assert.strictEqual(lineState.points[0].valuesList.length, 2);
@@ -417,7 +495,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(lineState.points[0].valuesList[0].y, 100 - (30 / 90) * 100);
     assert.strictEqual(lineState.points[0].valuesList[1].y, 100 - (60 / 90) * 100);
     assert.strictEqual(lineState.dots.length, 4);
-    assert.strictEqual(lineState.dots[1].colorClass, 'bg-chart-series-2');
+    assert.strictEqual(lineState.dots[1].colorClass, 'kd:bg-chart-series-2');
 
     const customLineState = getChartLineState(
       multiData,
@@ -430,8 +508,8 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
       ['primary-default', '#10b981'],
       true
     );
-    assert.strictEqual(customLineState.lines[0].strokeClass, 'stroke-primary-default');
-    assert.strictEqual(customLineState.lines[0].textClass, 'text-primary-default');
+    assert.strictEqual(customLineState.lines[0].strokeClass, 'kd:stroke-primary-default');
+    assert.strictEqual(customLineState.lines[0].textClass, 'kd:text-primary-default');
     assert.strictEqual(customLineState.lines[0].gradientId, 'chart-line-grad-0');
     assert.strictEqual(customLineState.lines[1].strokeStyle, '#10b981');
     assert.strictEqual(customLineState.dots[0].tooltipText, 'Mon-0-Revenue:30');
@@ -534,7 +612,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(scatter.points.length, 2);
     assert.strictEqual(scatter.points[0].left, '25.0%');
     assert.strictEqual(scatter.points[0].top, '25.0%');
-    assert.strictEqual(scatter.points[1].colorClass, 'bg-chart-series-3');
+    assert.strictEqual(scatter.points[1].colorClass, 'kd:bg-chart-series-3');
     assert.strictEqual(getChartScatterState([]).points.length, 0);
 
     const radar = getChartRadarState([
@@ -567,7 +645,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(funnel.steps.length, 3);
     assert.strictEqual(funnel.steps[0].width, '100%');
     assert.strictEqual(funnel.steps[0].displayValue, '12,500');
-    assert.strictEqual(funnel.steps[1].colorClass, 'bg-chart-series-2');
+    assert.strictEqual(funnel.steps[1].colorClass, 'kd:bg-chart-series-2');
     assert.strictEqual(getChartFunnelState([]).steps.length, 0);
 
     const waterfall = getChartWaterfallState(
@@ -677,6 +755,186 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(table.getState().rows[0].id, '1');
     assert.ok(notifyCount > 0);
     unsub();
+  });
+
+  it('Table engine supports chevronsUpDown, nested/custom sortTableRows, hierarchical computeTableRowSpans, expandable subRows, virtual dynamic heights, infinite scroll appendRows, and O(1) memoized snapshot', () => {
+    // 1. chevronsUpDown icon path exists
+    assert.ok(ICON_PATHS.chevronsUpDown && ICON_PATHS.chevronsUpDown.length > 0);
+
+    // 2. Nested path & custom comparator in sortTableRows + null/undefined always at end (EC-2)
+    const nestedRows = [
+      { id: '1', code: 'ORD-10', partner: { name: 'Zebra' }, priority: 'low', score: null },
+      { id: '2', code: 'ORD-2', partner: { name: 'Alpha' }, priority: 'high', score: 95 },
+      { id: '3', code: 'ORD-1', partner: { name: 'Beta' }, priority: 'medium', score: 80 },
+    ];
+    assert.strictEqual(getTableCellValue(nestedRows[1], 'partner.name'), 'Alpha');
+    assert.strictEqual(getTableCellValue(nestedRows[1], 'partner.missing.deep'), undefined);
+
+    const byPartnerAsc = sortTableRows(nestedRows, 'partner.name', 'asc');
+    assert.deepStrictEqual(byPartnerAsc.map((r) => r.id), ['2', '3', '1']);
+    const byCodeNatural = sortTableRows(nestedRows, 'code', 'asc');
+    assert.deepStrictEqual(byCodeNatural.map((r) => r.code), ['ORD-1', 'ORD-2', 'ORD-10']);
+
+    // Null/undefined always last in both asc and desc
+    const byScoreAsc = sortTableRows(nestedRows, 'score', 'asc');
+    assert.strictEqual(byScoreAsc[2].id, '1');
+    const byScoreDesc = sortTableRows(nestedRows, 'score', 'desc');
+    assert.strictEqual(byScoreDesc[2].id, '1');
+
+    // Custom comparator
+    const prioOrder = { high: 1, medium: 2, low: 3 };
+    const byPrio = sortTableRows(nestedRows, 'priority', 'asc', (a, b) => prioOrder[a.priority] - prioOrder[b.priority]);
+    assert.deepStrictEqual(byPrio.map((r) => r.priority), ['high', 'medium', 'low']);
+
+    // 3. Hierarchical computeTableRowSpans (EC-5: child column must not merge across different parent groups)
+    const spanRows = [
+      { talent: 'Andi', service: 'CS', partner: 'P1' },
+      { talent: 'Andi', service: 'CS', partner: 'P2' },
+      { talent: 'Budi', service: 'CS', partner: 'P3' },
+      { talent: 'Budi', service: 'Ads', partner: 'P4' },
+    ];
+    const spans = computeTableRowSpans(spanRows, ['talent', 'service']);
+    assert.deepStrictEqual(spans.talent, [2, 0, 2, 0]);
+    // Row 2 has service='CS' same as Row 1, but talent changed from Andi to Budi -> service must break!
+    assert.deepStrictEqual(spans.service, [2, 0, 1, 1]);
+
+    // 4. Collapsible / Expandable rows & Hierarchical subRows (SS-6, FI-2, EC-3)
+    const treeData = [
+      {
+        id: 'P-1',
+        name: 'Paket Bundling A',
+        amount: 500,
+        subRows: [
+          { id: 'P-1a', name: 'Item Sepatu', amount: 300 },
+          { id: 'P-1b', name: 'Item Kaos Kaki', amount: 200 },
+        ],
+      },
+      {
+        id: 'P-2',
+        name: 'Produk Satuan B',
+        amount: 150,
+      },
+    ];
+    const treeTable = createTableController({
+      rows: treeData,
+      getRowId: (r) => r.id,
+      getSubRows: (r) => r.subRows,
+      rowSpanKeys: ['name'],
+    });
+
+    // Memoized snapshot referential stability (SS-15, EC-9)
+    const snapA = treeTable.getState();
+    const snapB = treeTable.getState();
+    assert.strictEqual(snapA, snapB, 'getState() must return cached snapshot reference when no mutation occurred');
+    assert.strictEqual(snapA.visibleRows.length, 2);
+    assert.strictEqual(treeTable.bindExpandTrigger('P-1').expandable, true);
+    assert.strictEqual(treeTable.bindExpandTrigger('P-2').expandable, false);
+
+    // Expand P-1 -> subRows flattened into visibleRows with depth=1
+    treeTable.bindExpandTrigger('P-1').onToggle();
+    const snapExpanded = treeTable.getState();
+    assert.notStrictEqual(snapExpanded, snapA);
+    assert.strictEqual(snapExpanded.visibleRows.length, 4);
+    assert.strictEqual(snapExpanded.rowMeta['P-1'].depth, 0);
+    assert.strictEqual(snapExpanded.rowMeta['P-1a'].depth, 1);
+    assert.strictEqual(snapExpanded.rowMeta['P-1a'].parentId, 'P-1');
+    assert.strictEqual(treeTable.isExpanded('P-1'), true);
+    assert.deepStrictEqual(treeTable.bindExpandableRow('P-1', 4), { expanded: true, colSpan: 4 });
+
+    // Search matches deep subRow -> preserves parent row (EC-3)
+    treeTable.setQuery('Kaos Kaki');
+    assert.strictEqual(treeTable.getState().filteredRows.length, 1);
+    assert.strictEqual(treeTable.getState().filteredRows[0].id, 'P-1');
+    treeTable.setQuery('');
+
+    // collapseAll & expandAll
+    treeTable.collapseAll();
+    assert.strictEqual(treeTable.getState().visibleRows.length, 2);
+    treeTable.expandAll();
+    assert.strictEqual(treeTable.getState().visibleRows.length, 4);
+
+    // 5. Dynamic row height virtual scroll & scrollTop clamping (SS-13, EC-8)
+    const dynWin = getVirtualWindow({
+      totalItems: 5,
+      itemHeights: [40, 80, 40, 100, 40], // total = 300
+      containerHeight: 120,
+      scrollTop: 50,
+      overscan: 0,
+    });
+    assert.strictEqual(dynWin.totalHeight, 300);
+    assert.strictEqual(dynWin.startIndex, 1); // offset 40..120 covers 50
+    assert.strictEqual(dynWin.paddingTop, 40);
+
+    // Clamping when scrollTop exceeds maxScroll (EC-8)
+    const clampedWin = getVirtualWindow({
+      totalItems: 5,
+      itemHeight: 40, // total = 200
+      containerHeight: 120,
+      scrollTop: 99999,
+      overscan: 0,
+    });
+    assert.strictEqual(clampedWin.clampedScrollTop, 80);
+    assert.ok(clampedWin.virtualItems.length > 0);
+
+    // 6. Infinite scroll & appendRows with O(1) deduplication (SS-14, EC-7)
+    assert.strictEqual(isNearScrollBottom({ scrollTop: 300, clientHeight: 150, scrollHeight: 500 }, 64), true);
+    assert.strictEqual(isNearScrollBottom({ scrollTop: 100, clientHeight: 150, scrollHeight: 500 }, 64), false);
+
+    let loadMoreCalls = 0;
+    const infTable = createTableController({
+      rows: [
+        { id: '1', name: 'Row 1' },
+        { id: '2', name: 'Row 2' },
+      ],
+      infinite: {
+        enabled: true,
+        hasMore: true,
+        threshold: 50,
+        onLoadMore: () => { loadMoreCalls++; },
+      },
+    });
+    infTable.toggleRow('1', true);
+    const infBind = infTable.bindInfiniteScroll();
+    infBind.onScroll({ currentTarget: { scrollTop: 360, clientHeight: 100, scrollHeight: 500 } });
+    assert.strictEqual(loadMoreCalls, 1);
+    assert.strictEqual(infTable.getState().isLoadingMore, true);
+    // Repeated scroll while loading must not double-trigger (EC-7)
+    infBind.onScroll({ currentTarget: { scrollTop: 380, clientHeight: 100, scrollHeight: 500 } });
+    assert.strictEqual(loadMoreCalls, 1);
+
+    // appendRows deduplicates id '2' and adds '3', '4', keeping selection on '1'
+    infTable.appendRows(
+      [
+        { id: '2', name: 'Row 2 dup' },
+        { id: '3', name: 'Row 3' },
+        { id: '4', name: 'Row 4' },
+      ],
+      { hasMore: false }
+    );
+    assert.strictEqual(infTable.getState().allRows.length, 4);
+    assert.strictEqual(infTable.getState().isLoadingMore, false);
+    assert.strictEqual(infTable.getState().hasMore, false);
+    assert.deepStrictEqual(infTable.getState().selectedIds, ['1']);
+
+    // 7. Regression: bindVirtualScroll maxHeight must never shrink across repeated scroll events
+    // when clientHeight is smaller than maxHeight due to border-box 1px top/bottom borders.
+    const virtCtrl = createTableController({
+      rows: Array.from({ length: 60 }, (_, i) => ({ id: `R-${i + 1}` })),
+      virtual: { enabled: true, itemHeight: 44, containerHeight: 220, overscan: 2 },
+    });
+    for (let step = 1; step <= 40; step++) {
+      const bind = virtCtrl.bindVirtualScroll();
+      const currentMaxH = Number.parseInt(bind.maxHeight, 10);
+      bind.onScroll({
+        currentTarget: {
+          scrollTop: step * 25,
+          clientHeight: currentMaxH - 2, // 2px top+bottom border
+          scrollHeight: 2640,
+        },
+      });
+    }
+    assert.strictEqual(virtCtrl.bindVirtualScroll().maxHeight, '220px');
+    assert.strictEqual(virtCtrl.getState().containerHeight, 220);
   });
 
   it('core-views-data normalizes mixed string and TableCellConfig cells and pageSizeOptions', () => {
@@ -1002,31 +1260,34 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
   });
 
   it('Per-toast independent auto-dismiss timers, pause/resume (global + single id), and swipe/drag displacement physics handle chaos & edge cases', async () => {
-    // 1. Swipe physics across placements, rubber-band damping, NaN safety, and interactive target exclusion
+    // Default swipe is bidirectional left/right (Q1); explicit swipeDirections restricts and damps opposite side
     assert.deepStrictEqual(computeSwipeDisplacement(0, 0, 'top-right', 80), {
       offsetX: 0,
       offsetY: 0,
       opacity: 1,
       progress: 0,
       shouldDismiss: false,
+      direction: null,
     });
     assert.strictEqual(computeSwipeDisplacement(NaN, Infinity, 'top-right', -10).shouldDismiss, false);
 
-    // Right corner: positive deltaX dismisses, negative deltaX is damped (rubber-band)
+    // Bidirectional left & right dismiss by default
     const rightDismiss = computeSwipeDisplacement(100, 5, 'top-right', 80);
     assert.strictEqual(rightDismiss.shouldDismiss, true);
     assert.strictEqual(rightDismiss.offsetX, 100);
     assert.ok(rightDismiss.opacity < 0.25);
+    assert.strictEqual(computeSwipeDisplacement(-100, 0, 'bottom-right', 80).shouldDismiss, true);
 
-    const rightResist = computeSwipeDisplacement(-100, 0, 'bottom-right', 80);
+    // Restricting swipeDirections to ['right'] rubber-bands left drags
+    const rightResist = computeSwipeDisplacement(-100, 0, 'bottom-right', 80, ['right']);
     assert.strictEqual(rightResist.shouldDismiss, false);
     assert.strictEqual(rightResist.offsetX, -20);
     assert.strictEqual(rightResist.opacity, 1);
 
-    // Left corner: negative deltaX dismisses, positive deltaX is damped
-    const leftDismiss = computeSwipeDisplacement(-95, 0, 'top-left', 80);
+    // Restricting swipeDirections to ['left'] rubber-bands right drags
+    const leftDismiss = computeSwipeDisplacement(-95, 0, 'top-left', 80, ['left']);
     assert.strictEqual(leftDismiss.shouldDismiss, true);
-    assert.strictEqual(computeSwipeDisplacement(95, 0, 'top-left', 80).shouldDismiss, false);
+    assert.strictEqual(computeSwipeDisplacement(95, 0, 'top-left', 80, ['left']).shouldDismiss, false);
 
     // Center corner: vertical flick away from screen edge OR horizontal drag dismisses
     assert.strictEqual(computeSwipeDisplacement(0, -75, 'top-center', 80).shouldDismiss, true);
@@ -1191,7 +1452,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
       overlay.bindDialog(),
       dialogState,
       (fn) => { dialogUpdates++; dialogState = fn(dialogState); },
-      alertDialogController
+      dialogController
     );
 
     overlay.info('Before dispose');
@@ -1200,12 +1461,45 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(dialogUpdates, 1);
 
     disposeController(toastState, toastController);
-    disposeController(dialogState, alertDialogController);
+    disposeController(dialogState, dialogController);
 
     overlay.info('After dispose');
     overlay.openDialog({ heading: 'After dispose' });
     assert.strictEqual(toastUpdates, 1, 'disposed toast controller must not receive store notifications');
     assert.strictEqual(dialogUpdates, 1, 'disposed dialog controller must not receive store notifications');
+    overlay.dispose();
+  });
+
+  it('overlay.confirm() and bindDialog() expose dismiss options and auto-enable preventClose while async onConfirm is loading', async () => {
+    const overlay = createOverlayController();
+    let releaseConfirm;
+    const confirmPromise = overlay.confirm({
+      heading: 'Delete item?',
+      closeOnEscape: false,
+      size: 'lg',
+      onConfirm: () => new Promise((r) => { releaseConfirm = r; }),
+    });
+    const boundBefore = overlay.bindDialog();
+    assert.strictEqual(boundBefore.open, true);
+    assert.strictEqual(boundBefore.role, 'alertdialog');
+    assert.strictEqual(boundBefore.closeOnBackdropClick, false);
+    assert.strictEqual(boundBefore.closeOnEscape, false);
+    assert.strictEqual(boundBefore.size, 'lg');
+    assert.strictEqual(boundBefore.showFooter, true);
+    assert.strictEqual(boundBefore.preventClose, false);
+
+    // Start async confirm -> loading becomes true and preventClose automatically locks
+    boundBefore.onConfirm();
+    const boundDuring = overlay.bindDialog();
+    assert.strictEqual(overlay.getDialogSnapshot().loading, true);
+    assert.strictEqual(boundDuring.preventClose, true);
+    boundDuring.onCancel();
+    assert.strictEqual(overlay.getDialogSnapshot().open, true, 'user cancel must be blocked while async confirm is loading');
+
+    releaseConfirm();
+    const ok = await confirmPromise;
+    assert.strictEqual(ok, true);
+    assert.strictEqual(overlay.getDialogSnapshot().open, false);
     overlay.dispose();
   });
 
@@ -1276,20 +1570,72 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     form.dispose();
   });
 
+  it('formatListMarker & getListItemState support unordered bullets, ordered numbering (123/alpha/roman), custom emoji/node markers, and precedence', async () => {
+    const { formatListMarker, getListItemState } = await import('../dist/index.js');
+
+    assert.strictEqual(formatListMarker('decimal', 1), '1.');
+    assert.strictEqual(formatListMarker('decimal', 12), '12.');
+    assert.strictEqual(formatListMarker('decimal'), '1.');
+    assert.strictEqual(formatListMarker('decimal', -5), '1.');
+    assert.strictEqual(formatListMarker('decimal', 2.9), '2.');
+    assert.strictEqual(formatListMarker('lower-alpha', 1), 'a.');
+    assert.strictEqual(formatListMarker('lower-alpha', 26), 'z.');
+    assert.strictEqual(formatListMarker('lower-alpha', 27), 'aa.');
+    assert.strictEqual(formatListMarker('upper-alpha', 3), 'C.');
+    assert.strictEqual(formatListMarker('lower-roman', 4), 'iv.');
+    assert.strictEqual(formatListMarker('upper-roman', 9), 'IX.');
+    assert.strictEqual(formatListMarker('upper-roman', 4000), '4000.');
+    assert.strictEqual(formatListMarker('disc'), '•');
+    assert.strictEqual(formatListMarker('circle'), '◦');
+    assert.strictEqual(formatListMarker('square'), '▪');
+    assert.strictEqual(formatListMarker('dash'), '–');
+    assert.strictEqual(formatListMarker('check'), '✓');
+    assert.strictEqual(formatListMarker('dot'), '');
+    assert.strictEqual(formatListMarker('none'), '');
+
+    // Default state: dot + series-1 + sm
+    const def = getListItemState({});
+    assert.strictEqual(def.isDot, true);
+    assert.strictEqual(def.dotBgClass, 'kd:bg-chart-series-1');
+    assert.strictEqual(def.titleTextClass, 'kd:text-xs');
+
+    // Ordered without explicit index enables CSS counter fallback and still produces deterministic markerText
+    const ordNoIdx = getListItemState({ markerType: 'decimal' });
+    assert.strictEqual(ordNoIdx.isOrdered, true);
+    assert.strictEqual(ordNoIdx.useCssCounter, true);
+    assert.strictEqual(ordNoIdx.markerText, '1.');
+
+    // Ordered with explicit index disables CSS counter and uses formatted index
+    const ordWithIdx = getListItemState({ markerType: 'lower-roman', index: 3 });
+    assert.strictEqual(ordWithIdx.useCssCounter, false);
+    assert.strictEqual(ordWithIdx.markerText, 'iii.');
+
+    // Custom marker (emoji or 0) overrides markerType
+    const emojiState = getListItemState({ marker: '🔥', markerType: 'decimal' });
+    assert.strictEqual(emojiState.hasCustomMarker, true);
+    assert.strictEqual(emojiState.isDot, false);
+    assert.strictEqual(getListItemState({ marker: 0 }).hasCustomMarker, true);
+    assert.strictEqual(getListItemState({ marker: '' }).hasCustomMarker, false);
+
+    // Hidden when markerType="none" or dotTone="none"
+    assert.strictEqual(getListItemState({ markerType: 'none' }).isHidden, true);
+    assert.strictEqual(getListItemState({ dotTone: 'none' }).isHidden, true);
+  });
+
   it('MenuItem family helpers & menuItemController support orientation, variants, href sanitization, and disclosure', () => {
-    assert.match(getMenuClass('vertical'), /flex-col/);
-    assert.match(getMenuClass('horizontal'), /flex-row/);
+    assert.match(getMenuClass('vertical'), /kd:flex-col/);
+    assert.match(getMenuClass('horizontal'), /kd:flex-row/);
 
-    assert.match(getMenuButtonClass({ variant: 'primary', active: true }), /bg-primary-default/);
-    assert.match(getMenuButtonClass({ variant: 'muted', active: true }), /bg-background-muted/);
-    assert.match(getMenuButtonClass({ showLabel: false }), /justify-center/);
-    assert.match(getMenuButtonClass({ size: 'sm' }), /py-1\.5/);
+    assert.match(getMenuButtonClass({ variant: 'primary', active: true }), /kd:bg-primary-default/);
+    assert.match(getMenuButtonClass({ variant: 'muted', active: true }), /kd:bg-background-muted/);
+    assert.match(getMenuButtonClass({ showLabel: false }), /kd:justify-center/);
+    assert.match(getMenuButtonClass({ size: 'sm' }), /kd:py-1\.5/);
 
-    assert.match(getMenuBadgeClass({ active: true, parentVariant: 'primary' }), /bg-kd-primary-foreground/);
-    assert.match(getMenuBadgeClass({ active: true, parentVariant: 'muted' }), /bg-primary-default/);
+    assert.match(getMenuBadgeClass({ active: true, parentVariant: 'primary' }), /kd:bg-kd-primary-foreground/);
+    assert.match(getMenuBadgeClass({ active: true, parentVariant: 'muted' }), /kd:bg-primary-default/);
 
-    assert.match(getMenuSubClass('inline'), /border-l/);
-    assert.match(getMenuSubClass('dropdown'), /absolute/);
+    assert.match(getMenuSubClass('inline'), /kd:border-l/);
+    assert.match(getMenuSubClass('dropdown'), /kd:absolute/);
 
     assert.strictEqual(getMenuSafeHref('javascript:alert(1)', false), '');
     assert.strictEqual(getMenuSafeHref('/orders', true), '');

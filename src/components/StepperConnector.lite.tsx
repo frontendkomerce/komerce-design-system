@@ -19,35 +19,35 @@ export default function StepperConnector(props: StepperConnectorProps) {
   return (
     <Show when={!props.isLast}>
       <Show when={props.orientation !== 'vertical'}>
-        <div
+        <div data-kd
           aria-hidden="true"
           class={cn(
-            'absolute top-4 left-1/2 -translate-y-1/2 w-full h-0.5',
-            props.orientation === 'responsive' && 'hidden md:block',
+            'kd:absolute kd:top-4 kd:left-1/2 kd:-translate-y-1/2 kd:w-full kd:h-0.5',
+            props.orientation === 'responsive' && 'kd:hidden kd:md:block',
             props.className
           )}
         >
           <div
             class={cn(
-              'h-full w-full',
-              props.status === 'completed' ? 'bg-success-foreground' : 'bg-border-default'
+              'kd:h-full kd:w-full',
+              props.status === 'completed' ? 'kd:bg-success-foreground' : 'kd:bg-border-default'
             )}
           />
         </div>
       </Show>
       <Show when={props.orientation !== 'horizontal'}>
-        <div
+        <div data-kd
           aria-hidden="true"
           class={cn(
-            'h-8 w-8 flex-row items-center justify-center',
-            props.orientation === 'vertical' ? 'flex' : 'flex md:hidden',
+            'kd:h-8 kd:w-8 kd:flex-row kd:items-center kd:justify-center',
+            props.orientation === 'vertical' ? 'kd:flex' : 'kd:flex kd:md:hidden',
             props.className
           )}
         >
           <div
             class={cn(
-              'h-8 w-0.5',
-              props.status === 'completed' ? 'bg-success-foreground' : 'bg-border-default'
+              'kd:h-8 kd:w-0.5',
+              props.status === 'completed' ? 'kd:bg-success-foreground' : 'kd:bg-border-default'
             )}
           />
         </div>

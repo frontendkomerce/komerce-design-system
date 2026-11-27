@@ -11,19 +11,19 @@ export default function SidebarExample() {
   const state = useStore({ expanded: true, activeItem: 'dashboard' });
 
   return (
-    <div class="flex flex-col items-start gap-3">
+    <div class="kd:flex kd:flex-col kd:items-start kd:gap-3">
       <button
         type="button"
-        class="rounded-kd-md border border-border-default bg-background-default px-2.5 py-1 text-xs font-medium text-foreground-default hover:bg-background-muted"
+        class="kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-2.5 kd:py-1 kd:text-xs kd:font-medium kd:text-foreground-default kd:hover:bg-background-muted"
         onClick={() => { state.expanded = !state.expanded; }}
       >
         {state.expanded ? 'Collapse Sidebar' : 'Expand Sidebar'}
       </button>
       <Sidebar expanded={state.expanded}>
         <SidebarBrand expanded={state.expanded}>
-          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-kd-md bg-primary-default text-xs font-semibold text-kd-primary-foreground" aria-hidden="true">K</span>
+          <span class="kd:flex kd:h-6 kd:w-6 kd:shrink-0 kd:items-center kd:justify-center kd:rounded-kd-md kd:bg-primary-default kd:text-xs kd:font-semibold kd:text-kd-primary-foreground" aria-hidden="true">K</span>
           <Show when={state.expanded}>
-            <span class="truncate text-sm font-semibold text-foreground-default">Komerce</span>
+            <span class="kd:truncate kd:text-sm kd:font-semibold kd:text-foreground-default">Komerce</span>
           </Show>
         </SidebarBrand>
         <SidebarNav expanded={state.expanded}>
@@ -36,11 +36,11 @@ export default function SidebarExample() {
           </SidebarSection>
         </SidebarNav>
         <SidebarAccount expanded={state.expanded}>
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background-subtle text-xs font-medium text-foreground-muted" aria-hidden="true">LM</span>
+          <span class="kd:flex kd:h-8 kd:w-8 kd:shrink-0 kd:items-center kd:justify-center kd:rounded-full kd:bg-background-subtle kd:text-xs kd:font-medium kd:text-foreground-muted" aria-hidden="true">LM</span>
           <Show when={state.expanded}>
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate text-sm font-semibold text-foreground-default">Workspace</span>
-              <span class="truncate text-xs font-normal text-foreground-muted">team@komerce.id</span>
+            <span class="kd:flex kd:min-w-0 kd:flex-1 kd:flex-col">
+              <span class="kd:truncate kd:text-sm kd:font-semibold kd:text-foreground-default">Workspace</span>
+              <span class="kd:truncate kd:text-xs kd:font-normal kd:text-foreground-muted">team@komerce.id</span>
             </span>
           </Show>
         </SidebarAccount>

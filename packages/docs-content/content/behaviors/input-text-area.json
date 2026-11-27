@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Ketik / Enter",
+    "description": "Mengetik pada InputTextArea memperbarui nilai teks dan penghitung karakter.",
+    "test": "InputTextArea: mengetik teks memperbarui nilai dan panjang karakter"
+  }
+]

@@ -18,7 +18,7 @@ export default function Menu(props: MenuProps) {
   });
 
   return (
-    <div
+    <div data-kd
       role={props.role || 'list'}
       aria-label={props.ariaLabel || undefined}
       data-slot="menu"

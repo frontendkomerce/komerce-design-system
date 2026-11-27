@@ -29,15 +29,15 @@ export default function RadioButton(props: RadioButtonProps) {
   });
 
   return (
-    <label
+    <label data-kd
       class={cn(
-        'inline-flex items-center gap-2',
-        props.labelPosition === 'left' || (props.leftLabel && !props.rightLabel) ? 'flex-row-reverse justify-end' : 'flex-row justify-start',
-        props.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+        'kd:inline-flex kd:items-center kd:gap-2',
+        props.labelPosition === 'left' || (props.leftLabel && !props.rightLabel) ? 'kd:flex-row-reverse kd:justify-end' : 'kd:flex-row kd:justify-start',
+        props.disabled ? 'kd:cursor-not-allowed kd:opacity-50' : 'kd:cursor-pointer',
         props.className
       )}
     >
-      <span class="relative inline-flex shrink-0 items-center justify-center">
+      <span class="kd:relative kd:inline-flex kd:shrink-0 kd:items-center kd:justify-center">
         <input
           id={props.id}
           type="radio"
@@ -48,30 +48,30 @@ export default function RadioButton(props: RadioButtonProps) {
           required={props.required}
           aria-invalid={props.error || Boolean(props.errorMessage) || undefined}
           aria-label={props.ariaLabel || undefined}
-          class="peer absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full opacity-0 disabled:cursor-not-allowed"
+          class="kd:peer kd:absolute kd:inset-0 kd:h-full kd:w-full kd:cursor-pointer kd:appearance-none kd:rounded-full kd:opacity-0 kd:disabled:cursor-not-allowed"
           onChange={() => !props.disabled && (props.onChange ? props.onChange(props.value || '') : props.onValueChange && props.onValueChange(props.value || ''))}
           onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)}
         />
         <span
           aria-hidden="true"
           class={cn(
-            'inline-flex items-center justify-center rounded-full border bg-background-default shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary',
-            cva(props.size, { small: 'h-3 w-3', medium: 'h-3.5 w-3.5', large: 'h-4 w-4' }, 'medium'),
-            props.checked ? 'border-primary-default' : 'border-border-default'
+            'kd:inline-flex kd:items-center kd:justify-center kd:rounded-full kd:border kd:bg-background-default kd:shadow-sm kd:peer-focus-visible:ring-2 kd:peer-focus-visible:ring-focus-ring-primary',
+            cva(props.size, { small: 'kd:h-3 kd:w-3', medium: 'kd:h-3.5 kd:w-3.5', large: 'kd:h-4 kd:w-4' }, 'medium'),
+            props.checked ? 'kd:border-primary-default' : 'kd:border-border-default'
           )}
         >
           <Show when={props.checked}>
             <span
               class={cn(
-                'rounded-full bg-primary-default',
-                cva(props.size, { small: 'h-1.5 w-1.5', medium: 'h-2 w-2', large: 'h-2.5 w-2.5' }, 'medium')
+                'kd:rounded-full kd:bg-primary-default',
+                cva(props.size, { small: 'kd:h-1.5 kd:w-1.5', medium: 'kd:h-2 kd:w-2', large: 'kd:h-2.5 kd:w-2.5' }, 'medium')
               )}
             />
           </Show>
         </span>
       </span>
       <Show when={props.children}>
-        <span class="text-sm text-foreground-default">{props.children}</span>
+        <span class="kd:text-sm kd:text-foreground-default">{props.children}</span>
       </Show>
     </label>
   );

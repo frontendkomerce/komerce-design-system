@@ -1,53 +1,35 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, cva } from './utils';
+import { cn, getListItemState, type ListMarkerType, type ListDotTone, type ListSize } from './utils';
 
 export interface ListItemProps {
-  value?: string;
-  badge?: string;
-  dotTone?: 'series-1' | 'series-2' | 'series-3' | 'muted' | 'none';
+  markerType?: ListMarkerType | string;
+  marker?: any;
+  index?: number;
+  dotTone?: ListDotTone | string;
+  size?: ListSize | string;
   className?: string;
   children?: any;
 }
 
 export default function ListItem(props: ListItemProps) {
-  useDefaultProps({
-    value: '',
-    badge: '',
-    dotTone: 'series-1',
-    className: '',
-  });
+  useDefaultProps({ markerType: 'dot', index: 0, dotTone: 'series-1', size: 'sm', className: '' });
 
   return (
-    <div class={cn('flex w-full flex-row items-center justify-between gap-2', props.className)}>
-      <div class="flex min-w-0 flex-row items-center justify-start gap-2">
-        <Show when={props.badge}>
-          <span class="flex h-5 items-center justify-center rounded-kd-sm bg-background-muted px-1 py-0.5 text-xs font-semibold text-foreground-default">
-            {props.badge}
-          </span>
-        </Show>
-        <Show when={!props.badge && props.dotTone !== 'none'}>
-          <span
-            class={cn(
-              'h-1.5 w-1.5 shrink-0 rounded-full',
-              cva(
-                props.dotTone,
-                {
-                  'series-1': 'bg-chart-series-1',
-                  'series-2': 'bg-chart-series-2',
-                  'series-3': 'bg-chart-series-3',
-                  muted: 'bg-foreground-muted',
-                },
-                'series-1'
-              )
-            )}
-            aria-hidden="true"
-          />
-        </Show>
-        <span class="truncate text-xs font-normal text-foreground-default">{props.children}</span>
-      </div>
-      <Show when={props.value}>
-        <span class="shrink-0 text-xs font-semibold text-foreground-default">{props.value}</span>
+    <div data-kd role="listitem" data-kd-list-item class={cn('kd:flex kd:w-full kd:flex-row kd:items-center kd:justify-start', getListItemState({ size: props.size }).rowGapClass, props.className)}>
+      <Show when={props.marker}>
+        <span class={cn('kd:inline-flex kd:shrink-0 kd:items-center kd:justify-center', getListItemState({ size: props.size }).titleTextClass, getListItemState({ dotTone: props.dotTone }).toneTextClass)}>{props.marker}</span>
       </Show>
+      <Show when={!props.marker && getListItemState({ markerType: props.markerType, dotTone: props.dotTone }).isDot}>
+        <span aria-hidden="true" class={cn('kd:shrink-0 kd:rounded-full', getListItemState({ size: props.size }).dotSizeClass, getListItemState({ dotTone: props.dotTone }).dotBgClass)} />
+      </Show>
+      <Show when={!props.marker && !getListItemState({ markerType: props.markerType, dotTone: props.dotTone }).isDot && !getListItemState({ markerType: props.markerType, dotTone: props.dotTone }).isHidden}>
+        <span aria-hidden="true" data-kd-counter-marker={getListItemState({ markerType: props.markerType, index: props.index }).useCssCounter ? props.markerType : undefined} class={cn('kd:inline-flex kd:shrink-0 kd:items-center kd:justify-center kd:font-semibold kd:select-none', getListItemState({ markerType: props.markerType }).isOrdered && 'kd:min-w-[1.25rem] kd:tabular-nums', getListItemState({ size: props.size }).titleTextClass, getListItemState({ dotTone: props.dotTone }).toneTextClass)}>
+          <span>{getListItemState({ markerType: props.markerType, index: props.index, dotTone: props.dotTone }).markerText}</span>
+        </span>
+      </Show>
+      <div class={cn('kd:flex kd:min-w-0 kd:flex-1 kd:flex-row kd:items-center kd:justify-between kd:gap-2 kd:font-normal kd:text-foreground-default', getListItemState({ size: props.size }).titleTextClass)}>
+        {props.children}
+      </div>
     </div>
   );
 }

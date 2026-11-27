@@ -40,6 +40,22 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
 | `caption` | `string` | `'Data table'` | - |
+| `stickyHeader` | `boolean` | `false` | - |
+| `maxHeight` | `string` | `''` | - |
+| `striped` | `boolean` | `false` | - |
+| `compact` | `boolean` | `false` | - |
+| `bordered` | `boolean` | `false` | - |
+| `ariaRowCount` | `number` | `-` | - |
+| `reachEndThreshold` | `number` | `64` | - |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `onScroll` | `(event: unknown) => void` | `-` | - |
+| `onReachEnd` | `() => void` | `-` | - |
+
+### `TableBody`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 
@@ -48,6 +64,10 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
 | `align` | `'left' \| 'center' \| 'right'` | `'left'` | left, center, right |
+| `colSpan` | `number` | `-` | - |
+| `rowSpan` | `number` | `-` | - |
+| `sticky` | `'left' \| 'right'` | `-` | left, right |
+| `bordered` | `boolean` | `false` | - |
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 
@@ -56,8 +76,11 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
 | `selected` | `boolean` | `false` | - |
+| `expanded` | `boolean` | `-` | - |
+| `ariaRowIndex` | `number` | `-` | - |
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `onClick` | `(event: unknown) => void` | `-` | - |
 
 ### `TableCellValue`
 
@@ -79,6 +102,8 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | :--- | :--- | :--- | :--- |
 | `checked` | `boolean` | `false` | - |
 | `ariaLabel` | `string` | `'Select row'` | - |
+| `colSpan` | `number` | `-` | - |
+| `rowSpan` | `number` | `-` | - |
 | `className` | `string` | `''` | - |
 | `onCheckedChange` | `(checked: boolean) => void` | `-` | - |
 
@@ -90,6 +115,8 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | `indeterminate` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |
 | `ariaLabel` | `string` | `'Select all rows'` | - |
+| `colSpan` | `number` | `-` | - |
+| `rowSpan` | `number` | `-` | - |
 | `className` | `string` | `''` | - |
 | `onCheckedChange` | `(checked: boolean) => void` | `-` | - |
 
@@ -110,6 +137,49 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 
+### `TableExpandableRow`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `id` | `string` | `-` | - |
+| `expanded` | `boolean` | `false` | - |
+| `colSpan` | `number` | `5` | - |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+
+### `TableExpandCell`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `expanded` | `boolean` | `false` | - |
+| `defaultExpanded` | `boolean` | `-` | - |
+| `expandable` | `boolean` | `true` | - |
+| `depth` | `number` | `0` | - |
+| `ariaLabel` | `string` | `''` | - |
+| `ariaControls` | `string` | `-` | - |
+| `colSpan` | `number` | `1` | - |
+| `rowSpan` | `number` | `1` | - |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `onToggle` | `() => void` | `-` | - |
+| `onExpandedChange` | `(expanded: boolean) => void` | `-` | - |
+
+### `TableFooter`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `sticky` | `boolean` | `false` | - |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+
+### `TableHeader`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `sticky` | `boolean` | `false` | - |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+
 ### `TableHeaderCell`
 
 | Prop | Type | Default | Options |
@@ -118,6 +188,11 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | `sortable` | `boolean` | `false` | - |
 | `sortDirection` | `'asc' \| 'desc' \| 'none'` | `'none'` | asc, desc, none |
 | `sortIcon` | `Component \| ReactNode \| Slot` | `-` | - |
+| `colSpan` | `number` | `-` | - |
+| `rowSpan` | `number` | `-` | - |
+| `scope` | `'col' \| 'row' \| 'colgroup' \| 'rowgroup'` | `'col'` | col, row, colgroup, rowgroup |
+| `sticky` | `'left' \| 'right'` | `-` | left, right |
+| `bordered` | `boolean` | `false` | - |
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 | `onSort` | `() => void` | `-` | - |
@@ -129,19 +204,38 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 
+### `TableLoading`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `colSpan` | `number` | `5` | - |
+| `label` | `string` | `'Loading table data...'` | - |
+| `className` | `string` | `''` | - |
+
 ### `TableNoBodyCell`
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
 | `no` | `number` | `1` | - |
+| `colSpan` | `number` | `-` | - |
+| `rowSpan` | `number` | `-` | - |
 | `className` | `string` | `''` | - |
 
 ### `TableNoHeaderCell`
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
+| `colSpan` | `number` | `-` | - |
+| `rowSpan` | `number` | `-` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 | `className` | `string` | `''` | - |
+
+### `TableVirtualSpacer`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `colSpan` | `number` | `5` | - |
+| `height` | `number` | `0` | - |
 
 ## Design Tokens & Color Customization
 
@@ -167,7 +261,6 @@ const table = createTableController({ rows: orders, getRowId: (r) => r.id, searc
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
-| `text-foreground-subtle` | `--color-foreground-subtle` | Text / Foreground color |
 | `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
 | `text-primary-subtle-foreground` | `--color-primary-subtle-foreground` | Text / Foreground color |
 

@@ -1,0 +1,6 @@
+{
+  "size": "Ukuran tinggi minimum wadah ToggleGroup ('small', 'medium', atau 'large').",
+  "ariaLabel": "Label aksesibilitas (aria-label) yang mendeskripsikan tujuan grup tombol bagi pembaca layar.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah ToggleGroup.",
+  "children": "Kumpulan elemen Toggle yang dirender di dalam ToggleGroup."
+}

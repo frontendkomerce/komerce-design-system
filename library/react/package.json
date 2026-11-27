@@ -4,7 +4,10 @@
   "description": "Komerce Design System — React components",
   "license": "MIT",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/*.css",
+    "./*.css"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -12,10 +15,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./styles.css": "./dist/styles.css",
+    "./styles.layer.css": "./dist/styles.layer.css",
+    "./fonts.css": "./dist/fonts.css",
     "./*": "./dist/*"
   },
   "files": [
-    "dist"
+    "dist",
+    "styles.css",
+    "styles.layer.css",
+    "fonts.css"
   ],
   "dependencies": {
     "@floating-ui/dom": "1.8.0",

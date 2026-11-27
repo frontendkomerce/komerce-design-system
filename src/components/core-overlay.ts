@@ -1,18 +1,43 @@
 import { focusElementSafely, getNextRovingIndex, resolveId } from './core-a11y.js';
 import { setFloatingTriggerState } from './core-floating-dom.js';
-import { buildFloatingRegions, parseFloatingPlacement, type FloatingPlacement, type FloatingRegion } from './core-floating.js';
+import { buildFloatingRegions, consumeToastSwipeDirection, parseFloatingPlacement, subscribeToastDragState, type FloatingPlacement, type FloatingRegion, type SwipeDirection } from './core-floating.js';
 
-export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
+export interface DialogStateOptions {
+  id?: string;
+  open?: boolean;
+  role?: 'dialog' | 'alertdialog';
+  showDescription?: boolean;
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  preventClose?: boolean;
+  onInteractOutside?: (event: any) => void;
+  onEscapeKeyDown?: (event: any) => void;
+  onClose?: () => void;
+}
 
 export function createDialogState(options: DialogStateOptions = {}) {
   const baseId = resolveId(options.id, 'dialog');
   const titleId = `${baseId}-title`, descriptionId = `${baseId}-description`, hasDesc = options.showDescription !== false;
   return {
     isOpen: options.open ?? false, titleId, descriptionId,
-    getBackdropProps: () => ({ 'aria-hidden': 'true' as const, onClick: () => options.onClose?.() }),
-    getContentProps: (role: 'dialog' | 'alertdialog' = 'alertdialog') => ({
+    getBackdropProps: () => ({
+      'aria-hidden': 'true' as const,
+      onClick: (event?: { defaultPrevented?: boolean }) => {
+        if (options.preventClose || options.closeOnBackdropClick === false) return;
+        options.onInteractOutside?.(event);
+        if (event?.defaultPrevented) return;
+        options.onClose?.();
+      },
+    }),
+    getContentProps: (role: 'dialog' | 'alertdialog' = options.role ?? 'dialog') => ({
       role, 'aria-modal': 'true' as const, 'aria-labelledby': titleId, 'aria-describedby': hasDesc ? descriptionId : undefined,
-      tabIndex: -1, onKeyDown: (event: { key?: string }) => { if (event?.key === 'Escape') options.onClose?.(); },
+      tabIndex: -1,
+      onKeyDown: (event: { key?: string; defaultPrevented?: boolean; preventDefault?: () => void }) => {
+        if (event?.key !== 'Escape' || options.preventClose || event.defaultPrevented || options.closeOnEscape === false) return;
+        options.onEscapeKeyDown?.(event);
+        if (event.defaultPrevented) return;
+        options.onClose?.();
+      },
     }),
     getTitleProps: () => ({ id: titleId }), getDescriptionProps: () => ({ id: descriptionId }),
   };
@@ -155,26 +180,26 @@ export function getTooltipPositionClasses(position: string = 'top', align: strin
   const al = align || 'center';
 
   if (pos === 'top') {
-    if (al === 'start') return 'bottom-full left-0 mb-1.5 flex-col items-start';
-    if (al === 'end') return 'bottom-full right-0 mb-1.5 flex-col items-end';
-    return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+    if (al === 'start') return 'kd:bottom-full kd:left-0 kd:mb-1.5 kd:flex-col kd:items-start';
+    if (al === 'end') return 'kd:bottom-full kd:right-0 kd:mb-1.5 kd:flex-col kd:items-end';
+    return 'kd:bottom-full kd:left-1/2 kd:mb-1.5 kd:-translate-x-1/2 kd:flex-col kd:items-center';
   }
   if (pos === 'bottom') {
-    if (al === 'start') return 'top-full left-0 mt-1.5 flex-col-reverse items-start';
-    if (al === 'end') return 'top-full right-0 mt-1.5 flex-col-reverse items-end';
-    return 'top-full left-1/2 mt-1.5 -translate-x-1/2 flex-col-reverse items-center';
+    if (al === 'start') return 'kd:top-full kd:left-0 kd:mt-1.5 kd:flex-col-reverse kd:items-start';
+    if (al === 'end') return 'kd:top-full kd:right-0 kd:mt-1.5 kd:flex-col-reverse kd:items-end';
+    return 'kd:top-full kd:left-1/2 kd:mt-1.5 kd:-translate-x-1/2 kd:flex-col-reverse kd:items-center';
   }
   if (pos === 'left') {
-    if (al === 'start') return 'right-full top-0 mr-1.5 flex-row items-start';
-    if (al === 'end') return 'right-full bottom-0 mr-1.5 flex-row items-end';
-    return 'right-full top-1/2 mr-1.5 -translate-y-1/2 flex-row items-center';
+    if (al === 'start') return 'kd:right-full kd:top-0 kd:mr-1.5 kd:flex-row kd:items-start';
+    if (al === 'end') return 'kd:right-full kd:bottom-0 kd:mr-1.5 kd:flex-row kd:items-end';
+    return 'kd:right-full kd:top-1/2 kd:mr-1.5 kd:-translate-y-1/2 kd:flex-row kd:items-center';
   }
   if (pos === 'right') {
-    if (al === 'start') return 'left-full top-0 ml-1.5 flex-row-reverse items-start';
-    if (al === 'end') return 'left-full bottom-0 ml-1.5 flex-row-reverse items-end';
-    return 'left-full top-1/2 ml-1.5 -translate-y-1/2 flex-row-reverse items-center';
+    if (al === 'start') return 'kd:left-full kd:top-0 kd:ml-1.5 kd:flex-row-reverse kd:items-start';
+    if (al === 'end') return 'kd:left-full kd:bottom-0 kd:ml-1.5 kd:flex-row-reverse kd:items-end';
+    return 'kd:left-full kd:top-1/2 kd:ml-1.5 kd:-translate-y-1/2 kd:flex-row-reverse kd:items-center';
   }
-  return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+  return 'kd:bottom-full kd:left-1/2 kd:mb-1.5 kd:-translate-x-1/2 kd:flex-col kd:items-center';
 }
 
 /** Floating placement (`top`, `top-start`, …) for a tooltip's position + align. */
@@ -188,12 +213,12 @@ export function getTooltipDotClasses(position: string = 'top', align: string = '
   const al = align || 'center';
 
   if (al === 'start') {
-    const base = pos === 'left' || pos === 'right' ? 'mt-2' : 'ml-2';
-    return `${base} group-data-[side=top]/tip:ml-2 group-data-[side=top]/tip:mt-0 group-data-[side=bottom]/tip:ml-2 group-data-[side=bottom]/tip:mt-0 group-data-[side=left]/tip:ml-0 group-data-[side=left]/tip:mt-2 group-data-[side=right]/tip:ml-0 group-data-[side=right]/tip:mt-2`;
+    const base = pos === 'left' || pos === 'right' ? 'kd:mt-2' : 'kd:ml-2';
+    return `${base} kd:group-data-[side=top]/tip:ml-2 kd:group-data-[side=top]/tip:mt-0 kd:group-data-[side=bottom]/tip:ml-2 kd:group-data-[side=bottom]/tip:mt-0 kd:group-data-[side=left]/tip:ml-0 kd:group-data-[side=left]/tip:mt-2 kd:group-data-[side=right]/tip:ml-0 kd:group-data-[side=right]/tip:mt-2`;
   }
   if (al === 'end') {
-    const base = pos === 'left' || pos === 'right' ? 'mb-2' : 'mr-2';
-    return `${base} group-data-[side=top]/tip:mr-2 group-data-[side=top]/tip:mb-0 group-data-[side=bottom]/tip:mr-2 group-data-[side=bottom]/tip:mb-0 group-data-[side=left]/tip:mr-0 group-data-[side=left]/tip:mb-2 group-data-[side=right]/tip:mr-0 group-data-[side=right]/tip:mb-2`;
+    const base = pos === 'left' || pos === 'right' ? 'kd:mb-2' : 'kd:mr-2';
+    return `${base} kd:group-data-[side=top]/tip:mr-2 kd:group-data-[side=top]/tip:mb-0 kd:group-data-[side=bottom]/tip:mr-2 kd:group-data-[side=bottom]/tip:mb-0 kd:group-data-[side=left]/tip:mr-0 kd:group-data-[side=left]/tip:mb-2 kd:group-data-[side=right]/tip:mr-0 kd:group-data-[side=right]/tip:mb-2`;
   }
   return '';
 }
@@ -206,6 +231,7 @@ export interface TooltipControllerOptions {
 export interface TooltipSnapshot<T = unknown> {
   open: boolean;
   anchor: unknown | null;
+  text: string;
   data: T | null;
   position: 'top' | 'bottom' | 'left' | 'right';
   align: 'start' | 'center' | 'end';
@@ -213,31 +239,38 @@ export interface TooltipSnapshot<T = unknown> {
 
 export interface ChartPointHoverEvent<T = unknown> {
   anchor: unknown;
+  text?: string;
   label?: string;
   items?: readonly unknown[];
   data?: T;
 }
 
-/**
- * Headless controller connecting dynamic external anchors (e.g. Chart columns/dots)
- * with `<Tooltip {...ctrl.bindTooltip()} content={...} />` across all 5 frameworks.
- */
 export function createTooltipController<T = unknown>(options: TooltipControllerOptions = {}) {
   const defaultPosition = options.position ?? 'top';
   const defaultAlign = options.align ?? 'center';
   const channel = createSubscribableChannel<TooltipSnapshot<T>>({
     open: false,
     anchor: null,
+    text: '',
     data: null,
     position: defaultPosition,
     align: defaultAlign,
   });
 
-  const show = (anchor: unknown, data: T, overrides?: Partial<TooltipControllerOptions>) => {
+  const show = (anchor: unknown, data: T, overrides?: Partial<TooltipControllerOptions> & { text?: string }) => {
     const prev = channel.getSnapshot();
+    const fallbackText =
+      typeof overrides?.text === 'string'
+        ? overrides.text
+        : typeof data === 'string'
+          ? data
+          : typeof (data as unknown as { tooltipText?: unknown } | null)?.tooltipText === 'string'
+            ? ((data as unknown as { tooltipText: string }).tooltipText)
+            : '';
     channel.setSnapshot({
       open: true,
       anchor: anchor ?? null,
+      text: fallbackText,
       data,
       position: overrides?.position ?? prev.position,
       align: overrides?.align ?? prev.align,
@@ -250,11 +283,24 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
     channel.setSnapshot({ ...prev, open: false });
   };
 
-  const handlePointHover = (event: ChartPointHoverEvent<T> | null | undefined) => {
+  const handlePointHover = (event: ChartPointHoverEvent<any> | null | undefined) => {
     const rawAnchor = event?.anchor as { querySelector?: (s: string) => unknown } | null | undefined;
     const pointAnchor = (typeof rawAnchor?.querySelector === 'function' && rawAnchor.querySelector('[data-floating-anchor]')) || event?.anchor;
-    if (pointAnchor) show(pointAnchor, (event?.data !== undefined ? event.data : (event as unknown as T)));
-    else hide();
+    if (pointAnchor) {
+      const payload = (event?.data !== undefined ? event.data : event) as unknown as T;
+      const itemSummary = Array.isArray(event?.items)
+        ? (event.items as Array<{ name?: string; displayValue?: string }>)
+            .map((it) => `${it?.name ? `${it.name}: ` : ''}${it?.displayValue ?? ''}`)
+            .filter(Boolean)
+            .join(' • ')
+        : '';
+      const computedText =
+        event?.text ||
+        (event?.label && itemSummary ? `${event.label} — ${itemSummary}` : event?.label || itemSummary || '');
+      show(pointAnchor, payload, { text: computedText });
+    } else {
+      hide();
+    }
   };
 
   return {
@@ -267,7 +313,7 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
     hide,
     handlePointHover,
     bindChart: () => ({ onPointHover: handlePointHover }),
-    bindTrigger: (data: T, overrides?: Partial<TooltipControllerOptions>) => ({
+    bindTrigger: (data: T, overrides?: Partial<TooltipControllerOptions> & { text?: string }) => ({
       onMouseEnter: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
       onFocus: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
       onMouseLeave: () => hide(),
@@ -278,6 +324,7 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
       return {
         open: snap.open,
         anchor: snap.anchor,
+        ...(snap.text ? { text: snap.text } : {}),
         position: (overrides?.position as TooltipControllerOptions['position']) ?? snap.position,
         align: (overrides?.align as TooltipControllerOptions['align']) ?? snap.align,
         __store: channel.store,
@@ -295,12 +342,17 @@ export interface OverlayToastEntry<TMeta = Record<string, unknown>> {
   actionText: string; timestamp: string; duration: number; placement: FloatingPlacement;
   showDescription: boolean; showAction: boolean; showClose: boolean; showTimestamp: boolean;
   meta?: TMeta; onAction?: () => void;
+  onDismiss?: (entry: OverlayToastEntry<TMeta>) => void;
+  onAutoClose?: (entry: OverlayToastEntry<TMeta>) => void;
 }
 
 export interface OverlayDialogState {
-  id: string; open: boolean; heading: string; description: string;
+  id: string; open: boolean; role: 'dialog' | 'alertdialog'; size: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  heading: string; description: string;
   cancelLabel: string; confirmLabel: string; destructive: boolean;
-  showDescription: boolean; showCloseButton: boolean; loading: boolean;
+  showDescription: boolean; showCloseButton: boolean; showFooter: boolean;
+  closeOnBackdropClick: boolean; closeOnEscape: boolean; preventClose: boolean;
+  loading: boolean;
 }
 
 export type OverlayUnsubscribe = (() => void) & { unsubscribe: () => void };
@@ -349,18 +401,25 @@ function normalizeToastEntry<TMeta = Record<string, unknown>>(
     description, actionText: patch.actionText ?? 'Dismiss', timestamp,
     duration: patch.duration !== undefined ? Math.max(0, patch.duration) : defaultDuration,
     placement: parseFloatingPlacement(patch.placement, defaultPlacement).placement,
-    showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? true,
-    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp), meta: patch.meta, onAction: patch.onAction,
+    showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? Boolean(patch.onAction),
+    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp),
+    meta: patch.meta, onAction: patch.onAction, onDismiss: patch.onDismiss, onAutoClose: patch.onAutoClose,
   };
 }
 
 function normalizeDialogState(patch: Partial<OverlayDialogState>, cur?: OverlayDialogState): OverlayDialogState {
   const description = patch.description ?? cur?.description ?? '';
   return {
-    id: patch.id ?? cur?.id ?? 'alert-dialog', open: patch.open ?? cur?.open ?? false, heading: patch.heading ?? cur?.heading ?? '', description,
+    id: patch.id ?? cur?.id ?? 'dialog', open: patch.open ?? cur?.open ?? false,
+    role: patch.role ?? cur?.role ?? 'dialog', size: patch.size ?? cur?.size ?? 'md',
+    heading: patch.heading ?? cur?.heading ?? '', description,
     cancelLabel: patch.cancelLabel ?? cur?.cancelLabel ?? 'Cancel', confirmLabel: patch.confirmLabel ?? cur?.confirmLabel ?? 'Continue',
     destructive: patch.destructive ?? cur?.destructive ?? false, showDescription: patch.showDescription ?? (cur ? Boolean(description) : true),
-    showCloseButton: patch.showCloseButton ?? cur?.showCloseButton ?? true, loading: patch.loading ?? false,
+    showCloseButton: patch.showCloseButton ?? cur?.showCloseButton ?? true, showFooter: patch.showFooter ?? cur?.showFooter ?? true,
+    closeOnBackdropClick: patch.closeOnBackdropClick ?? cur?.closeOnBackdropClick ?? true,
+    closeOnEscape: patch.closeOnEscape ?? cur?.closeOnEscape ?? true,
+    preventClose: patch.preventClose ?? cur?.preventClose ?? false,
+    loading: patch.loading ?? false,
   };
 }
 
@@ -399,7 +458,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       return;
     }
     const startedAt = Date.now();
-    const t = setTimeout(() => dismissToast(id), ms);
+    const t = setTimeout(() => dismissToast(id, 'auto'), ms);
     timers.set(id, { timer: t, startedAt, remainingMs: ms, paused: false });
   };
   const syncToastSnapshot = () => {
@@ -413,15 +472,20 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       notifyGlobal();
     }
   };
-  const dismissToast = (id?: string) => {
+  const dismissToast = (id?: string, reason: 'manual' | 'auto' = 'manual') => {
     const cur = toastChan.getSnapshot();
     if (!cur.open && queue.length === 0) return;
     const targetId = id || queue[0]?.id || cur.id;
+    const removed = targetId ? queue.find((item) => item.id === targetId) : undefined;
     if (targetId) clearEntryTimer(targetId);
     const prevLen = queue.length;
     queue = id ? queue.filter((item) => item.id !== id) : queue.slice(1);
     if (queue.length === prevLen && id && cur.id !== id) return;
     syncToastSnapshot();
+    if (removed) {
+      if (reason === 'auto') removed.onAutoClose?.(removed);
+      else removed.onDismiss?.(removed);
+    }
   };
   if (initialToast.open && initialToast.duration > 0) scheduleEntryTimer(initialToast.id, initialToast.duration);
   const notify = (patch: Partial<OverlayToastEntry>) => {
@@ -470,7 +534,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     if (!queue.some((t) => t.id === id)) { timers.delete(id); return; }
     rec.paused = false;
     rec.startedAt = Date.now();
-    rec.timer = setTimeout(() => dismissToast(id), rec.remainingMs);
+    rec.timer = setTimeout(() => dismissToast(id, 'auto'), rec.remainingMs);
   };
 
   return {
@@ -494,6 +558,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     success: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'success', title }),
     warning: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'warning', title }),
     error: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'error', title }),
+    loading: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ duration: 0, ...opts, type: 'info', title }),
     promise: async <R>(p: Promise<R> | (() => Promise<R>), m: { id?: string; loading: string; success: string | ((d: R) => string); error?: string | ((e: unknown) => string); description?: string; placement?: FloatingPlacement; meta?: Record<string, unknown> }) => {
       const id = m.id || `toast-promise-${++seq}`;
       notify({ id, type: 'info', title: m.loading, description: m.description ?? '', duration: 0, placement: m.placement, meta: m.meta });
@@ -516,14 +581,27 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       target.onAction?.();
       dismissToast(target.id);
     },
-    confirm: (patch: Partial<OverlayDialogState> = {}) => new Promise<boolean>((resolve) => { openDialog(patch); dialogCbs.resolve = resolve; }),
+    confirm: (patch: Partial<OverlayDialogState> = {}) => new Promise<boolean>((resolve) => {
+      openDialog({ role: 'alertdialog', closeOnBackdropClick: false, showFooter: true, ...patch });
+      dialogCbs.resolve = resolve;
+    }),
     bindToast: (overrides?: Partial<OverlayToastEntry>) => {
       const s = toastChan.getSnapshot();
       return { id: s.id, placement: s.placement, open: s.open, type: s.type, title: s.title, description: s.description, showDescription: s.showDescription, actionText: s.actionText, showAction: s.showAction, showClose: s.showClose, timestamp: s.timestamp, showTimestamp: s.showTimestamp, duration: 0, ...overrides, __store: toastChan.store, __overrides: overrides, onClose: () => dismissToast(toastChan.getSnapshot().id), onAction: () => { const cur = toastChan.getSnapshot(); cur.onAction?.(); dismissToast(cur.id); } };
     },
     bindDialog: (overrides?: Partial<OverlayDialogState>) => {
       const s = dialogChan.getSnapshot();
-      return { id: s.id, open: s.open, heading: s.heading, description: s.description, showDescription: s.showDescription, showCloseButton: s.showCloseButton, cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive, ...overrides, __store: dialogChan.store, __overrides: overrides, onCancel: () => closeDialog(), onConfirm: () => { void confirmDialog(); } };
+      const preventClose = Boolean(s.preventClose || s.loading);
+      return {
+        id: s.id, open: s.open, role: s.role, size: s.size, heading: s.heading, description: s.description,
+        showDescription: s.showDescription, showCloseButton: s.showCloseButton, showFooter: s.showFooter,
+        cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive,
+        closeOnBackdropClick: s.closeOnBackdropClick, closeOnEscape: s.closeOnEscape, preventClose,
+        ...overrides, __store: dialogChan.store, __overrides: overrides,
+        onCancel: () => { const cur = dialogChan.getSnapshot(); if (cur.loading || cur.preventClose) return; closeDialog(); },
+        onClose: () => { const cur = dialogChan.getSnapshot(); if (cur.loading || cur.preventClose) return; closeDialog(); },
+        onConfirm: () => { void confirmDialog(); },
+      };
     },
     dispose: () => { clearAllTimers(); globallyPaused = false; dialogCbs.resolve?.(false); dialogCbs = {}; queue = []; toastChan.clear(); queueChan.clear(); dialogChan.clear(); globalListeners.clear(); },
   };
@@ -533,17 +611,27 @@ export interface ToastHostControllerOptions {
   exitDurationMs?: number;
   maxExpandedViewportPx?: number;
   gapPx?: number;
+  visibleToasts?: number;
+  expand?: boolean;
 }
 
 export function createToastHostController(
   controller: ReturnType<typeof createOverlayController>,
   options: ToastHostControllerOptions = {}
 ) {
-  const exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
-  let displayQueue: OverlayToastEntry[] = [];
+  let exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
+  let maxExpandedViewportPx = options.maxExpandedViewportPx;
+  let gapPx = options.gapPx;
+  let visibleToasts = options.visibleToasts ?? 3;
+  let forceExpanded = Boolean(options.expand);
+  let displayQueue: OverlayToastEntry[] = [...controller.getToastQueueSnapshot()];
   const hoveredByPlacement: Record<string, boolean> = {};
+  const focusedByPlacement: Record<string, boolean> = {};
+  const dragLockedByPlacement: Record<string, boolean> = {};
+  let isAnyDragging = false;
   const heights: Record<string, number> = {};
   const dismissingMap: Record<string, boolean> = {};
+  const dismissDirections: Record<string, SwipeDirection> = {};
   const dismissingOffsets: Record<string, number> = {};
   const enteringMap: Record<string, boolean> = {};
   const dismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -551,16 +639,60 @@ export function createToastHostController(
   const listeners = new Set<(regions: FloatingRegion<OverlayToastEntry>[]) => void>();
   let regions: FloatingRegion<OverlayToastEntry>[] = [];
 
+  const combinedHovered = (): Record<string, boolean> => {
+    const map: Record<string, boolean> = {};
+    for (const key of Object.keys(hoveredByPlacement)) if (hoveredByPlacement[key]) map[key] = true;
+    for (const key of Object.keys(focusedByPlacement)) if (focusedByPlacement[key]) map[key] = true;
+    for (const key of Object.keys(dragLockedByPlacement)) if (dragLockedByPlacement[key]) map[key] = true;
+    return map;
+  };
+
+  const syncPauseState = () => {
+    const anyActive = isAnyDragging || Object.values(hoveredByPlacement).some(Boolean) || Object.values(focusedByPlacement).some(Boolean);
+    if (anyActive) controller.pauseToast();
+    else controller.resumeToast();
+  };
+
+  const unsubDrag = subscribeToastDragState((dragging) => {
+    isAnyDragging = dragging;
+    if (dragging) {
+      for (const r of regions) if (r.expanded) dragLockedByPlacement[r.placement] = true;
+      syncPauseState();
+    } else {
+      for (const key of Object.keys(dragLockedByPlacement)) delete dragLockedByPlacement[key];
+      syncPauseState();
+      recompute();
+    }
+  });
+
   const recompute = () => {
+    const activeByPlacement = new Set<string>();
+    for (const item of displayQueue) {
+      if (!dismissingMap[item.id]) activeByPlacement.add(item.placement || 'top-right');
+    }
+    let cleared = false;
+    for (const key of Object.keys(hoveredByPlacement)) {
+      if (hoveredByPlacement[key] && !activeByPlacement.has(key)) { delete hoveredByPlacement[key]; cleared = true; }
+    }
+    for (const key of Object.keys(focusedByPlacement)) {
+      if (focusedByPlacement[key] && !activeByPlacement.has(key)) { delete focusedByPlacement[key]; cleared = true; }
+    }
+    for (const key of Object.keys(dragLockedByPlacement)) {
+      if (dragLockedByPlacement[key] && !activeByPlacement.has(key)) { delete dragLockedByPlacement[key]; cleared = true; }
+    }
+    if (cleared) syncPauseState();
     regions = buildFloatingRegions({
       items: displayQueue,
       dismissingMap,
+      dismissDirections,
       enteringMap,
-      hoveredByPlacement,
+      hoveredByPlacement: combinedHovered(),
       heights,
       dismissingOffsets,
-      maxExpandedViewportPx: options.maxExpandedViewportPx,
-      gapPx: options.gapPx,
+      maxExpandedViewportPx,
+      gapPx,
+      visibleToasts,
+      forceExpanded,
     });
     listeners.forEach((fn) => fn(regions));
   };
@@ -578,16 +710,18 @@ export function createToastHostController(
     dismissTimers.delete(id);
   };
 
-  const startExit = (id: string) => {
+  const startExit = (id: string, direction?: SwipeDirection | null) => {
     if (dismissingMap[id]) return;
     const card = regions.flatMap((r) => r.cards).find((c) => c.entry.id === id);
     dismissingOffsets[id] = card?.offsetY ?? 0;
     dismissingMap[id] = true;
+    if (direction) dismissDirections[id] = direction;
     clearDismissTimer(id);
     recompute();
     const timer = setTimeout(() => {
       displayQueue = displayQueue.filter((x) => x.id !== id);
       delete dismissingMap[id];
+      delete dismissDirections[id];
       delete dismissingOffsets[id];
       dismissTimers.delete(id);
       pruneHeights();
@@ -630,6 +764,7 @@ export function createToastHostController(
         if (dismissingMap[newItem.id]) {
           clearDismissTimer(newItem.id);
           delete dismissingMap[newItem.id];
+          delete dismissDirections[newItem.id];
           delete dismissingOffsets[newItem.id];
         }
         updated.push({ ...existing, ...newItem });
@@ -649,6 +784,7 @@ export function createToastHostController(
   };
 
   const unsubQueue = controller.subscribeToastQueue(handleQueueUpdate);
+  recompute();
 
   return {
     subscribe: (listener: (next: FloatingRegion<OverlayToastEntry>[]) => void) => {
@@ -657,11 +793,41 @@ export function createToastHostController(
       return () => { listeners.delete(listener); };
     },
     getRegions: () => regions,
+    setOptions: (next: ToastHostControllerOptions) => {
+      let changed = false;
+      if (next.exitDurationMs !== undefined) exitDurationMs = Math.max(0, next.exitDurationMs);
+      if (next.maxExpandedViewportPx !== undefined && next.maxExpandedViewportPx !== maxExpandedViewportPx) {
+        maxExpandedViewportPx = next.maxExpandedViewportPx; changed = true;
+      }
+      if (next.gapPx !== undefined && next.gapPx !== gapPx) { gapPx = next.gapPx; changed = true; }
+      if (next.visibleToasts !== undefined && next.visibleToasts !== visibleToasts) { visibleToasts = next.visibleToasts; changed = true; }
+      if (next.expand !== undefined && Boolean(next.expand) !== forceExpanded) { forceExpanded = Boolean(next.expand); changed = true; }
+      if (changed) recompute();
+    },
     setHovered: (placement: string, hovered: boolean) => {
+      if (Boolean(hoveredByPlacement[placement]) === hovered) return;
       hoveredByPlacement[placement] = hovered;
-      if (hovered) controller.pauseToast();
-      else controller.resumeToast();
+      syncPauseState();
       recompute();
+    },
+    setFocused: (placement: string, focused: boolean) => {
+      if (Boolean(focusedByPlacement[placement]) === focused) return;
+      focusedByPlacement[placement] = focused;
+      syncPauseState();
+      recompute();
+    },
+    collapseAll: () => {
+      let changed = false;
+      for (const key of Object.keys(hoveredByPlacement)) {
+        if (hoveredByPlacement[key]) { delete hoveredByPlacement[key]; changed = true; }
+      }
+      for (const key of Object.keys(focusedByPlacement)) {
+        if (focusedByPlacement[key]) { delete focusedByPlacement[key]; changed = true; }
+      }
+      if (changed) {
+        syncPauseState();
+        recompute();
+      }
     },
     setCardHeight: (id: string, height: number) => {
       if (id && height > 0 && heights[id] !== height) {
@@ -669,13 +835,20 @@ export function createToastHostController(
         recompute();
       }
     },
-    dismiss: (id: string) => {
+    dismiss: (id: string, direction?: SwipeDirection | null) => {
       if (dismissingMap[id]) return;
-      startExit(id);
+      startExit(id, direction ?? consumeToastSwipeDirection(id));
       controller.dismissToast(id);
+    },
+    dismissAll: () => {
+      for (const key of Object.keys(hoveredByPlacement)) delete hoveredByPlacement[key];
+      for (const key of Object.keys(focusedByPlacement)) delete focusedByPlacement[key];
+      for (const key of Object.keys(dragLockedByPlacement)) delete dragLockedByPlacement[key];
+      controller.dismissAllToasts();
     },
     triggerAction: (id: string) => { controller.triggerToastAction(id); },
     destroy: () => {
+      unsubDrag();
       unsubQueue();
       dismissTimers.forEach((t) => clearTimeout(t));
       dismissTimers.clear();
@@ -689,3 +862,40 @@ export function createToastHostController(
     },
   };
 }
+
+let defaultOverlaySingleton: ReturnType<typeof createOverlayController> | null = null;
+
+export function getDefaultOverlayController() {
+  if (!defaultOverlaySingleton) {
+    defaultOverlaySingleton = createOverlayController({
+      defaultPlacement: 'top-right',
+      defaultDuration: 4000,
+      maxToasts: 20,
+    });
+  }
+  return defaultOverlaySingleton;
+}
+
+export type ToastOptions = Partial<OverlayToastEntry>;
+export type OverlayControllerHandle = ReturnType<typeof createOverlayController>;
+
+export const toast = /* @__PURE__ */ Object.assign(
+  (title: string, opts?: ToastOptions) => getDefaultOverlayController().notify({ ...opts, type: opts?.type || 'default', title }),
+  {
+    success: (title: string, opts?: ToastOptions) => getDefaultOverlayController().success(title, opts),
+    error: (title: string, opts?: ToastOptions) => getDefaultOverlayController().error(title, opts),
+    warning: (title: string, opts?: ToastOptions) => getDefaultOverlayController().warning(title, opts),
+    info: (title: string, opts?: ToastOptions) => getDefaultOverlayController().info(title, opts),
+    loading: (title: string, opts?: ToastOptions) => getDefaultOverlayController().loading(title, opts),
+    promise: <R,>(
+      p: Promise<R> | (() => Promise<R>),
+      m: { id?: string; loading: string; success: string | ((d: R) => string); error?: string | ((e: unknown) => string); description?: string; placement?: FloatingPlacement; meta?: Record<string, unknown> }
+    ) => getDefaultOverlayController().promise(p, m),
+    dismiss: (id?: string) => getDefaultOverlayController().dismissToast(id),
+    dismissAll: () => getDefaultOverlayController().dismissAllToasts(),
+    pause: (id?: string) => getDefaultOverlayController().pauseToast(id),
+    resume: (id?: string) => getDefaultOverlayController().resumeToast(id),
+    getQueue: () => getDefaultOverlayController().getToastQueue(),
+    getController: () => getDefaultOverlayController(),
+  }
+);

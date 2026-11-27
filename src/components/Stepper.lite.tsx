@@ -16,20 +16,20 @@ export default function Stepper(props: StepperProps) {
   });
 
   return (
-    <nav
+    <nav data-kd
       aria-label={props.ariaLabel}
       class={cn(
-        'w-full bg-background-default',
-        props.orientation !== 'vertical' && 'overflow-x-auto py-1',
+        'kd:w-full kd:bg-background-default',
+        props.orientation !== 'vertical' && 'kd:overflow-x-auto kd:py-1',
         props.className
       )}
     >
       <ol
         class={cn(
-          'flex items-start justify-start',
-          props.orientation === 'vertical' && 'w-full flex-col',
-          props.orientation === 'horizontal' && 'w-full min-w-max flex-row sm:min-w-full',
-          props.orientation === 'responsive' && 'w-full flex-col md:min-w-full md:flex-row'
+          'kd:flex kd:items-start kd:justify-start',
+          props.orientation === 'vertical' && 'kd:w-full kd:flex-col',
+          props.orientation === 'horizontal' && 'kd:w-full kd:min-w-max kd:flex-row kd:sm:min-w-full',
+          props.orientation === 'responsive' && 'kd:w-full kd:flex-col kd:md:min-w-full kd:md:flex-row'
         )}
       >
         {props.children}

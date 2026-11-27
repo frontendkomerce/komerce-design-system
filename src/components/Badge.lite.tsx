@@ -14,17 +14,17 @@ export default function Badge(props: BadgeProps) {
   });
 
   return (
-    <span
+    <span data-kd
       class={cn(
-        'inline-flex max-w-full items-center justify-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium leading-4',
+        'kd:inline-flex kd:max-w-full kd:items-center kd:justify-center kd:gap-1 kd:rounded-full kd:px-2 kd:py-0.5 kd:text-xs kd:font-medium kd:leading-4',
         cva(props.variant, {
-          secondary: 'bg-secondary-default text-kd-secondary-foreground',
-          destructive: 'bg-destructive-subtle text-kd-destructive-foreground',
-          success: 'bg-success-subtle text-success-foreground',
-          warning: 'bg-warning-subtle text-warning-foreground',
-          info: 'bg-info-subtle text-info-foreground',
-          outline: 'border border-border-default bg-background-default text-foreground-default',
-          primary: 'bg-primary-subtle text-primary-subtle-foreground',
+          secondary: 'kd:bg-secondary-default kd:text-kd-secondary-foreground',
+          destructive: 'kd:bg-destructive-subtle kd:text-kd-destructive-foreground',
+          success: 'kd:bg-success-subtle kd:text-success-foreground',
+          warning: 'kd:bg-warning-subtle kd:text-warning-foreground',
+          info: 'kd:bg-info-subtle kd:text-info-foreground',
+          outline: 'kd:border kd:border-border-default kd:bg-background-default kd:text-foreground-default',
+          primary: 'kd:bg-primary-subtle kd:text-primary-subtle-foreground',
         }, 'primary'),
         props.className
       )}

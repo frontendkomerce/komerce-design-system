@@ -125,12 +125,23 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
   let code = countIconSlotsInConditions(restoreTypeOnlyImports(rawCode, extractTypeOnlyImportNames(source)), 'svelte')
     .replace(/\bon:focus=\{/g, 'on:focusin={')
     .replace(/\bon:blur=\{/g, 'on:focusout={')
+    .replace(/<(?:th|td)\b(?:[^>{}"']|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^}]*\})*\})*>/g, (tag) =>
+      tag
+        .replace(/\{colSpan\}/g, 'colspan={colSpan && colSpan > 1 ? colSpan : undefined}')
+        .replace(/\{rowSpan\}/g, 'rowspan={rowSpan && rowSpan > 1 ? rowSpan : undefined}')
+        .replace(/\bcolSpan=\{([^}]+)\}/g, 'colspan={($1) && ($1) > 1 ? ($1) : undefined}')
+        .replace(/\browSpan=\{([^}]+)\}/g, 'rowspan={($1) && ($1) > 1 ? ($1) : undefined}')
+    )
     .replace(/<(?:input|textarea|select)\b(?:[^>=]|=>|=[^>])*?>/g, (tag) =>
       tag.replace(/\b(e|event)\.target\.(value|files|checked)\b/g, '$1.currentTarget.$2')
     )
     .replace(
       /(?<!=)\{(icon|[a-zA-Z0-9_]+Icon)\}/g,
-      '{#if $1}<svelte:component this={$1} class="h-4 w-4 shrink-0" />{:else}<slot name="$1" />{/if}'
+      '{#if $1}<svelte:component this={$1} class="kd:h-4 kd:w-4 kd:shrink-0" />{:else}<slot name="$1" />{/if}'
+    )
+    .replace(
+      /(?<!=)\{(content|marker|prefix|suffix)\}/g,
+      '{#if $$$$slots.$1}<slot name="$1" />{:else}{$1 ?? ""}{/if}'
     )
     .replace(
       /(?<!=)\{content\}/g,

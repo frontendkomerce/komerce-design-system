@@ -1,0 +1,5 @@
+{
+  "id": "Identitas DOM opsional untuk elemen judul (otomatis dibuat dan dihubungkan ke aria-labelledby bila dikosongkan).",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen judul h2.",
+  "children": "Teks atau elemen judul dialog."
+}

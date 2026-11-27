@@ -35,24 +35,24 @@ export default function Slider(props: SliderProps) {
   });
 
   return (
-    <div class={cn('flex w-full flex-col gap-2', props.className)}>
+    <div data-kd class={cn('kd:flex kd:w-full kd:flex-col kd:gap-2', props.className)}>
       <Show when={(props.showLabel && props.snapshot.resolvedLabel !== '') || props.showValue}>
-        <div class="flex items-center justify-between gap-2">
+        <div class="kd:flex kd:items-center kd:justify-between kd:gap-2">
           <Show when={props.showLabel && props.snapshot.resolvedLabel !== ''}>
-            <label for={props.id} class="flex items-center gap-1 text-sm font-medium text-foreground-default">
+            <label for={props.id} class="kd:flex kd:items-center kd:gap-1 kd:text-sm kd:font-medium kd:text-foreground-default">
               {props.snapshot.resolvedLabel}
-              <Show when={props.required}><span aria-hidden="true" class="text-destructive-default">*</span></Show>
+              <Show when={props.required}><span aria-hidden="true" class="kd:text-destructive-default">*</span></Show>
             </label>
           </Show>
           <Show when={props.showValue}>
-            <span class="ml-auto text-sm font-medium text-foreground-muted">{props.snapshot.displayValue}</span>
+            <span class="kd:ml-auto kd:text-sm kd:font-medium kd:text-foreground-muted">{props.snapshot.displayValue}</span>
           </Show>
         </div>
       </Show>
-      <div class={cn('relative flex h-5 w-full items-center rounded-full', props.disabled && 'opacity-50')}>
-        <div class={cn('absolute inset-x-0 h-1.5 rounded-full bg-background-muted', props.trackClassName)} />
+      <div class={cn('kd:relative kd:flex kd:h-5 kd:w-full kd:items-center kd:rounded-full', props.disabled && 'kd:opacity-50')}>
+        <div class={cn('kd:absolute kd:inset-x-0 kd:h-1.5 kd:rounded-full kd:bg-background-muted', props.trackClassName)} />
         <div
-          class={cn('absolute left-0 h-1.5 rounded-full bg-primary-default', props.indicatorClassName)}
+          class={cn('kd:absolute kd:left-0 kd:h-1.5 kd:rounded-full kd:bg-primary-default', props.indicatorClassName)}
           style={props.snapshot.barStyle}
         />
         <input
@@ -61,18 +61,18 @@ export default function Slider(props: SliderProps) {
           aria-label={props.snapshot.resolvedLabel || props.ariaLabel}
           aria-invalid={props.snapshot.hasError || undefined}
           aria-describedby={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== '' ? props.id + '-hint' : undefined}
-          class="peer absolute inset-0 z-10 h-5 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          class="kd:peer kd:absolute kd:inset-0 kd:z-10 kd:h-5 kd:w-full kd:cursor-pointer kd:opacity-0 kd:disabled:cursor-not-allowed"
           onInput={(event) => !props.disabled && props.onValueChange && props.onValueChange(Number(event.target.value))}
           onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)}
         />
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary-default bg-background-default shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring-primary"
+          class="kd:pointer-events-none kd:absolute kd:top-1/2 kd:h-5 kd:w-5 kd:-translate-x-1/2 kd:-translate-y-1/2 kd:rounded-full kd:border kd:border-primary-default kd:bg-background-default kd:shadow-sm kd:peer-focus-visible:ring-2 kd:peer-focus-visible:ring-focus-ring-primary"
           style={props.snapshot.thumbStyle}
         />
       </div>
       <Show when={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== ''}>
-        <span id={props.id + '-hint'} class={cn('text-sm', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>{props.snapshot.helpText}</span>
+        <span id={props.id + '-hint'} class={cn('kd:text-sm', props.snapshot.hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>{props.snapshot.helpText}</span>
       </Show>
     </div>
   );

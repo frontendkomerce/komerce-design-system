@@ -6,20 +6,31 @@ Komerce Design (`apps/api` — `@komerce-design/api`) is a 100% TypeScript / Nod
 
 Dependencies flow inward toward the domain and application layer:
 
-```text
-[ Local CLI / Inbound HTTP ]       [ Core Application (`src/app/`) ]      [ In-Process Packages & Workspace ]
-  CLI (`cli.ts`, `local-runner.ts`) -> Service (`service.ts`)            ----> @komerce-design/mitosis-author
-  - `komerce sync [file.json]`         JobRunner & AuthorRunner               - Deterministic Blueprint (`blueprint.ts`)
-  - `komerce regen <Comp> <notes>`     Local Regen (`regenerate.ts`)          - Agy CLI & OpenAI Agent
-  - `komerce listen` (127.0.0.1)       Incremental Diff (`sync.ts`)
-  HTTP Router (`src/http/`)            AST Docgen (`docgen-ast.ts`)     ----> @komerce-design/mitosis-compiler
-  - /v1/extractions, /v1/syncs/*       Token Resolver (`tokens.ts`)           - AST Normalizer & Typecheck Gate
-  - /v1/jobs/{id}/events (SSE)                                                - 5-Target Framework Adapters
-                                                                        ----> Store (`src/store/`)
-                                                                              - In-Memory Store (`mem-store.ts`) + Disk (`src/*`)
-                                                                        ----> Publishers (`src/publisher/`)
-                                                                              - LocalWorkspacePublisher (`src/*` & `library/*`)
-                                                                              - Download ZIP & Optional GitHub PR Publisher
+```mermaid
+flowchart LR
+  subgraph Inbound["Local CLI & Inbound HTTP"]
+    CLI["CLI (cli.ts, local-runner.ts)<br/>komerce sync · regen · listen"]
+    HTTP["HTTP Router (src/http/)<br/>/v1/extractions · /v1/syncs/* · SSE"]
+  end
+
+  subgraph Core["Core Application (src/app/)"]
+    SVC["Service (service.ts)"]
+    RUN["JobRunner · AuthorRunner · Regenerate"]
+    DOC["Incremental Sync · AST Docgen · Token Resolver"]
+    SVC --> RUN --> DOC
+  end
+
+  subgraph Packages["In-Process Packages & Output"]
+    AUTH["@komerce-design/mitosis-author<br/>Blueprint · Agy CLI · OpenAI Agent"]
+    COMP["@komerce-design/mitosis-compiler<br/>AST Normalizer · 5-Target Adapters"]
+    STORE["Store & Publishers<br/>In-Memory + Disk · ZIP · GitHub PR"]
+  end
+
+  CLI --> SVC
+  HTTP --> SVC
+  Core --> AUTH
+  Core --> COMP
+  Core --> STORE
 ```
 
 ### Workspace Source & Output Layout

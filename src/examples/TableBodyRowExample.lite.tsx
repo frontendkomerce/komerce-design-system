@@ -12,7 +12,7 @@ export default function TableBodyRowExample() {
   });
 
   return (
-    <table class="w-full border-collapse">
+    <table class="kd:w-full kd:border-collapse">
       <tbody>
         <TableBodyRow selected={state.row1Selected}>
           <TableCheckboxBodyCell checked={state.row1Selected} onCheckedChange={(checked) => state.setRow1(checked)} />

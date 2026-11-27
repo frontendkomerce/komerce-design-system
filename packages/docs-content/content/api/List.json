@@ -1,0 +1,8 @@
+{
+  "ordered": "Menandai daftar sebagai daftar berurutan (data-kd-list=\"ordered\").",
+  "gap": "Jarak vertikal antar item di dalam daftar ('none', 'sm', 'md', atau 'lg').",
+  "divided": "Menampilkan garis pemisah otomatis di antara baris anak.",
+  "ariaLabel": "Label aksesibilitas (aria-label) untuk kontainer role=\"list\".",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer List.",
+  "children": "Elemen anak berupa rangkaian komponen ListItem."
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "keys": "Alur Baca (role=\"list\" & role=\"listitem\")",
+    "description": "Menampilkan daftar berurutan, tak berurutan, atau komposisi bebas di dalam children.",
+    "test": "ListItem: merender baris daftar dengan dotTone, marker kustom, dan children bebas"
+  },
+  {
+    "keys": "1, 2, 3 / Disc / Alpha / Roman / Check",
+    "description": "Mengganti gaya penanda daftar berurutan (decimal, lower-alpha, lower-roman) maupun tak berurutan (disc, circle, square, dash, check).",
+    "test": "ListItem: mendukung mode penanda 123 (decimal), alpha, roman, disc, check, dan custom marker"
+  }
+]

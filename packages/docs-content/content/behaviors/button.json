@@ -1,0 +1,17 @@
+[
+  {
+    "keys": "Enter / Space",
+    "description": "Mengaktifkan tombol saat fokus berada pada Button dan menjalankan event handler klik.",
+    "test": "Button: klik serta tombol Enter dan Space memicu event handler"
+  },
+  {
+    "keys": "Tab",
+    "description": "Memindahkan fokus keyboard melewati tombol yang disabled dan menjebak fokus di dalam Dialog saat terbuka.",
+    "test": "Dialog: menutupi viewport, mengunci scroll, dan menjebak fokus Tab"
+  },
+  {
+    "keys": "Escape",
+    "description": "Menutup Dialog yang sedang terbuka dan mengembalikan fokus ke tombol pemicu.",
+    "test": "Dialog: tombol Escape menutup dialog dan mengembalikan fokus ke pemicu"
+  }
+]

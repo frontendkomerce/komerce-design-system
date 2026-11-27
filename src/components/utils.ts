@@ -1,5 +1,14 @@
 import clsx, { type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+const twMerge = extendTailwindMerge({
+  prefix: 'kd',
+  extend: {
+    classGroups: {
+      rounded: [{ 'rounded-kd': ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] }],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
@@ -131,9 +140,15 @@ export function createFocusTrap(container: A11yElement | null | undefined): () =
   if (!container || !doc) return () => {};
   const previouslyFocused = doc.activeElement ?? null;
   const initialFocusable = getFocusableElements(container);
-  if (initialFocusable.length > 0) {
+  const explicitTarget = container.querySelector?.('[data-dialog-initial-focus]:not([disabled])') ?? null;
+  const safeAlertTarget =
+    container.getAttribute?.('role') === 'alertdialog'
+      ? container.querySelector?.('[data-dialog-cancel]:not([disabled])') ?? null
+      : null;
+  const preferredInitial = explicitTarget ?? safeAlertTarget ?? initialFocusable[0] ?? null;
+  if (preferredInitial) {
     if (!container.contains?.(doc.activeElement)) {
-      focusElementSafely(initialFocusable[0]);
+      focusElementSafely(preferredInitial);
     }
   } else {
     focusElementSafely(container);
@@ -164,7 +179,9 @@ export function createFocusTrap(container: A11yElement | null | undefined): () =
   container.addEventListener?.('keydown', onKeyDown);
   return () => {
     container.removeEventListener?.('keydown', onKeyDown);
-    focusElementSafely(previouslyFocused);
+    if ((previouslyFocused as { isConnected?: boolean } | null)?.isConnected !== false) {
+      focusElementSafely(previouslyFocused);
+    }
   };
 }
 
@@ -279,7 +296,7 @@ export function findOverlayTrigger(source: unknown): A11yElement | null {
     cur = ((cur.parentElement ?? cur.parent) as typeof cur) ?? null;
   }
   const byClosest = (source as { closest?: (s: string) => A11yElement | null } | null | undefined)?.closest?.(
-    '[data-floating-root], .relative'
+    '[data-floating-root], .kd\\:relative, .relative'
   );
   return findTriggerInContainer(byClosest);
 }
@@ -503,6 +520,8 @@ export function handleGridKeyDown(
   const day = rawDay > 0 ? rawDay : targetDayAttr > 0 ? targetDayAttr : 1;
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault?.();
+    const targetEl = event.target as (A11yElement & { disabled?: boolean }) | undefined;
+    if (targetEl?.disabled || targetEl?.getAttribute?.('aria-disabled') === 'true') return;
     const sel = { year: current.year, month: current.month, day };
     if (typeof onSelect === 'function') onSelect(sel);
     else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);
@@ -571,16 +590,18 @@ export function parseFloatingPlacement(placement?: string, fallback: FloatingPla
 export function computeDeckOffset(
   slot: number,
   vertical: 'top' | 'bottom' = 'top',
-  peek = 10
+  peek = 10,
+  visibleToasts = 3
 ): { offsetY: number; scale: number; opacity: number; zIndex: number; hidden: boolean } {
+  const safeVisible = Math.max(1, Math.floor(visibleToasts || 3));
   const safeSlot = Math.max(0, Math.floor(slot || 0));
-  const clamped = Math.min(safeSlot, 3);
+  const clamped = Math.min(safeSlot, safeVisible);
   const sign = vertical === 'bottom' ? -1 : 1;
   const offsetY = sign * clamped * Math.max(0, peek);
-  const scale = Number((1 - clamped * 0.045).toFixed(4));
-  const opacity = safeSlot > 2 ? 0 : Number((1 - clamped * 0.16).toFixed(4));
+  const scale = Number(Math.max(0.82, 1 - clamped * 0.045).toFixed(4));
+  const hidden = safeSlot >= safeVisible;
+  const opacity = hidden ? 0 : Number(Math.max(0.25, 1 - clamped * 0.16).toFixed(4));
   const zIndex = Math.max(1, 50 - safeSlot);
-  const hidden = safeSlot > 2;
   return { offsetY, scale, opacity, zIndex, hidden };
 }
 
@@ -615,15 +636,74 @@ export function computeStackTrackHeight(
   return total + (norm.length - 1) * Math.max(0, gap) + 8;
 }
 
+export type SwipeDirection = 'left' | 'right' | 'up' | 'down';
+
+export const DEFAULT_SWIPE_DIRECTIONS: readonly SwipeDirection[] = ['left', 'right'] as const;
+export const DEFAULT_SWIPE_THRESHOLD = 56;
+export const SWIPE_FLICK_VELOCITY = 0.11;
+
+const lastSwipeDirections = new Map<string, SwipeDirection>();
+let activeToastDragCount = 0;
+const toastDragListeners = new Set<(dragging: boolean) => void>();
+
+export function notifyToastDragState(active: boolean): void {
+  const prev = activeToastDragCount > 0;
+  activeToastDragCount = Math.max(0, activeToastDragCount + (active ? 1 : -1));
+  const next = activeToastDragCount > 0;
+  if (prev !== next) toastDragListeners.forEach((fn) => fn(next));
+}
+
+export function subscribeToastDragState(listener: (dragging: boolean) => void): () => void {
+  toastDragListeners.add(listener);
+  return () => { toastDragListeners.delete(listener); };
+}
+
+export function isToastDragActive(): boolean {
+  return activeToastDragCount > 0;
+}
+
+export function recordToastSwipeDirection(id?: string, direction?: SwipeDirection | null): void {
+  if (!id || !direction) return;
+  if (lastSwipeDirections.size >= 32) {
+    const first = lastSwipeDirections.keys().next().value;
+    if (first) lastSwipeDirections.delete(first);
+  }
+  lastSwipeDirections.set(id, direction);
+}
+
+export function consumeToastSwipeDirection(id?: string): SwipeDirection | null {
+  if (!id) return null;
+  const dir = lastSwipeDirections.get(id) ?? null;
+  lastSwipeDirections.delete(id);
+  return dir;
+}
+
 export interface SwipeDisplacement {
   offsetX: number;
   offsetY: number;
   opacity: number;
   progress: number;
   shouldDismiss: boolean;
+  direction?: SwipeDirection | null;
 }
 
-function makeSwipeResult(offsetX: number, offsetY: number, rawProgress: number, shouldDismiss: boolean): SwipeDisplacement {
+export function resolveSwipeDirections(
+  placement?: string,
+  swipeDirections?: readonly SwipeDirection[]
+): readonly SwipeDirection[] {
+  if (swipeDirections && swipeDirections.length > 0) return swipeDirections;
+  if (placement === 'top-center') return ['left', 'right', 'up'];
+  if (placement === 'bottom-center') return ['left', 'right', 'down'];
+  return DEFAULT_SWIPE_DIRECTIONS;
+}
+
+function makeSwipeResult(
+  offsetX: number,
+  offsetY: number,
+  rawProgress: number,
+  shouldDismiss: boolean,
+  direction: SwipeDirection | null = null
+): SwipeDisplacement {
   const progress = Math.min(1, Math.max(0, rawProgress));
   return {
     offsetX: Math.round(offsetX),
@@ -631,6 +711,7 @@ function makeSwipeResult(offsetX: number, offsetY: number, rawProgress: number, 
     opacity: Number(Math.max(0, 1 - progress * 0.85).toFixed(4)),
     progress: Number(progress.toFixed(4)),
     shouldDismiss,
+    direction,
   };
 }
 
@@ -638,28 +719,33 @@ export function computeSwipeDisplacement(
   deltaX: number,
   deltaY: number,
   placement?: string,
-  threshold = 88
+  threshold = DEFAULT_SWIPE_THRESHOLD,
+  swipeDirections?: readonly SwipeDirection[],
+  elapsedMs?: number
 ): SwipeDisplacement {
-  const safeThreshold = Number.isFinite(threshold) && threshold > 12 ? threshold : 88;
+  const safeThreshold = Number.isFinite(threshold) && threshold > 12 ? threshold : DEFAULT_SWIPE_THRESHOLD;
   const dx = Number.isFinite(deltaX) ? deltaX : 0;
   const dy = Number.isFinite(deltaY) ? deltaY : 0;
-  if (dx === 0 && dy === 0) return { offsetX: 0, offsetY: 0, opacity: 1, progress: 0, shouldDismiss: false };
-  if (!placement || placement === 'inline') {
-    return makeSwipeResult(dx, 0, Math.abs(dx) / safeThreshold, Math.abs(dx) >= safeThreshold);
-  }
-  const { vertical, horizontal } = parseFloatingPlacement(placement);
-  if (horizontal === 'right') {
-    return makeSwipeResult(dx >= 0 ? dx : dx * 0.2, 0, dx > 0 ? dx / safeThreshold : 0, dx >= safeThreshold);
-  }
-  if (horizontal === 'left') {
-    return makeSwipeResult(dx <= 0 ? dx : dx * 0.2, 0, dx < 0 ? Math.abs(dx) / safeThreshold : 0, dx <= -safeThreshold);
-  }
-  const verticalDismiss = vertical === 'top' ? dy < 0 : dy > 0;
-  if (Math.abs(dy) > Math.abs(dx) && (verticalDismiss || Math.abs(dx) < 8)) {
+  if (dx === 0 && dy === 0) return { offsetX: 0, offsetY: 0, opacity: 1, progress: 0, shouldDismiss: false, direction: null };
+  const dirs = resolveSwipeDirections(placement, swipeDirections);
+  const allowsVertical = dirs.includes('up') || dirs.includes('down');
+  const allowsHorizontal = dirs.includes('left') || dirs.includes('right');
+  const vDir: SwipeDirection = dy < 0 ? 'up' : 'down';
+  const hDir: SwipeDirection = dx < 0 ? 'left' : 'right';
+  const useVertical = allowsVertical && (!allowsHorizontal || (Math.abs(dy) > Math.abs(dx) && (dirs.includes(vDir) || Math.abs(dx) < 8)));
+  if (useVertical) {
+    const allowed = dirs.includes(vDir);
+    const dist = Math.abs(dy);
     const vThresh = safeThreshold * 0.75;
-    return makeSwipeResult(0, verticalDismiss ? dy : dy * 0.2, verticalDismiss ? Math.abs(dy) / vThresh : 0, verticalDismiss && Math.abs(dy) >= vThresh);
+    const velocity = elapsedMs && elapsedMs > 0 ? dist / elapsedMs : 0;
+    const flick = dist >= 16 && velocity > SWIPE_FLICK_VELOCITY;
+    return makeSwipeResult(0, allowed ? dy : dy * 0.2, allowed ? dist / vThresh : 0, allowed && (dist >= vThresh || flick), allowed ? vDir : null);
   }
-  return makeSwipeResult(dx, 0, Math.abs(dx) / safeThreshold, Math.abs(dx) >= safeThreshold);
+  const allowed = dirs.includes(hDir);
+  const dist = Math.abs(dx);
+  const velocity = elapsedMs && elapsedMs > 0 ? dist / elapsedMs : 0;
+  const flick = dist >= 18 && velocity > SWIPE_FLICK_VELOCITY;
+  return makeSwipeResult(allowed ? dx : dx * 0.2, 0, allowed ? dist / safeThreshold : 0, allowed && (dist >= safeThreshold || flick), allowed ? hDir : null);
 }
 
 export function isInteractiveDragTarget(target: unknown): boolean {
@@ -680,11 +766,26 @@ export function mergeDragStyle(
   deltaX: number,
   deltaY: number,
   placement?: string,
-  threshold = 88
+  threshold = DEFAULT_SWIPE_THRESHOLD,
+  swipeDirections?: readonly SwipeDirection[],
+  dismissedDirection?: SwipeDirection | null
 ): Record<string, string> | undefined {
+  if (dismissedDirection) {
+    const tx = dismissedDirection === 'left' ? '-120%' : dismissedDirection === 'right' ? '120%' : '0px';
+    const ty = dismissedDirection === 'up' ? '-120%' : dismissedDirection === 'down' ? '120%' : '0px';
+    return {
+      ...(baseStyle || {}),
+      transform: `translate3d(${tx}, ${ty}, 0)`,
+      opacity: '0',
+      pointerEvents: 'none',
+      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out',
+    };
+  }
   if (!dragging && deltaX === 0 && deltaY === 0) return baseStyle;
-  const swipe = computeSwipeDisplacement(deltaX, deltaY, placement, threshold);
+  const swipe = computeSwipeDisplacement(deltaX, deltaY, placement, threshold, swipeDirections);
   if (!dragging && swipe.offsetX === 0 && swipe.offsetY === 0) return baseStyle;
+  const dirs = resolveSwipeDirections(placement, swipeDirections);
+  const allowsVertical = dirs.includes('up') || dirs.includes('down');
   const baseTransform = baseStyle?.transform ? `${baseStyle.transform} ` : '';
   const baseOpacity = baseStyle?.opacity !== undefined ? Number(baseStyle.opacity) : 1;
   const mergedOpacity = Number.isFinite(baseOpacity) ? Number((baseOpacity * swipe.opacity).toFixed(4)) : swipe.opacity;
@@ -692,9 +793,9 @@ export function mergeDragStyle(
     ...(baseStyle || {}),
     transform: `${baseTransform}translate3d(${swipe.offsetX}px, ${swipe.offsetY}px, 0)`.trim(),
     opacity: String(mergedOpacity),
-    transition: dragging ? 'none' : (baseStyle?.transition || 'transform 180ms ease, opacity 150ms ease'),
+    transition: dragging ? 'none' : (baseStyle?.transition || 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease'),
     userSelect: dragging ? 'none' : (baseStyle?.userSelect || ''),
-    touchAction: 'pan-y',
+    touchAction: allowsVertical ? 'none' : 'pan-y',
   };
 }
 
@@ -715,6 +816,11 @@ export interface DragTimerBag {
   startY: number;
   deltaX: number;
   deltaY: number;
+  startedDragAt: number;
+  pointerId: number | null;
+  hasMoved: boolean;
+  lastSwipeDirection: SwipeDirection | null;
+  windowCleanup: (() => void) | null;
   timerId: number;
   startedAt: number;
   remainingMs: number;
@@ -722,11 +828,33 @@ export interface DragTimerBag {
 }
 
 export function createDragTimerBag(): DragTimerBag {
-  return { isDragging: false, startX: 0, startY: 0, deltaX: 0, deltaY: 0, timerId: 0, startedAt: 0, remainingMs: 0, isPaused: false };
+  return {
+    isDragging: false, startX: 0, startY: 0, deltaX: 0, deltaY: 0,
+    startedDragAt: 0, pointerId: null, hasMoved: false, lastSwipeDirection: null, windowCleanup: null,
+    timerId: 0, startedAt: 0, remainingMs: 0, isPaused: false,
+  };
 }
 
 export function getBagDeltaX(bag: DragTimerBag): number { return bag.deltaX; }
 export function getBagDeltaY(bag: DragTimerBag): number { return bag.deltaY; }
+
+function detachWindowDragListeners(bag: DragTimerBag): void {
+  if (bag.windowCleanup) {
+    bag.windowCleanup();
+    bag.windowCleanup = null;
+  }
+}
+
+export function stopBagDrag(bag: DragTimerBag): void {
+  const wasDragging = bag.isDragging;
+  detachWindowDragListeners(bag);
+  bag.isDragging = false;
+  bag.deltaX = 0;
+  bag.deltaY = 0;
+  bag.pointerId = null;
+  bag.hasMoved = false;
+  if (wasDragging) notifyToastDragState(false);
+}
 
 export function stopBagTimer(bag: DragTimerBag): void {
   if (bag.timerId) {
@@ -761,40 +889,84 @@ export function resumeBagTimer(bag: DragTimerBag, open: boolean | undefined, onE
 
 export function startBagDrag(
   bag: DragTimerBag,
-  e: { button?: number; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown },
-  draggable?: boolean
+  e: { button?: number; buttons?: number; pointerType?: string; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown },
+  draggable?: boolean,
+  onForcedEnd?: (ev: unknown, cancelled: boolean) => void
 ): boolean {
   if (draggable === false || (typeof e.button === 'number' && e.button !== 0) || isInteractiveDragTarget(e.target)) return false;
+  if (bag.isDragging) stopBagDrag(bag);
   pauseBagTimer(bag);
   bag.isDragging = true;
   bag.startX = e.clientX || 0;
   bag.startY = e.clientY || 0;
   bag.deltaX = 0;
   bag.deltaY = 0;
-  setPointerCaptureSafe(e.currentTarget, e.pointerId, true);
+  bag.startedDragAt = Date.now();
+  bag.pointerId = typeof e.pointerId === 'number' ? e.pointerId : null;
+  bag.hasMoved = false;
+  bag.lastSwipeDirection = null;
+  setPointerCaptureSafe(e.currentTarget, bag.pointerId ?? undefined, true);
+  notifyToastDragState(true);
+  const targetEl = e.currentTarget as { ownerDocument?: { defaultView?: Window | null } } | null | undefined;
+  const win = targetEl?.ownerDocument?.defaultView || (typeof window !== 'undefined' ? window : null);
+  if (win && typeof win.addEventListener === 'function' && onForcedEnd) {
+    const onWinUp = (ev: Event) => { if (bag.isDragging) onForcedEnd(ev, false); };
+    const onWinCancel = (ev: Event) => { if (bag.isDragging) onForcedEnd(ev, true); };
+    win.addEventListener('pointerup', onWinUp, true);
+    win.addEventListener('pointercancel', onWinCancel, true);
+    win.addEventListener('blur', onWinCancel);
+    bag.windowCleanup = () => {
+      win.removeEventListener('pointerup', onWinUp, true);
+      win.removeEventListener('pointercancel', onWinCancel, true);
+      win.removeEventListener('blur', onWinCancel);
+    };
+  }
   return true;
 }
 
-export function moveBagDrag(bag: DragTimerBag, e: { clientX?: number; clientY?: number }): boolean {
+export function moveBagDrag(
+  bag: DragTimerBag,
+  e: { clientX?: number; clientY?: number; buttons?: number; pointerType?: string; pointerId?: number; currentTarget?: unknown },
+  onForcedEnd?: (ev: unknown, cancelled: boolean) => void
+): boolean {
   if (!bag.isDragging) return false;
-  bag.deltaX = (e.clientX || 0) - bag.startX;
-  bag.deltaY = (e.clientY || 0) - bag.startY;
+  if (e.pointerType !== 'touch' && typeof e.buttons === 'number' && e.buttons === 0) {
+    if (onForcedEnd) onForcedEnd(e, true);
+    else stopBagDrag(bag);
+    return false;
+  }
+  const dx = (e.clientX || 0) - bag.startX;
+  const dy = (e.clientY || 0) - bag.startY;
+  if (!bag.hasMoved) {
+    if (Math.hypot(dx, dy) < 4) return false;
+    bag.hasMoved = true;
+  }
+  bag.deltaX = dx;
+  bag.deltaY = dy;
   return true;
 }
 
 export function endBagDrag(
   bag: DragTimerBag,
-  e: { pointerId?: number; currentTarget?: unknown },
+  e: { pointerId?: number; currentTarget?: unknown } | undefined,
   placement?: string,
   threshold?: number,
-  cancelled = false
+  cancelled = false,
+  swipeDirections?: readonly SwipeDirection[]
 ): boolean {
   if (!bag.isDragging) return false;
-  setPointerCaptureSafe(e.currentTarget, e.pointerId, false);
-  const hit = !cancelled && computeSwipeDisplacement(bag.deltaX, bag.deltaY, placement, threshold).shouldDismiss;
+  detachWindowDragListeners(bag);
+  setPointerCaptureSafe(e?.currentTarget, bag.pointerId ?? e?.pointerId, false);
+  const elapsedMs = Math.max(1, Date.now() - bag.startedDragAt);
+  const swipe = computeSwipeDisplacement(bag.deltaX, bag.deltaY, placement, threshold, swipeDirections, elapsedMs);
+  const hit = !cancelled && swipe.shouldDismiss;
+  bag.lastSwipeDirection = hit ? (swipe.direction ?? null) : null;
   bag.isDragging = false;
   bag.deltaX = 0;
   bag.deltaY = 0;
+  bag.pointerId = null;
+  bag.hasMoved = false;
+  notifyToastDragState(false);
   return hit;
 }
 
@@ -807,9 +979,11 @@ export interface FloatingCardStyleOptions {
   vertical: 'top' | 'bottom';
   horizontal: 'left' | 'center' | 'right';
   isDismissing?: boolean;
+  dismissDirection?: SwipeDirection | null;
   offsetY?: number;
   isEntering?: boolean;
   gapPx?: number;
+  visibleToasts?: number;
 }
 
 export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record<string, string> {
@@ -818,18 +992,21 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
   const gap = opts.gapPx ?? 10;
 
   if (opts.isDismissing) {
-    const slideX = opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
-    const targetY = opts.horizontal === 'center'
-      ? (opts.vertical === 'bottom' ? '120%' : '-120%')
-      : `${opts.offsetY || 0}px`;
+    const dir = opts.dismissDirection;
+    const slideX = dir === 'left' ? '-120%' : dir === 'right' ? '120%' : dir === 'up' || dir === 'down' ? '0px'
+      : opts.horizontal === 'left' ? '-120%' : opts.horizontal === 'center' ? '0px' : '120%';
+    const targetY = opts.expanded
+      ? (dir === 'up' ? '-120%' : dir === 'down' ? '120%' : '0px')
+      : (dir === 'up' ? '-120%' : dir === 'down' ? '120%'
+        : !dir && opts.horizontal === 'center' ? (opts.vertical === 'bottom' ? '120%' : '-120%') : `${opts.offsetY || 0}px`);
     return {
-      ...base,
-      transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.92)`,
+      ...(opts.expanded ? { position: 'relative', width: '100%' } : base),
+      transform: `translate3d(${slideX}, ${targetY}, 0) scale(0.95)`,
       opacity: '0',
       visibility: 'visible',
       zIndex: '100',
       pointerEvents: 'none',
-      transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out',
+      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease-out',
     };
   }
 
@@ -848,7 +1025,7 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
   }
 
   if (!opts.expanded) {
-    const deck = computeDeckOffset(opts.slot, opts.vertical, gap);
+    const deck = computeDeckOffset(opts.slot, opts.vertical, gap, opts.visibleToasts);
     return {
       ...base,
       transform: `translate3d(0, ${deck.offsetY}px, 0) scale(${deck.scale})`,
@@ -862,13 +1039,14 @@ export function resolveFloatingCardStyle(opts: FloatingCardStyleOptions): Record
 
   const stack = computeStackOffset(opts.slot, opts.heights, opts.vertical, gap);
   return {
-    ...base,
-    transform: `translate3d(0, ${stack.offsetY}px, 0) scale(1)`,
+    position: 'relative',
+    width: '100%',
+    transform: 'translate3d(0, 0, 0) scale(1)',
     opacity: '1',
     visibility: 'visible',
     zIndex: String(stack.zIndex),
     pointerEvents: 'auto',
-    transition: 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
+    transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease',
   };
 }
 
@@ -890,28 +1068,35 @@ export interface FloatingRegion<T extends FloatingRegionItem> {
   expanded: boolean;
   trackH: number;
   viewportH: number;
+  activeCount: number;
+  hiddenCount: number;
   cards: FloatingRegionCard<T>[];
 }
 
 export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
   items: readonly T[];
   dismissingMap?: Readonly<Record<string, boolean>>;
+  dismissDirections?: Readonly<Record<string, SwipeDirection>>;
   enteringMap?: Readonly<Record<string, boolean>>;
   hoveredByPlacement?: Readonly<Record<string, boolean>>;
   heights?: Readonly<Record<string, number>>;
   dismissingOffsets?: Readonly<Record<string, number>>;
   maxExpandedViewportPx?: number;
   gapPx?: number;
+  visibleToasts?: number;
+  forceExpanded?: boolean;
 }): FloatingRegion<T>[] {
   const list = opts.items || [];
   if (list.length === 0) return [];
   const dismissingMap = opts.dismissingMap || {};
+  const dismissDirections = opts.dismissDirections || {};
   const enteringMap = opts.enteringMap || {};
   const hoveredByPlacement = opts.hoveredByPlacement || {};
   const heights = opts.heights || {};
   const dismissingOffsets = opts.dismissingOffsets || {};
   const maxViewport = opts.maxExpandedViewportPx ?? MAX_EXPANDED_VIEWPORT_PX;
   const gap = opts.gapPx ?? 10;
+  const visibleToasts = Math.max(1, Math.floor(opts.visibleToasts ?? 3));
   const grouped = groupByKey(list, (item) => item.placement || 'top-right');
 
   return FLOATING_PLACEMENTS.reduce<FloatingRegion<T>[]>((acc, placement) => {
@@ -919,12 +1104,11 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
     if (!entries || entries.length === 0) return acc;
 
     const activeEntries = entries.filter((e) => !dismissingMap[e.id]);
-    const expanded = activeEntries.length > 1 && Boolean(hoveredByPlacement[placement]);
+    const expanded = Boolean(opts.forceExpanded || (activeEntries.length > 1 && hoveredByPlacement[placement]));
     const parsed = parseFloatingPlacement(placement);
-    const measured = entries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
     const activeMeasured = activeEntries.map((e) => heights[e.id] || (e.showDescription ? 80 : 52));
     const trackH = computeStackTrackHeight(activeMeasured.length > 0 ? activeMeasured : [56], expanded, gap, gap);
-    const viewportH = expanded ? Math.min(trackH + 28, maxViewport) : trackH;
+    const viewportH = expanded ? Math.min(trackH + 24, maxViewport) : trackH;
 
     let activeSlot = 0;
     const cards = entries.map((entry) => {
@@ -934,8 +1118,8 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
       const offsetY = isDismissing
         ? (dismissingOffsets[entry.id] || 0)
         : expanded
-          ? computeStackOffset(slot, measured, parsed.vertical, gap).offsetY
-          : computeDeckOffset(slot, parsed.vertical, gap).offsetY;
+          ? computeStackOffset(slot, activeMeasured, parsed.vertical, gap).offsetY
+          : computeDeckOffset(slot, parsed.vertical, gap, visibleToasts).offsetY;
       return {
         entry,
         isDismissing,
@@ -943,18 +1127,28 @@ export function buildFloatingRegions<T extends FloatingRegionItem>(opts: {
         style: resolveFloatingCardStyle({
           slot,
           expanded,
-          heights: measured,
+          heights: activeMeasured,
           vertical: parsed.vertical,
           horizontal: parsed.horizontal,
           isDismissing,
+          dismissDirection: dismissDirections[entry.id] || null,
           offsetY,
           isEntering,
           gapPx: gap,
+          visibleToasts,
         }),
       };
     });
 
-    acc.push({ placement, expanded, trackH, viewportH, cards });
+    acc.push({
+      placement,
+      expanded,
+      trackH,
+      viewportH,
+      activeCount: activeEntries.length,
+      hiddenCount: Math.max(0, activeEntries.length - visibleToasts),
+      cards,
+    });
     return acc;
   }, []);
 }
@@ -1158,12 +1352,45 @@ export function detachFloating(root: unknown): void {
 
 /// <reference lib="dom" />
 /**
- * Modal layer for non-inline dialogs: optionally portals the layer to `document.body`
- * (targets without a framework portal), marks every other body child `inert` and locks page
- * scroll (reference-counted for stacked modals). The cleanup restores all three and never
- * re-inserts a layer the framework already removed.
+ * Modal layer & interaction helpers for `Dialog`:
+ * - `openModalLayer`: portals the layer to `document.body` (targets without a framework portal),
+ *   marks other body children `inert`, locks page scroll (ref-counted, optional), and maintains a
+ *   per-document modal stack so only the topmost modal responds to `Escape`.
+ * - `syncDialogAria`: wires `aria-labelledby` / `aria-describedby` from `[data-dialog-title]` and
+ *   `[data-dialog-description]` when `aria-label` is not explicitly set.
+ * - Dismiss handlers enforcing strict precedence: `preventClose` > nested `defaultPrevented` >
+ *   stacked modal topmost > `onInteractOutside`/`onEscapeKeyDown` `preventDefault()` > flags.
  */
 const scrollLocks = new WeakMap<Document, { count: number; overflow: string; paddingRight: string }>();
+const modalStacks = new WeakMap<Document, HTMLElement[]>();
+const surfaceDragOrigins = new WeakSet<object>();
+
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
+export type DialogEmitterOrFn<T = void> = ((value: T) => void) | { emit?: (value: T) => void };
+
+export interface DialogDismissOptions {
+  preventClose?: boolean;
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  inline?: boolean;
+  onInteractOutside?: DialogEmitterOrFn<any>;
+  onEscapeKeyDown?: DialogEmitterOrFn<any>;
+  onCancel?: DialogEmitterOrFn<void>;
+  onClose?: DialogEmitterOrFn<void>;
+  onOpenChange?: DialogEmitterOrFn<boolean>;
+}
+
+const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
+  sm: 'kd:max-w-sm',
+  md: 'kd:max-w-lg',
+  lg: 'kd:max-w-2xl',
+  xl: 'kd:max-w-4xl',
+  full: 'kd:max-w-[calc(100vw-2rem)]',
+};
+
+export function getDialogSizeClass(size?: string): string {
+  return (size && size in DIALOG_SIZE_CLASSES ? DIALOG_SIZE_CLASSES[size as DialogSize] : DIALOG_SIZE_CLASSES.md);
+}
 
 function lockScroll(doc: Document): () => void {
   const body = doc.body;
@@ -1205,17 +1432,153 @@ function portalToBody(doc: Document, layer: HTMLElement): () => void {
   };
 }
 
-export function openModalLayer(layer: HTMLElement | null | undefined, options: { portal: boolean }): () => void {
+function pushModal(doc: Document, layer: HTMLElement): () => void {
+  const stack = modalStacks.get(doc) ?? [];
+  const next = stack.filter((el) => el !== layer);
+  next.push(layer);
+  modalStacks.set(doc, next);
+  return () => {
+    const cur = modalStacks.get(doc);
+    if (!cur) return;
+    const filtered = cur.filter((el) => el !== layer);
+    if (filtered.length > 0) modalStacks.set(doc, filtered);
+    else modalStacks.delete(doc);
+  };
+}
+
+export function isTopModal(layer: HTMLElement | null | undefined): boolean {
+  const doc = layer?.ownerDocument;
+  if (!layer || !doc) return true;
+  const stack = modalStacks.get(doc);
+  if (!stack || stack.length === 0) return true;
+  return stack[stack.length - 1] === layer;
+}
+
+export function openModalLayer(
+  layer: HTMLElement | null | undefined,
+  options: { portal: boolean; lockScroll?: boolean }
+): () => void {
   const doc = layer?.ownerDocument;
   if (!layer || !doc?.body) return () => {};
+  const popStack = pushModal(doc, layer);
   const restorePortal = options.portal ? portalToBody(doc, layer) : () => {};
   const restoreInert = makeOthersInert(doc, layer);
-  const unlockScroll = lockScroll(doc);
+  const unlockScroll = options.lockScroll === false ? () => {} : lockScroll(doc);
   return () => {
+    popStack();
     restoreInert();
     unlockScroll();
     restorePortal();
   };
+}
+
+function applyDialogAriaNow(surface: HTMLElement, prefix: string): void {
+  const explicitLabel = surface.getAttribute('aria-label')?.trim();
+  if (explicitLabel) {
+    if (surface.hasAttribute?.('aria-labelledby') || surface.getAttribute('aria-labelledby')) {
+      surface.removeAttribute('aria-labelledby');
+    }
+  } else {
+    const titleEl = surface.querySelector<HTMLElement>('[data-dialog-title]');
+    if (titleEl) {
+      if (!titleEl.id) titleEl.id = `${prefix}-title`;
+      if (surface.getAttribute('aria-labelledby') !== titleEl.id) {
+        surface.setAttribute('aria-labelledby', titleEl.id);
+      }
+    } else {
+      const existing = surface.getAttribute('aria-labelledby');
+      if (existing && !surface.ownerDocument?.getElementById(existing)) surface.removeAttribute('aria-labelledby');
+    }
+  }
+  const descEl = surface.querySelector<HTMLElement>('[data-dialog-description]');
+  if (descEl) {
+    if (!descEl.id) descEl.id = `${prefix}-description`;
+    if (surface.getAttribute('aria-describedby') !== descEl.id) {
+      surface.setAttribute('aria-describedby', descEl.id);
+    }
+  } else {
+    const existing = surface.getAttribute('aria-describedby');
+    if (existing && !surface.ownerDocument?.getElementById(existing)) surface.removeAttribute('aria-describedby');
+  }
+}
+
+export function syncDialogAria(surface: HTMLElement | null | undefined, baseId?: string): void {
+  if (!surface || typeof surface.querySelector !== 'function') return;
+  const prefix = baseId && baseId.trim() !== '' ? baseId.trim() : 'dialog';
+  applyDialogAriaNow(surface, prefix);
+}
+
+function emitDialogCallback<T>(cb: DialogEmitterOrFn<T> | undefined, value: T): boolean {
+  if (typeof cb === 'function') {
+    cb(value);
+    return true;
+  }
+  if (cb && typeof cb.emit === 'function') {
+    cb.emit(value);
+    return true;
+  }
+  return false;
+}
+
+function invokeDismiss(opts: DialogDismissOptions): void {
+  if (emitDialogCallback(opts.onCancel, undefined)) return;
+  if (emitDialogCallback(opts.onClose, undefined)) return;
+  emitDialogCallback(opts.onOpenChange, false);
+}
+
+export function markDialogSurfacePointerDown(event: { currentTarget?: unknown } | null | undefined): void {
+  const surface = event?.currentTarget as { closest?: (s: string) => object | null } | null | undefined;
+  const layer = surface?.closest?.('[data-modal-layer]') ?? surface;
+  if (layer) surfaceDragOrigins.add(layer);
+}
+
+export function handleDialogBackdropClick(
+  event: { target?: unknown; currentTarget?: unknown; defaultPrevented?: boolean; preventDefault?: () => void } | null | undefined,
+  opts: DialogDismissOptions
+): void {
+  const backdrop = event?.currentTarget as { closest?: (s: string) => object | null } | null | undefined;
+  const layer = backdrop?.closest?.('[data-modal-layer]') ?? backdrop;
+  if (layer && surfaceDragOrigins.has(layer)) {
+    surfaceDragOrigins.delete(layer);
+    return;
+  }
+  if (event && event.currentTarget !== undefined && event.target !== undefined && event.target !== event.currentTarget) return;
+  if (opts.preventClose || opts.closeOnBackdropClick === false) return;
+  emitDialogCallback(opts.onInteractOutside, event);
+  if (event?.defaultPrevented) return;
+  invokeDismiss(opts);
+}
+
+export function handleDialogKeyDown(
+  event: { key?: string; currentTarget?: unknown; defaultPrevented?: boolean; preventDefault?: () => void } | null | undefined,
+  opts: DialogDismissOptions
+): void {
+  if (event?.key !== 'Escape') return;
+  if (opts.preventClose || event.defaultPrevented) return;
+  const surface = event.currentTarget as { closest?: (s: string) => HTMLElement | null } | null | undefined;
+  const layer = surface?.closest?.('[data-modal-layer]') ?? null;
+  if (!opts.inline && layer && !isTopModal(layer)) return;
+  if (opts.closeOnEscape === false) return;
+  emitDialogCallback(opts.onEscapeKeyDown, event);
+  if (event.defaultPrevented) return;
+  event.preventDefault?.();
+  invokeDismiss(opts);
+}
+
+export function handleDialogSurfaceClick(
+  event: { target?: unknown; currentTarget?: unknown } | null | undefined,
+  opts: DialogDismissOptions
+): void {
+  const surface = event?.currentTarget as { closest?: (s: string) => object | null; contains?: (n: unknown) => boolean } | null | undefined;
+  const layer = surface?.closest?.('[data-modal-layer]') ?? surface;
+  if (layer) surfaceDragOrigins.delete(layer);
+  if (opts.preventClose) return;
+  const target = event?.target as { closest?: (s: string) => (HTMLElement & { disabled?: boolean }) | null } | null | undefined;
+  const closeTrigger = target?.closest?.('[data-dialog-close]');
+  if (!closeTrigger) return;
+  if (surface?.contains && !surface.contains(closeTrigger)) return;
+  if (closeTrigger.disabled || closeTrigger.getAttribute?.('aria-disabled') === 'true') return;
+  invokeDismiss(opts);
 }
 
 export function groupByKey<T, K extends string>(
@@ -1266,17 +1629,42 @@ export function retainValidIds(
   return out;
 }
 
-export interface DialogStateOptions { id?: string; open?: boolean; showDescription?: boolean; onClose?: () => void }
+export interface DialogStateOptions {
+  id?: string;
+  open?: boolean;
+  role?: 'dialog' | 'alertdialog';
+  showDescription?: boolean;
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  preventClose?: boolean;
+  onInteractOutside?: (event: any) => void;
+  onEscapeKeyDown?: (event: any) => void;
+  onClose?: () => void;
+}
 
 export function createDialogState(options: DialogStateOptions = {}) {
   const baseId = resolveId(options.id, 'dialog');
   const titleId = `${baseId}-title`, descriptionId = `${baseId}-description`, hasDesc = options.showDescription !== false;
   return {
     isOpen: options.open ?? false, titleId, descriptionId,
-    getBackdropProps: () => ({ 'aria-hidden': 'true' as const, onClick: () => options.onClose?.() }),
-    getContentProps: (role: 'dialog' | 'alertdialog' = 'alertdialog') => ({
+    getBackdropProps: () => ({
+      'aria-hidden': 'true' as const,
+      onClick: (event?: { defaultPrevented?: boolean }) => {
+        if (options.preventClose || options.closeOnBackdropClick === false) return;
+        options.onInteractOutside?.(event);
+        if (event?.defaultPrevented) return;
+        options.onClose?.();
+      },
+    }),
+    getContentProps: (role: 'dialog' | 'alertdialog' = options.role ?? 'dialog') => ({
       role, 'aria-modal': 'true' as const, 'aria-labelledby': titleId, 'aria-describedby': hasDesc ? descriptionId : undefined,
-      tabIndex: -1, onKeyDown: (event: { key?: string }) => { if (event?.key === 'Escape') options.onClose?.(); },
+      tabIndex: -1,
+      onKeyDown: (event: { key?: string; defaultPrevented?: boolean; preventDefault?: () => void }) => {
+        if (event?.key !== 'Escape' || options.preventClose || event.defaultPrevented || options.closeOnEscape === false) return;
+        options.onEscapeKeyDown?.(event);
+        if (event.defaultPrevented) return;
+        options.onClose?.();
+      },
     }),
     getTitleProps: () => ({ id: titleId }), getDescriptionProps: () => ({ id: descriptionId }),
   };
@@ -1419,26 +1807,26 @@ export function getTooltipPositionClasses(position: string = 'top', align: strin
   const al = align || 'center';
 
   if (pos === 'top') {
-    if (al === 'start') return 'bottom-full left-0 mb-1.5 flex-col items-start';
-    if (al === 'end') return 'bottom-full right-0 mb-1.5 flex-col items-end';
-    return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+    if (al === 'start') return 'kd:bottom-full kd:left-0 kd:mb-1.5 kd:flex-col kd:items-start';
+    if (al === 'end') return 'kd:bottom-full kd:right-0 kd:mb-1.5 kd:flex-col kd:items-end';
+    return 'kd:bottom-full kd:left-1/2 kd:mb-1.5 kd:-translate-x-1/2 kd:flex-col kd:items-center';
   }
   if (pos === 'bottom') {
-    if (al === 'start') return 'top-full left-0 mt-1.5 flex-col-reverse items-start';
-    if (al === 'end') return 'top-full right-0 mt-1.5 flex-col-reverse items-end';
-    return 'top-full left-1/2 mt-1.5 -translate-x-1/2 flex-col-reverse items-center';
+    if (al === 'start') return 'kd:top-full kd:left-0 kd:mt-1.5 kd:flex-col-reverse kd:items-start';
+    if (al === 'end') return 'kd:top-full kd:right-0 kd:mt-1.5 kd:flex-col-reverse kd:items-end';
+    return 'kd:top-full kd:left-1/2 kd:mt-1.5 kd:-translate-x-1/2 kd:flex-col-reverse kd:items-center';
   }
   if (pos === 'left') {
-    if (al === 'start') return 'right-full top-0 mr-1.5 flex-row items-start';
-    if (al === 'end') return 'right-full bottom-0 mr-1.5 flex-row items-end';
-    return 'right-full top-1/2 mr-1.5 -translate-y-1/2 flex-row items-center';
+    if (al === 'start') return 'kd:right-full kd:top-0 kd:mr-1.5 kd:flex-row kd:items-start';
+    if (al === 'end') return 'kd:right-full kd:bottom-0 kd:mr-1.5 kd:flex-row kd:items-end';
+    return 'kd:right-full kd:top-1/2 kd:mr-1.5 kd:-translate-y-1/2 kd:flex-row kd:items-center';
   }
   if (pos === 'right') {
-    if (al === 'start') return 'left-full top-0 ml-1.5 flex-row-reverse items-start';
-    if (al === 'end') return 'left-full bottom-0 ml-1.5 flex-row-reverse items-end';
-    return 'left-full top-1/2 ml-1.5 -translate-y-1/2 flex-row-reverse items-center';
+    if (al === 'start') return 'kd:left-full kd:top-0 kd:ml-1.5 kd:flex-row-reverse kd:items-start';
+    if (al === 'end') return 'kd:left-full kd:bottom-0 kd:ml-1.5 kd:flex-row-reverse kd:items-end';
+    return 'kd:left-full kd:top-1/2 kd:ml-1.5 kd:-translate-y-1/2 kd:flex-row-reverse kd:items-center';
   }
-  return 'bottom-full left-1/2 mb-1.5 -translate-x-1/2 flex-col items-center';
+  return 'kd:bottom-full kd:left-1/2 kd:mb-1.5 kd:-translate-x-1/2 kd:flex-col kd:items-center';
 }
 
 /** Floating placement (`top`, `top-start`, …) for a tooltip's position + align. */
@@ -1452,12 +1840,12 @@ export function getTooltipDotClasses(position: string = 'top', align: string = '
   const al = align || 'center';
 
   if (al === 'start') {
-    const base = pos === 'left' || pos === 'right' ? 'mt-2' : 'ml-2';
-    return `${base} group-data-[side=top]/tip:ml-2 group-data-[side=top]/tip:mt-0 group-data-[side=bottom]/tip:ml-2 group-data-[side=bottom]/tip:mt-0 group-data-[side=left]/tip:ml-0 group-data-[side=left]/tip:mt-2 group-data-[side=right]/tip:ml-0 group-data-[side=right]/tip:mt-2`;
+    const base = pos === 'left' || pos === 'right' ? 'kd:mt-2' : 'kd:ml-2';
+    return `${base} kd:group-data-[side=top]/tip:ml-2 kd:group-data-[side=top]/tip:mt-0 kd:group-data-[side=bottom]/tip:ml-2 kd:group-data-[side=bottom]/tip:mt-0 kd:group-data-[side=left]/tip:ml-0 kd:group-data-[side=left]/tip:mt-2 kd:group-data-[side=right]/tip:ml-0 kd:group-data-[side=right]/tip:mt-2`;
   }
   if (al === 'end') {
-    const base = pos === 'left' || pos === 'right' ? 'mb-2' : 'mr-2';
-    return `${base} group-data-[side=top]/tip:mr-2 group-data-[side=top]/tip:mb-0 group-data-[side=bottom]/tip:mr-2 group-data-[side=bottom]/tip:mb-0 group-data-[side=left]/tip:mr-0 group-data-[side=left]/tip:mb-2 group-data-[side=right]/tip:mr-0 group-data-[side=right]/tip:mb-2`;
+    const base = pos === 'left' || pos === 'right' ? 'kd:mb-2' : 'kd:mr-2';
+    return `${base} kd:group-data-[side=top]/tip:mr-2 kd:group-data-[side=top]/tip:mb-0 kd:group-data-[side=bottom]/tip:mr-2 kd:group-data-[side=bottom]/tip:mb-0 kd:group-data-[side=left]/tip:mr-0 kd:group-data-[side=left]/tip:mb-2 kd:group-data-[side=right]/tip:mr-0 kd:group-data-[side=right]/tip:mb-2`;
   }
   return '';
 }
@@ -1470,6 +1858,7 @@ export interface TooltipControllerOptions {
 export interface TooltipSnapshot<T = unknown> {
   open: boolean;
   anchor: unknown | null;
+  text: string;
   data: T | null;
   position: 'top' | 'bottom' | 'left' | 'right';
   align: 'start' | 'center' | 'end';
@@ -1477,31 +1866,38 @@ export interface TooltipSnapshot<T = unknown> {
 
 export interface ChartPointHoverEvent<T = unknown> {
   anchor: unknown;
+  text?: string;
   label?: string;
   items?: readonly unknown[];
   data?: T;
 }
 
-/**
- * Headless controller connecting dynamic external anchors (e.g. Chart columns/dots)
- * with `<Tooltip {...ctrl.bindTooltip()} content={...} />` across all 5 frameworks.
- */
 export function createTooltipController<T = unknown>(options: TooltipControllerOptions = {}) {
   const defaultPosition = options.position ?? 'top';
   const defaultAlign = options.align ?? 'center';
   const channel = createSubscribableChannel<TooltipSnapshot<T>>({
     open: false,
     anchor: null,
+    text: '',
     data: null,
     position: defaultPosition,
     align: defaultAlign,
   });
 
-  const show = (anchor: unknown, data: T, overrides?: Partial<TooltipControllerOptions>) => {
+  const show = (anchor: unknown, data: T, overrides?: Partial<TooltipControllerOptions> & { text?: string }) => {
     const prev = channel.getSnapshot();
+    const fallbackText =
+      typeof overrides?.text === 'string'
+        ? overrides.text
+        : typeof data === 'string'
+          ? data
+          : typeof (data as unknown as { tooltipText?: unknown } | null)?.tooltipText === 'string'
+            ? ((data as unknown as { tooltipText: string }).tooltipText)
+            : '';
     channel.setSnapshot({
       open: true,
       anchor: anchor ?? null,
+      text: fallbackText,
       data,
       position: overrides?.position ?? prev.position,
       align: overrides?.align ?? prev.align,
@@ -1514,11 +1910,24 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
     channel.setSnapshot({ ...prev, open: false });
   };
 
-  const handlePointHover = (event: ChartPointHoverEvent<T> | null | undefined) => {
+  const handlePointHover = (event: ChartPointHoverEvent<any> | null | undefined) => {
     const rawAnchor = event?.anchor as { querySelector?: (s: string) => unknown } | null | undefined;
     const pointAnchor = (typeof rawAnchor?.querySelector === 'function' && rawAnchor.querySelector('[data-floating-anchor]')) || event?.anchor;
-    if (pointAnchor) show(pointAnchor, (event?.data !== undefined ? event.data : (event as unknown as T)));
-    else hide();
+    if (pointAnchor) {
+      const payload = (event?.data !== undefined ? event.data : event) as unknown as T;
+      const itemSummary = Array.isArray(event?.items)
+        ? (event.items as Array<{ name?: string; displayValue?: string }>)
+            .map((it) => `${it?.name ? `${it.name}: ` : ''}${it?.displayValue ?? ''}`)
+            .filter(Boolean)
+            .join(' • ')
+        : '';
+      const computedText =
+        event?.text ||
+        (event?.label && itemSummary ? `${event.label} — ${itemSummary}` : event?.label || itemSummary || '');
+      show(pointAnchor, payload, { text: computedText });
+    } else {
+      hide();
+    }
   };
 
   return {
@@ -1531,7 +1940,7 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
     hide,
     handlePointHover,
     bindChart: () => ({ onPointHover: handlePointHover }),
-    bindTrigger: (data: T, overrides?: Partial<TooltipControllerOptions>) => ({
+    bindTrigger: (data: T, overrides?: Partial<TooltipControllerOptions> & { text?: string }) => ({
       onMouseEnter: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
       onFocus: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
       onMouseLeave: () => hide(),
@@ -1542,6 +1951,7 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
       return {
         open: snap.open,
         anchor: snap.anchor,
+        ...(snap.text ? { text: snap.text } : {}),
         position: (overrides?.position as TooltipControllerOptions['position']) ?? snap.position,
         align: (overrides?.align as TooltipControllerOptions['align']) ?? snap.align,
         __store: channel.store,
@@ -1559,12 +1969,17 @@ export interface OverlayToastEntry<TMeta = Record<string, unknown>> {
   actionText: string; timestamp: string; duration: number; placement: FloatingPlacement;
   showDescription: boolean; showAction: boolean; showClose: boolean; showTimestamp: boolean;
   meta?: TMeta; onAction?: () => void;
+  onDismiss?: (entry: OverlayToastEntry<TMeta>) => void;
+  onAutoClose?: (entry: OverlayToastEntry<TMeta>) => void;
 }
 
 export interface OverlayDialogState {
-  id: string; open: boolean; heading: string; description: string;
+  id: string; open: boolean; role: 'dialog' | 'alertdialog'; size: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  heading: string; description: string;
   cancelLabel: string; confirmLabel: string; destructive: boolean;
-  showDescription: boolean; showCloseButton: boolean; loading: boolean;
+  showDescription: boolean; showCloseButton: boolean; showFooter: boolean;
+  closeOnBackdropClick: boolean; closeOnEscape: boolean; preventClose: boolean;
+  loading: boolean;
 }
 
 export type OverlayUnsubscribe = (() => void) & { unsubscribe: () => void };
@@ -1613,18 +2028,25 @@ function normalizeToastEntry<TMeta = Record<string, unknown>>(
     description, actionText: patch.actionText ?? 'Dismiss', timestamp,
     duration: patch.duration !== undefined ? Math.max(0, patch.duration) : defaultDuration,
     placement: parseFloatingPlacement(patch.placement, defaultPlacement).placement,
-    showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? true,
-    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp), meta: patch.meta, onAction: patch.onAction,
+    showDescription: patch.showDescription ?? Boolean(description), showAction: patch.showAction ?? Boolean(patch.onAction),
+    showClose: patch.showClose ?? defaultShowClose, showTimestamp: patch.showTimestamp ?? Boolean(timestamp),
+    meta: patch.meta, onAction: patch.onAction, onDismiss: patch.onDismiss, onAutoClose: patch.onAutoClose,
   };
 }
 
 function normalizeDialogState(patch: Partial<OverlayDialogState>, cur?: OverlayDialogState): OverlayDialogState {
   const description = patch.description ?? cur?.description ?? '';
   return {
-    id: patch.id ?? cur?.id ?? 'alert-dialog', open: patch.open ?? cur?.open ?? false, heading: patch.heading ?? cur?.heading ?? '', description,
+    id: patch.id ?? cur?.id ?? 'dialog', open: patch.open ?? cur?.open ?? false,
+    role: patch.role ?? cur?.role ?? 'dialog', size: patch.size ?? cur?.size ?? 'md',
+    heading: patch.heading ?? cur?.heading ?? '', description,
     cancelLabel: patch.cancelLabel ?? cur?.cancelLabel ?? 'Cancel', confirmLabel: patch.confirmLabel ?? cur?.confirmLabel ?? 'Continue',
     destructive: patch.destructive ?? cur?.destructive ?? false, showDescription: patch.showDescription ?? (cur ? Boolean(description) : true),
-    showCloseButton: patch.showCloseButton ?? cur?.showCloseButton ?? true, loading: patch.loading ?? false,
+    showCloseButton: patch.showCloseButton ?? cur?.showCloseButton ?? true, showFooter: patch.showFooter ?? cur?.showFooter ?? true,
+    closeOnBackdropClick: patch.closeOnBackdropClick ?? cur?.closeOnBackdropClick ?? true,
+    closeOnEscape: patch.closeOnEscape ?? cur?.closeOnEscape ?? true,
+    preventClose: patch.preventClose ?? cur?.preventClose ?? false,
+    loading: patch.loading ?? false,
   };
 }
 
@@ -1663,7 +2085,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       return;
     }
     const startedAt = Date.now();
-    const t = setTimeout(() => dismissToast(id), ms);
+    const t = setTimeout(() => dismissToast(id, 'auto'), ms);
     timers.set(id, { timer: t, startedAt, remainingMs: ms, paused: false });
   };
   const syncToastSnapshot = () => {
@@ -1677,15 +2099,20 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       notifyGlobal();
     }
   };
-  const dismissToast = (id?: string) => {
+  const dismissToast = (id?: string, reason: 'manual' | 'auto' = 'manual') => {
     const cur = toastChan.getSnapshot();
     if (!cur.open && queue.length === 0) return;
     const targetId = id || queue[0]?.id || cur.id;
+    const removed = targetId ? queue.find((item) => item.id === targetId) : undefined;
     if (targetId) clearEntryTimer(targetId);
     const prevLen = queue.length;
     queue = id ? queue.filter((item) => item.id !== id) : queue.slice(1);
     if (queue.length === prevLen && id && cur.id !== id) return;
     syncToastSnapshot();
+    if (removed) {
+      if (reason === 'auto') removed.onAutoClose?.(removed);
+      else removed.onDismiss?.(removed);
+    }
   };
   if (initialToast.open && initialToast.duration > 0) scheduleEntryTimer(initialToast.id, initialToast.duration);
   const notify = (patch: Partial<OverlayToastEntry>) => {
@@ -1734,7 +2161,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     if (!queue.some((t) => t.id === id)) { timers.delete(id); return; }
     rec.paused = false;
     rec.startedAt = Date.now();
-    rec.timer = setTimeout(() => dismissToast(id), rec.remainingMs);
+    rec.timer = setTimeout(() => dismissToast(id, 'auto'), rec.remainingMs);
   };
 
   return {
@@ -1758,6 +2185,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     success: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'success', title }),
     warning: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'warning', title }),
     error: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ ...opts, type: 'error', title }),
+    loading: (title: string, opts?: Partial<OverlayToastEntry>) => notify({ duration: 0, ...opts, type: 'info', title }),
     promise: async <R>(p: Promise<R> | (() => Promise<R>), m: { id?: string; loading: string; success: string | ((d: R) => string); error?: string | ((e: unknown) => string); description?: string; placement?: FloatingPlacement; meta?: Record<string, unknown> }) => {
       const id = m.id || `toast-promise-${++seq}`;
       notify({ id, type: 'info', title: m.loading, description: m.description ?? '', duration: 0, placement: m.placement, meta: m.meta });
@@ -1780,14 +2208,27 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
       target.onAction?.();
       dismissToast(target.id);
     },
-    confirm: (patch: Partial<OverlayDialogState> = {}) => new Promise<boolean>((resolve) => { openDialog(patch); dialogCbs.resolve = resolve; }),
+    confirm: (patch: Partial<OverlayDialogState> = {}) => new Promise<boolean>((resolve) => {
+      openDialog({ role: 'alertdialog', closeOnBackdropClick: false, showFooter: true, ...patch });
+      dialogCbs.resolve = resolve;
+    }),
     bindToast: (overrides?: Partial<OverlayToastEntry>) => {
       const s = toastChan.getSnapshot();
       return { id: s.id, placement: s.placement, open: s.open, type: s.type, title: s.title, description: s.description, showDescription: s.showDescription, actionText: s.actionText, showAction: s.showAction, showClose: s.showClose, timestamp: s.timestamp, showTimestamp: s.showTimestamp, duration: 0, ...overrides, __store: toastChan.store, __overrides: overrides, onClose: () => dismissToast(toastChan.getSnapshot().id), onAction: () => { const cur = toastChan.getSnapshot(); cur.onAction?.(); dismissToast(cur.id); } };
     },
     bindDialog: (overrides?: Partial<OverlayDialogState>) => {
       const s = dialogChan.getSnapshot();
-      return { id: s.id, open: s.open, heading: s.heading, description: s.description, showDescription: s.showDescription, showCloseButton: s.showCloseButton, cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive, ...overrides, __store: dialogChan.store, __overrides: overrides, onCancel: () => closeDialog(), onConfirm: () => { void confirmDialog(); } };
+      const preventClose = Boolean(s.preventClose || s.loading);
+      return {
+        id: s.id, open: s.open, role: s.role, size: s.size, heading: s.heading, description: s.description,
+        showDescription: s.showDescription, showCloseButton: s.showCloseButton, showFooter: s.showFooter,
+        cancelLabel: s.cancelLabel, confirmLabel: s.confirmLabel, destructive: s.destructive,
+        closeOnBackdropClick: s.closeOnBackdropClick, closeOnEscape: s.closeOnEscape, preventClose,
+        ...overrides, __store: dialogChan.store, __overrides: overrides,
+        onCancel: () => { const cur = dialogChan.getSnapshot(); if (cur.loading || cur.preventClose) return; closeDialog(); },
+        onClose: () => { const cur = dialogChan.getSnapshot(); if (cur.loading || cur.preventClose) return; closeDialog(); },
+        onConfirm: () => { void confirmDialog(); },
+      };
     },
     dispose: () => { clearAllTimers(); globallyPaused = false; dialogCbs.resolve?.(false); dialogCbs = {}; queue = []; toastChan.clear(); queueChan.clear(); dialogChan.clear(); globalListeners.clear(); },
   };
@@ -1797,17 +2238,27 @@ export interface ToastHostControllerOptions {
   exitDurationMs?: number;
   maxExpandedViewportPx?: number;
   gapPx?: number;
+  visibleToasts?: number;
+  expand?: boolean;
 }
 
 export function createToastHostController(
   controller: ReturnType<typeof createOverlayController>,
   options: ToastHostControllerOptions = {}
 ) {
-  const exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
-  let displayQueue: OverlayToastEntry[] = [];
+  let exitDurationMs = Math.max(0, options.exitDurationMs ?? 260);
+  let maxExpandedViewportPx = options.maxExpandedViewportPx;
+  let gapPx = options.gapPx;
+  let visibleToasts = options.visibleToasts ?? 3;
+  let forceExpanded = Boolean(options.expand);
+  let displayQueue: OverlayToastEntry[] = [...controller.getToastQueueSnapshot()];
   const hoveredByPlacement: Record<string, boolean> = {};
+  const focusedByPlacement: Record<string, boolean> = {};
+  const dragLockedByPlacement: Record<string, boolean> = {};
+  let isAnyDragging = false;
   const heights: Record<string, number> = {};
   const dismissingMap: Record<string, boolean> = {};
+  const dismissDirections: Record<string, SwipeDirection> = {};
   const dismissingOffsets: Record<string, number> = {};
   const enteringMap: Record<string, boolean> = {};
   const dismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -1815,16 +2266,60 @@ export function createToastHostController(
   const listeners = new Set<(regions: FloatingRegion<OverlayToastEntry>[]) => void>();
   let regions: FloatingRegion<OverlayToastEntry>[] = [];
 
+  const combinedHovered = (): Record<string, boolean> => {
+    const map: Record<string, boolean> = {};
+    for (const key of Object.keys(hoveredByPlacement)) if (hoveredByPlacement[key]) map[key] = true;
+    for (const key of Object.keys(focusedByPlacement)) if (focusedByPlacement[key]) map[key] = true;
+    for (const key of Object.keys(dragLockedByPlacement)) if (dragLockedByPlacement[key]) map[key] = true;
+    return map;
+  };
+
+  const syncPauseState = () => {
+    const anyActive = isAnyDragging || Object.values(hoveredByPlacement).some(Boolean) || Object.values(focusedByPlacement).some(Boolean);
+    if (anyActive) controller.pauseToast();
+    else controller.resumeToast();
+  };
+
+  const unsubDrag = subscribeToastDragState((dragging) => {
+    isAnyDragging = dragging;
+    if (dragging) {
+      for (const r of regions) if (r.expanded) dragLockedByPlacement[r.placement] = true;
+      syncPauseState();
+    } else {
+      for (const key of Object.keys(dragLockedByPlacement)) delete dragLockedByPlacement[key];
+      syncPauseState();
+      recompute();
+    }
+  });
+
   const recompute = () => {
+    const activeByPlacement = new Set<string>();
+    for (const item of displayQueue) {
+      if (!dismissingMap[item.id]) activeByPlacement.add(item.placement || 'top-right');
+    }
+    let cleared = false;
+    for (const key of Object.keys(hoveredByPlacement)) {
+      if (hoveredByPlacement[key] && !activeByPlacement.has(key)) { delete hoveredByPlacement[key]; cleared = true; }
+    }
+    for (const key of Object.keys(focusedByPlacement)) {
+      if (focusedByPlacement[key] && !activeByPlacement.has(key)) { delete focusedByPlacement[key]; cleared = true; }
+    }
+    for (const key of Object.keys(dragLockedByPlacement)) {
+      if (dragLockedByPlacement[key] && !activeByPlacement.has(key)) { delete dragLockedByPlacement[key]; cleared = true; }
+    }
+    if (cleared) syncPauseState();
     regions = buildFloatingRegions({
       items: displayQueue,
       dismissingMap,
+      dismissDirections,
       enteringMap,
-      hoveredByPlacement,
+      hoveredByPlacement: combinedHovered(),
       heights,
       dismissingOffsets,
-      maxExpandedViewportPx: options.maxExpandedViewportPx,
-      gapPx: options.gapPx,
+      maxExpandedViewportPx,
+      gapPx,
+      visibleToasts,
+      forceExpanded,
     });
     listeners.forEach((fn) => fn(regions));
   };
@@ -1842,16 +2337,18 @@ export function createToastHostController(
     dismissTimers.delete(id);
   };
 
-  const startExit = (id: string) => {
+  const startExit = (id: string, direction?: SwipeDirection | null) => {
     if (dismissingMap[id]) return;
     const card = regions.flatMap((r) => r.cards).find((c) => c.entry.id === id);
     dismissingOffsets[id] = card?.offsetY ?? 0;
     dismissingMap[id] = true;
+    if (direction) dismissDirections[id] = direction;
     clearDismissTimer(id);
     recompute();
     const timer = setTimeout(() => {
       displayQueue = displayQueue.filter((x) => x.id !== id);
       delete dismissingMap[id];
+      delete dismissDirections[id];
       delete dismissingOffsets[id];
       dismissTimers.delete(id);
       pruneHeights();
@@ -1894,6 +2391,7 @@ export function createToastHostController(
         if (dismissingMap[newItem.id]) {
           clearDismissTimer(newItem.id);
           delete dismissingMap[newItem.id];
+          delete dismissDirections[newItem.id];
           delete dismissingOffsets[newItem.id];
         }
         updated.push({ ...existing, ...newItem });
@@ -1913,6 +2411,7 @@ export function createToastHostController(
   };
 
   const unsubQueue = controller.subscribeToastQueue(handleQueueUpdate);
+  recompute();
 
   return {
     subscribe: (listener: (next: FloatingRegion<OverlayToastEntry>[]) => void) => {
@@ -1921,11 +2420,41 @@ export function createToastHostController(
       return () => { listeners.delete(listener); };
     },
     getRegions: () => regions,
+    setOptions: (next: ToastHostControllerOptions) => {
+      let changed = false;
+      if (next.exitDurationMs !== undefined) exitDurationMs = Math.max(0, next.exitDurationMs);
+      if (next.maxExpandedViewportPx !== undefined && next.maxExpandedViewportPx !== maxExpandedViewportPx) {
+        maxExpandedViewportPx = next.maxExpandedViewportPx; changed = true;
+      }
+      if (next.gapPx !== undefined && next.gapPx !== gapPx) { gapPx = next.gapPx; changed = true; }
+      if (next.visibleToasts !== undefined && next.visibleToasts !== visibleToasts) { visibleToasts = next.visibleToasts; changed = true; }
+      if (next.expand !== undefined && Boolean(next.expand) !== forceExpanded) { forceExpanded = Boolean(next.expand); changed = true; }
+      if (changed) recompute();
+    },
     setHovered: (placement: string, hovered: boolean) => {
+      if (Boolean(hoveredByPlacement[placement]) === hovered) return;
       hoveredByPlacement[placement] = hovered;
-      if (hovered) controller.pauseToast();
-      else controller.resumeToast();
+      syncPauseState();
       recompute();
+    },
+    setFocused: (placement: string, focused: boolean) => {
+      if (Boolean(focusedByPlacement[placement]) === focused) return;
+      focusedByPlacement[placement] = focused;
+      syncPauseState();
+      recompute();
+    },
+    collapseAll: () => {
+      let changed = false;
+      for (const key of Object.keys(hoveredByPlacement)) {
+        if (hoveredByPlacement[key]) { delete hoveredByPlacement[key]; changed = true; }
+      }
+      for (const key of Object.keys(focusedByPlacement)) {
+        if (focusedByPlacement[key]) { delete focusedByPlacement[key]; changed = true; }
+      }
+      if (changed) {
+        syncPauseState();
+        recompute();
+      }
     },
     setCardHeight: (id: string, height: number) => {
       if (id && height > 0 && heights[id] !== height) {
@@ -1933,13 +2462,20 @@ export function createToastHostController(
         recompute();
       }
     },
-    dismiss: (id: string) => {
+    dismiss: (id: string, direction?: SwipeDirection | null) => {
       if (dismissingMap[id]) return;
-      startExit(id);
+      startExit(id, direction ?? consumeToastSwipeDirection(id));
       controller.dismissToast(id);
+    },
+    dismissAll: () => {
+      for (const key of Object.keys(hoveredByPlacement)) delete hoveredByPlacement[key];
+      for (const key of Object.keys(focusedByPlacement)) delete focusedByPlacement[key];
+      for (const key of Object.keys(dragLockedByPlacement)) delete dragLockedByPlacement[key];
+      controller.dismissAllToasts();
     },
     triggerAction: (id: string) => { controller.triggerToastAction(id); },
     destroy: () => {
+      unsubDrag();
       unsubQueue();
       dismissTimers.forEach((t) => clearTimeout(t));
       dismissTimers.clear();
@@ -1953,6 +2489,43 @@ export function createToastHostController(
     },
   };
 }
+
+let defaultOverlaySingleton: ReturnType<typeof createOverlayController> | null = null;
+
+export function getDefaultOverlayController() {
+  if (!defaultOverlaySingleton) {
+    defaultOverlaySingleton = createOverlayController({
+      defaultPlacement: 'top-right',
+      defaultDuration: 4000,
+      maxToasts: 20,
+    });
+  }
+  return defaultOverlaySingleton;
+}
+
+export type ToastOptions = Partial<OverlayToastEntry>;
+export type OverlayControllerHandle = ReturnType<typeof createOverlayController>;
+
+export const toast = /* @__PURE__ */ Object.assign(
+  (title: string, opts?: ToastOptions) => getDefaultOverlayController().notify({ ...opts, type: opts?.type || 'default', title }),
+  {
+    success: (title: string, opts?: ToastOptions) => getDefaultOverlayController().success(title, opts),
+    error: (title: string, opts?: ToastOptions) => getDefaultOverlayController().error(title, opts),
+    warning: (title: string, opts?: ToastOptions) => getDefaultOverlayController().warning(title, opts),
+    info: (title: string, opts?: ToastOptions) => getDefaultOverlayController().info(title, opts),
+    loading: (title: string, opts?: ToastOptions) => getDefaultOverlayController().loading(title, opts),
+    promise: <R,>(
+      p: Promise<R> | (() => Promise<R>),
+      m: { id?: string; loading: string; success: string | ((d: R) => string); error?: string | ((e: unknown) => string); description?: string; placement?: FloatingPlacement; meta?: Record<string, unknown> }
+    ) => getDefaultOverlayController().promise(p, m),
+    dismiss: (id?: string) => getDefaultOverlayController().dismissToast(id),
+    dismissAll: () => getDefaultOverlayController().dismissAllToasts(),
+    pause: (id?: string) => getDefaultOverlayController().pauseToast(id),
+    resume: (id?: string) => getDefaultOverlayController().resumeToast(id),
+    getQueue: () => getDefaultOverlayController().getToastQueue(),
+    getController: () => getDefaultOverlayController(),
+  }
+);
 
 export const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -2017,6 +2590,8 @@ export function createDatePickerFormatArg(ctx: DatePickerValueContext): DatePick
   });
 }
 
+export type TimePickerMode = 'single' | 'range';
+
 export interface TimePickerValueContext {
   hour: number;
   minute: number;
@@ -2025,6 +2600,10 @@ export interface TimePickerValueContext {
   period: 'AM' | 'PM';
   formatted: string;
   iso: string;
+  startTime?: string;
+  endTime?: string;
+  range?: string;
+  mode?: TimePickerMode;
   hasValue: boolean;
 }
 
@@ -2096,6 +2675,22 @@ export interface CalendarCell {
   isRangeStart: boolean;
   isRangeEnd: boolean;
   isInRange: boolean;
+  disabled: boolean;
+}
+
+export interface DisabledDateContext {
+  year: number;
+  month: number;
+  day: number;
+  iso: string;
+  weekday: number;
+}
+
+export interface DisabledTimeContext {
+  hour: number;
+  minute: number;
+  second: number;
+  iso: string;
 }
 
 export interface CalendarRow {
@@ -2189,6 +2784,12 @@ export function buildCalendarPanel(
     idPrefix?: string;
     showPrev?: boolean;
     showNext?: boolean;
+    minDate?: string;
+    maxDate?: string;
+    today?: string;
+    minDateKey?: number;
+    maxDateKey?: number;
+    disabledDate?: (ctx: DisabledDateContext) => boolean;
   } = {}
 ): CalendarPanel {
   const cal = getCalendarDays(year, month);
@@ -2196,24 +2797,37 @@ export function buildCalendarPanel(
   const nextYM = shiftYearMonth(cal.year, cal.month, 1);
   const rStart = opts.rangeStartKey && opts.rangeEndKey ? Math.min(opts.rangeStartKey, opts.rangeEndKey) : (opts.rangeStartKey || 0);
   const rEnd = opts.rangeStartKey && opts.rangeEndKey ? Math.max(opts.rangeStartKey, opts.rangeEndKey) : 0;
-  const today = getToday();
+  const today = resolveToday(opts.today);
   const effTodayKey = opts.todayKey !== undefined ? opts.todayKey : toDateKey(today.year, today.month, today.day);
+  const minParsed = opts.minDateKey === undefined && opts.minDate ? parseDateInput(opts.minDate, today.year, today.month, opts.today) : null;
+  const maxParsed = opts.maxDateKey === undefined && opts.maxDate ? parseDateInput(opts.maxDate, today.year, today.month, opts.today) : null;
+  const effMinKey = opts.minDateKey !== undefined ? opts.minDateKey : (minParsed ? toDateKey(minParsed.year, minParsed.month, minParsed.day) : 0);
+  const effMaxKey = opts.maxDateKey !== undefined ? opts.maxDateKey : (maxParsed ? toDateKey(maxParsed.year, maxParsed.month, maxParsed.day) : 0);
+  const checkCellDisabled = (y: number, m: number, d: number): boolean =>
+    isDateDisabled({ year: y, month: m, day: d }, { minDateKey: effMinKey, maxDateKey: effMaxKey, disabledDate: opts.disabledDate });
 
   let selectedInMonthDay = 0;
   let todayInMonthDay = 0;
+  let firstEnabledDay = 0;
   for (const d of cal.days) {
     const k = toDateKey(cal.year, cal.month, d);
     const isSel = opts.selectedKey === k || (rStart > 0 && k === rStart) || (rEnd > 0 && k === rEnd);
     if (isSel && !selectedInMonthDay) selectedInMonthDay = d;
     if (effTodayKey > 0 && k === effTodayKey && !todayInMonthDay) todayInMonthDay = d;
+    if (!firstEnabledDay && !checkCellDisabled(cal.year, cal.month, d)) firstEnabledDay = d;
   }
-  const focusedDay =
+  const candidateFocus =
     opts.focusedDay && opts.focusedDay > 0
       ? Math.min(cal.daysInMonth, Math.max(1, opts.focusedDay))
-      : selectedInMonthDay || todayInMonthDay || 1;
+      : selectedInMonthDay || todayInMonthDay || firstEnabledDay || 1;
+  const focusedDay =
+    !opts.focusedDay && checkCellDisabled(cal.year, cal.month, candidateFocus) && firstEnabledDay > 0
+      ? firstEnabledDay
+      : candidateFocus;
 
   const makeCell = (prefix: string, y: number, m: number, d: number, isOutside: boolean): CalendarCell => {
     const k = toDateKey(y, m, d);
+    const disabled = checkCellDisabled(y, m, d);
     const isRangeStart = rStart > 0 && k === rStart;
     const isRangeEnd = rEnd > 0 && k === rEnd;
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
@@ -2234,6 +2848,7 @@ export function buildCalendarPanel(
       isRangeStart,
       isRangeEnd,
       isInRange,
+      disabled,
     };
   };
 
@@ -2418,6 +3033,83 @@ export function parseDateInput(
     }
   }
   return null;
+}
+
+export function isDateDisabled(
+  date: { year: number; month: number; day: number },
+  opts: {
+    minDate?: string;
+    maxDate?: string;
+    today?: string;
+    minDateKey?: number;
+    maxDateKey?: number;
+    disabledDate?: (ctx: DisabledDateContext) => boolean;
+  } = {}
+): boolean {
+  if (!date || !date.year || !date.month || !date.day || date.day <= 0) return false;
+  const k = toDateKey(date.year, date.month, date.day);
+  if (k <= 0) return false;
+  const today = resolveToday(opts.today);
+  const minParsed =
+    opts.minDateKey === undefined && opts.minDate
+      ? parseDateInput(opts.minDate, today.year, today.month, opts.today)
+      : null;
+  const maxParsed =
+    opts.maxDateKey === undefined && opts.maxDate
+      ? parseDateInput(opts.maxDate, today.year, today.month, opts.today)
+      : null;
+  const minK =
+    opts.minDateKey !== undefined
+      ? opts.minDateKey
+      : minParsed
+        ? toDateKey(minParsed.year, minParsed.month, minParsed.day)
+        : 0;
+  const maxK =
+    opts.maxDateKey !== undefined
+      ? opts.maxDateKey
+      : maxParsed
+        ? toDateKey(maxParsed.year, maxParsed.month, maxParsed.day)
+        : 0;
+  if (minK > 0 && k < minK) return true;
+  if (maxK > 0 && k > maxK) return true;
+  if (typeof opts.disabledDate === 'function') {
+    const iso = formatDateDisplay(date.year, date.month, date.day);
+    const weekday = new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay();
+    return Boolean(opts.disabledDate({ year: date.year, month: date.month, day: date.day, iso, weekday }));
+  }
+  return false;
+}
+
+export function toTimeSeconds(hour: number, minute: number, second = 0): number {
+  return (
+    Math.max(0, Math.min(23, hour || 0)) * 3600 +
+    Math.max(0, Math.min(59, minute || 0)) * 60 +
+    Math.max(0, Math.min(59, second || 0))
+  );
+}
+
+export function isTimeDisabled(
+  time: { hour: number; minute: number; second?: number },
+  opts: {
+    minTime?: string;
+    maxTime?: string;
+    disabledTime?: (ctx: DisabledTimeContext) => boolean;
+  } = {}
+): boolean {
+  if (!time) return false;
+  const h = Math.max(0, Math.min(23, time.hour ?? 0));
+  const m = Math.max(0, Math.min(59, time.minute ?? 0));
+  const s = Math.max(0, Math.min(59, time.second ?? 0));
+  const curSec = toTimeSeconds(h, m, s);
+  const minP = opts.minTime ? parseTimeInput(opts.minTime) : null;
+  const maxP = opts.maxTime ? parseTimeInput(opts.maxTime) : null;
+  if (minP && curSec < toTimeSeconds(minP.hour, minP.minute, minP.second)) return true;
+  if (maxP && curSec > toTimeSeconds(maxP.hour, maxP.minute, maxP.second)) return true;
+  if (typeof opts.disabledTime === 'function') {
+    const iso = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return Boolean(opts.disabledTime({ hour: h, minute: m, second: s, iso }));
+  }
+  return false;
 }
 
 export interface PaginationEntry {
@@ -2866,25 +3558,55 @@ export function handleFileDropEvent(
   return handleFileSelectEvent(event, onFileNameChange, onFilesChange);
 }
 
+const NATURAL_COLLATOR =
+  typeof Intl !== 'undefined' && typeof Intl.Collator === 'function'
+    ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+    : null;
+
+export function getTableCellValue<T>(row: T, keyPath: keyof T | string): unknown {
+  if (row == null || !keyPath) return undefined;
+  const k = String(keyPath);
+  const direct = (row as Record<string, unknown>)[k];
+  if (direct !== undefined || !k.includes('.')) return direct;
+  const parts = k.split('.');
+  let cur: unknown = row;
+  for (const part of parts) {
+    if (cur == null || typeof cur !== 'object') return undefined;
+    cur = (cur as Record<string, unknown>)[part];
+  }
+  return cur;
+}
+
+export type TableComparator<T> = (a: T, b: T) => number;
+
 export function sortTableRows<T>(
   rows: T[],
   sortKey: keyof T | string,
-  direction: 'asc' | 'desc' = 'asc'
+  direction: 'asc' | 'desc' = 'asc',
+  customComparator?: TableComparator<T>
 ): T[] {
   if (!sortKey || !Array.isArray(rows)) return rows ? [...rows] : [];
-  const key = sortKey as keyof T;
   const modifier = direction === 'desc' ? -1 : 1;
 
+  if (typeof customComparator === 'function') {
+    return [...rows].sort((a, b) => customComparator(a, b) * modifier);
+  }
+
   return [...rows].sort((a, b) => {
-    const valA = a[key];
-    const valB = b[key];
+    const valA = getTableCellValue(a, sortKey);
+    const valB = getTableCellValue(b, sortKey);
     if (valA === valB) return 0;
     if (valA == null) return 1;
     if (valB == null) return -1;
     if (typeof valA === 'number' && typeof valB === 'number') {
       return (valA - valB) * modifier;
     }
-    return String(valA).localeCompare(String(valB), undefined, { numeric: true }) * modifier;
+    const strA = String(valA);
+    const strB = String(valB);
+    const cmp = NATURAL_COLLATOR
+      ? NATURAL_COLLATOR.compare(strA, strB)
+      : strA.localeCompare(strB, undefined, { numeric: true });
+    return cmp * modifier;
   });
 }
 
@@ -2905,16 +3627,72 @@ export function paginateTableRows<T>(rows: T[], page = 1, pageSize = 10) {
   };
 }
 
-export function filterTableRows<T>(rows: T[], query: string, searchKeys?: Array<keyof T>): T[] {
+export function filterTableRows<T>(
+  rows: T[],
+  query: string,
+  searchKeys?: Array<keyof T | string>,
+  getSubRows?: (row: T) => T[] | undefined
+): T[] {
   if (!query || !query.trim() || !Array.isArray(rows)) return rows ? [...rows] : [];
   const q = query.toLowerCase().trim();
-  return rows.filter((row) => {
-    const keys = searchKeys || (Object.keys(row as Record<string, unknown>) as Array<keyof T>);
-    return keys.some((k) => {
-      const val = row[k];
+  const rowMatches = (row: T): boolean => {
+    const keys = searchKeys || (Object.keys(row as Record<string, unknown>) as Array<keyof T | string>);
+    const directMatch = keys.some((k) => {
+      const val = getTableCellValue(row, k);
       return val != null && String(val).toLowerCase().includes(q);
     });
-  });
+    if (directMatch) return true;
+    if (typeof getSubRows === 'function') {
+      const children = getSubRows(row);
+      if (Array.isArray(children) && children.some(rowMatches)) return true;
+    }
+    return false;
+  };
+  return rows.filter(rowMatches);
+}
+
+export function computeTableRowSpans<T>(
+  rows: ReadonlyArray<T>,
+  keys: ReadonlyArray<keyof T | string>
+): Record<string, number[]> {
+  const result: Record<string, number[]> = {};
+  const rowCount = Array.isArray(rows) ? rows.length : 0;
+  if (!Array.isArray(keys) || keys.length === 0) return result;
+
+  for (const rawKey of keys) {
+    const k = String(rawKey);
+    result[k] = new Array<number>(rowCount).fill(1);
+  }
+  if (rowCount <= 1) return result;
+
+  for (let colIdx = 0; colIdx < keys.length; colIdx++) {
+    const key = String(keys[colIdx]!);
+    const spans = result[key]!;
+    let anchorIdx = 0;
+    let anchorVal = getTableCellValue(rows[0]!, key);
+
+    for (let rowIdx = 1; rowIdx < rowCount; rowIdx++) {
+      const curVal = getTableCellValue(rows[rowIdx]!, key);
+      let parentBroken = false;
+      for (let p = 0; p < colIdx; p++) {
+        const parentKey = String(keys[p]!);
+        if (result[parentKey]![rowIdx] !== 0) {
+          parentBroken = true;
+          break;
+        }
+      }
+
+      if (!parentBroken && curVal !== undefined && curVal !== null && curVal === anchorVal) {
+        spans[anchorIdx]! += 1;
+        spans[rowIdx] = 0;
+      } else {
+        anchorIdx = rowIdx;
+        anchorVal = curVal;
+        spans[rowIdx] = 1;
+      }
+    }
+  }
+  return result;
 }
 
 export interface SelectionState {
@@ -2923,8 +3701,8 @@ export interface SelectionState {
   count: number;
 }
 
-export function getSelectionState(ids: string[], selected: string[]): SelectionState {
-  const picked = new Set(selected || []);
+export function getSelectionState(ids: string[], selected: string[] | ReadonlySet<string>): SelectionState {
+  const picked = selected instanceof Set ? selected : new Set(selected || []);
   const visible = Array.from(new Set(ids || []));
   const count = visible.filter((id) => picked.has(id)).length;
   const checked = visible.length > 0 && count === visible.length;
@@ -2942,19 +3720,64 @@ export function toggleSelection(selected: string[], ids: string[], checked: bool
 
 export type TableSortDirection = 'asc' | 'desc' | 'none';
 
+export interface TableRowMeta {
+  id: string;
+  depth: number;
+  hasChildren: boolean;
+  isExpanded: boolean;
+  parentId?: string;
+}
+
+export interface TableVirtualConfig {
+  enabled?: boolean;
+  itemHeight?: number;
+  itemHeights?: ReadonlyArray<number> | ((index: number) => number);
+  containerHeight?: number;
+  overscan?: number;
+}
+
+export interface TableInfiniteConfig {
+  enabled?: boolean;
+  hasMore?: boolean;
+  threshold?: number;
+  onLoadMore?: () => void | Promise<void>;
+}
+
+export function handleTableContainerScroll(
+  event: unknown,
+  onScroll?: (event: unknown) => void,
+  onReachEnd?: () => void,
+  reachEndThreshold = 64
+): void {
+  onScroll?.(event);
+  if (!onReachEnd) return;
+  const ev = event as { currentTarget?: ScrollBottomMetrics; target?: ScrollBottomMetrics } | null | undefined;
+  const el = ev?.currentTarget ?? ev?.target;
+  if (isNearScrollBottom(el, reachEndThreshold)) {
+    onReachEnd();
+  }
+}
+
 export interface TableControllerOptions<T extends Record<string, any>> {
   rows?: T[];
   data?: T[];
   getRowId?: (row: T, index: number) => string;
+  getSubRows?: (row: T) => T[] | undefined;
   searchKeys?: Array<keyof T>;
   initialQuery?: string;
   initialFilters?: Record<string, string>;
   filterFn?: (row: T) => boolean;
   initialSortKey?: keyof T | string;
   initialSortDirection?: TableSortDirection;
+  comparators?: Record<string, TableComparator<T>>;
   initialPage?: number;
   initialPageSize?: number;
   initialSelectedIds?: string[];
+  initialExpandedIds?: string[];
+  defaultExpandAll?: boolean;
+  rowSpanKeys?: Array<keyof T | string>;
+  virtual?: TableVirtualConfig;
+  infinite?: TableInfiniteConfig;
 }
 
 export function createTableController<T extends Record<string, any>>(options: TableControllerOptions<T>) {
@@ -2966,69 +3789,369 @@ export function createTableController<T extends Record<string, any>>(options: Ta
   let sortDirection: TableSortDirection = options.initialSortDirection ?? 'none';
   let page = options.initialPage ?? 1;
   let pageSize = options.initialPageSize ?? 10;
-  let selectedIds = Array.isArray(options.initialSelectedIds) ? [...options.initialSelectedIds] : [];
+  let selectedSet = new Set<string>(Array.isArray(options.initialSelectedIds) ? options.initialSelectedIds : []);
   const resolveRowId = options.getRowId ?? ((row: T, idx: number) => (row.id !== undefined ? String(row.id) : String(idx)));
-  const listeners = new Set<() => void>();
-  const notify = () => { for (const fn of listeners) fn(); };
 
-  const computeSnapshot = () => {
+  const collectAllRowIds = (list: T[], prefix = ''): string[] => {
+    const ids: string[] = [];
+    list.forEach((row, idx) => {
+      const id = resolveRowId(row, idx);
+      ids.push(id);
+      if (typeof options.getSubRows === 'function') {
+        const subs = options.getSubRows(row);
+        if (Array.isArray(subs) && subs.length > 0) {
+          ids.push(...collectAllRowIds(subs, `${id}.`));
+        }
+      }
+    });
+    return ids;
+  };
+
+  const collectExpandableRowIds = (list: T[]): string[] => {
+    if (typeof options.getSubRows !== 'function') return collectAllRowIds(list);
+    const ids: string[] = [];
+    const walk = (items: T[]) => {
+      items.forEach((row, idx) => {
+        const subs = options.getSubRows!(row);
+        if (Array.isArray(subs) && subs.length > 0) {
+          ids.push(resolveRowId(row, idx));
+          walk(subs);
+        }
+      });
+    };
+    walk(list);
+    return ids;
+  };
+
+  const initialExpanded = options.defaultExpandAll
+    ? collectExpandableRowIds(sourceRows)
+    : Array.isArray(options.initialExpandedIds)
+      ? options.initialExpandedIds
+      : [];
+  let expandedSet = new Set<string>(initialExpanded);
+
+  let scrollTop = 0;
+  let containerHeight = options.virtual?.containerHeight ?? 400;
+  let hasMore = options.infinite?.hasMore ?? false;
+  let isLoadingMore = false;
+
+  const listeners = new Set<() => void>();
+  let dirty = true;
+  let cachedSnapshot: ReturnType<typeof buildSnapshot> | null = null;
+
+  const notify = () => {
+    dirty = true;
+    for (const fn of listeners) fn();
+  };
+
+  const sortRecursive = (list: T[], key: string, dir: 'asc' | 'desc'): T[] => {
+    const comp = options.comparators?.[key];
+    const sorted = sortTableRows(list, key, dir, comp);
+    if (typeof options.getSubRows !== 'function') return sorted;
+    return sorted.map((row) => {
+      const subs = options.getSubRows!(row);
+      if (!Array.isArray(subs) || subs.length === 0) return row;
+      const sortedSubs = sortRecursive(subs, key, dir);
+      return { ...row, subRows: sortedSubs, children: sortedSubs };
+    });
+  };
+
+  const buildSnapshot = () => {
     const step1 = filterByCriteria(sourceRows, filters);
     const step2 = options.filterFn ? step1.filter(options.filterFn) : step1;
-    const filteredRows = filterTableRows(step2, query, options.searchKeys);
+    const filteredRows = filterTableRows(step2, query, options.searchKeys, options.getSubRows);
     const sortedRows =
       sortKey && (sortDirection === 'asc' || sortDirection === 'desc')
-        ? sortTableRows(filteredRows, sortKey, sortDirection)
+        ? sortRecursive(filteredRows, sortKey, sortDirection)
         : filteredRows;
-    const paged = paginateTableRows(sortedRows, page, pageSize);
-    const visibleIds = paged.data.map((r, i) => resolveRowId(r, (paged.currentPage - 1) * pageSize + i));
-    const selectionState = getSelectionState(visibleIds, selectedIds);
+
+    const isVirtualOrInfinite = Boolean(options.virtual?.enabled || options.infinite?.enabled);
+    const paged = isVirtualOrInfinite
+      ? {
+          data: sortedRows,
+          totalPages: 1,
+          totalItems: sortedRows.length,
+          currentPage: 1,
+          hasNext: false,
+          hasPrev: false,
+        }
+      : paginateTableRows(sortedRows, page, pageSize);
+
+    const rowMeta: Record<string, TableRowMeta> = {};
+    const flattenedVisible: T[] = [];
+    const visibleIds: string[] = [];
+
+    const flattenRows = (items: T[], depth: number, baseIdxOffset: number, parentId?: string) => {
+      items.forEach((row, idx) => {
+        const id = resolveRowId(row, baseIdxOffset + idx);
+        const subs = typeof options.getSubRows === 'function' ? options.getSubRows(row) : undefined;
+        const hasChildren = Array.isArray(subs) && subs.length > 0;
+        const isExpanded = expandedSet.has(id);
+        rowMeta[id] = { id, depth, hasChildren, isExpanded, ...(parentId !== undefined ? { parentId } : {}) };
+        flattenedVisible.push(row);
+        visibleIds.push(id);
+        if (hasChildren && isExpanded) {
+          flattenRows(subs!, depth + 1, 0, id);
+        }
+      });
+    };
+
+    flattenRows(paged.data, 0, (paged.currentPage - 1) * pageSize);
+
+    const selectedIds = Array.from(selectedSet);
+    const expandedIds = Array.from(expandedSet);
+    const selectionState = getSelectionState(visibleIds, selectedSet);
+    const rowSpans =
+      Array.isArray(options.rowSpanKeys) && options.rowSpanKeys.length > 0
+        ? computeTableRowSpans(flattenedVisible, options.rowSpanKeys)
+        : {};
+
+    const virtualWindow: VirtualWindowResult = options.virtual?.enabled
+      ? getVirtualWindow({
+          totalItems: flattenedVisible.length,
+          itemHeight: options.virtual.itemHeight ?? 48,
+          itemHeights: options.virtual.itemHeights,
+          containerHeight,
+          scrollTop,
+          overscan: options.virtual.overscan ?? 3,
+        })
+      : {
+          startIndex: 0,
+          endIndex: flattenedVisible.length,
+          virtualItems: flattenedVisible.map((_, index) => ({
+            index,
+            start: index * (options.virtual?.itemHeight ?? 48),
+            size: options.virtual?.itemHeight ?? 48,
+            end: (index + 1) * (options.virtual?.itemHeight ?? 48),
+          })),
+          paddingTop: 0,
+          paddingBottom: 0,
+          totalHeight: flattenedVisible.length * (options.virtual?.itemHeight ?? 48),
+          clampedScrollTop: 0,
+        };
+
+    const virtualRows = options.virtual?.enabled
+      ? flattenedVisible.slice(virtualWindow.startIndex, virtualWindow.endIndex)
+      : flattenedVisible;
+
     return {
-      rows: paged.data, allRows: sourceRows, filteredRows, sortedRows, visibleRows: paged.data, visibleIds,
-      query, filters: { ...filters }, sortKey, sortDirection,
-      page: paged.currentPage, currentPage: paged.currentPage, pageSize,
-      totalPages: paged.totalPages, totalItems: paged.totalItems, hasNext: paged.hasNext, hasPrev: paged.hasPrev,
-      selectedIds: [...selectedIds], selectionState, isEmpty: paged.data.length === 0,
+      rows: flattenedVisible,
+      allRows: sourceRows,
+      filteredRows,
+      sortedRows,
+      visibleRows: flattenedVisible,
+      virtualRows,
+      visibleIds,
+      rowMeta,
+      rowSpans,
+      virtualWindow,
+      scrollTop: virtualWindow.clampedScrollTop,
+      containerHeight,
+      hasMore,
+      isLoadingMore,
+      query,
+      filters: { ...filters },
+      sortKey,
+      sortDirection,
+      page: paged.currentPage,
+      currentPage: paged.currentPage,
+      pageSize,
+      totalPages: paged.totalPages,
+      totalItems: paged.totalItems,
+      hasNext: paged.hasNext,
+      hasPrev: paged.hasPrev,
+      selectedIds,
+      expandedIds,
+      selectionState,
+      isEmpty: flattenedVisible.length === 0,
     };
   };
 
-  const setQuery = (nextQuery: string) => { query = nextQuery ?? ''; page = 1; notify(); };
+  const computeSnapshot = () => {
+    if (!dirty && cachedSnapshot) return cachedSnapshot;
+    cachedSnapshot = buildSnapshot();
+    dirty = false;
+    return cachedSnapshot;
+  };
+
+  const setQuery = (nextQuery: string) => {
+    query = nextQuery ?? '';
+    page = 1;
+    scrollTop = 0;
+    notify();
+  };
+
   const setFilter = (key: keyof T | string, value: string) => {
     const k = String(key);
     if (!value || value === 'all') delete filters[k];
     else filters[k] = value;
-    page = 1; notify();
+    page = 1;
+    scrollTop = 0;
+    notify();
   };
-  const clearFilters = () => { filters = {}; page = 1; notify(); };
+
+  const clearFilters = () => {
+    filters = {};
+    page = 1;
+    scrollTop = 0;
+    notify();
+  };
 
   const toggleSort = (key: keyof T | string) => {
     const k = String(key);
-    if (sortKey !== k) { sortKey = k; sortDirection = 'asc'; }
-    else if (sortDirection === 'asc') sortDirection = 'desc';
-    else if (sortDirection === 'desc') { sortDirection = 'none'; sortKey = ''; }
-    else sortDirection = 'asc';
-    page = 1; notify();
+    if (sortKey !== k) {
+      sortKey = k;
+      sortDirection = 'asc';
+    } else if (sortDirection === 'asc') sortDirection = 'desc';
+    else if (sortDirection === 'desc') {
+      sortDirection = 'none';
+      sortKey = '';
+    } else sortDirection = 'asc';
+    page = 1;
+    scrollTop = 0;
+    notify();
   };
 
   const setSort = (key: keyof T | string, direction: TableSortDirection) => {
     sortKey = direction === 'none' ? '' : String(key);
-    sortDirection = direction; page = 1; notify();
+    sortDirection = direction;
+    page = 1;
+    scrollTop = 0;
+    notify();
   };
 
-  const setPage = (nextPage: number) => { page = Math.max(1, nextPage || 1); notify(); };
-  const setPageSize = (nextSize: number) => { pageSize = Math.max(1, nextSize || 10); page = 1; notify(); };
+  const setPage = (nextPage: number) => {
+    page = Math.max(1, nextPage || 1);
+    scrollTop = 0;
+    notify();
+  };
+
+  const setPageSize = (nextSize: number) => {
+    pageSize = Math.max(1, nextSize || 10);
+    page = 1;
+    scrollTop = 0;
+    notify();
+  };
+
   const toggleRow = (id: string, checked?: boolean) => {
-    const nextChecked = checked !== undefined ? checked : !selectedIds.includes(id);
-    selectedIds = toggleSelection(selectedIds, [id], nextChecked); notify();
+    const nextChecked = checked !== undefined ? checked : !selectedSet.has(id);
+    if (nextChecked) selectedSet.add(id);
+    else selectedSet.delete(id);
+    notify();
   };
+
   const toggleAllVisible = (checked: boolean) => {
-    selectedIds = toggleSelection(selectedIds, computeSnapshot().visibleIds, checked); notify();
+    const snap = computeSnapshot();
+    for (const id of snap.visibleIds) {
+      if (checked) selectedSet.add(id);
+      else selectedSet.delete(id);
+    }
+    notify();
   };
-  const clearSelection = () => { selectedIds = []; notify(); };
+
+  const clearSelection = () => {
+    if (selectedSet.size === 0) return;
+    selectedSet.clear();
+    notify();
+  };
+
+  const isExpanded = (id: string): boolean => expandedSet.has(id);
+
+  const toggleExpand = (id: string, expanded?: boolean) => {
+    const next = expanded !== undefined ? expanded : !expandedSet.has(id);
+    if (next) expandedSet.add(id);
+    else expandedSet.delete(id);
+    notify();
+  };
+
+  const expandAll = (ids?: string[]) => {
+    const targetIds = Array.isArray(ids) ? ids : collectExpandableRowIds(sourceRows);
+    for (const id of targetIds) expandedSet.add(id);
+    notify();
+  };
+
+  const collapseAll = () => {
+    if (expandedSet.size === 0) return;
+    expandedSet.clear();
+    notify();
+  };
+
   const setRows = (nextRows: T[]) => {
     sourceRows = Array.isArray(nextRows) ? [...nextRows] : [];
-    const allValidIds = sourceRows.map((r, i) => resolveRowId(r, i));
-    selectedIds = retainValidIds(allValidIds, selectedIds);
+    const allValidIds = collectAllRowIds(sourceRows);
+    selectedSet = new Set(retainValidIds(allValidIds, Array.from(selectedSet)));
+    expandedSet = new Set(retainValidIds(allValidIds, Array.from(expandedSet)));
     notify();
+  };
+
+  const appendRows = (nextRows: T[], appendOpts?: { hasMore?: boolean; dedupe?: boolean }) => {
+    if (!Array.isArray(nextRows) || nextRows.length === 0) {
+      if (appendOpts?.hasMore !== undefined) hasMore = appendOpts.hasMore;
+      isLoadingMore = false;
+      notify();
+      return;
+    }
+    const shouldDedupe = appendOpts?.dedupe !== false;
+    if (shouldDedupe) {
+      const existingIds = new Set(sourceRows.map((r, i) => resolveRowId(r, i)));
+      const baseLen = sourceRows.length;
+      nextRows.forEach((row, i) => {
+        const id = resolveRowId(row, baseLen + i);
+        if (!existingIds.has(id)) {
+          existingIds.add(id);
+          sourceRows.push(row);
+        }
+      });
+    } else {
+      sourceRows = [...sourceRows, ...nextRows];
+    }
+    if (appendOpts?.hasMore !== undefined) hasMore = appendOpts.hasMore;
+    isLoadingMore = false;
+    notify();
+  };
+
+  const setScrollTop = (nextScrollTop: number) => {
+    const safe = Math.max(0, Number.isFinite(nextScrollTop) ? nextScrollTop : 0);
+    if (safe === scrollTop) return;
+    scrollTop = safe;
+    notify();
+  };
+
+  const setContainerHeight = (nextHeight: number) => {
+    const safe = Math.max(0, Number.isFinite(nextHeight) ? nextHeight : 0);
+    if (safe === containerHeight) return;
+    containerHeight = safe;
+    notify();
+  };
+
+  const setHasMore = (nextHasMore: boolean) => {
+    hasMore = Boolean(nextHasMore);
+    notify();
+  };
+
+  const setLoadingMore = (loading: boolean) => {
+    isLoadingMore = Boolean(loading);
+    notify();
+  };
+
+  const triggerLoadMore = () => {
+    if (isLoadingMore || !hasMore) return;
+    isLoadingMore = true;
+    notify();
+    const res = options.infinite?.onLoadMore?.();
+    if (res && typeof (res as Promise<void>).finally === 'function') {
+      (res as Promise<void>).catch(() => {
+        isLoadingMore = false;
+        notify();
+      });
+    }
+  };
+
+  const getCellRowSpan = (rowIndex: number, key: keyof T | string): number => {
+    const snap = computeSnapshot();
+    const spans = snap.rowSpans[String(key)];
+    if (!spans || rowIndex < 0 || rowIndex >= spans.length) return 1;
+    return spans[rowIndex]!;
   };
 
   const reset = () => {
@@ -3038,14 +4161,51 @@ export function createTableController<T extends Record<string, any>>(options: Ta
     sortDirection = options.initialSortDirection ?? 'none';
     page = options.initialPage ?? 1;
     pageSize = options.initialPageSize ?? 10;
-    selectedIds = Array.isArray(options.initialSelectedIds) ? [...options.initialSelectedIds] : [];
+    selectedSet = new Set(Array.isArray(options.initialSelectedIds) ? options.initialSelectedIds : []);
+    expandedSet = new Set(
+      options.defaultExpandAll
+        ? collectExpandableRowIds(sourceRows)
+        : Array.isArray(options.initialExpandedIds)
+          ? options.initialExpandedIds
+          : []
+    );
+    scrollTop = 0;
+    hasMore = options.infinite?.hasMore ?? false;
+    isLoadingMore = false;
     notify();
   };
 
   return {
-    subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    getState: computeSnapshot, setRows, setQuery, setFilter, clearFilters, toggleSort, setSort,
-    setPage, setPageSize, toggleRow, toggleAllVisible, clearSelection, reset,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getState: computeSnapshot,
+    setRows,
+    appendRows,
+    setQuery,
+    setFilter,
+    clearFilters,
+    toggleSort,
+    setSort,
+    setPage,
+    setPageSize,
+    toggleRow,
+    toggleAllVisible,
+    clearSelection,
+    isExpanded,
+    toggleExpand,
+    expandAll,
+    collapseAll,
+    setScrollTop,
+    setContainerHeight,
+    setHasMore,
+    setLoadingMore,
+    triggerLoadMore,
+    getCellRowSpan,
+    reset,
     bindSearch: () => ({ value: query, onValueChange: (q: string) => setQuery(q) }),
     bindHeaderSort: (key: keyof T | string) => {
       const k = String(key);
@@ -3054,14 +4214,64 @@ export function createTableController<T extends Record<string, any>>(options: Ta
     },
     bindHeaderCheckbox: () => {
       const snap = computeSnapshot();
-      return { checked: snap.selectionState.checked, indeterminate: snap.selectionState.indeterminate, onCheckedChange: (checked: boolean) => toggleAllVisible(checked) };
+      return {
+        checked: snap.selectionState.checked,
+        indeterminate: snap.selectionState.indeterminate,
+        onCheckedChange: (checked: boolean) => toggleAllVisible(checked),
+      };
     },
-    bindRow: (id: string) => ({ selected: selectedIds.includes(id) }),
-    bindRowCheckbox: (id: string) => ({ checked: selectedIds.includes(id), onCheckedChange: (checked: boolean) => toggleRow(id, checked) }),
+    bindRow: (id: string) => ({
+      selected: selectedSet.has(id),
+      expanded: expandedSet.has(id),
+    }),
+    bindRowCheckbox: (id: string) => ({
+      checked: selectedSet.has(id),
+      onCheckedChange: (checked: boolean) => toggleRow(id, checked),
+    }),
+    bindExpandTrigger: (id: string) => {
+      const snap = computeSnapshot();
+      const meta = snap.rowMeta[id];
+      return {
+        expanded: expandedSet.has(id),
+        expandable: meta ? ( typeof options.getSubRows === 'function' ? meta.hasChildren : true ) : true,
+        depth: meta?.depth ?? 0,
+        onToggle: () => toggleExpand(id),
+      };
+    },
+    bindExpandableRow: (id: string, colSpan = 5) => ({
+      expanded: expandedSet.has(id),
+      colSpan,
+    }),
     bindPagination: () => {
       const snap = computeSnapshot();
-      return { currentPage: snap.page, totalPages: snap.totalPages, onPageChange: (nextPage: number) => setPage(nextPage) };
+      return {
+        currentPage: snap.page,
+        totalPages: snap.totalPages,
+        onPageChange: (nextPage: number) => setPage(nextPage),
+      };
     },
+    bindVirtualScroll: () => ({
+      stickyHeader: true,
+      maxHeight: `${containerHeight}px`,
+      onScroll: (event: { currentTarget?: ScrollBottomMetrics; target?: ScrollBottomMetrics }) => {
+        const el = event?.currentTarget ?? event?.target;
+        if (!el) return;
+        setScrollTop(el.scrollTop);
+        if (options.infinite?.enabled && isNearScrollBottom(el, options.infinite.threshold ?? 64)) {
+          triggerLoadMore();
+        }
+      },
+    }),
+    bindInfiniteScroll: () => ({
+      reachEndThreshold: options.infinite?.threshold ?? 64,
+      onReachEnd: () => triggerLoadMore(),
+      onScroll: (event: { currentTarget?: ScrollBottomMetrics; target?: ScrollBottomMetrics }) => {
+        const el = event?.currentTarget ?? event?.target;
+        if (el && isNearScrollBottom(el, options.infinite?.threshold ?? 64)) {
+          triggerLoadMore();
+        }
+      },
+    }),
   };
 }
 
@@ -3237,10 +4447,10 @@ function resolveChartTooltip(
   return fallback;
 }
 
-const SERIES_BG = ['bg-chart-series-1', 'bg-chart-series-2', 'bg-chart-series-3', 'bg-chart-series-4', 'bg-chart-series-5'];
-const SERIES_STROKE = ['stroke-chart-series-1', 'stroke-chart-series-2', 'stroke-chart-series-3', 'stroke-chart-series-4', 'stroke-chart-series-5'];
-const SERIES_FILL = ['fill-chart-series-1', 'fill-chart-series-2', 'fill-chart-series-3', 'fill-chart-series-4', 'fill-chart-series-5'];
-const SERIES_TEXT = ['text-chart-series-1', 'text-chart-series-2', 'text-chart-series-3', 'text-chart-series-4', 'text-chart-series-5'];
+const SERIES_BG = ['kd:bg-chart-series-1', 'kd:bg-chart-series-2', 'kd:bg-chart-series-3', 'kd:bg-chart-series-4', 'kd:bg-chart-series-5'];
+const SERIES_STROKE = ['kd:stroke-chart-series-1', 'kd:stroke-chart-series-2', 'kd:stroke-chart-series-3', 'kd:stroke-chart-series-4', 'kd:stroke-chart-series-5'];
+const SERIES_FILL = ['kd:fill-chart-series-1', 'kd:fill-chart-series-2', 'kd:fill-chart-series-3', 'kd:fill-chart-series-4', 'kd:fill-chart-series-5'];
+const SERIES_TEXT = ['kd:text-chart-series-1', 'kd:text-chart-series-2', 'kd:text-chart-series-3', 'kd:text-chart-series-4', 'kd:text-chart-series-5'];
 
 export function formatChartValue(value: number, formatValue?: (val: number) => string): string {
   return typeof formatValue === 'function' ? formatValue(value) : String(value);
@@ -3249,12 +4459,12 @@ export function formatChartValue(value: number, formatValue?: (val: number) => s
 export function resolveSeriesColor(
   overrideColor: string | undefined,
   sIdx: number,
-  defaultStroke = 'stroke-chart-series-1',
-  defaultFill = 'fill-chart-series-1'
+  defaultStroke = 'kd:stroke-chart-series-1',
+  defaultFill = 'kd:fill-chart-series-1'
 ) {
   if (overrideColor) {
     const trimmed = overrideColor.trim();
-    const bracketMatch = trimmed.match(/^(?:bg|stroke|fill|text)-\[([^\]]+)\]$/);
+    const bracketMatch = trimmed.match(/^(?:kd:)?(?:bg|stroke|fill|text)-\[([^\]]+)\]$/);
     const rawColor = bracketMatch ? bracketMatch[1]!.trim() : trimmed;
     if (rawColor.startsWith('#') || rawColor.startsWith('rgb') || rawColor.startsWith('hsl') || rawColor.startsWith('var(')) {
       return {
@@ -3267,21 +4477,23 @@ export function resolveSeriesColor(
         bgStyle: rawColor,
       };
     }
-    const token = trimmed.replace(/^(bg|stroke|fill|text)-/, '');
+    const token = trimmed.replace(/^(?:kd:)?(bg|stroke|fill|text)-/, '');
     return {
-      strokeClass: `stroke-${token}`,
-      fillClass: `fill-${token}`,
-      bgClass: `bg-${token}`,
-      textClass: `text-${token}`,
+      strokeClass: `kd:stroke-${token}`,
+      fillClass: `kd:fill-${token}`,
+      bgClass: `kd:bg-${token}`,
+      textClass: `kd:text-${token}`,
       strokeStyle: undefined,
       fillStyle: undefined,
       bgStyle: undefined,
     };
   }
-  const strokeClass = sIdx === 0 && defaultStroke ? defaultStroke : SERIES_STROKE[sIdx % SERIES_STROKE.length]!;
-  const fillClass = sIdx === 0 && defaultFill ? defaultFill : SERIES_FILL[sIdx % SERIES_FILL.length]!;
-  const bgClass = sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'bg-') : SERIES_BG[sIdx % SERIES_BG.length]!;
-  const textClass = sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'text-') : SERIES_TEXT[sIdx % SERIES_TEXT.length]!;
+  const normStroke = defaultStroke && !defaultStroke.startsWith('kd:') ? `kd:${defaultStroke}` : defaultStroke;
+  const normFill = defaultFill && !defaultFill.startsWith('kd:') ? `kd:${defaultFill}` : defaultFill;
+  const strokeClass = sIdx === 0 && normStroke ? normStroke : SERIES_STROKE[sIdx % SERIES_STROKE.length]!;
+  const fillClass = sIdx === 0 && normFill ? normFill : SERIES_FILL[sIdx % SERIES_FILL.length]!;
+  const bgClass = sIdx === 0 && normFill ? normFill.replace(/^(?:kd:)?fill-/, 'kd:bg-') : SERIES_BG[sIdx % SERIES_BG.length]!;
+  const textClass = sIdx === 0 && normFill ? normFill.replace(/^(?:kd:)?fill-/, 'kd:text-') : SERIES_TEXT[sIdx % SERIES_TEXT.length]!;
   return {
     strokeClass,
     fillClass,
@@ -3299,11 +4511,11 @@ export function buildSharedTooltipData(
   seriesNames?: string[],
   seriesColors?: string[],
   formatValue?: (val: number) => string,
-  defaultColorClass = 'bg-chart-series-1',
+  defaultColorClass = 'kd:bg-chart-series-1',
   mutedSeries?: ReadonlyArray<number>
 ): SharedChartTooltip {
-  const defaultFill = defaultColorClass.replace(/^bg-/, 'fill-');
-  const defaultStroke = defaultColorClass.replace(/^bg-/, 'stroke-');
+  const defaultFill = defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-');
+  const defaultStroke = defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-');
   const mutedSet = new Set(mutedSeries || []);
   return {
     label,
@@ -3329,7 +4541,7 @@ export function formatSharedTooltipText(shared: SharedChartTooltip): string {
 
 export function getChartBarState(
   data?: ChartPt[],
-  defaultColorClass = 'bg-chart-series-1',
+  defaultColorClass = 'kd:bg-chart-series-1',
   stacked = false,
   maxScale?: number,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
@@ -3356,8 +4568,8 @@ export function getChartBarState(
   const scaleMax = maxScale && maxScale > 0 ? maxScale : max;
   const toPct = (val: number) => (scaleMax <= 0 || val < 0 ? '0%' : `${Math.min(100, (val / scaleMax) * 100)}%`);
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
-  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'fill-') : 'fill-chart-series-1';
-  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'stroke-') : 'stroke-chart-series-1';
+  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-') : 'kd:fill-chart-series-1';
+  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-') : 'kd:stroke-chart-series-1';
 
   const rows = rawRows.map((r, rIdx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
@@ -3437,8 +4649,8 @@ export function getChartLineAxisPoints(
 
 export function getChartLineState(
   data?: ChartPt[],
-  defaultStroke = 'stroke-chart-series-1',
-  defaultFill = 'fill-chart-series-1',
+  defaultStroke = 'kd:stroke-chart-series-1',
+  defaultFill = 'kd:fill-chart-series-1',
   maxScale?: number,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
   formatValue?: (val: number) => string,
@@ -3573,7 +4785,7 @@ export function getChartLineState(
       topColorClass,
       topColorStyle,
       colWidth,
-      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultFill.replace(/^fill-/, 'bg-'), mutedSeries),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultFill.replace(/^(?:kd:)?fill-/, 'kd:bg-'), mutedSeries),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
@@ -3647,7 +4859,7 @@ export function getChartPieState(
 
 export function getChartHorizontalBarState(
   data?: ChartPt[],
-  defaultColorClass = 'bg-chart-series-1',
+  defaultColorClass = 'kd:bg-chart-series-1',
   maxScale = 100,
   valueSuffix = '%',
   formatTooltip?: (ctx: ChartTooltipContext) => string,
@@ -3668,8 +4880,8 @@ export function getChartHorizontalBarState(
   }
   const scaleMax = maxScale > 0 ? Math.max(max, maxScale) : (max > 0 ? max : 100);
   const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : `${v}${valueSuffix}`);
-  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'fill-') : 'fill-chart-series-1';
-  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'stroke-') : 'stroke-chart-series-1';
+  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-') : 'kd:fill-chart-series-1';
+  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-') : 'kd:stroke-chart-series-1';
   const rows = rawRows.map((r, idx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const val = vals[0] ?? 0;
@@ -4016,10 +5228,10 @@ export function getChartWaterfallState(
     const kind = idx === 0 || item.isTotal ? 'total' : val >= 0 ? 'positive' : 'negative';
     const colorClass =
       kind === 'total'
-        ? 'bg-chart-series-1'
+        ? 'kd:bg-chart-series-1'
         : kind === 'positive'
-          ? 'bg-chart-series-2'
-          : 'bg-chart-series-4';
+          ? 'kd:bg-chart-series-2'
+          : 'kd:bg-chart-series-4';
     return { item, idx, val, start, end, kind, colorClass };
   });
 
@@ -4060,34 +5272,117 @@ export function getChartWaterfallState(
   return { bars, max: scaleMax, netTotal: running };
 }
 
+export interface VirtualWindowItem {
+  index: number;
+  start: number;
+  size: number;
+  end: number;
+}
+
 export interface VirtualWindowOptions {
   totalItems: number;
-  itemHeight: number;
+  itemHeight?: number;
+  itemHeights?: ReadonlyArray<number> | ((index: number) => number);
   containerHeight: number;
   scrollTop: number;
   overscan?: number;
 }
 
-export function getVirtualWindow(options: VirtualWindowOptions) {
-  const { totalItems, itemHeight, containerHeight, scrollTop, overscan = 3 } = options;
-  if (totalItems <= 0 || itemHeight <= 0) {
+export interface VirtualWindowResult {
+  startIndex: number;
+  endIndex: number;
+  virtualItems: VirtualWindowItem[];
+  paddingTop: number;
+  paddingBottom: number;
+  totalHeight: number;
+  clampedScrollTop: number;
+}
+
+function binarySearchStartOffset(offsets: ReadonlyArray<number>, targetOffset: number): number {
+  let low = 0;
+  let high = Math.max(0, offsets.length - 2);
+  while (low <= high) {
+    const mid = (low + high) >>> 1;
+    const endOffset = offsets[mid + 1] ?? 0;
+    if (endOffset <= targetOffset) {
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return Math.min(Math.max(0, low), Math.max(0, offsets.length - 2));
+}
+
+export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowResult {
+  const { totalItems, itemHeight = 48, itemHeights, containerHeight, scrollTop, overscan = 3 } = options;
+  const safeContainer = Math.max(0, Number.isFinite(containerHeight) ? containerHeight : 0);
+  const safeOverscan = Math.max(0, Number.isFinite(overscan) ? Math.floor(overscan) : 3);
+
+  if (totalItems <= 0 || (!itemHeights && itemHeight <= 0)) {
     return {
       startIndex: 0,
       endIndex: 0,
-      virtualItems: [] as Array<{ index: number; start: number; size: number }>,
+      virtualItems: [],
       paddingTop: 0,
       paddingBottom: 0,
       totalHeight: 0,
+      clampedScrollTop: 0,
     };
   }
+
+  if (itemHeights) {
+    const offsets = new Array<number>(totalItems + 1);
+    offsets[0] = 0;
+    const isFn = typeof itemHeights === 'function';
+    const fallbackH = itemHeight > 0 ? itemHeight : 48;
+    for (let i = 0; i < totalItems; i++) {
+      const rawH = isFn ? (itemHeights as (idx: number) => number)(i) : (itemHeights as ReadonlyArray<number>)[i];
+      const h = rawH !== undefined && Number.isFinite(rawH) && rawH > 0 ? rawH : fallbackH;
+      offsets[i + 1] = offsets[i]! + h;
+    }
+    const totalHeight = offsets[totalItems]!;
+    const maxScroll = Math.max(0, totalHeight - safeContainer);
+    const clampedScrollTop = Math.min(Math.max(0, Number.isFinite(scrollTop) ? scrollTop : 0), maxScroll);
+    const rawStart = binarySearchStartOffset(offsets, clampedScrollTop);
+    const viewportBottom = clampedScrollTop + safeContainer;
+    let rawEnd = rawStart;
+    while (rawEnd < totalItems && offsets[rawEnd]! < viewportBottom) {
+      rawEnd++;
+    }
+    if (rawEnd <= rawStart) rawEnd = Math.min(totalItems, rawStart + 1);
+
+    const startIndex = Math.max(0, rawStart - safeOverscan);
+    const endIndex = Math.min(totalItems, rawEnd + safeOverscan);
+    const virtualItems: VirtualWindowItem[] = [];
+    for (let index = startIndex; index < endIndex; index++) {
+      const start = offsets[index]!;
+      const end = offsets[index + 1]!;
+      virtualItems.push({ index, start, size: end - start, end });
+    }
+    const paddingTop = offsets[startIndex]!;
+    const paddingBottom = Math.max(0, totalHeight - offsets[endIndex]!);
+    return {
+      startIndex,
+      endIndex,
+      virtualItems,
+      paddingTop,
+      paddingBottom,
+      totalHeight,
+      clampedScrollTop,
+    };
+  }
+
   const totalHeight = totalItems * itemHeight;
-  const rawStart = Math.floor(Math.max(0, scrollTop) / itemHeight);
-  const visibleCount = Math.ceil(containerHeight / itemHeight);
-  const startIndex = Math.max(0, rawStart - overscan);
-  const endIndex = Math.min(totalItems, rawStart + visibleCount + overscan);
+  const maxScroll = Math.max(0, totalHeight - safeContainer);
+  const clampedScrollTop = Math.min(Math.max(0, Number.isFinite(scrollTop) ? scrollTop : 0), maxScroll);
+  const rawStart = Math.min(totalItems - 1, Math.floor(clampedScrollTop / itemHeight));
+  const visibleCount = safeContainer > 0 ? Math.ceil(safeContainer / itemHeight) : 1;
+  const startIndex = Math.max(0, rawStart - safeOverscan);
+  const endIndex = Math.min(totalItems, rawStart + visibleCount + safeOverscan);
   const virtualItems = Array.from({ length: Math.max(0, endIndex - startIndex) }, (_, i) => {
     const index = startIndex + i;
-    return { index, start: index * itemHeight, size: itemHeight };
+    const start = index * itemHeight;
+    return { index, start, size: itemHeight, end: start + itemHeight };
   });
   return {
     startIndex,
@@ -4096,7 +5391,23 @@ export function getVirtualWindow(options: VirtualWindowOptions) {
     paddingTop: startIndex * itemHeight,
     paddingBottom: Math.max(0, (totalItems - endIndex) * itemHeight),
     totalHeight,
+    clampedScrollTop,
   };
+}
+
+export interface ScrollBottomMetrics {
+  scrollTop: number;
+  scrollHeight: number;
+  clientHeight: number;
+}
+
+export function isNearScrollBottom(metrics: ScrollBottomMetrics | null | undefined, threshold = 64): boolean {
+  if (!metrics) return false;
+  const { scrollTop, scrollHeight, clientHeight } = metrics;
+  if (!Number.isFinite(scrollTop) || !Number.isFinite(scrollHeight) || !Number.isFinite(clientHeight)) return false;
+  if (scrollHeight <= 0 || clientHeight <= 0) return false;
+  const safeThreshold = Math.max(0, Number.isFinite(threshold) ? threshold : 64);
+  return scrollHeight - (scrollTop + clientHeight) <= safeThreshold;
 }
 
 export function muteSeriesValues<T extends { values?: number[]; value?: number }>(
@@ -4501,6 +5812,7 @@ export const ICON_PATHS: Record<string, string> = {
   arrowLeft: 'M19 12H5M12 19l-7-7 7-7',
   chevronDown: 'm6 9 6 6 6-6',
   chevronUp: 'm18 15-6-6-6 6',
+  chevronsUpDown: 'm7 15 5 5 5-5M7 9l5-5 5 5',
   chevronLeft: 'm15 18-6-6 6-6',
   chevronRight: 'm9 18 6-6-6-6',
   close: 'M18 6 6 18M6 6l12 12',
@@ -4699,6 +6011,9 @@ export interface DatePickerStateInput {
   focusedPanel?: number;
   minYear?: number;
   maxYear?: number;
+  minDate?: string;
+  maxDate?: string;
+  disabledDate?: (date: DisabledDateContext) => boolean;
   yearGridTitle?: string;
   inputText?: string;
   displayValue?: string | ((date: DatePickerFormatArg) => string);
@@ -4751,10 +6066,24 @@ export function getDatePickerState(props: DatePickerStateInput) {
     !isRangeMode && rawValStr !== ''
       ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM, props.today)
       : null;
-  const cal = getCalendarDays(
-    props.year || parsedValDate?.year || parsedRangeStart?.year || today.year,
-    props.month || parsedValDate?.month || parsedRangeStart?.month || today.month
-  );
+  const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
+  const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
+  const minDateKey = minDateParsed ? toDateKey(minDateParsed.year, minDateParsed.month, minDateParsed.day) : 0;
+  const maxDateKey = maxDateParsed ? toDateKey(maxDateParsed.year, maxDateParsed.month, maxDateParsed.day) : 0;
+
+  let initY = props.year || parsedValDate?.year || parsedRangeStart?.year || today.year;
+  let initM = props.month || parsedValDate?.month || parsedRangeStart?.month || today.month;
+  if (isRangeMode && !props.year && !props.month && maxDateParsed) {
+    const rawNext = shiftYearMonth(initY, initM, 1);
+    if (toDateKey(rawNext.year, rawNext.month, 1) > toDateKey(maxDateParsed.year, maxDateParsed.month, 1)) {
+      const prevMax = shiftYearMonth(maxDateParsed.year, maxDateParsed.month, -1);
+      if (!minDateKey || toDateKey(prevMax.year, prevMax.month, 31) >= minDateKey) {
+        initY = prevMax.year;
+        initM = prevMax.month;
+      }
+    }
+  }
+  const cal = getCalendarDays(initY, initM);
   const nextYM = shiftYearMonth(cal.year, cal.month, 1);
   const parsedRangeEnd = rangeParts[1] ? parseDateInput(rangeParts[1], nextYM.year, nextYM.month, props.today) : null;
 
@@ -4844,6 +6173,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
     idPrefix: props.id,
     showPrev: true,
     showNext: !isRangeMode,
+    minDateKey,
+    maxDateKey,
+    disabledDate: props.disabledDate,
   });
   const panels = isRangeMode
     ? [
@@ -4858,6 +6190,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
           idPrefix: props.id,
           showPrev: false,
           showNext: true,
+          minDateKey,
+          maxDateKey,
+          disabledDate: props.disabledDate,
         }),
       ]
     : [firstPanel];
@@ -4965,8 +6300,10 @@ export function getDatePickerState(props: DatePickerStateInput) {
     viewMode === 'years'
       ? (props.yearGridTitle && props.yearGridTitle.trim() !== '' ? props.yearGridTitle : 'Select Year')
       : `${MONTH_NAMES[cal.month - 1]} ${cal.year}`;
-  const effMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
-  const effMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
+  const rawMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
+  const effMinYear = minDateParsed ? Math.max(rawMinYear, minDateParsed.year) : rawMinYear;
+  const rawMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
+  const effMaxYear = maxDateParsed ? (rawMaxYear > 0 ? Math.min(rawMaxYear, maxDateParsed.year) : maxDateParsed.year) : rawMaxYear;
   const yearGridBase = cal.year;
   const rawYearEntries = getYearGridEntries(selectedYearForGrid, yearGridBase);
   const gridEntries =
@@ -4983,7 +6320,9 @@ export function getDatePickerState(props: DatePickerStateInput) {
           value: m.month,
           label: m.label,
           isSelected: m.isSelected,
-          disabled: false,
+          disabled:
+            (minDateKey > 0 && toDateKey(cal.year, m.month, 31) < minDateKey) ||
+            (maxDateKey > 0 && toDateKey(cal.year, m.month, 1) > maxDateKey),
         }));
   const firstGridYear = rawYearEntries[0]?.year ?? 1904;
   const lastGridYear = rawYearEntries[rawYearEntries.length - 1]?.year ?? 2029;
@@ -4992,15 +6331,18 @@ export function getDatePickerState(props: DatePickerStateInput) {
       ? firstGridYear > effMinYear
       : viewMode === 'months'
         ? cal.year > effMinYear
-        : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+        : minDateParsed
+          ? toDateKey(cal.year, cal.month, 1) > toDateKey(minDateParsed.year, minDateParsed.month, 1)
+          : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+  const lastVisibleYM = isRangeMode ? nextYM : { year: cal.year, month: cal.month };
   const canStepNext =
-    effMaxYear <= 0
-      ? true
-      : viewMode === 'years'
-        ? lastGridYear < effMaxYear
-        : viewMode === 'months'
-          ? cal.year < effMaxYear
-          : cal.year < effMaxYear || (cal.year === effMaxYear && cal.month < 12);
+    viewMode === 'years'
+      ? (effMaxYear <= 0 ? true : lastGridYear < effMaxYear)
+      : viewMode === 'months'
+        ? (effMaxYear <= 0 ? true : cal.year < effMaxYear)
+        : maxDateParsed
+          ? toDateKey(lastVisibleYM.year, lastVisibleYM.month, 1) < toDateKey(maxDateParsed.year, maxDateParsed.month, 1)
+          : (effMaxYear <= 0 ? true : lastVisibleYM.year < effMaxYear || (lastVisibleYM.year === effMaxYear && lastVisibleYM.month < 12));
 
   return {
     mode,
@@ -5039,9 +6381,28 @@ export function getDatePickerState(props: DatePickerStateInput) {
 
 export type DatePickerSnapshot = ReturnType<typeof getDatePickerState>;
 
+export interface TimePickerOption<T = number> {
+  value: T;
+  selectValue: T | { value: T; end: boolean };
+  label: string;
+  isSelected: boolean;
+  disabled: boolean;
+}
+
+export interface TimePickerPanel {
+  key: 'start' | 'end';
+  label: string;
+  isEnd: boolean;
+  hourOptions: TimePickerOption<number>[];
+  minuteOptions: TimePickerOption<number>[];
+  secondOptions: TimePickerOption<number>[];
+  periodOptions: TimePickerOption<'AM' | 'PM'>[];
+}
+
 export interface TimePickerStateInput {
   id?: string;
   name?: string;
+  mode?: TimePickerMode;
   value?: string;
   defaultValue?: string;
   editable?: boolean;
@@ -5068,9 +6429,18 @@ export interface TimePickerStateInput {
   selectedMinute?: number;
   selectedSecond?: number;
   selectedPeriod?: 'AM' | 'PM';
+  endHour?: number;
+  endMinute?: number;
+  endSecond?: number;
+  endPeriod?: 'AM' | 'PM';
+  minTime?: string;
+  maxTime?: string;
+  disabledTime?: (time: DisabledTimeContext) => boolean;
 }
 
 export function getTimePickerState(props: TimePickerStateInput) {
+  const mode: TimePickerMode = props.mode === 'range' ? 'range' : 'single';
+  const isRangeMode = mode === 'range';
   const isDisabled = Boolean(props.disabled || props.state === 'disabled');
   const hasErrorText = Boolean(props.errorMessage && props.errorMessage.trim() !== '');
   const hasError = Boolean(!isDisabled && (props.error || props.state === 'error' || hasErrorText));
@@ -5085,13 +6455,17 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const minuteStep = Math.max(1, Math.min(60, props.minuteStep || props.stepMinute || 1));
   const secondStep = Math.max(1, Math.min(60, props.secondStep || 1));
 
-  const rawVal = props.value !== undefined ? String(props.value) : (props.defaultValue !== undefined ? String(props.defaultValue) : '');
-  const parsed = parseTimeInput(rawVal);
-  const hasValue = Boolean(parsed);
+  const rawVal = (props.value !== undefined ? String(props.value) : (props.defaultValue !== undefined ? String(props.defaultValue) : '')).trim();
+  const rangeParts = isRangeMode && rawVal ? rawVal.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i) : [];
+  const parsed = !isRangeMode ? parseTimeInput(rawVal) : (rangeParts[0] ? parseTimeInput(rangeParts[0]) : null);
+  const parsedEnd = isRangeMode && rangeParts[1] ? parseTimeInput(rangeParts[1]) : null;
+  const hasStartValue = Boolean(parsed || (isRangeMode && props.selectedHour !== undefined && props.selectedHour >= 0));
+  const hasEndValue = isRangeMode && Boolean(parsedEnd || (props.endHour !== undefined && props.endHour >= 0));
+  const hasValue = isRangeMode ? Boolean(hasStartValue && hasEndValue) : Boolean(parsed);
 
   const selH = props.selectedHour !== undefined && props.selectedHour >= 0 && props.selectedHour <= 23
     ? props.selectedHour
-    : (parsed ? parsed.hour : (use12Hours ? 12 : 0));
+    : (parsed ? parsed.hour : (use12Hours ? 12 : (isRangeMode ? 9 : 0)));
   const selM = props.selectedMinute !== undefined && props.selectedMinute >= 0 && props.selectedMinute <= 59
     ? props.selectedMinute
     : (parsed ? parsed.minute : 0);
@@ -5099,12 +6473,33 @@ export function getTimePickerState(props: TimePickerStateInput) {
     ? props.selectedSecond
     : (parsed ? parsed.second : 0);
 
+  const endH = props.endHour !== undefined && props.endHour >= 0 && props.endHour <= 23
+    ? props.endHour
+    : (parsedEnd ? parsedEnd.hour : Math.min(23, selH + 1));
+  const endM = props.endMinute !== undefined && props.endMinute >= 0 && props.endMinute <= 59
+    ? props.endMinute
+    : (parsedEnd ? parsedEnd.minute : selM);
+  const endS = props.endSecond !== undefined && props.endSecond >= 0 && props.endSecond <= 59
+    ? props.endSecond
+    : (parsedEnd ? parsedEnd.second : selS);
+
   const h12 = selH % 12 === 0 ? 12 : selH % 12;
   const period: 'AM' | 'PM' = props.selectedPeriod || (selH >= 12 ? 'PM' : 'AM');
+  const endPeriod: 'AM' | 'PM' = props.endPeriod || (endH >= 12 ? 'PM' : 'AM');
 
-  const formattedValue = hasValue ? formatTimeDisplay(parsed!.hour, parsed!.minute, parsed!.second, format, use12Hours) : '';
-  const iso = hasValue ? `${String(parsed!.hour).padStart(2, '0')}:${String(parsed!.minute).padStart(2, '0')}:${String(parsed!.second).padStart(2, '0')}` : '';
-  const formValue = hasValue ? (format === 'HH:mm:ss' ? iso : iso.slice(0, 5)) : '';
+  const startFormatted = formatTimeDisplay(selH, selM, selS, format, use12Hours);
+  const endFormatted = formatTimeDisplay(endH, endM, endS, format, use12Hours);
+  const startIso = `${String(selH).padStart(2, '0')}:${String(selM).padStart(2, '0')}:${String(selS).padStart(2, '0')}`;
+  const endIso = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}:${String(endS).padStart(2, '0')}`;
+  const formattedValue = isRangeMode
+    ? (hasValue ? `${startFormatted} – ${endFormatted}` : '')
+    : (hasValue ? formatTimeDisplay(parsed!.hour, parsed!.minute, parsed!.second, format, use12Hours) : '');
+  const iso = isRangeMode
+    ? (hasValue ? `${startIso}/${endIso}` : '')
+    : (hasValue ? `${String(parsed!.hour).padStart(2, '0')}:${String(parsed!.minute).padStart(2, '0')}:${String(parsed!.second).padStart(2, '0')}` : '');
+  const formValue = isRangeMode
+    ? (hasValue ? (format === 'HH:mm:ss' ? `${startIso}/${endIso}` : `${startIso.slice(0, 5)}/${endIso.slice(0, 5)}`) : '')
+    : (hasValue ? (format === 'HH:mm:ss' ? iso : iso.slice(0, 5)) : '');
 
   const formatArg = createTimePickerFormatArg({
     hour: selH,
@@ -5114,62 +6509,109 @@ export function getTimePickerState(props: TimePickerStateInput) {
     period,
     formatted: formattedValue,
     iso,
+    startTime: hasStartValue ? startFormatted : '',
+    endTime: hasEndValue ? endFormatted : '',
+    range: formattedValue,
+    mode,
     hasValue,
   });
 
   const customDisplay = typeof props.hint === 'function' ? props.hint(formatArg) : '';
   const resolvedHint = hasErrorText ? props.errorMessage! : (customDisplay || (typeof props.hint === 'string' ? props.hint : ''));
-  const showHintText = Boolean(props.showHint || hasErrorText);
+  const showHintText = Boolean(props.showHint || hasErrorText || typeof props.hint === 'function');
 
-  // Hour options
-  const hourOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
-  if (use12Hours) {
-    for (let h = 1; h <= 12; h++) {
-      const active24 = period === 'PM' ? (h === 12 ? 12 : h + 12) : (h === 12 ? 0 : h);
-      hourOptions.push({
-        value: active24,
-        label: String(h).padStart(2, '0'),
-        isSelected: hasValue && selH === active24,
+  const buildPanel = (
+    key: 'start' | 'end',
+    label: string,
+    isEnd: boolean,
+    pH: number,
+    pM: number,
+    pS: number,
+    pPeriod: 'AM' | 'PM',
+    pHasSel: boolean,
+    effMinStr?: string
+  ): TimePickerPanel => {
+    const minP = effMinStr ? parseTimeInput(effMinStr) : null;
+    const maxP = props.maxTime ? parseTimeInput(props.maxTime) : null;
+    const guardOpts = { minTime: effMinStr, maxTime: props.maxTime, disabledTime: props.disabledTime };
+    const isHourDis = (h24: number): boolean => {
+      if (minP && h24 < minP.hour) return true;
+      if (maxP && h24 > maxP.hour) return true;
+      if (typeof props.disabledTime === 'function') {
+        for (let m = 0; m < 60; m += minuteStep) {
+          if (!isTimeDisabled({ hour: h24, minute: m, second: 0 }, guardOpts)) return false;
+        }
+        return true;
+      }
+      return false;
+    };
+    const wrapVal = <T,>(v: T): T | { value: T; end: boolean } => (isEnd ? { value: v, end: true } : v);
+    const hrs: TimePickerOption<number>[] = [];
+    if (use12Hours) {
+      for (let h = 1; h <= 12; h++) {
+        const active24 = pPeriod === 'PM' ? (h === 12 ? 12 : h + 12) : (h === 12 ? 0 : h);
+        hrs.push({
+          value: active24,
+          selectValue: wrapVal(active24),
+          label: String(h).padStart(2, '0'),
+          isSelected: pHasSel && pH === active24,
+          disabled: isHourDis(active24),
+        });
+      }
+    } else {
+      for (let h = 0; h < 24; h += hourStep) {
+        hrs.push({
+          value: h,
+          selectValue: wrapVal(h),
+          label: String(h).padStart(2, '0'),
+          isSelected: pHasSel && pH === h,
+          disabled: isHourDis(h),
+        });
+      }
+    }
+    const mins: TimePickerOption<number>[] = [];
+    for (let m = 0; m < 60; m += minuteStep) {
+      const minCheckSec = format === 'HH:mm:ss' ? pS : (minP && pH === minP.hour && m === minP.minute ? minP.second : 0);
+      mins.push({
+        value: m,
+        selectValue: wrapVal(m),
+        label: String(m).padStart(2, '0'),
+        isSelected: pHasSel && pM === m,
+        disabled: isTimeDisabled({ hour: pH, minute: m, second: minCheckSec }, guardOpts),
       });
     }
-  } else {
-    for (let h = 0; h < 24; h++) {
-      hourOptions.push({
-        value: h,
-        label: String(h).padStart(2, '0'),
-        isSelected: hasValue && selH === h,
-      });
+    const secs: TimePickerOption<number>[] = [];
+    if (format === 'HH:mm:ss') {
+      for (let s = 0; s < 60; s += secondStep) {
+        secs.push({
+          value: s,
+          selectValue: wrapVal(s),
+          label: String(s).padStart(2, '0'),
+          isSelected: pHasSel && pS === s,
+          disabled: isTimeDisabled({ hour: pH, minute: pM, second: s }, guardOpts),
+        });
+      }
     }
-  }
+    const periods: TimePickerOption<'AM' | 'PM'>[] = [
+      { value: 'AM', selectValue: wrapVal('AM' as const), label: 'AM', isSelected: pHasSel && pPeriod === 'AM', disabled: Boolean(minP && minP.hour >= 12) },
+      { value: 'PM', selectValue: wrapVal('PM' as const), label: 'PM', isSelected: pHasSel && pPeriod === 'PM', disabled: Boolean(maxP && maxP.hour < 12) },
+    ];
+    return { key, label, isEnd, hourOptions: hrs, minuteOptions: mins, secondOptions: secs, periodOptions: periods };
+  };
 
-  // Minute options (pure 60: 00..59 by default)
-  const minuteOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
-  for (let m = 0; m < 60; m += minuteStep) {
-    minuteOptions.push({
-      value: m,
-      label: String(m).padStart(2, '0'),
-      isSelected: hasValue && selM === m,
-    });
-  }
+  const minParsed = props.minTime ? parseTimeInput(props.minTime) : null;
+  const startSec = toTimeSeconds(selH, selM, selS);
+  const minSec = minParsed ? toTimeSeconds(minParsed.hour, minParsed.minute, minParsed.second) : -1;
+  const endMinTime = hasStartValue && startSec > minSec ? startIso : props.minTime;
 
-  // Second options (pure 60: 00..59 by default)
-  const secondOptions: Array<{ value: number; label: string; isSelected: boolean }> = [];
-  if (format === 'HH:mm:ss') {
-    for (let s = 0; s < 60; s += secondStep) {
-      secondOptions.push({
-        value: s,
-        label: String(s).padStart(2, '0'),
-        isSelected: hasValue && selS === s,
-      });
-    }
-  }
-
-  const periodOptions = [
-    { value: 'AM' as const, label: 'AM', isSelected: hasValue && period === 'AM' },
-    { value: 'PM' as const, label: 'PM', isSelected: hasValue && period === 'PM' },
-  ];
+  const startPanel = buildPanel('start', 'Start', false, selH, selM, selS, period, isRangeMode ? hasStartValue : hasValue, props.minTime);
+  const panels: TimePickerPanel[] = isRangeMode
+    ? [startPanel, buildPanel('end', 'End', true, endH, endM, endS, endPeriod, hasEndValue, endMinTime)]
+    : [startPanel];
 
   return {
+    mode,
+    isRangeMode,
     isDisabled,
     hasError,
     isValidating,
@@ -5179,7 +6621,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
     hasValue,
     isInputMode,
     inputText: props.inputText !== undefined ? props.inputText : (hasValue ? formattedValue : ''),
-    displayText: formattedValue || (props.placeholder ?? 'Select time') || (use12Hours ? '12:00 AM' : '00:00'),
+    displayText: formattedValue || (props.placeholder && props.placeholder !== 'Select time' ? props.placeholder : (isRangeMode ? 'Select time range' : (props.placeholder ?? 'Select time'))) || (use12Hours ? '12:00 AM' : '00:00'),
     iso,
     formValue,
     format,
@@ -5188,12 +6630,17 @@ export function getTimePickerState(props: TimePickerStateInput) {
     minute: selM,
     second: selS,
     period,
+    endHour: endH,
+    endMinute: endM,
+    endSecond: endS,
+    endPeriod,
     showHintText,
     resolvedHint,
-    hourOptions,
-    minuteOptions,
-    secondOptions,
-    periodOptions,
+    panels,
+    hourOptions: startPanel.hourOptions,
+    minuteOptions: startPanel.minuteOptions,
+    secondOptions: startPanel.secondOptions,
+    periodOptions: startPanel.periodOptions,
     formatArg,
   };
 }
@@ -5295,8 +6742,159 @@ export function getAvatarState(props: { showStatus?: boolean; status?: string; a
   return { accessibleName };
 }
 
+export type ListMarkerType =
+  | 'dot'
+  | 'disc'
+  | 'circle'
+  | 'square'
+  | 'decimal'
+  | 'lower-alpha'
+  | 'upper-alpha'
+  | 'lower-roman'
+  | 'upper-roman'
+  | 'check'
+  | 'dash'
+  | 'none';
+
+export type ListDotTone =
+  | 'series-1'
+  | 'series-2'
+  | 'series-3'
+  | 'primary'
+  | 'success'
+  | 'warning'
+  | 'destructive'
+  | 'muted'
+  | 'none';
+
+export type ListSize = 'sm' | 'md' | 'lg';
+
+const ROMAN_PAIRS: ReadonlyArray<readonly [number, string]> = [
+  [1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'],
+  [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'],
+  [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i'],
+];
+
+function toAlphaMarker(n: number): string {
+  let num = Math.max(1, Math.floor(n));
+  let out = '';
+  while (num > 0) {
+    num -= 1;
+    out = String.fromCharCode(97 + (num % 26)) + out;
+    num = Math.floor(num / 26);
+  }
+  return out;
+}
+
+function toRomanMarker(n: number): string {
+  const num = Math.max(1, Math.floor(n));
+  if (num > 3999) return String(num);
+  let rem = num;
+  let out = '';
+  for (const [val, sym] of ROMAN_PAIRS) {
+    while (rem >= val) {
+      out += sym;
+      rem -= val;
+    }
+  }
+  return out;
+}
+
+export function formatListMarker(markerType?: ListMarkerType | string, index?: number): string {
+  const rawIdx = typeof index === 'number' && Number.isFinite(index) ? Math.max(1, Math.floor(index)) : 1;
+  switch (markerType) {
+    case 'decimal':
+      return `${rawIdx}.`;
+    case 'lower-alpha':
+      return `${toAlphaMarker(rawIdx)}.`;
+    case 'upper-alpha':
+      return `${toAlphaMarker(rawIdx).toUpperCase()}.`;
+    case 'lower-roman':
+      return `${toRomanMarker(rawIdx)}.`;
+    case 'upper-roman':
+      return `${toRomanMarker(rawIdx).toUpperCase()}.`;
+    case 'disc':
+      return '•';
+    case 'circle':
+      return '◦';
+    case 'square':
+      return '▪';
+    case 'dash':
+      return '–';
+    case 'check':
+      return '✓';
+    default:
+      return '';
+  }
+}
+
+const DOT_TONE_BG: Record<string, string> = {
+  'series-1': 'kd:bg-chart-series-1',
+  'series-2': 'kd:bg-chart-series-2',
+  'series-3': 'kd:bg-chart-series-3',
+  primary: 'kd:bg-primary-default',
+  success: 'kd:bg-success-default',
+  warning: 'kd:bg-warning-default',
+  destructive: 'kd:bg-destructive-default',
+  muted: 'kd:bg-foreground-muted',
+};
+
+const DOT_TONE_TEXT: Record<string, string> = {
+  'series-1': 'kd:text-foreground-default',
+  'series-2': 'kd:text-foreground-muted',
+  'series-3': 'kd:text-foreground-subtle',
+  primary: 'kd:text-primary-default',
+  success: 'kd:text-success-default',
+  warning: 'kd:text-warning-default',
+  destructive: 'kd:text-destructive-default',
+  muted: 'kd:text-foreground-muted',
+};
+
+export function getListItemState(props: {
+  markerType?: ListMarkerType | string;
+  marker?: unknown;
+  index?: number;
+  dotTone?: ListDotTone | string;
+  size?: ListSize | string;
+}) {
+  const markerType = (props.markerType || 'dot') as ListMarkerType;
+  const dotTone = (props.dotTone || 'series-1') as ListDotTone;
+  const size: ListSize = props.size === 'md' || props.size === 'lg' ? props.size : 'sm';
+  const hasCustomMarker = props.marker !== undefined && props.marker !== null && props.marker !== '';
+  const isHidden = !hasCustomMarker && (markerType === 'none' || dotTone === 'none');
+  const isDot = !hasCustomMarker && !isHidden && markerType === 'dot';
+  const isCheck = !hasCustomMarker && !isHidden && markerType === 'check';
+  const isOrdered =
+    markerType === 'decimal' ||
+    markerType === 'lower-alpha' ||
+    markerType === 'upper-alpha' ||
+    markerType === 'lower-roman' ||
+    markerType === 'upper-roman';
+  const hasExplicitIndex = typeof props.index === 'number' && Number.isFinite(props.index) && props.index > 0;
+  const useCssCounter = !hasCustomMarker && !isHidden && isOrdered && !hasExplicitIndex;
+  const markerText = !hasCustomMarker && !isHidden && !isDot ? formatListMarker(markerType, props.index) : '';
+  return {
+    markerType,
+    dotTone,
+    size,
+    hasCustomMarker,
+    isHidden,
+    isDot,
+    isCheck,
+    isOrdered,
+    hasExplicitIndex,
+    useCssCounter,
+    markerText,
+    dotBgClass: DOT_TONE_BG[dotTone] || 'kd:bg-chart-series-1',
+    toneTextClass: DOT_TONE_TEXT[dotTone] || 'kd:text-foreground-default',
+    dotSizeClass: size === 'lg' ? 'kd:h-2.5 kd:w-2.5' : size === 'md' ? 'kd:h-2 kd:w-2' : 'kd:h-1.5 kd:w-1.5',
+    titleTextClass: size === 'lg' ? 'kd:text-base' : size === 'md' ? 'kd:text-sm' : 'kd:text-xs',
+    rowGapClass: size === 'lg' ? 'kd:gap-3' : size === 'md' ? 'kd:gap-2.5' : 'kd:gap-2',
+  };
+}
+
 export function getMenuClass(orientation: 'vertical' | 'horizontal' = 'vertical', className = ''): string {
-  const base = orientation === 'horizontal' ? 'flex flex-row flex-wrap items-center gap-1' : 'flex w-full flex-col gap-1';
+  const base = orientation === 'horizontal' ? 'kd:flex kd:flex-row kd:flex-wrap kd:items-center kd:gap-1' : 'kd:flex kd:w-full kd:flex-col kd:gap-1';
   return className ? `${base} ${className}` : base;
 }
 
@@ -5310,38 +6908,38 @@ export function getMenuButtonClass(opts: {
 }): string {
   const variant = opts.variant || 'muted';
   const size = opts.size || 'md';
-  const sizeCls = size === 'sm' ? 'px-2 py-1.5 text-xs' : size === 'lg' ? 'px-3 py-3 text-sm' : 'px-2 py-3 text-sm';
-  const alignCls = opts.showLabel === false ? 'justify-center' : 'justify-start';
-  const stateCls = opts.disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'cursor-pointer';
+  const sizeCls = size === 'sm' ? 'kd:px-2 kd:py-1.5 kd:text-xs' : size === 'lg' ? 'kd:px-3 kd:py-3 kd:text-sm' : 'kd:px-2 kd:py-3 kd:text-sm';
+  const alignCls = opts.showLabel === false ? 'kd:justify-center' : 'kd:justify-start';
+  const stateCls = opts.disabled ? 'kd:opacity-50 kd:cursor-not-allowed kd:pointer-events-none' : 'kd:cursor-pointer';
   let colorCls: string;
   if (opts.active) {
     colorCls = variant === 'primary'
-      ? 'bg-primary-default text-kd-primary-foreground font-medium'
-      : 'bg-background-muted text-foreground-default font-medium';
+      ? 'kd:bg-primary-default kd:text-kd-primary-foreground kd:font-medium'
+      : 'kd:bg-background-muted kd:text-foreground-default kd:font-medium';
   } else if (variant === 'primary') {
     colorCls = opts.disabled
-      ? 'font-normal text-foreground-default'
-      : 'font-normal text-foreground-default hover:bg-background-interactive active:bg-background-muted';
+      ? 'kd:font-normal kd:text-foreground-default'
+      : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-interactive kd:active:bg-background-muted';
   } else {
     colorCls = opts.disabled
-      ? 'font-normal text-foreground-default'
-      : 'font-normal text-foreground-default hover:bg-background-muted active:bg-background-interactive';
+      ? 'kd:font-normal kd:text-foreground-default'
+      : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted kd:active:bg-background-interactive';
   }
-  const base = `flex w-full items-center ${alignCls} gap-2 rounded-kd-lg ${sizeCls} text-left select-none transition-colors motion-reduce:transition-none duration-150 [&>svg]:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary ${stateCls} ${colorCls}`;
+  const base = `kd:flex kd:w-full kd:items-center ${alignCls} kd:gap-2 kd:rounded-kd-lg ${sizeCls} kd:text-left kd:select-none kd:transition-colors kd:motion-reduce:transition-none kd:duration-150 kd:[&>svg]:text-current kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary ${stateCls} ${colorCls}`;
   return opts.className ? `${base} ${opts.className}` : base;
 }
 
 export function getMenuBadgeClass(opts: { variant?: 'default' | 'inverse'; active?: boolean; parentVariant?: 'primary' | 'muted'; className?: string }): string {
   const isInverse = opts.variant === 'inverse' || (Boolean(opts.active) && opts.parentVariant === 'primary');
-  const colorCls = isInverse ? 'bg-kd-primary-foreground text-foreground-default' : 'bg-primary-default text-foreground-inverse';
-  const base = `inline-flex shrink-0 items-center justify-center rounded-kd-xl px-2 py-0.5 text-xs font-medium leading-none ${colorCls}`;
+  const colorCls = isInverse ? 'kd:bg-kd-primary-foreground kd:text-foreground-default' : 'kd:bg-primary-default kd:text-foreground-inverse';
+  const base = `kd:inline-flex kd:shrink-0 kd:items-center kd:justify-center kd:rounded-kd-xl kd:px-2 kd:py-0.5 kd:text-xs kd:font-medium kd:leading-none ${colorCls}`;
   return opts.className ? `${base} ${opts.className}` : base;
 }
 
 export function getMenuSubClass(layout: 'inline' | 'dropdown' = 'inline', className = ''): string {
   const base = layout === 'dropdown'
-    ? 'absolute left-0 top-full z-40 mt-1 flex min-w-48 flex-col gap-1 rounded-kd-xl border border-border-default bg-background-default p-1.5 shadow-md'
-    : 'ml-4 flex flex-col gap-1 border-l border-border-default py-1 pl-2 text-sm text-foreground-default';
+    ? 'kd:absolute kd:left-0 kd:top-full kd:z-40 kd:mt-1 kd:flex kd:min-w-48 kd:flex-col kd:gap-1 kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-1.5 kd:shadow-md'
+    : 'kd:ml-4 kd:flex kd:flex-col kd:gap-1 kd:border-l kd:border-border-default kd:py-1 kd:pl-2 kd:text-sm kd:text-foreground-default';
   return className ? `${base} ${className}` : base;
 }
 
@@ -5684,8 +7282,32 @@ export const tooltipDismissField: ControllerSpec = {
   }),
 };
 
+export const dialogDismissField: ControllerSpec = {
+  keys: ['open'],
+  handlers: ({ raw, update }) => ({
+    onCancel: () => {
+      if (raw.preventClose) return;
+      update({ open: false });
+      raw.onCancel?.();
+      raw.onClose?.();
+      raw.onOpenChange?.(false);
+    },
+    onConfirm: () => {
+      update({ open: false });
+      raw.onConfirm?.();
+      raw.onOpenChange?.(false);
+    },
+    onClose: () => {
+      if (raw.preventClose) return;
+      update({ open: false });
+      raw.onClose?.();
+      raw.onOpenChange?.(false);
+    },
+  }),
+};
+
 export const tooltipController = /* @__PURE__ */ composeControllers(openField, tooltipDismissField);
-export const alertDialogController = /* @__PURE__ */ composeControllers(openField, dismissField);
+export const dialogController = /* @__PURE__ */ composeControllers(openField, dialogDismissField);
 
 export const expandedField: ControllerSpec = {
   keys: ['expanded'],
@@ -5758,6 +7380,22 @@ export const tableRowCheckField: ControllerSpec = {
   }),
 };
 
+export const tableRowExpandField: ControllerSpec = {
+  keys: ['expanded'],
+  handlers: ({ raw, resolved, update }) => ({
+    onToggle: () => {
+      const next = !resolved.expanded;
+      update({ expanded: next });
+      raw.onToggle?.();
+      raw.onExpandedChange?.(next);
+    },
+    onExpandedChange: (expanded: boolean) => {
+      update({ expanded });
+      raw.onExpandedChange?.(expanded);
+    },
+  }),
+};
+
 export const pageField: ControllerSpec = {
   keys: ['currentPage', 'pageSize'],
   handlers: ({ raw, update }) => ({
@@ -5790,7 +7428,10 @@ export const tableCheckboxHeaderCellController = /* @__PURE__ */ composeControll
 export const tableCheckboxBodyCellController = /* @__PURE__ */ composeControllers(checkedField, tableRowCheckField);
 export const paginationController = pageField;
 export const tableHeaderCellController = sortField;
+export const tableExpandCellController = tableRowExpandField;
 export const chartLineController = zoomField;
+export const chartBarController = zoomField;
+export const chartWaterfallController = zoomField;
 
 const FILE_COMPANION_KEYS = ['fileName', 'files', 'imageSrc'] as const;
 
@@ -5886,23 +7527,30 @@ function syncControlledDateValue({ raw, resolved, state }: ControllerContext): v
   if (raw.value === undefined) { delete state.__rawValue; return; }
   const prevRaw = state.__rawValue;
   state.__rawValue = raw.value;
-  if (state.__rangeSelectingEnd) return;
   const committed = state.__committedValue;
   const matchesCommit = committed !== undefined && (raw.value === committed || raw.value === state.value);
-  if ((prevRaw !== undefined && raw.value !== prevRaw && !matchesCommit) || (committed !== undefined && !matchesCommit)) {
+  const externalChange = prevRaw !== undefined && raw.value !== prevRaw && !matchesCommit;
+  if (!externalChange && state.__rangeSelectingEnd) {
+    if (state.value !== undefined) resolved.value = state.value;
+    return;
+  }
+  if (externalChange || (committed !== undefined && !matchesCommit)) {
     for (const key of DATE_VALUE_COMPANION_KEYS) {
       delete state[key];
       if (raw[key] === undefined) delete resolved[key];
     }
     delete state.value;
     delete state.__committedValue;
+    delete state.__rangeSelectingEnd;
     delete state.__navYear;
     delete state.__navMonth;
     delete state.__navFocusedDay;
     if (raw.year === undefined) delete resolved.year;
     if (raw.month === undefined) delete resolved.month;
     if (raw.focusedDay === undefined) delete resolved.focusedDay;
+    return;
   }
+  if (state.value !== undefined) resolved.value = state.value;
 }
 
 function syncNavigatedState({ raw, resolved, state }: ControllerContext): void {
@@ -5952,22 +7600,34 @@ function moveVisibleMonth(ctx: ControllerContext, nextY: number, nextM: number, 
 
 function selectRangeDay(ctx: ControllerContext, sel: DateSel): void {
   const { raw, resolved, state, update } = ctx;
+  const today = resolveToday(resolved.today);
+  const panel = resolved.snapshot?.panels?.[0];
+  const curY = resolved.year || panel?.year || today.year;
+  const curM = resolved.month || panel?.month || today.month;
+  const second = shiftYearMonth(curY, curM, 1);
   if (!state.__rangeSelectingEnd) {
-    update({ year: sel.year, month: sel.month, __navYear: sel.year, __navMonth: sel.month, startYear: sel.year, startMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(sel.year, sel.month, sel.day)} – ...`, __rangeSelectingEnd: true });
+    const inSecond = sel.year === second.year && sel.month === second.month;
+    const navY = inSecond ? curY : sel.year;
+    const navM = inSecond ? curM : sel.month;
+    update({ year: navY, month: navM, __navYear: navY, __navMonth: navM, startYear: sel.year, startMonth: sel.month, selectedYear: sel.year, selectedMonth: sel.month, value: sel.day, focusedDay: sel.day, __navFocusedDay: sel.day, __focusedPanel: inSecond ? 1 : 0, endValue: 0, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(sel.year, sel.month, sel.day)} – ...`, __rangeSelectingEnd: true });
     return;
   }
-  const sY = resolved.startYear || resolved.selectedYear || resolved.year || sel.year;
-  const sM = resolved.startMonth || resolved.selectedMonth || resolved.month || sel.month;
-  const sD = resolved.value || sel.day;
+  const sY = state.startYear || resolved.startYear || resolved.selectedYear || resolved.year || sel.year;
+  const sM = state.startMonth || resolved.startMonth || resolved.selectedMonth || resolved.month || sel.month;
+  const sD = typeof state.value === 'number' && state.value > 0 ? state.value : typeof resolved.value === 'number' && resolved.value > 0 ? resolved.value : sel.day;
   const swap = toDateKey(sel.year, sel.month, sel.day) < toDateKey(sY, sM, sD);
   const [fY, fM, fD, tY, tM, tD] = swap ? [sel.year, sel.month, sel.day, sY, sM, sD] : [sY, sM, sD, sel.year, sel.month, sel.day];
+  const fVisible = (fY === curY && fM === curM) || (fY === second.year && fM === second.month);
+  const navY = fVisible ? curY : fY;
+  const navM = fVisible ? curM : fM;
   const rangeIso = `${isoDate(fY, fM, fD)} – ${isoDate(tY, tM, tD)}`;
-  update({ year: fY, month: fM, __navYear: fY, __navMonth: fM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false, __committedValue: rangeIso });
+  update({ year: navY, month: navM, __navYear: navY, __navMonth: navM, startYear: fY, startMonth: fM, selectedYear: fY, selectedMonth: fM, value: fD, focusedDay: sel.day, __navFocusedDay: sel.day, endYear: tY, endMonth: tM, endValue: tD, hoverValue: 0, hoverMonth: 0, hoverYear: 0, displayValue: `${shortDate(fY, fM, fD)} – ${shortDate(tY, tM, tD)}`, __rangeSelectingEnd: false, __committedValue: rangeIso });
   raw.onValueChange?.(rangeIso);
   raw.onBlur?.();
 }
 
 function selectDay(ctx: ControllerContext, sel: DateSel): void {
+  if (isDateDisabled(sel, ctx.resolved)) return;
   if (pickerMode(ctx) === 'range') { selectRangeDay(ctx, sel); return; }
   const human = formatHumanDate(sel.year, sel.month, sel.day);
   const committed = isoDate(sel.year, sel.month, sel.day);
@@ -6058,8 +7718,22 @@ function focusDay(ctx: ControllerContext, val: number | DateSel): void {
 function typeDate(ctx: ControllerContext, text: string): void {
   if (text === '') { ctx.update({ inputText: '', value: -1, focusedDay: 0, __navFocusedDay: 0, displayValue: '', __committedValue: '' }); ctx.raw.onValueChange?.(''); return; }
   const today = resolveToday(ctx.resolved.today);
-  const parsed = parseDateInput(text, ctx.resolved.year || today.year, ctx.resolved.month || today.month, ctx.resolved.today);
-  if (!parsed) { ctx.update({ inputText: text }); return; }
+  const baseY = ctx.resolved.year || today.year;
+  const baseM = ctx.resolved.month || today.month;
+  if (pickerMode(ctx) === 'range') {
+    const parts = text.split(/\s*(?:–|—|\s+to\s+|\s+s\/d\s+)\s*/i);
+    const s = parts[0] ? parseDateInput(parts[0], baseY, baseM, ctx.resolved.today) : null;
+    const e = parts[1] ? parseDateInput(parts[1], baseY, baseM, ctx.resolved.today) : null;
+    if (!s || !e || isDateDisabled(s, ctx.resolved) || isDateDisabled(e, ctx.resolved)) { ctx.update({ inputText: text }); return; }
+    const swap = toDateKey(e.year, e.month, e.day) < toDateKey(s.year, s.month, s.day);
+    const [f, t] = swap ? [e, s] : [s, e];
+    const rangeIso = `${isoDate(f.year, f.month, f.day)} – ${isoDate(t.year, t.month, t.day)}`;
+    ctx.update({ inputText: text, startYear: f.year, startMonth: f.month, selectedYear: f.year, selectedMonth: f.month, value: f.day, endYear: t.year, endMonth: t.month, endValue: t.day, focusedDay: t.day, __navFocusedDay: t.day, displayValue: `${shortDate(f.year, f.month, f.day)} – ${shortDate(t.year, t.month, t.day)}`, __rangeSelectingEnd: false, __committedValue: rangeIso });
+    ctx.raw.onValueChange?.(rangeIso);
+    return;
+  }
+  const parsed = parseDateInput(text, baseY, baseM, ctx.resolved.today);
+  if (!parsed || isDateDisabled(parsed, ctx.resolved)) { ctx.update({ inputText: text }); return; }
   const committed = isoDate(parsed.year, parsed.month, parsed.day);
   ctx.update({ inputText: text, year: parsed.year, month: parsed.month, __navYear: parsed.year, __navMonth: parsed.month, selectedYear: parsed.year, selectedMonth: parsed.month, value: parsed.day, focusedDay: parsed.day, __navFocusedDay: parsed.day, displayValue: formatHumanDate(parsed.year, parsed.month, parsed.day), __committedValue: committed });
   ctx.raw.onValueChange?.(committed);
@@ -6086,6 +7760,7 @@ export const dateField: ControllerSpec = {
     onFocusedDayChange: (val: number | DateSel) => focusDay(ctx, val),
     onRangeSelect: (sel: DateSel) => { selectDay(ctx, sel); ctx.raw.onRangeSelect?.(sel); ctx.raw.onSelect?.(sel.day); },
     onHoverDate: (sel: DateSel) => {
+      if (sel.day > 0 && isDateDisabled(sel, ctx.resolved)) return;
       const inRange = pickerMode(ctx) === 'range' && (ctx.state.__rangeSelectingEnd || ctx.resolved.endValue === 0);
       if (inRange || (sel.day === 0 && ctx.resolved.hoverValue)) ctx.update({ hoverYear: sel.year, hoverMonth: sel.month, hoverValue: sel.day });
       ctx.raw.onHoverDate?.(sel);
@@ -6104,7 +7779,16 @@ export const datePickerController = /* @__PURE__ */ composeControllers(openField
 
 type TimeParts = { hour: number; minute: number; second: number };
 
-const TIME_COMPANION_KEYS = ['inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'] as const;
+const TIME_COMPANION_KEYS = ['inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod', 'endHour', 'endMinute', 'endSecond', 'endPeriod'] as const;
+
+const isRange = (ctx: ControllerContext): boolean => ctx.resolved.mode === 'range';
+
+function unwrapSelect<T>(arg: T | { value: T; end?: boolean }): { value: T; isEnd: boolean } {
+  if (arg && typeof arg === 'object' && 'value' in arg) {
+    return { value: arg.value, isEnd: Boolean(arg.end) };
+  }
+  return { value: arg as T, isEnd: false };
+}
 
 function currentParts({ resolved }: ControllerContext): TimeParts {
   const parsed = parseTimeInput(resolved.value);
@@ -6115,27 +7799,112 @@ function currentParts({ resolved }: ControllerContext): TimeParts {
   };
 }
 
-function commitTime(ctx: ControllerContext, parts: TimeParts, patch: Record<string, any>, format = ctx.resolved.format || 'HH:mm', use12 = Boolean(ctx.resolved.use12Hours)): void {
+function currentRangeParts({ resolved }: ControllerContext): { start: TimeParts; end: TimeParts } {
+  const raw = typeof resolved.value === 'string' ? resolved.value.trim() : '';
+  const [sRaw, eRaw] = raw ? raw.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i) : ['', ''];
+  const pS = sRaw ? parseTimeInput(sRaw) : null;
+  const pE = eRaw ? parseTimeInput(eRaw) : null;
+  const sH = resolved.selectedHour ?? (pS?.hour ?? 9);
+  const sM = resolved.selectedMinute ?? (pS?.minute ?? 0);
+  const sS = resolved.selectedSecond ?? (pS?.second ?? 0);
+  const eH = resolved.endHour ?? (pE?.hour ?? Math.min(23, sH + 1));
+  const eM = resolved.endMinute ?? (pE?.minute ?? sM);
+  const eS = resolved.endSecond ?? (pE?.second ?? sS);
+  return {
+    start: { hour: sH, minute: sM, second: sS },
+    end: { hour: eH, minute: eM, second: eS },
+  };
+}
+
+function clampTimeToBounds(parts: TimeParts, resolved: Record<string, any>, minOverride?: string): TimeParts {
+  let { hour, minute, second } = parts;
+  const minStr = minOverride || resolved.minTime;
+  const minP = minStr ? parseTimeInput(minStr) : null;
+  const maxP = resolved.maxTime ? parseTimeInput(resolved.maxTime) : null;
+  if (minP && hour === minP.hour && (minute < minP.minute || (minute === minP.minute && second < minP.second))) {
+    minute = minP.minute;
+    second = Math.max(second, minP.second);
+  }
+  if (maxP && hour === maxP.hour && (minute > maxP.minute || (minute === maxP.minute && second > maxP.second))) {
+    minute = maxP.minute;
+    second = Math.min(second, maxP.second);
+  }
+  return { hour, minute, second };
+}
+
+function commitTime(ctx: ControllerContext, parts: TimeParts, patch: Record<string, any>, format = ctx.resolved.format || 'HH:mm', use12 = Boolean(ctx.resolved.use12Hours)): boolean {
+  if (isTimeDisabled(parts, ctx.resolved)) return false;
   const timeStr = formatTimeDisplay(parts.hour, parts.minute, parts.second, format, use12);
   ctx.update({ ...patch, value: timeStr, inputText: timeStr });
   ctx.raw.onValueChange?.(timeStr);
+  return true;
+}
+
+function commitRangeTime(ctx: ControllerContext, start: TimeParts, end: TimeParts, isEnd: boolean, closeOnCommit: boolean): boolean {
+  if (isTimeDisabled(start, ctx.resolved)) return false;
+  const startIso = `${String(start.hour).padStart(2, '0')}:${String(start.minute).padStart(2, '0')}:${String(start.second).padStart(2, '0')}`;
+  const minP = ctx.resolved.minTime ? parseTimeInput(ctx.resolved.minTime) : null;
+  const startSec = toTimeSeconds(start.hour, start.minute, start.second);
+  const minSec = minP ? toTimeSeconds(minP.hour, minP.minute, minP.second) : -1;
+  const effEndMin = startSec > minSec ? startIso : ctx.resolved.minTime;
+  let safeEnd = end;
+  if (!isEnd && toTimeSeconds(end.hour, end.minute, end.second) < startSec) {
+    safeEnd = clampTimeToBounds({ ...start }, ctx.resolved, effEndMin);
+  }
+  if (isTimeDisabled(safeEnd, { ...ctx.resolved, minTime: effEndMin })) return false;
+  const fmt = ctx.resolved.format || 'HH:mm';
+  const use12 = Boolean(ctx.resolved.use12Hours);
+  const rangeStr = `${formatTimeDisplay(start.hour, start.minute, start.second, fmt, use12)} – ${formatTimeDisplay(safeEnd.hour, safeEnd.minute, safeEnd.second, fmt, use12)}`;
+  const patch: Record<string, any> = {
+    selectedHour: start.hour,
+    selectedMinute: start.minute,
+    selectedSecond: start.second,
+    selectedPeriod: start.hour >= 12 ? 'PM' : 'AM',
+    endHour: safeEnd.hour,
+    endMinute: safeEnd.minute,
+    endSecond: safeEnd.second,
+    endPeriod: safeEnd.hour >= 12 ? 'PM' : 'AM',
+    value: rangeStr,
+    inputText: rangeStr,
+  };
+  if (closeOnCommit) patch.open = false;
+  ctx.update(patch);
+  ctx.raw.onValueChange?.(rangeStr);
+  return true;
 }
 
 function typeTime(ctx: ControllerContext, text: string): void {
   if (text === '') {
-    ctx.update({ inputText: '', value: '', selectedHour: 0, selectedMinute: 0, selectedSecond: 0 });
+    ctx.update({ inputText: '', value: '', selectedHour: 0, selectedMinute: 0, selectedSecond: 0, endHour: 0, endMinute: 0, endSecond: 0 });
     ctx.raw.onValueChange?.('');
     return;
   }
+  const fmt = ctx.resolved.format || 'HH:mm';
+  const use12 = Boolean(ctx.resolved.use12Hours);
+  if (isRange(ctx)) {
+    const parts = text.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i);
+    const s = parts[0] ? parseTimeInput(parts[0]) : null;
+    const e = parts[1] ? parseTimeInput(parts[1]) : null;
+    if (!s || !e || isTimeDisabled(s, ctx.resolved) || isTimeDisabled(e, ctx.resolved)) {
+      ctx.update({ inputText: text, value: ctx.resolved.value });
+      return;
+    }
+    const swap = toTimeSeconds(e.hour, e.minute, e.second) < toTimeSeconds(s.hour, s.minute, s.second);
+    const [f, t] = swap ? [e, s] : [s, e];
+    const rangeStr = `${formatTimeDisplay(f.hour, f.minute, f.second, fmt, use12)} – ${formatTimeDisplay(t.hour, t.minute, t.second, fmt, use12)}`;
+    ctx.update({ inputText: text, value: rangeStr, selectedHour: f.hour, selectedMinute: f.minute, selectedSecond: f.second, selectedPeriod: f.hour >= 12 ? 'PM' : 'AM', endHour: t.hour, endMinute: t.minute, endSecond: t.second, endPeriod: t.hour >= 12 ? 'PM' : 'AM' });
+    ctx.raw.onValueChange?.(rangeStr);
+    return;
+  }
   const parsed = parseTimeInput(text);
-  if (!parsed) { ctx.update({ inputText: text, value: ctx.resolved.value }); return; }
-  const timeStr = formatTimeDisplay(parsed.hour, parsed.minute, parsed.second, ctx.resolved.format || 'HH:mm', Boolean(ctx.resolved.use12Hours));
+  if (!parsed || isTimeDisabled(parsed, ctx.resolved)) { ctx.update({ inputText: text, value: ctx.resolved.value }); return; }
+  const timeStr = formatTimeDisplay(parsed.hour, parsed.minute, parsed.second, fmt, use12);
   ctx.update({ inputText: text, value: timeStr, selectedHour: parsed.hour, selectedMinute: parsed.minute, selectedSecond: parsed.second, selectedPeriod: parsed.period || (parsed.hour >= 12 ? 'PM' : 'AM') });
   ctx.raw.onValueChange?.(timeStr);
 }
 
 export const timeField: ControllerSpec = {
-  keys: ['value', 'inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod'],
+  keys: ['value', 'inputText', 'selectedHour', 'selectedMinute', 'selectedSecond', 'selectedPeriod', 'endHour', 'endMinute', 'endSecond', 'endPeriod'],
   resolve: ({ raw, resolved, state }) => {
     if (raw.value === undefined) {
       delete state.__rawValue;
@@ -6153,25 +7922,65 @@ export const timeField: ControllerSpec = {
     resolved.snapshot = getTimePickerState(resolved);
   },
   handlers: (ctx) => ({
-    onHourSelect: (hour: number) => {
-      commitTime(ctx, { ...currentParts(ctx), hour }, { selectedHour: hour });
+    onHourSelect: (arg: number | { value: number; end?: boolean }) => {
+      const { value: hour, isEnd } = unwrapSelect(arg);
+      if (isRange(ctx)) {
+        const { start, end } = currentRangeParts(ctx);
+        const startIso = `${String(start.hour).padStart(2, '0')}:${String(start.minute).padStart(2, '0')}:${String(start.second).padStart(2, '0')}`;
+        const next = isEnd ? clampTimeToBounds({ ...end, hour }, ctx.resolved, startIso) : clampTimeToBounds({ ...start, hour }, ctx.resolved);
+        if (!commitRangeTime(ctx, isEnd ? start : next, isEnd ? next : end, isEnd, false)) return;
+        ctx.raw.onHourSelect?.(hour);
+        return;
+      }
+      const next = clampTimeToBounds({ ...currentParts(ctx), hour }, ctx.resolved);
+      if (!commitTime(ctx, next, { selectedHour: next.hour, selectedMinute: next.minute, selectedSecond: next.second })) return;
       ctx.raw.onHourSelect?.(hour);
     },
-    onMinuteSelect: (minute: number) => {
-      commitTime(ctx, { ...currentParts(ctx), minute }, { selectedMinute: minute, open: false });
+    onMinuteSelect: (arg: number | { value: number; end?: boolean }) => {
+      const { value: minute, isEnd } = unwrapSelect(arg);
+      if (isRange(ctx)) {
+        const { start, end } = currentRangeParts(ctx);
+        const close = isEnd && ctx.resolved.format !== 'HH:mm:ss';
+        if (!commitRangeTime(ctx, isEnd ? start : { ...start, minute }, isEnd ? { ...end, minute } : end, isEnd, close)) return;
+        ctx.raw.onMinuteSelect?.(minute);
+        if (close) { ctx.raw.onOpenChange?.(false); ctx.raw.onBlur?.(); }
+        return;
+      }
+      if (!commitTime(ctx, { ...currentParts(ctx), minute }, { selectedMinute: minute, open: false })) return;
       ctx.raw.onMinuteSelect?.(minute);
       ctx.raw.onOpenChange?.(false);
       ctx.raw.onBlur?.();
     },
-    onSecondSelect: (second: number) => {
-      commitTime(ctx, { ...currentParts(ctx), second }, { selectedSecond: second }, ctx.resolved.format || 'HH:mm:ss');
+    onSecondSelect: (arg: number | { value: number; end?: boolean }) => {
+      const { value: second, isEnd } = unwrapSelect(arg);
+      if (isRange(ctx)) {
+        const { start, end } = currentRangeParts(ctx);
+        if (!commitRangeTime(ctx, isEnd ? start : { ...start, second }, isEnd ? { ...end, second } : end, isEnd, isEnd)) return;
+        ctx.raw.onSecondSelect?.(second);
+        if (isEnd) { ctx.raw.onOpenChange?.(false); ctx.raw.onBlur?.(); }
+        return;
+      }
+      if (!commitTime(ctx, { ...currentParts(ctx), second }, { selectedSecond: second }, ctx.resolved.format || 'HH:mm:ss')) return;
       ctx.raw.onSecondSelect?.(second);
     },
-    onPeriodSelect: (period: 'AM' | 'PM') => {
+    onPeriodSelect: (arg: 'AM' | 'PM' | { value: 'AM' | 'PM'; end?: boolean }) => {
+      const { value: period, isEnd } = unwrapSelect(arg);
+      if (isRange(ctx)) {
+        const { start, end } = currentRangeParts(ctx);
+        const target = isEnd ? { ...end } : { ...start };
+        if (period === 'PM' && target.hour < 12) target.hour += 12;
+        if (period === 'AM' && target.hour >= 12) target.hour -= 12;
+        const startIso = `${String(start.hour).padStart(2, '0')}:${String(start.minute).padStart(2, '0')}:${String(start.second).padStart(2, '0')}`;
+        const next = isEnd ? clampTimeToBounds(target, ctx.resolved, startIso) : clampTimeToBounds(target, ctx.resolved);
+        if (!commitRangeTime(ctx, isEnd ? start : next, isEnd ? next : end, isEnd, false)) return;
+        ctx.raw.onPeriodSelect?.(period);
+        return;
+      }
       const parts = currentParts(ctx);
       if (period === 'PM' && parts.hour < 12) parts.hour += 12;
       if (period === 'AM' && parts.hour >= 12) parts.hour -= 12;
-      commitTime(ctx, parts, { selectedPeriod: period, selectedHour: parts.hour }, ctx.resolved.format || 'HH:mm', true);
+      const next = clampTimeToBounds(parts, ctx.resolved);
+      if (!commitTime(ctx, next, { selectedPeriod: period, selectedHour: next.hour, selectedMinute: next.minute, selectedSecond: next.second }, ctx.resolved.format || 'HH:mm', true)) return;
       ctx.raw.onPeriodSelect?.(period);
     },
     onInputChange: (text: string) => { typeTime(ctx, text); ctx.raw.onInputChange?.(text); },
@@ -6182,57 +7991,232 @@ export const timeField: ControllerSpec = {
 export const timePickerController = /* @__PURE__ */ composeControllers(openField, timeField);
 
 /** Auto-dismiss timer (paused on hover) and swipe-to-dismiss for Toast; state lives in the controller, not the view. */
-type PointerLike = { button?: number; clientX?: number; clientY?: number; pointerId?: number; target?: unknown; currentTarget?: unknown };
+type PointerLike = {
+  button?: number; buttons?: number; pointerType?: string;
+  clientX?: number; clientY?: number; pointerId?: number;
+  target?: unknown; currentTarget?: unknown;
+};
 
-function bagOf(state: ControllerState): DragTimerBag {
+type ToastBagWithCtx = DragTimerBag & { __ctx?: ControllerContext };
+
+function bagOf(state: ControllerState): ToastBagWithCtx {
   return state.__toastBag || (state.__toastBag = createDragTimerBag());
 }
 
-function closeToast(state: ControllerState): void {
-  const ctx = state.__toastCtx as ControllerContext | undefined;
+function closeToast(bag: ToastBagWithCtx, direction?: SwipeDirection | null): void {
+  const ctx = bag.__ctx;
   if (!ctx) return;
-  ctx.update({ open: false, isDragging: false, dragX: 0, dragY: 0 });
-  ctx.raw.onClose?.();
+  stopBagTimer(bag);
+  stopBagDrag(bag);
+  recordToastSwipeDirection(ctx.resolved.id, direction);
+  ctx.update({ open: false, isDragging: false, dragX: 0, dragY: 0, dismissedDir: direction ?? null });
+  ctx.raw.onClose?.(direction ?? undefined);
   ctx.raw.onOpenChange?.(false);
 }
 
-function finishDrag(ctx: ControllerContext, e: PointerLike, cancelled: boolean): void {
-  if (!bagOf(ctx.state).isDragging) return;
+function finishDrag(bag: ToastBagWithCtx, e: PointerLike | undefined, cancelled: boolean): void {
+  const ctx = bag.__ctx;
+  if (!bag.isDragging || !ctx) return;
+  const hit = endBagDrag(bag, e, ctx.resolved.placement, ctx.resolved.swipeThreshold, cancelled, ctx.resolved.swipeDirections);
+  if (hit) {
+    closeToast(bag, bag.lastSwipeDirection);
+    return;
+  }
   ctx.update({ isDragging: false, dragX: 0, dragY: 0 });
-  if (endBagDrag(bagOf(ctx.state), e, ctx.resolved.placement, ctx.resolved.swipeThreshold, cancelled)) closeToast(ctx.state);
-  else if (cancelled || ctx.resolved.pauseOnHover !== false) resumeBagTimer(bagOf(ctx.state), ctx.resolved.open, () => closeToast(ctx.state));
+  if (cancelled || ctx.resolved.pauseOnHover !== false) {
+    resumeBagTimer(bag, ctx.resolved.open, () => closeToast(bag));
+  }
 }
 
 export const toastDragField: ControllerSpec = {
-  keys: ['isDragging', 'dragX', 'dragY'],
+  keys: ['isDragging', 'dragX', 'dragY', 'dismissedDir'],
   resolve: (ctx) => {
-    ctx.state.__toastCtx = ctx;
+    const bag = bagOf(ctx.state);
+    bag.__ctx = ctx;
     const duration = ctx.resolved.duration || 0;
     if (ctx.resolved.open === false) {
-      // A closed toast drops its pending timer and re-arms when it opens again.
-      if (ctx.state.__toastArmed) stopBagTimer(bagOf(ctx.state));
+      if (ctx.state.__toastArmed) stopBagTimer(bag);
       ctx.state.__toastArmed = false;
       return;
     }
     if (ctx.state.__toastArmed || duration <= 0) return;
     ctx.state.__toastArmed = true;
-    armBagTimer(bagOf(ctx.state), duration, ctx.resolved.open ?? true, () => closeToast(ctx.state));
+    armBagTimer(bag, duration, ctx.resolved.open ?? true, () => closeToast(bag));
   },
   dispose: (state) => {
-    if (state.__toastBag) stopBagTimer(state.__toastBag);
-    state.__toastCtx = undefined;
+    const bag = state.__toastBag as ToastBagWithCtx | undefined;
+    if (bag) {
+      stopBagTimer(bag);
+      stopBagDrag(bag);
+      bag.__ctx = undefined;
+    }
   },
-  handlers: (ctx) => ({
-    onToastEnter: () => { if (ctx.resolved.pauseOnHover !== false) pauseBagTimer(bagOf(ctx.state)); },
-    onToastLeave: () => { if (ctx.resolved.pauseOnHover !== false) resumeBagTimer(bagOf(ctx.state), ctx.resolved.open, () => closeToast(ctx.state)); },
-    onDragStart: (e: PointerLike) => { if (startBagDrag(bagOf(ctx.state), e, ctx.resolved.draggable)) ctx.update({ isDragging: true, dragX: 0, dragY: 0 }); },
-    onDragMove: (e: PointerLike) => {
-      const bag = bagOf(ctx.state);
-      if (moveBagDrag(bag, e)) ctx.update({ dragX: getBagDeltaX(bag), dragY: getBagDeltaY(bag) });
-    },
-    onDragEnd: (e: PointerLike) => finishDrag(ctx, e, false),
-    onDragCancel: (e: PointerLike) => finishDrag(ctx, e, true),
-  }),
+  handlers: (ctx) => {
+    const bag = bagOf(ctx.state);
+    const forcedEnd = (ev: unknown, cancelled: boolean) => finishDrag(bag, ev as PointerLike, cancelled);
+    return {
+      onToastEnter: () => { if (ctx.resolved.pauseOnHover !== false) pauseBagTimer(bag); },
+      onToastLeave: () => { if (ctx.resolved.pauseOnHover !== false) resumeBagTimer(bag, ctx.resolved.open, () => closeToast(bag)); },
+      onDragStart: (e: PointerLike) => {
+        if (startBagDrag(bag, e, ctx.resolved.draggable, forcedEnd)) {
+          ctx.update({ isDragging: true, dragX: 0, dragY: 0, dismissedDir: null });
+        }
+      },
+      onDragMove: (e: PointerLike) => {
+        if (moveBagDrag(bag, e, forcedEnd)) {
+          ctx.update({ dragX: getBagDeltaX(bag), dragY: getBagDeltaY(bag) });
+        }
+      },
+      onDragEnd: (e: PointerLike) => finishDrag(bag, e, false),
+      onDragCancel: (e: PointerLike) => finishDrag(bag, e, true),
+      onDragLostCapture: (e: PointerLike) => finishDrag(bag, e, true),
+    };
+  },
 };
 
 export const toastController = /* @__PURE__ */ composeControllers(openField, dismissField, toastDragField);
+
+function matchesToasterHotkey(e: KeyboardEvent, hotkey?: string): boolean {
+  if (e.key === 'F8') return true;
+  const spec = (hotkey || 'Alt+t').toLowerCase();
+  const parts = spec.split('+').map((p) => p.trim());
+  const key = parts[parts.length - 1] || 't';
+  const needAlt = parts.includes('alt');
+  const needCtrl = parts.includes('ctrl') || parts.includes('control');
+  const needMeta = parts.includes('meta') || parts.includes('cmd');
+  const needShift = parts.includes('shift');
+  return (
+    e.key.toLowerCase() === key &&
+    Boolean(e.altKey) === needAlt &&
+    Boolean(e.ctrlKey) === needCtrl &&
+    Boolean(e.metaKey) === needMeta &&
+    Boolean(e.shiftKey) === needShift
+  );
+}
+
+function ensureToasterHost(ctx: ControllerContext) {
+  const overlay = (ctx.raw.controller as ReturnType<typeof createOverlayController> | undefined) || getDefaultOverlayController();
+  if (ctx.state.__toasterOverlay !== overlay || !ctx.state.__toasterHost) {
+    ctx.state.__toasterUnsub?.();
+    ctx.state.__toasterHost?.destroy();
+    if (ctx.raw.placement) overlay.setToastPlacement(ctx.raw.placement as FloatingPlacement, false);
+    const host = createToastHostController(overlay, {
+      visibleToasts: ctx.raw.visibleToasts ?? 3,
+      expand: Boolean(ctx.raw.expand),
+      gapPx: ctx.raw.gap ?? 10,
+      maxExpandedViewportPx: ctx.raw.maxHeight ?? 380,
+    });
+    ctx.state.__toasterOverlay = overlay;
+    ctx.state.__toasterHost = host;
+    let init = true;
+    ctx.state.__toasterUnsub = host.subscribe(() => {
+      if (init) return;
+      ctx.state.__toasterCtx?.update({ __toasterTick: (ctx.state.__toasterTick || 0) + 1 });
+    });
+    init = false;
+  } else {
+    if (ctx.raw.placement && ctx.state.__toasterPlacement !== ctx.raw.placement) {
+      overlay.setToastPlacement(ctx.raw.placement as FloatingPlacement, false);
+    }
+    ctx.state.__toasterHost.setOptions({
+      visibleToasts: ctx.raw.visibleToasts ?? 3,
+      expand: Boolean(ctx.raw.expand),
+      gapPx: ctx.raw.gap ?? 10,
+      maxExpandedViewportPx: ctx.raw.maxHeight ?? 380,
+    });
+  }
+  ctx.state.__toasterPlacement = ctx.raw.placement;
+  if (!ctx.state.__toasterHotkeyBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const curCtx = ctx.state.__toasterCtx as ControllerContext | undefined;
+      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+      if (!curCtx || !host || curCtx.raw.hotkey === false) return;
+      if (!matchesToasterHotkey(e, typeof curCtx.raw.hotkey === 'string' ? curCtx.raw.hotkey : undefined)) return;
+      const regs = host.getRegions();
+      if (regs.length === 0) return;
+      e.preventDefault();
+      const doc = typeof document !== 'undefined' ? document : null;
+      ctx.state.__toasterPrevFocus = doc?.activeElement || null;
+      host.setFocused(regs[0]!.placement, true);
+      const firstItem = doc?.querySelector?.('[data-toaster-region] [data-toast-item]') || doc?.querySelector?.('[data-toaster-region]');
+      focusElementSafely(firstItem);
+    };
+    const onOutsidePointerDown = (e: Event) => {
+      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+      if (!host) return;
+      const target = e.target as { closest?: (sel: string) => Element | null } | null;
+      if (target && typeof target.closest === 'function' && target.closest('[data-toaster-region]')) return;
+      host.collapseAll();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onOutsidePointerDown, true);
+    ctx.state.__toasterHotkeyBound = () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onOutsidePointerDown, true);
+    };
+  }
+  return ctx.state.__toasterHost as ReturnType<typeof createToastHostController>;
+}
+
+export const toasterController: ControllerSpec = {
+  keys: ['regions'],
+  resolve: (ctx) => {
+    ctx.state.__toasterCtx = ctx;
+    const host = ensureToasterHost(ctx);
+    ctx.resolved.regions = host.getRegions() as FloatingRegion<OverlayToastEntry>[];
+  },
+  dispose: (state) => {
+    state.__toasterHotkeyBound?.();
+    state.__toasterHotkeyBound = undefined;
+    state.__toasterUnsub?.();
+    state.__toasterUnsub = undefined;
+    state.__toasterHost?.destroy();
+    state.__toasterHost = undefined;
+    state.__toasterOverlay = undefined;
+    state.__toasterCtx = undefined;
+  },
+  handlers: (ctx) => ({
+    onRegionEnter: (placement: string) => { (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setHovered(placement, true); },
+    onRegionLeave: (placement: string) => { (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setHovered(placement, false); },
+    onRegionFocus: (placement: string) => { (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setFocused(placement, true); },
+    onRegionBlur: (e?: { currentTarget?: HTMLElement | null; relatedTarget?: Node | null }) => {
+      const placement = e?.currentTarget?.getAttribute?.('data-toaster-region') || '';
+      if (!placement) return;
+      if (e?.currentTarget && e?.relatedTarget && typeof e.currentTarget.contains === 'function' && e.currentTarget.contains(e.relatedTarget)) return;
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setFocused(placement, false);
+    },
+    onRegionKeyDown: (e?: { key?: string; preventDefault?: () => void; currentTarget?: HTMLElement | null; target?: HTMLElement | null }) => {
+      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+      const placement = e?.currentTarget?.getAttribute?.('data-toaster-region') || '';
+      if (!e?.key || !placement) return;
+      if (e.key === 'Escape') {
+        host?.setFocused(placement, false);
+        host?.setHovered(placement, false);
+        focusElementSafely(ctx.state.__toasterPrevFocus);
+        ctx.state.__toasterPrevFocus = null;
+        return;
+      }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') && e.currentTarget?.querySelectorAll) {
+        const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-toast-item]'));
+        if (items.length === 0) return;
+        const curIdx = items.findIndex((el) => el === e.target || el.contains(e.target as Node));
+        const nextIdx = getNextRovingIndex(e.key, curIdx < 0 ? 0 : curIdx, items.length);
+        if (nextIdx >= 0 && items[nextIdx]) {
+          e.preventDefault?.();
+          focusElementSafely(items[nextIdx]);
+        }
+      }
+    },
+    onToastDismiss: (payload: string | { id: string; direction?: SwipeDirection | null }) => {
+      const id = typeof payload === 'string' ? payload : payload.id;
+      const direction = typeof payload === 'string' ? undefined : payload.direction;
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.dismiss(id, direction);
+    },
+    onToastAction: (id: string) => {
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.triggerAction(id);
+    },
+    onDismissAll: () => {
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.dismissAll();
+    },
+  }),
+};

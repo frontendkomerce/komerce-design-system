@@ -1,0 +1,6 @@
+{
+  "colSpan": "Jumlah kolom yang digabungkan secara horizontal (colspan).",
+  "rowSpan": "Jumlah baris yang digabungkan secara vertikal (rowspan).",
+  "children": "Label kolom nomor urut (mis. 'No' atau '#').",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen th."
+}

@@ -16,19 +16,19 @@ export default function ToggleGroup(props: ToggleGroupProps) {
   });
 
   return (
-    <div
+    <div data-kd
       data-size={props.size}
       role="group"
       aria-label={props.ariaLabel}
       onKeyDown={(event) => handleGroupKeyDown(event)}
       class={cn(
-        'inline-flex flex-row justify-start items-start overflow-hidden rounded-kd-lg border border-border-default bg-background-default shadow-sm [&_button]:rounded-none [&_button]:shadow-none [&>button:not(:last-child)]:border-r [&>button:not(:last-child)]:border-border-default [&>*:not(:last-child)>button]:border-r [&>*:not(:last-child)>button]:border-border-default',
+        'kd:inline-flex kd:flex-row kd:justify-start kd:items-start kd:overflow-hidden kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:shadow-sm kd:[&_button]:rounded-none kd:[&_button]:shadow-none kd:[&>button:not(:last-child)]:border-r kd:[&>button:not(:last-child)]:border-border-default kd:[&>*:not(:last-child)>button]:border-r kd:[&>*:not(:last-child)>button]:border-border-default',
         cva(
           props.size,
           {
-            small: 'min-h-5',
-            medium: 'min-h-6',
-            large: 'min-h-9',
+            small: 'kd:min-h-5',
+            medium: 'kd:min-h-6',
+            large: 'kd:min-h-9',
           },
           'medium'
         ),

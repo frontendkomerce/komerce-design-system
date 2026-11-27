@@ -78,7 +78,7 @@ function ButtonsAndTogglesCard(props: {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {(['large', 'regular', 'small', 'mini'] as const).map((sz) => <Button key={sz} size={sz} variant="outline" roundness={sz === 'mini' ? 'round' : 'default'} rightIcon={IconPlaceholder} showRightIcon>{sz}</Button>)}
-          <Button size="small" variant="destructive" onClick={props.onOpenDialog}>AlertDialog</Button>
+          <Button size="small" variant="destructive" onClick={props.onOpenDialog}>Dialog</Button>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border-default pt-4">

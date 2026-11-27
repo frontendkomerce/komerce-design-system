@@ -1,0 +1,6 @@
+{
+  "title": "Judul utama grafik yang ditampilkan di bagian header Chart.",
+  "description": "Keterangan ringkas mengenai metrik atau rentang waktu grafik.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah Chart.",
+  "children": "Sub-komponen tipe grafik (mis. ChartBar, ChartLine) beserta ChartLegend."
+}

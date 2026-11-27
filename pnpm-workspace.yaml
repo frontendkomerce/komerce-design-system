@@ -4,5 +4,7 @@ packages:
   - "library/*"
   - "tools/*"
 allowBuilds:
+  '@parcel/watcher': false
   esbuild: true
+  nice-napi: false
   svelte-preprocess: false

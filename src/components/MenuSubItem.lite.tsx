@@ -12,10 +12,10 @@ export default function MenuSubItem(props: MenuSubItemProps) {
   });
 
   return (
-    <div
+    <div data-kd
       role="listitem"
       data-slot="menu-sub-item"
-      class={cn('relative flex w-full flex-col gap-1', props.className)}
+      class={cn('kd:relative kd:flex kd:w-full kd:flex-col kd:gap-1', props.className)}
     >
       {props.children}
     </div>

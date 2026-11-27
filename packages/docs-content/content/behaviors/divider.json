@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "role=separator",
+    "description": "Menandai pemisah visual horizontal dan vertikal dengan atribut aria-orientation.",
+    "test": "Divider: merender pemisah horizontal dan vertikal"
+  }
+]

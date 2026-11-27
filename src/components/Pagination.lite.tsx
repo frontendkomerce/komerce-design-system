@@ -15,34 +15,34 @@ export default function Pagination(props: PaginationProps) {
   });
 
   return (
-    <nav aria-label={props.ariaLabel} class={cn('flex items-center gap-1', props.className)}>
+    <nav data-kd aria-label={props.ariaLabel} class={cn('kd:flex kd:items-center kd:gap-1', props.className)}>
       <button
         type="button" disabled={!getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canPrev} aria-label={props.previousLabel}
         class={cn(
-          'inline-flex h-9 items-center gap-1 rounded-kd-lg border border-transparent bg-transparent px-3 text-sm font-medium text-foreground-default select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:opacity-50',
-          getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canPrev ? 'cursor-pointer hover:bg-background-muted active:bg-background-interactive active:scale-[0.97]' : 'cursor-not-allowed opacity-50'
+          'kd:inline-flex kd:h-9 kd:items-center kd:gap-1 kd:rounded-kd-lg kd:border kd:border-transparent kd:bg-transparent kd:px-3 kd:text-sm kd:font-medium kd:text-foreground-default kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:cursor-not-allowed kd:disabled:opacity-50',
+          getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canPrev ? 'kd:cursor-pointer kd:hover:bg-background-muted kd:active:bg-background-interactive kd:active:scale-[0.97]' : 'kd:cursor-not-allowed kd:opacity-50'
         )}
         onClick={() => getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canPrev && props.onPageChange && props.onPageChange(getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).current - 1)}
       >
         {props.prevIcon}
         <Show when={!props.prevIcon}>
-          <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.chevronLeft} stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg aria-hidden="true" class="kd:h-4 kd:w-4 kd:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.chevronLeft} stroke-linecap="round" stroke-linejoin="round" /></svg>
         </Show>
-        <span class="hidden sm:inline">{props.previousLabel}</span>
+        <span class="kd:hidden kd:sm:inline">{props.previousLabel}</span>
       </button>
-      <ol class="flex items-center gap-1">
+      <ol class="kd:flex kd:items-center kd:gap-1">
         <For each={getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).entries}>
           {(entry) => (
             <li key={entry.key}>
               <Show when={entry.isEllipsis}>
-                <span class="inline-flex h-9 w-9 items-center justify-center text-sm text-foreground-default" aria-hidden="true">{entry.label}</span>
+                <span class="kd:inline-flex kd:h-9 kd:w-9 kd:items-center kd:justify-center kd:text-sm kd:text-foreground-default" aria-hidden="true">{entry.label}</span>
               </Show>
               <Show when={!entry.isEllipsis}>
                 <button
                   type="button" aria-current={entry.isCurrent ? 'page' : undefined} aria-label={entry.ariaLabel || ('Page ' + entry.label)}
                   class={cn(
-                    'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-kd-lg border text-sm font-medium select-none transition-all motion-reduce:transition-none duration-150 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary',
-                    entry.isCurrent ? 'border-border-default bg-background-default text-foreground-default shadow-xs' : 'border-transparent bg-transparent text-foreground-default hover:bg-background-muted active:bg-background-interactive'
+                    'kd:inline-flex kd:h-9 kd:w-9 kd:cursor-pointer kd:items-center kd:justify-center kd:rounded-kd-lg kd:border kd:text-sm kd:font-medium kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:active:scale-[0.97] kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary',
+                    entry.isCurrent ? 'kd:border-border-default kd:bg-background-default kd:text-foreground-default kd:shadow-xs' : 'kd:border-transparent kd:bg-transparent kd:text-foreground-default kd:hover:bg-background-muted kd:active:bg-background-interactive'
                   )}
                   onClick={() => !entry.isCurrent && props.onPageChange && props.onPageChange(entry.page)}
                 >
@@ -56,15 +56,15 @@ export default function Pagination(props: PaginationProps) {
       <button
         type="button" disabled={!getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canNext} aria-label={props.nextLabel}
         class={cn(
-          'inline-flex h-9 items-center gap-1 rounded-kd-lg border border-transparent bg-transparent px-3 text-sm font-medium text-foreground-default select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:cursor-not-allowed disabled:opacity-50',
-          getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canNext ? 'cursor-pointer hover:bg-background-muted active:bg-background-interactive active:scale-[0.97]' : 'cursor-not-allowed opacity-50'
+          'kd:inline-flex kd:h-9 kd:items-center kd:gap-1 kd:rounded-kd-lg kd:border kd:border-transparent kd:bg-transparent kd:px-3 kd:text-sm kd:font-medium kd:text-foreground-default kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:cursor-not-allowed kd:disabled:opacity-50',
+          getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canNext ? 'kd:cursor-pointer kd:hover:bg-background-muted kd:active:bg-background-interactive kd:active:scale-[0.97]' : 'kd:cursor-not-allowed kd:opacity-50'
         )}
         onClick={() => getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).canNext && props.onPageChange && props.onPageChange(getPaginationState(props.currentPage, props.totalPages, props.getPageAriaLabel).current + 1)}
       >
-        <span class="hidden sm:inline">{props.nextLabel}</span>
+        <span class="kd:hidden kd:sm:inline">{props.nextLabel}</span>
         {props.nextIcon}
         <Show when={!props.nextIcon}>
-          <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg aria-hidden="true" class="kd:h-4 kd:w-4 kd:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" /></svg>
         </Show>
       </button>
     </nav>

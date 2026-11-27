@@ -122,6 +122,12 @@ async function getLiteComponentFiles(dsRepoRoot) {
   return [...byName.values()];
 }
 
+const KNOWN_UNION_TYPES = {
+  ListMarkerType: ['dot', 'disc', 'circle', 'square', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman', 'check', 'dash', 'none'],
+  ListDotTone: ['series-1', 'series-2', 'series-3', 'primary', 'success', 'warning', 'destructive', 'muted', 'none'],
+  ListSize: ['sm', 'md', 'lg'],
+};
+
 function extractMetadataFromSource(name, group, source) {
   const variants = {};
   const booleans = [];
@@ -138,10 +144,13 @@ function extractMetadataFromSource(name, group, source) {
       if (propName === 'errorMessage') {
         hasErrorMessageProp = true;
       }
+      const knownUnionKey = Object.keys(KNOWN_UNION_TYPES).find((k) => new RegExp(`\\b${k}\\b`).test(propType));
       if (propType === 'boolean') {
-        if (/^(show[A-Z]|disabled$|active$|checked$|expanded$|open$|pressed$|destructive$|indeterminate$|area$|range$|stacked$|required$)/.test(propName)) {
+        if (/^(show[A-Z]|disabled$|active$|checked$|expanded$|open$|pressed$|destructive$|indeterminate$|area$|range$|stacked$|required$|selected$|divider$|divided$|ordered$)/.test(propName)) {
           booleans.push(propName);
         }
+      } else if (knownUnionKey) {
+        variants[propName] = KNOWN_UNION_TYPES[knownUnionKey];
       } else if (propType.includes("'") || propType.includes('"')) {
         const unionParts = propType
           .split('|')
@@ -356,10 +365,16 @@ async function main() {
   const secondary = await buildSecondaryFrameworks(utilsContent);
   console.log('[compile-docs-components] Wrote canonical utils.ts into .vitepress/theme/preview/utils.ts.');
 
-  // Copy canonical tokens (theme.css and tokens.css with Figma :root + .dark blocks)
+  // Copy canonical tokens (theme.css and tokens.css with Figma :root + .dark blocks + shared motion/list CSS)
   const rawThemeCss = await fs.readFile(path.join(tokensSrcDir, 'theme.css'), 'utf-8');
   await fs.writeFile(path.join(targetTokensDir, 'theme.css'), normalizeTokenCssValues(rawThemeCss), 'utf-8');
-  const rawTokensCss = normalizeTokenCssValues(await fs.readFile(path.join(tokensSrcDir, 'tokens.css'), 'utf-8'));
+  let rawTokensCss = normalizeTokenCssValues(await fs.readFile(path.join(tokensSrcDir, 'tokens.css'), 'utf-8'));
+  try {
+    const motionCss = await fs.readFile(path.resolve(repoRoot, 'scripts/tokens-motion.css'), 'utf-8');
+    rawTokensCss = `${rawTokensCss}\n${motionCss}`;
+  } catch {
+    // Ignore missing optional motion CSS
+  }
   await fs.writeFile(path.join(targetTokensDir, 'tokens.css'), rawTokensCss, 'utf-8');
   console.log('[compile-docs-components] Copied theme.css and tokens.css into .vitepress/theme/tokens/.');
 

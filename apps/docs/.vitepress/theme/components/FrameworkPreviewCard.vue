@@ -280,7 +280,7 @@ function syncPopoverSpacing() {
 }
 
 function onCanvasBackdropClick(e: MouseEvent) {
-  if (!interactiveProps.value.open || normalizedComponentName.value === 'AlertDialog') return;
+  if (!interactiveProps.value.open || normalizedComponentName.value === 'Dialog') return;
   const compRoot = stageRef.value?.querySelector(':scope > .contents > *, :scope > *:not(.contents)');
   if (compRoot && !compRoot.contains(e.target as Node)) {
     setProp('open', false);
@@ -288,7 +288,7 @@ function onCanvasBackdropClick(e: MouseEvent) {
 }
 
 function onEscapeKey() {
-  if (interactiveProps.value.open && normalizedComponentName.value !== 'AlertDialog') {
+  if (interactiveProps.value.open && normalizedComponentName.value !== 'Dialog') {
     setProp('open', false);
   }
 }

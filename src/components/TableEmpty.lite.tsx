@@ -23,33 +23,33 @@ export default function TableEmpty(props: TableEmptyProps) {
   });
 
   return (
-    <tr>
-      <td colSpan={props.colSpan} class="p-0">
-        <div class={cn('flex flex-col items-center justify-center gap-4 rounded-kd-lg px-8 py-10', props.className)}>
+    <tr data-kd>
+      <td colSpan={props.colSpan} class="kd:p-0">
+        <div class={cn('kd:flex kd:flex-col kd:items-center kd:justify-center kd:gap-4 kd:rounded-kd-lg kd:px-8 kd:py-10', props.className)}>
           <Show when={props.showIcon || Boolean(props.icon)}>
-            <div class="flex h-16 w-16 flex-col items-center justify-center rounded-full bg-background-muted text-foreground-muted">
+            <div class="kd:flex kd:h-16 kd:w-16 kd:flex-col kd:items-center kd:justify-center kd:rounded-full kd:bg-background-muted kd:text-foreground-muted">
               {props.icon}
               <Show when={!props.icon}>
-                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <svg class="kd:h-6 kd:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <circle cx="11" cy="11" r="8" />
                   <path d="m21 21-4.3-4.3" />
                 </svg>
               </Show>
             </div>
           </Show>
-          <div class="flex flex-col items-center justify-center gap-2">
+          <div class="kd:flex kd:flex-col kd:items-center kd:justify-center kd:gap-2">
             <Show when={props.showTitle && props.title}>
-              <p class="text-center text-base font-semibold text-foreground-default">{props.title}</p>
+              <p class="kd:text-center kd:text-base kd:font-semibold kd:text-foreground-default">{props.title}</p>
             </Show>
             <Show when={props.showDescription && props.description}>
-              <p class="text-center text-sm font-normal text-foreground-muted">{props.description}</p>
+              <p class="kd:text-center kd:text-sm kd:font-normal kd:text-foreground-muted">{props.description}</p>
             </Show>
           </div>
           <Show when={props.showCTA && props.ctaLabel}>
             <button
               type="button"
               onClick={() => props.onCtaClick?.()}
-              class="flex cursor-pointer flex-row items-center justify-center gap-2 rounded-kd-lg bg-primary-default px-4 py-2 text-center text-sm font-medium text-kd-primary-foreground select-none transition-all motion-reduce:transition-none duration-150 hover:bg-primary-hover active:bg-primary-pressed active:scale-[0.97]"
+              class="kd:flex kd:cursor-pointer kd:flex-row kd:items-center kd:justify-center kd:gap-2 kd:rounded-kd-lg kd:bg-primary-default kd:px-4 kd:py-2 kd:text-center kd:text-sm kd:font-medium kd:text-kd-primary-foreground kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:hover:bg-primary-hover kd:active:bg-primary-pressed kd:active:scale-[0.97]"
             >
               {props.ctaLabel}
             </button>

@@ -29,17 +29,17 @@ export default function InputOTP(props: InputOTPProps) {
   });
 
   return (
-    <div id={props.id} class={cn('flex w-full flex-col gap-3', props.className)}>
+    <div data-kd id={props.id} class={cn('kd:flex kd:w-full kd:flex-col kd:gap-3', props.className)}>
       <Show when={props.showLabel && props.label !== ''}>
-        <span class="flex items-center gap-2 text-sm font-medium text-foreground-default">
+        <span class="kd:flex kd:items-center kd:gap-2 kd:text-sm kd:font-medium kd:text-foreground-default">
           {props.label}
           <Show when={props.required}>
-            <span aria-hidden="true" class="text-destructive-default">*</span>
+            <span aria-hidden="true" class="kd:text-destructive-default">*</span>
           </Show>
         </span>
       </Show>
       <div
-        class="flex max-w-full flex-wrap items-center gap-2 sm:gap-2.5"
+        class="kd:flex kd:max-w-full kd:flex-wrap kd:items-center kd:gap-2 kd:sm:gap-2.5"
         role="group"
         aria-label={props.label}
         onPaste={(event) => !props.disabled && handleOtpPasteEvent(event, props.length || 6, props.onValueChange || props.onChange)}
@@ -59,10 +59,10 @@ export default function InputOTP(props: InputOTPProps) {
               aria-required={props.required || undefined}
               aria-describedby={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== '' ? props.id + '-hint' : undefined}
               class={cn(
-                'h-9 w-9 shrink-0 rounded-kd-md border bg-background-default text-center text-base font-medium text-foreground-default shadow-sm outline-none transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:text-sm',
+                'kd:h-9 kd:w-9 kd:shrink-0 kd:rounded-kd-md kd:border kd:bg-background-default kd:text-center kd:text-base kd:font-medium kd:text-foreground-default kd:shadow-sm kd:outline-none kd:transition-colors kd:motion-reduce:transition-none kd:disabled:cursor-not-allowed kd:disabled:opacity-50 kd:sm:h-10 kd:sm:w-10 kd:sm:text-sm',
                 props.snapshot.hasError
-                  ? 'border-destructive-border ring-2 ring-focus-ring-error'
-                  : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'
+                  ? 'kd:border-destructive-border kd:ring-2 kd:ring-focus-ring-error'
+                  : 'kd:border-border-default kd:focus:border-primary-border-emphasis kd:focus:ring-2 kd:focus:ring-focus-ring-primary'
               )}
               onKeyDown={(event) => !props.disabled && handleOtpKeyDownEvent(event, digit.index, props.value, props.length || 6, props.onValueChange || props.onChange)}
               onInput={(event) => !props.disabled && handleOtpInputEvent(event, digit.index, props.value, props.length || 6, props.onValueChange || props.onChange)}
@@ -73,7 +73,7 @@ export default function InputOTP(props: InputOTPProps) {
       </div>
       <Show when={props.name}><input type="hidden" name={props.name} value={props.value || ''} /></Show>
       <Show when={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== ''}>
-        <span id={props.id + '-hint'} class={cn('text-sm font-normal', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>
+        <span id={props.id + '-hint'} class={cn('kd:text-sm kd:font-normal', props.snapshot.hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>
           {props.snapshot.helpText}
         </span>
       </Show>

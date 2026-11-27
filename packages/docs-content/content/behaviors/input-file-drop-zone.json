@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab / Enter",
+    "description": "Memungkinkan pemilihan berkas melalui tombol jelajah maupun drag-and-drop pada InputFileDropZone.",
+    "test": "InputFileDropZone: merender zona tarik-lepas beserta input berkas"
+  }
+]

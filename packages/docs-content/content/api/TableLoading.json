@@ -1,0 +1,5 @@
+{
+  "colSpan": "Jumlah kolom tabel yang direntangkan oleh baris skeleton loading (isi sesuai jumlah kolom tabel Anda; fallback default 5).",
+  "label": "Teks status aksesibilitas (role='status', aria-live='polite', aria-label & sr-only) saat data sedang dimuat.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada sel loading."
+}

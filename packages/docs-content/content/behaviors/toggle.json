@@ -1,0 +1,12 @@
+[
+  {
+    "keys": "Space / Enter",
+    "description": "Mengubah status aria-pressed pada Toggle saat fokus berada di tombol dan memicu callback onPressedChange.",
+    "test": "Toggle: klik serta tombol Space dan Enter mengubah aria-pressed dan status"
+  },
+  {
+    "keys": "Tab",
+    "description": "Memindahkan fokus keyboard ke tombol Toggle yang aktif dan melewati tombol dengan status disabled.",
+    "test": "Toggle: merender 2 skenario, blok konten, dan status disabled"
+  }
+]

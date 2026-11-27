@@ -34,9 +34,20 @@
 | :--- | :--- | :--- | :--- |
 | `value` | `string` | `''` | - |
 | `badge` | `string` | `''` | - |
-| `dotTone` | `'series-1' \| 'series-2' \| 'series-3' \| 'muted' \| 'none'` | `'series-1'` | series-1, series-2, series-3, muted, none |
+| `description` | `string` | `''` | - |
+| `markerType` | `ListMarkerType \| string` | `'dot'` | - |
+| `marker` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `trailing` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `index` | `number` | `0` | - |
+| `dotTone` | `ListDotTone \| string` | `'series-1'` | - |
+| `size` | `ListSize \| string` | `'sm'` | - |
+| `href` | `string` | `''` | - |
+| `selected` | `boolean` | `false` | - |
+| `disabled` | `boolean` | `false` | - |
+| `divider` | `boolean` | `false` | - |
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `onClick` | `() => void` | `-` | - |
 
 ## Design Tokens & Color Customization
 
@@ -45,12 +56,10 @@
 | Tailwind Token Class | CSS Variable | UI Role |
 | :--- | :--- | :--- |
 | `bg-background-default` | `--color-background-default` | Background / Surface fill |
+| `bg-background-interactive` | `--color-background-interactive` | Background / Surface fill |
 | `bg-background-muted` | `--color-background-muted` | Background / Surface fill |
-| `bg-chart-series-1` | `--color-chart-series-1` | Background / Surface fill |
-| `bg-chart-series-2` | `--color-chart-series-2` | Background / Surface fill |
-| `bg-chart-series-3` | `--color-chart-series-3` | Background / Surface fill |
-| `bg-foreground-muted` | `--color-foreground-muted` | Background / Surface fill |
 | `border-border-default` | `--color-border-default` | Border / Divider stroke |
+| `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
 

@@ -20,21 +20,21 @@ export default function InputFileDropZone(props: InputFileDropZoneProps) {
   });
 
   return (
-    <div class={cn('flex w-full flex-col gap-3', props.disabled && 'cursor-not-allowed opacity-50', props.className)}>
+    <div data-kd class={cn('kd:flex kd:w-full kd:flex-col kd:gap-3', props.disabled && 'kd:cursor-not-allowed kd:opacity-50', props.className)}>
       <Show when={props.showLabel && props.label !== ''}>
-        <label for={props.id} class="flex items-center gap-1 text-sm font-medium text-foreground-default">
+        <label for={props.id} class="kd:flex kd:items-center kd:gap-1 kd:text-sm kd:font-medium kd:text-foreground-default">
           {props.label}
-          <Show when={props.required}><span aria-hidden="true" class="text-destructive-default">*</span></Show>
+          <Show when={props.required}><span aria-hidden="true" class="kd:text-destructive-default">*</span></Show>
         </label>
       </Show>
       <label
         for={props.id}
         data-dragging={props.isDragging ? 'true' : undefined}
         class={cn(
-          'group flex flex-col items-center justify-center gap-3 rounded-kd-lg border border-dashed bg-background-default px-6 py-6 text-center shadow-sm transition-colors motion-reduce:transition-none',
-          'data-[dragging=true]:border-primary-default data-[dragging=true]:bg-primary-subtle data-[dragging=true]:ring-2 data-[dragging=true]:ring-focus-ring-primary',
-          getFileState(props).hasError ? 'border-destructive-border ring-2 ring-focus-ring-error' : 'border-border-default focus-within:border-primary-default focus-within:ring-2 focus-within:ring-focus-ring-primary',
-          props.disabled ? 'pointer-events-none cursor-not-allowed' : 'cursor-pointer'
+          'kd:group kd:flex kd:flex-col kd:items-center kd:justify-center kd:gap-3 kd:rounded-kd-lg kd:border kd:border-dashed kd:bg-background-default kd:px-6 kd:py-6 kd:text-center kd:shadow-sm kd:transition-colors kd:motion-reduce:transition-none',
+          'kd:data-[dragging=true]:border-primary-default kd:data-[dragging=true]:bg-primary-subtle kd:data-[dragging=true]:ring-2 kd:data-[dragging=true]:ring-focus-ring-primary',
+          getFileState(props).hasError ? 'kd:border-destructive-border kd:ring-2 kd:ring-focus-ring-error' : 'kd:border-border-default kd:focus-within:border-primary-default kd:focus-within:ring-2 kd:focus-within:ring-focus-ring-primary',
+          props.disabled ? 'kd:pointer-events-none kd:cursor-not-allowed' : 'kd:cursor-pointer'
         )}
         onDragEnter={(event) => !props.disabled && handleFileDragEnter(event, props.onDragStateChange)}
         onDragOver={(event) => !props.disabled && handleFileDragOver(event)}
@@ -43,29 +43,29 @@ export default function InputFileDropZone(props: InputFileDropZoneProps) {
       >
         {props.icon}
         <Show when={!props.icon}>
-          <svg aria-hidden="true" class="h-6 w-6 shrink-0 text-foreground-default transition-colors motion-reduce:transition-none group-data-[dragging=true]:text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg aria-hidden="true" class="kd:h-6 kd:w-6 kd:shrink-0 kd:text-foreground-default kd:transition-colors kd:motion-reduce:transition-none kd:group-data-[dragging=true]:text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d={ICON_PATHS.upload} stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </Show>
         <Show when={!getFileState(props).hasFile}>
-          <span class="inline-flex flex-wrap items-center justify-center gap-1 text-sm font-medium text-foreground-default">
+          <span class="kd:inline-flex kd:flex-wrap kd:items-center kd:justify-center kd:gap-1 kd:text-sm kd:font-medium kd:text-foreground-default">
             <span>{props.primaryText}</span>
-            <span class="inline-flex items-center justify-center gap-1.5 rounded-kd-lg bg-secondary-default px-2 py-0.5 text-sm font-medium text-kd-secondary-foreground">{props.browseText}</span>
+            <span class="kd:inline-flex kd:items-center kd:justify-center kd:gap-1.5 kd:rounded-kd-lg kd:bg-secondary-default kd:px-2 kd:py-0.5 kd:text-sm kd:font-medium kd:text-kd-secondary-foreground">{props.browseText}</span>
           </span>
-          <Show when={props.supportingText !== ''}><span class="text-sm font-normal text-foreground-muted">{props.supportingText}</span></Show>
+          <Show when={props.supportingText !== ''}><span class="kd:text-sm kd:font-normal kd:text-foreground-muted">{props.supportingText}</span></Show>
         </Show>
         <Show when={getFileState(props).hasFile}>
-          <span class="inline-flex items-center gap-1 text-sm font-medium text-foreground-default">{props.fileName}</span>
-          <Show when={props.fileMetadata !== ''}><span class="text-sm font-normal text-foreground-muted">{props.fileMetadata}</span></Show>
-          <span class="flex flex-row items-start justify-start gap-2">
-            <span class="inline-flex items-center justify-center gap-1.5 rounded-kd-lg bg-secondary-default px-2 py-0.5 text-sm font-medium text-kd-secondary-foreground">{props.replaceText}</span>
-            <button type="button" disabled={props.disabled} class="inline-flex items-center justify-center gap-1.5 rounded-kd-lg bg-destructive-background px-2 py-0.5 text-sm font-medium text-kd-primary-foreground hover:bg-destructive-hover" onClick={(event) => !props.disabled && clearFileInputEvent(event, props.onFileNameChange, props.onFilesChange, props.onRemove)}>{props.removeText}</button>
+          <span class="kd:inline-flex kd:items-center kd:gap-1 kd:text-sm kd:font-medium kd:text-foreground-default">{props.fileName}</span>
+          <Show when={props.fileMetadata !== ''}><span class="kd:text-sm kd:font-normal kd:text-foreground-muted">{props.fileMetadata}</span></Show>
+          <span class="kd:flex kd:flex-row kd:items-start kd:justify-start kd:gap-2">
+            <span class="kd:inline-flex kd:items-center kd:justify-center kd:gap-1.5 kd:rounded-kd-lg kd:bg-secondary-default kd:px-2 kd:py-0.5 kd:text-sm kd:font-medium kd:text-kd-secondary-foreground">{props.replaceText}</span>
+            <button type="button" disabled={props.disabled} class="kd:inline-flex kd:items-center kd:justify-center kd:gap-1.5 kd:rounded-kd-lg kd:bg-destructive-background kd:px-2 kd:py-0.5 kd:text-sm kd:font-medium kd:text-kd-primary-foreground kd:hover:bg-destructive-hover" onClick={(event) => !props.disabled && clearFileInputEvent(event, props.onFileNameChange, props.onFilesChange, props.onRemove)}>{props.removeText}</button>
           </span>
         </Show>
-        <input id={props.id} name={props.name} type="file" accept={props.accept} disabled={props.disabled} required={props.required} aria-invalid={getFileState(props).hasError} aria-describedby={(props.showHint || getFileState(props).hasError) && getFileState(props).helpText !== '' ? props.id + '-hint' : undefined} class="sr-only" onChange={(event) => !props.disabled && handleFileSelectEvent(event, props.onFileNameChange, props.onFilesChange)} onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)} />
+        <input id={props.id} name={props.name} type="file" accept={props.accept} disabled={props.disabled} required={props.required} aria-invalid={getFileState(props).hasError} aria-describedby={(props.showHint || getFileState(props).hasError) && getFileState(props).helpText !== '' ? props.id + '-hint' : undefined} class="kd:sr-only" onChange={(event) => !props.disabled && handleFileSelectEvent(event, props.onFileNameChange, props.onFilesChange)} onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)} />
       </label>
       <Show when={(props.showHint || getFileState(props).hasError) && getFileState(props).helpText !== ''}>
-        <span id={props.id + '-hint'} class={cn('text-sm', getFileState(props).hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')}>{getFileState(props).helpText}</span>
+        <span id={props.id + '-hint'} class={cn('kd:text-sm', getFileState(props).hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>{getFileState(props).helpText}</span>
       </Show>
     </div>
   );

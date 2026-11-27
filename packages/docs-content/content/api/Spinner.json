@@ -1,0 +1,11 @@
+{
+  "size": "Ukuran diameter ikon pemutar dalam piksel ('12', '16', '24', atau '32').",
+  "variant": "Varian warna semantik indikator pemuatan.",
+  "color": "Warna CSS kustom opsional yang menimpa varian warna bawaan.",
+  "track": "Menampilkan cincin lintasan latar belakang di balik animasi putar.",
+  "strokeWidth": "Ketebalan garis goresan lingkaran SVG spinner.",
+  "ariaLabel": "Label aksesibilitas (aria-label dan teks sr-only) bagi pembaca layar.",
+  "className": "Kelas utilitas CSS tambahan pada pembungkus Spinner.",
+  "spinnerClassName": "Kelas utilitas CSS tambahan pada elemen SVG spinner.",
+  "children": "Teks status pemuatan opsional yang ditampilkan di samping spinner."
+}

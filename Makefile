@@ -28,10 +28,11 @@ review:
 	$(NIX_EXEC) pnpm --dir apps/docs dev
 
 docs-build:
-	$(NIX_EXEC) pnpm --dir apps/docs build
+	$(NIX_EXEC) pnpm --dir packages/docs-content build
+	$(NIX_EXEC) pnpm --filter @komerce-design/docs-react --filter @komerce-design/docs-vue3 --filter @komerce-design/docs-vue2 --filter @komerce-design/docs-svelte --filter @komerce-design/docs-angular build
 
 docs-view: docs-build
-	$(NIX_EXEC) pnpm --dir apps/docs preview
+	$(NIX_EXEC) node apps/docs-serve/server.mjs
 
 example-react:
 	$(NIX_EXEC) pnpm --dir apps/example-react dev

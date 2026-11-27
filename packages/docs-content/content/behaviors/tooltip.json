@@ -1,0 +1,17 @@
+[
+  {
+    "keys": "Tab / Focus",
+    "description": "Memunculkan Tooltip saat fokus keyboard masuk ke elemen pemicu dan melacak posisinya saat scroll.",
+    "test": "Tooltip: fokus pada pemicu menampilkan teks tooltip dan Escape menutupnya"
+  },
+  {
+    "keys": "Escape",
+    "description": "Menyembunyikan Tooltip yang sedang aktif tanpa memindahkan fokus dari pemicu.",
+    "test": "Tooltip: fokus pada pemicu menampilkan teks tooltip dan Escape menutupnya"
+  },
+  {
+    "keys": "Click / Outside Click",
+    "description": "Pada trigger=\"click\", klik pemicu men-toggle Tooltip dan klik di luar area menutup Tooltip.",
+    "test": "Tooltip: mode klik menutup saat klik luar atau Escape"
+  }
+]

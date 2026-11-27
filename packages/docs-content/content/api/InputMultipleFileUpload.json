@@ -1,0 +1,23 @@
+{
+  "children": "Daftar komponen InputMultipleFileUploadItem untuk menampilkan berkas terlampir.",
+  "id": "Identitas unik kontrol unggah banyak berkas.",
+  "name": "Nama field untuk pengiriman formulir.",
+  "value": "Daftar berkas terpilih secara terkontrol.",
+  "label": "Teks label di atas area unggah banyak berkas.",
+  "instruction": "Teks instruksi pemilihan berkas di dalam area unggah.",
+  "browseText": "Teks label tombol tambah berkas.",
+  "fileCount": "Teks jumlah berkas terlampir (string atau fungsi dinamis berdasarkan daftar berkas).",
+  "hint": "Teks bantuan di bawah area unggah.",
+  "error": "Menandai kontrol dalam kondisi kesalahan validasi.",
+  "errorMessage": "Pesan kesalahan validasi saat error bernilai true.",
+  "validating": "Menandakan validasi asinkron sedang berlangsung.",
+  "accept": "Tipe MIME atau ekstensi berkas yang diizinkan.",
+  "disabled": "Menonaktifkan interaksi penambahan berkas.",
+  "required": "Menandai unggah berkas sebagai wajib diisi.",
+  "showLabel": "Menampilkan atau menyembunyikan label.",
+  "showHint": "Menampilkan atau menyembunyikan teks bantuan.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus komponen.",
+  "onValueChange": "Callback dengan daftar berkas terbaru saat berubah.",
+  "onFilesChange": "Callback dengan array objek File yang dipilih.",
+  "onBlur": "Callback saat kontrol kehilangan fokus."
+}

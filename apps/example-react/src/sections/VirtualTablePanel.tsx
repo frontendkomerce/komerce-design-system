@@ -1,5 +1,8 @@
-import React, { useRef, useState } from 'react';
-import { Badge, Button, getVirtualWindow } from '@komerce-design/react';
+import React, { useState } from 'react';
+import {
+  Badge, Button, Table, TableBody, TableBodyCell, TableBodyRow,
+  TableHeader, TableHeaderCell, TableHeaderRow, TableVirtualSpacer, getVirtualWindow,
+} from '@komerce-design/react';
 
 const TOTAL_VIRTUAL_ROWS = 10_000;
 const VIEWPORT_HEIGHT = 384;
@@ -52,20 +55,18 @@ function VirtualStreamToolbar(props: {
 
 function VirtualStreamRow(props: { index: number; size: number; highlighted: boolean }) {
   const st = STATUSES[props.index % STATUSES.length]!;
-  const rowCls = props.highlighted ? 'bg-primary-subtle/40 font-medium' : 'hover:bg-background-subtle/60';
   return (
-    <div style={{ height: props.size }} className={`grid grid-cols-12 items-center gap-3 border-b border-border-default/60 px-5 transition-colors ${rowCls}`}>
-      <span className="col-span-2 font-mono text-xs text-foreground-default">#{props.index.toLocaleString('id-ID')} • AWB-{100000 + props.index}</span>
-      <span className="col-span-4 truncate text-foreground-default">Merchant #{(props.index % 450) + 1} — {CITIES[props.index % CITIES.length]}</span>
-      <span className="col-span-2 truncate text-xs text-foreground-muted">{COURIERS[props.index % COURIERS.length]} • Hub {(props.index % 18) + 1}</span>
-      <span className="col-span-2"><Badge variant={st.variant}>{st.label}</Badge></span>
-      <span className="col-span-2 text-right font-mono font-medium tabular-nums text-foreground-default">Rp {(((props.index % 40) + 3) * 65000).toLocaleString('id-ID')}</span>
-    </div>
+    <TableBodyRow selected={props.highlighted}>
+      <TableBodyCell className="font-mono text-xs">#{props.index.toLocaleString('id-ID')} • AWB-{100000 + props.index}</TableBodyCell>
+      <TableBodyCell>Merchant #{(props.index % 450) + 1} — {CITIES[props.index % CITIES.length]}</TableBodyCell>
+      <TableBodyCell className="text-xs text-foreground-muted">{COURIERS[props.index % COURIERS.length]} • Hub {(props.index % 18) + 1}</TableBodyCell>
+      <TableBodyCell><Badge variant={st.variant}>{st.label}</Badge></TableBodyCell>
+      <TableBodyCell align="right" className="font-mono font-medium tabular-nums">Rp {(((props.index % 40) + 3) * 65000).toLocaleString('id-ID')}</TableBodyCell>
+    </TableBodyRow>
   );
 }
 
 export function VirtualTablePanel() {
-  const scrollRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [rowHeight, setRowHeight] = useState<36 | 48>(48);
   const [activeJump, setActiveJump] = useState<number | null>(0);
@@ -73,7 +74,6 @@ export function VirtualTablePanel() {
 
   const jumpToRow = (targetRow: number, height = rowHeight) => {
     const nextTop = Math.min(Math.max(0, TOTAL_VIRTUAL_ROWS * height - VIEWPORT_HEIGHT), targetRow * height);
-    if (scrollRef.current) scrollRef.current.scrollTop = nextTop;
     setScrollTop(nextTop);
     setActiveJump(targetRow);
   };
@@ -87,18 +87,33 @@ export function VirtualTablePanel() {
   return (
     <div className="flex flex-col gap-4 w-full">
       <VirtualStreamToolbar rowHeight={rowHeight} scrollTop={scrollTop} activeJump={activeJump} renderedCount={win.virtualItems.length} startIndex={win.startIndex} endIndex={win.endIndex} onRowHeightChange={handleHeightChange} onJumpToRow={(idx) => jumpToRow(idx)} />
-      <div className="overflow-hidden rounded-kd-xl border border-border-default bg-background-default">
-        <div className="grid grid-cols-12 gap-3 border-b border-border-default bg-background-subtle px-5 py-3 text-xs font-semibold uppercase tracking-wider text-foreground-muted">
-          <span className="col-span-2">Baris / Resi</span><span className="col-span-4">Tujuan Pengiriman</span><span className="col-span-2">Ekspedisi &amp; Hub</span><span className="col-span-2">Status</span><span className="col-span-2 text-right">Nilai COD</span>
-        </div>
-        <div ref={scrollRef} onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)} style={{ height: VIEWPORT_HEIGHT }} className="overflow-y-auto text-sm">
-          <div style={{ paddingTop: win.paddingTop, paddingBottom: win.paddingBottom }}>
-            {win.virtualItems.map((item) => (
-              <VirtualStreamRow key={item.index} index={item.index} size={item.size} highlighted={activeJump === item.index} />
-            ))}
-          </div>
-        </div>
-      </div>
+      <Table
+        caption="Stream Virtual 10.000 Baris Manifest Pengiriman"
+        stickyHeader
+        maxHeight={`${VIEWPORT_HEIGHT}px`}
+        ariaRowCount={TOTAL_VIRTUAL_ROWS}
+        onScroll={(e) => {
+          const target = (e as { currentTarget?: { scrollTop?: number } })?.currentTarget;
+          if (target && typeof target.scrollTop === 'number') setScrollTop(target.scrollTop);
+        }}
+      >
+        <TableHeader>
+          <TableHeaderRow>
+            <TableHeaderCell>Baris / Resi</TableHeaderCell>
+            <TableHeaderCell>Tujuan Pengiriman</TableHeaderCell>
+            <TableHeaderCell>Ekspedisi &amp; Hub</TableHeaderCell>
+            <TableHeaderCell>Status</TableHeaderCell>
+            <TableHeaderCell align="right">Nilai COD</TableHeaderCell>
+          </TableHeaderRow>
+        </TableHeader>
+        <TableBody>
+          <TableVirtualSpacer colSpan={5} height={win.paddingTop} />
+          {win.virtualItems.map((item) => (
+            <VirtualStreamRow key={item.index} index={item.index} size={item.size} highlighted={activeJump === item.index} />
+          ))}
+          <TableVirtualSpacer colSpan={5} height={win.paddingBottom} />
+        </TableBody>
+      </Table>
     </div>
   );
 }

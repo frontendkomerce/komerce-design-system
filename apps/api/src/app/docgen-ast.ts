@@ -17,7 +17,13 @@ export interface RegistryComponentMeta {
 }
 
 const REGISTRY_BOOLEAN_PROP_RE =
-  /^(show[A-Z]|disabled$|active$|checked$|expanded$|open$|pressed$|destructive$|indeterminate$|area$|range$|stacked$|required$)/;
+  /^(show[A-Z]|disabled$|active$|checked$|expanded$|open$|pressed$|destructive$|indeterminate$|area$|range$|stacked$|required$|selected$|divider$|divided$|ordered$)/;
+
+const KNOWN_UNION_TYPES: Record<string, string[]> = {
+  ListMarkerType: ['dot', 'disc', 'circle', 'square', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman', 'check', 'dash', 'none'],
+  ListDotTone: ['series-1', 'series-2', 'series-3', 'primary', 'success', 'warning', 'destructive', 'muted', 'none'],
+  ListSize: ['sm', 'md', 'lg'],
+};
 
 export function extractPropsFromLiteSource(sourceCode?: string): ExtractedPropMeta[] {
   if (!sourceCode || !sourceCode.trim()) return [];
@@ -60,7 +66,7 @@ export function extractPropsFromLiteSource(sourceCode?: string): ExtractedPropMe
           const name = member.name.getText(sf).replace(/^['"]|['"]$/g, '');
           const rawType = member.type ? member.type.getText(sf).replace(/\s+/g, ' ').trim() : 'any';
           const typeText =
-            name === 'children' && rawType === 'any'
+            (name === 'children' || name === 'content' || name === 'marker') && (rawType === 'any' || rawType === 'unknown')
               ? 'ReactNode | Slot | ng-content'
               : (name === 'icon' || /Icon$/.test(name)) && rawType === 'any'
                 ? 'Component | ReactNode | Slot'
@@ -93,8 +99,11 @@ export function extractRegistryMetaFromLiteSource(
   for (const prop of extractPropsFromLiteSource(sourceCode)) {
     if (prop.name === 'target' || prop.name === 'role' || prop.name === 'ariaHidden') continue;
     if (prop.name === 'errorMessage') hasErrorMessageProp = true;
+    const knownUnionKey = Object.keys(KNOWN_UNION_TYPES).find((k) => new RegExp(`\\b${k}\\b`).test(prop.type));
     if (prop.type === 'boolean') {
       if (REGISTRY_BOOLEAN_PROP_RE.test(prop.name)) booleans.push(prop.name);
+    } else if (knownUnionKey) {
+      variants[prop.name] = KNOWN_UNION_TYPES[knownUnionKey]!;
     } else if (prop.type.includes("'") || prop.type.includes('"')) {
       const unionParts = prop.type
         .split('|')

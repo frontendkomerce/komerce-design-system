@@ -27,7 +27,7 @@ export default function MenuSubButton(props: MenuSubButtonProps) {
   });
 
   return (
-    <div data-slot="menu-sub-button-wrap" class="w-full">
+    <div data-kd data-slot="menu-sub-button-wrap" class="kd:w-full">
       <Show when={getMenuSafeHref(props.href, props.disabled) !== ''}>
         <a
           data-slot="menu-sub-button"
@@ -41,10 +41,10 @@ export default function MenuSubButton(props: MenuSubButtonProps) {
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}
-          <span class="flex-1 truncate text-left">{props.label}{props.children}</span>
+          <span class="kd:flex-1 kd:truncate kd:text-left">{props.label}{props.children}</span>
           {props.trailingIcon}
           <Show when={(props.hasSubmenu || props.showTrailingIcon) && !props.trailingIcon}>
-            <svg aria-hidden="true" class={cn('h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg aria-hidden="true" class={cn('kd:h-3.5 kd:w-3.5 kd:shrink-0 kd:transition-transform kd:motion-reduce:transition-none kd:duration-150', props.expanded && 'kd:rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </Show>
@@ -62,10 +62,10 @@ export default function MenuSubButton(props: MenuSubButtonProps) {
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}
-          <span class="flex-1 truncate text-left">{props.label}{props.children}</span>
+          <span class="kd:flex-1 kd:truncate kd:text-left">{props.label}{props.children}</span>
           {props.trailingIcon}
           <Show when={(props.hasSubmenu || props.showTrailingIcon) && !props.trailingIcon}>
-            <svg aria-hidden="true" class={cn('h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none duration-150', props.expanded && 'rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg aria-hidden="true" class={cn('kd:h-3.5 kd:w-3.5 kd:shrink-0 kd:transition-transform kd:motion-reduce:transition-none kd:duration-150', props.expanded && 'kd:rotate-90')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d={ICON_PATHS.chevronRight} stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </Show>

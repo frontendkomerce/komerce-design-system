@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Tab / Enter",
+    "description": "Memfokuskan tombol pilih berkas dan menampilkan nama file yang dipilih pada InputFileInput.",
+    "test": "InputFileInput: merender kolom unggah dan menerima berkas melalui input file"
+  }
+]

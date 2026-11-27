@@ -7,6 +7,7 @@ import {
   emitReactPackage,
   emitSfcWrapperPackage,
   emitAngularPackage,
+  emitSelfContainedStyles,
 } from './emit-library-dist.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -90,6 +91,9 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
   } = await loadCompiler(rootDir);
   const entries = await collectLiteFiles(componentsDir, iconsDir);
   const utilsContent = getUtilsSource ? getUtilsSource() : await fs.readFile(utilsSrcFile, 'utf-8');
+  if (getUtilsSource) {
+    await fs.writeFile(utilsSrcFile, utilsContent, 'utf-8');
+  }
   const exportedTypes = collectExportedTypeNames(utilsContent);
   const sfcTypeBlocks = [];
   const sfcUtilsTypes = new Set();
@@ -216,6 +220,7 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
   await emitSfcWrapperPackage(rootDir, path.join(libraryDir, 'svelte/dist'), '.svelte');
   await emitSfcWrapperPackage(rootDir, path.join(libraryDir, 'vue2/dist'), '.vue');
   await emitAngularPackage(rootDir, path.join(libraryDir, 'angular/dist'));
+  await emitSelfContainedStyles(rootDir, libraryDir, TARGETS);
 
   const srcIndex = `export * from './components/utils.js';\nexport * from './tokens/tokens.js';\n`;
   await fs.writeFile(path.resolve(rootDir, 'src/index.ts'), srcIndex, 'utf-8');

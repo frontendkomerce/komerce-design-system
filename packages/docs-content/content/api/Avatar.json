@@ -1,0 +1,11 @@
+{
+  "size": "Ukuran diameter Avatar ('mini', 'small', 'regular', 'large', atau 'x-large').",
+  "type": "Jenis tampilan isi Avatar ('image', 'initials', atau 'icon').",
+  "showStatus": "Menampilkan indikator titik status kehadiran di sudut kanan bawah.",
+  "initialsText": "Teks inisial singkat yang ditampilkan saat type='initials'.",
+  "src": "URL sumber gambar saat type='image'.",
+  "alt": "Teks alternatif nama pengguna untuk aria-label Avatar.",
+  "icon": "Komponen atau elemen ikon kustom saat type='icon'.",
+  "status": "Warna status kehadiran ('online', 'offline', 'busy', atau 'away').",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen Avatar."
+}

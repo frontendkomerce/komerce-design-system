@@ -16,11 +16,11 @@ export default function SidebarNav(props: SidebarNavProps) {
   });
 
   return (
-    <nav
+    <nav data-kd
       aria-label={props.ariaLabel}
       class={cn(
-        'flex w-full flex-1 flex-col justify-start gap-2 px-2 py-2',
-        props.expanded ? 'items-start' : 'items-center',
+        'kd:flex kd:w-full kd:flex-1 kd:flex-col kd:justify-start kd:gap-2 kd:px-2 kd:py-2',
+        props.expanded ? 'kd:items-start' : 'kd:items-center',
         props.className
       )}
     >

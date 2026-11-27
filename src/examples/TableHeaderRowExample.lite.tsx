@@ -17,7 +17,7 @@ export default function TableHeaderRowExample() {
   });
 
   return (
-    <table class="w-full border-collapse">
+    <table class="kd:w-full kd:border-collapse">
       <thead>
         <TableHeaderRow>
           <TableHeaderCell sortable={true} sortDirection={state.sortKey === 'id' ? (state.sortDir === 'asc' ? 'asc' : state.sortDir === 'desc' ? 'desc' : 'none') : 'none'} onSort={() => state.toggleSort('id')}>Order ID</TableHeaderCell>

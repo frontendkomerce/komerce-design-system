@@ -1,0 +1,6 @@
+{
+  "direction": "Arah pesan percakapan ('incoming' untuk pesan masuk atau 'outgoing' untuk pesan keluar).",
+  "state": "Status visual pesan ('default' atau 'error' untuk pesan gagal terkirim).",
+  "children": "Isi pesan teks atau sub-komponen di dalam gelembung percakapan.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada wadah BubbleChat."
+}

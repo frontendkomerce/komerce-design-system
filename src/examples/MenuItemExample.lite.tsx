@@ -12,7 +12,7 @@ export default function MenuItemExample() {
   const state = useStore({ active: 'variants', level1: true, level2: true, hOpen: false });
 
   return (
-    <div class="flex w-full flex-col gap-6">
+    <div class="kd:flex kd:w-full kd:flex-col kd:gap-6">
       <Menu orientation="horizontal" ariaLabel="Top navigation" className="rounded-kd-xl border border-border-default bg-background-default p-1.5">
         <MenuItem>
           <MenuButton variant="primary" active={state.active === 'home'} leadingIcon={IconPlaceholder} onClick={() => { state.active = 'home'; state.hOpen = false; }}>
@@ -26,7 +26,7 @@ export default function MenuItemExample() {
           <Show when={state.hOpen}>
             <MenuSub layout="dropdown">
               <MenuSubItem>
-                <div class="flex items-center gap-1">
+                <div class="kd:flex kd:items-center kd:gap-1">
                   <MenuSubButton active={state.active === 'all-items'} leadingIcon={IconPlaceholder} onClick={() => { state.active = 'all-items'; state.hOpen = false; }}>All Items</MenuSubButton>
                   <MenuBadge>24</MenuBadge>
                 </div>
@@ -36,25 +36,25 @@ export default function MenuItemExample() {
         </MenuItem>
       </Menu>
 
-      <div class="w-64 rounded-kd-xl border border-border-default bg-background-default p-2">
+      <div class="kd:w-64 kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-2">
         <Menu ariaLabel="Sidebar navigation">
           <MenuItem label="Dashboard" variant="primary" active={state.active === 'dashboard'} leadingIcon={IconPlaceholder} showBadge badgeLabel="New" onClick={() => { state.active = 'dashboard'; }} />
           <MenuItem>
-            <div class="flex items-center gap-1">
+            <div class="kd:flex kd:items-center kd:gap-1">
               <MenuButton hasSubmenu expanded={state.level1} leadingIcon={IconPlaceholder} onClick={() => { state.level1 = !state.level1; }}>Products</MenuButton>
               <MenuBadge>4</MenuBadge>
             </div>
             <Show when={state.level1}>
               <MenuSub>
                 <MenuSubItem>
-                  <div class="flex items-center gap-1">
+                  <div class="kd:flex kd:items-center kd:gap-1">
                     <MenuSubButton hasSubmenu expanded={state.level2} leadingIcon={IconPlaceholder} onClick={() => { state.level2 = !state.level2; }}>Inventory</MenuSubButton>
                     <MenuBadge>3</MenuBadge>
                   </div>
                   <Show when={state.level2}>
                     <MenuSub>
                       <MenuSubItem>
-                        <div class="flex items-center gap-1">
+                        <div class="kd:flex kd:items-center kd:gap-1">
                           <MenuSubButton active={state.active === 'variants'} leadingIcon={IconPlaceholder} onClick={() => { state.active = 'variants'; }}>Variants</MenuSubButton>
                           <MenuBadge>12</MenuBadge>
                         </div>

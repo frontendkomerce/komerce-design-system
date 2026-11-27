@@ -1,0 +1,7 @@
+[
+  {
+    "keys": "Digit 0-9 / Backspace",
+    "description": "Mengetik digit kode OTP mengisi kotak secara berurutan dan memperbarui nilai gabungan.",
+    "test": "InputOTP: mengetik digit mengisi kotak OTP dan memperbarui nilai"
+  }
+]

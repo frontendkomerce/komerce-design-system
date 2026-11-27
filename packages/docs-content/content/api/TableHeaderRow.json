@@ -1,0 +1,4 @@
+{
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tr header.",
+  "children": "Sel-sel header tabel (TableHeaderCell, TableCheckboxHeaderCell, TableNoHeaderCell)."
+}

@@ -25,8 +25,8 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
   assert.ok(reactBtnJs.length > 0, 'expected non-empty library/react/dist/Button.js');
   const reactDistFiles = await fs.readdir(path.join(libraryDir, 'react/dist'));
   assert.ok(
-    reactDistFiles.every((f) => f.endsWith('.js') || f.endsWith('.d.ts')),
-    'expected library/react/dist to contain only .js and .d.ts files'
+    reactDistFiles.every((f) => f.endsWith('.js') || f.endsWith('.d.ts') || f.endsWith('.css')),
+    'expected library/react/dist to contain only .js, .d.ts, and .css files'
   );
 
   const vueBtn = await fs.readFile(path.join(libraryDir, 'vue3/dist/Button.vue'), 'utf-8');
@@ -293,9 +293,31 @@ test('library components keep safe defaults, native input attributes and reduced
   const { renderToStaticMarkup } = reactRequire('react-dom/server');
   const load = async (name) => (await import(pathToFileURL(path.join(libraryDir, `react/dist/${name}.js`)).href)).default;
 
-  const AlertDialog = await load('AlertDialog');
-  assert.doesNotMatch(renderToStaticMarkup(React.createElement(AlertDialog, { inline: true })), /role="alertdialog"/, 'AlertDialog must render closed by default');
-  assert.match(renderToStaticMarkup(React.createElement(AlertDialog, { inline: true, open: true, heading: 'Hi' })), /role="alertdialog"/);
+  const Dialog = await load('Dialog');
+  const DialogHeader = await load('DialogHeader');
+  const DialogTitle = await load('DialogTitle');
+  const DialogDescription = await load('DialogDescription');
+  const DialogFooter = await load('DialogFooter');
+  const DialogClose = await load('DialogClose');
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(Dialog, { inline: true })), /data-modal-surface/, 'Dialog must render closed by default');
+  assert.match(renderToStaticMarkup(React.createElement(Dialog, { inline: true, open: true, heading: 'Hi' })), /role="dialog"/);
+  assert.match(renderToStaticMarkup(React.createElement(Dialog, { inline: true, open: true, role: 'alertdialog', heading: 'Warn', showFooter: true })), /role="alertdialog"/);
+  const composedDialogHtml = renderToStaticMarkup(
+    React.createElement(
+      Dialog,
+      { inline: true, open: true },
+      React.createElement(
+        DialogHeader,
+        null,
+        React.createElement(DialogTitle, null, 'Custom Title'),
+        React.createElement(DialogDescription, null, 'Custom Description')
+      ),
+      React.createElement(DialogFooter, null, React.createElement(DialogClose, null, 'Dismiss'))
+    )
+  );
+  assert.match(composedDialogHtml, /data-dialog-title[^>]*>Custom Title<\/h2>/);
+  assert.match(composedDialogHtml, /data-dialog-description[^>]*>Custom Description<\/p>/);
+  assert.match(composedDialogHtml, /data-dialog-close[^>]*>Dismiss<\/button>/);
 
   const BreadcrumbItem = await load('BreadcrumbItem');
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(BreadcrumbItem, { href: 'javascript:alert(1)' }, 'Home')), /<a\b/, 'unsafe href must not render a link');
@@ -321,5 +343,161 @@ test('library components keep safe defaults, native input attributes and reduced
     for (const literal of source.match(/'[^'\n]*\btransition(?:-[a-z]+)?\b[^'\n]*'/g) || []) {
       assert.match(literal, /motion-reduce:transition-none/, `${file}: ${literal} needs motion-reduce:transition-none`);
     }
+  }
+});
+
+test('V0 cn() merge guard: merges kd: prefixed utilities including rounded-kd-* custom class group', async () => {
+  const { pathToFileURL } = await import('node:url');
+  const utilsUrl = pathToFileURL(path.join(libraryDir, 'react/dist/utils.js')).href;
+  const utils = await import(utilsUrl);
+
+  assert.equal(utils.cn('kd:px-4 kd:py-2', 'kd:px-6'), 'kd:py-2 kd:px-6');
+  assert.equal(utils.cn('kd:rounded-kd-lg', 'kd:rounded-full'), 'kd:rounded-full');
+  assert.equal(utils.cn('kd:rounded-full', 'kd:rounded-kd-md'), 'kd:rounded-kd-md');
+});
+
+test('V0 CSS contract guard: all class tokens in sources use kd: prefix, roots carry data-kd, and packages ship styles.css, styles.layer.css, and fonts.css', async () => {
+  const ts = (await import('typescript')).default;
+  const { pathToFileURL } = await import('node:url');
+  const utilsUrl = pathToFileURL(path.join(libraryDir, 'react/dist/utils.js')).href;
+  const utils = await import(utilsUrl);
+
+  // 2. AST guard over src/{components,icons,examples}/*.lite.tsx (runs before helper checks so unprefixed class tokens in sources are reported immediately)
+  const unprefixedViolations = [];
+  const missingDataKdRoots = [];
+  const isClassPropName = (name) => name === 'class' || /Class(?:Name)?$/.test(name);
+
+  function checkClassString(raw, loc) {
+    for (const tok of raw.split(/\s+/).filter(Boolean)) {
+      if (!tok.startsWith('kd:')) {
+        unprefixedViolations.push(`${loc}: "${tok}"`);
+      }
+    }
+  }
+
+  function collectStringsInClassExpr(node, sf, relFile) {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      checkClassString(node.text, `${relFile}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`);
+      return;
+    }
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+      const fn = node.expression.text;
+      if (fn === 'cva') {
+        // cva(value, map, fallback): only inspect map (arg 1), not variant key (arg 0) or fallback key (arg 2)
+        if (node.arguments[1]) collectStringsInClassExpr(node.arguments[1], sf, relFile);
+        return;
+      }
+      if (fn === 'cn') {
+        for (const arg of node.arguments) collectStringsInClassExpr(arg, sf, relFile);
+        return;
+      }
+      // Do not inspect arguments to state helpers like createDialogState({ id: 'alert-dialog' })
+      return;
+    }
+    if (ts.isBinaryExpression(node)) {
+      // Skip comparison operands like props.roundness === 'round'
+      if ([ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken].includes(node.operatorToken.kind)) {
+        return;
+      }
+      if (node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken || node.operatorToken.kind === ts.SyntaxKind.BarBarToken) {
+        collectStringsInClassExpr(node.right, sf, relFile);
+        return;
+      }
+    }
+    if (ts.isConditionalExpression(node)) {
+      collectStringsInClassExpr(node.whenTrue, sf, relFile);
+      collectStringsInClassExpr(node.whenFalse, sf, relFile);
+      return;
+    }
+    if (ts.isObjectLiteralExpression(node)) {
+      for (const prop of node.properties) {
+        if (ts.isPropertyAssignment(prop)) collectStringsInClassExpr(prop.initializer, sf, relFile);
+      }
+      return;
+    }
+    if (ts.isParenthesizedExpression(node) || ts.isJsxExpression(node)) {
+      if (node.expression) collectStringsInClassExpr(node.expression, sf, relFile);
+    }
+  }
+
+  for (const group of ['components', 'icons', 'examples']) {
+    const dir = path.join(rootDir, 'src', group);
+    const files = (await fs.readdir(dir)).filter((f) => f.endsWith('.lite.tsx')).sort();
+    for (const file of files) {
+      const relFile = `src/${group}/${file}`;
+      const source = await fs.readFile(path.join(dir, file), 'utf-8');
+      if (group !== 'examples' && !/\bdata-kd\b/.test(source)) {
+        missingDataKdRoots.push(relFile);
+      }
+      const sf = ts.createSourceFile(relFile, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      const visit = (node) => {
+        if (ts.isJsxAttribute(node)) {
+          const attrName = node.name.getText(sf);
+          if (isClassPropName(attrName) && node.initializer) {
+            collectStringsInClassExpr(node.initializer, sf, relFile);
+          }
+        } else if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'useDefaultProps') {
+          const arg = node.arguments[0];
+          if (arg && ts.isObjectLiteralExpression(arg)) {
+            for (const prop of arg.properties) {
+              if (ts.isPropertyAssignment(prop) && isClassPropName(prop.name.getText(sf))) {
+                collectStringsInClassExpr(prop.initializer, sf, relFile);
+              }
+            }
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sf);
+    }
+  }
+
+  assert.deepEqual(unprefixedViolations.slice(0, 20), [], `Found ${unprefixedViolations.length} unprefixed class tokens (first 20 shown)`);
+  assert.deepEqual(missingDataKdRoots, [], `Components missing data-kd attribute: ${missingDataKdRoots.join(', ')}`);
+
+  // 3. Core helper class return values
+  for (const pos of ['top', 'bottom', 'left', 'right']) {
+    for (const align of ['start', 'center', 'end']) {
+      for (const tok of utils.getTooltipPositionClasses(pos, align).split(/\s+/).filter(Boolean)) {
+        assert.ok(tok.startsWith('kd:'), `getTooltipPositionClasses(${pos}, ${align}) emitted unprefixed token "${tok}"`);
+      }
+      for (const tok of utils.getTooltipDotClasses(pos, align).split(/\s+/).filter(Boolean)) {
+        assert.ok(tok.startsWith('kd:'), `getTooltipDotClasses(${pos}, ${align}) emitted unprefixed token "${tok}"`);
+      }
+    }
+  }
+  const resolvedSeries = utils.resolveSeriesColor(undefined, 0);
+  for (const k of ['strokeClass', 'fillClass', 'bgClass', 'textClass']) {
+    assert.ok(resolvedSeries[k].startsWith('kd:'), `resolveSeriesColor().${k} must start with kd:, got "${resolvedSeries[k]}"`);
+  }
+
+  // 4. tokens-motion.css and PreviewDefaults.ts guard
+  const motionCss = await fs.readFile(path.join(rootDir, 'scripts/tokens-motion.css'), 'utf-8');
+  assert.doesNotMatch(motionCss, /(?<!kd\\:)\.group\\\/col/, 'scripts/tokens-motion.css must use .kd\\:group\\/col');
+  const previewDefaults = await fs.readFile(path.join(rootDir, 'apps/docs/.vitepress/theme/components/PreviewDefaults.ts'), 'utf-8');
+  assert.doesNotMatch(previewDefaults, /colorClass:\s*'(?!kd:)[^']+'/, 'PreviewDefaults.ts colorClass must use kd: prefix');
+
+  // 5. Compiled CSS files in every framework package + tokens
+  for (const pkg of [...TARGETS, 'tokens']) {
+    const pkgJson = JSON.parse(await fs.readFile(path.join(libraryDir, pkg, 'package.json'), 'utf-8'));
+    assert.equal(pkgJson.exports?.['./styles.css'], './dist/styles.css', `library/${pkg}/package.json must export ./styles.css`);
+    assert.equal(pkgJson.exports?.['./styles.layer.css'], './dist/styles.layer.css', `library/${pkg}/package.json must export ./styles.layer.css`);
+    assert.equal(pkgJson.exports?.['./fonts.css'], './dist/fonts.css', `library/${pkg}/package.json must export ./fonts.css`);
+    assert.ok(Array.isArray(pkgJson.sideEffects) && pkgJson.sideEffects.includes('./dist/*.css'), `library/${pkg}/package.json must mark ./dist/*.css in sideEffects`);
+
+    const stylesCss = await fs.readFile(path.join(libraryDir, pkg, 'dist/styles.css'), 'utf-8');
+    const stylesLayerCss = await fs.readFile(path.join(libraryDir, pkg, 'dist/styles.layer.css'), 'utf-8');
+    const fontsCss = await fs.readFile(path.join(libraryDir, pkg, 'dist/fonts.css'), 'utf-8');
+
+    assert.equal((stylesCss.match(/\brem\b/g) || []).length, 0, `library/${pkg}/dist/styles.css must contain 0 rem units`);
+    assert.equal((stylesCss.match(/@layer\b/g) || []).length, 0, `library/${pkg}/dist/styles.css must be unlayered (0 @layer blocks)`);
+    assert.match(stylesCss, /\[data-kd\]/, `library/${pkg}/dist/styles.css must include [data-kd] scoped reset`);
+    assert.match(stylesCss, /\.dark\s*\{[\s\S]*?--kd-color-primary-default:/, `library/${pkg}/dist/styles.css must define --kd-color-* in .dark`);
+    assert.match(stylesCss, /\[role="button"\]/, `library/${pkg}/dist/styles.css must include [role="button"] cursor reset`);
+    assert.doesNotMatch(stylesCss, /@font-face|fonts\.googleapis\.com/, `library/${pkg}/dist/styles.css must not load webfonts`);
+
+    assert.match(stylesLayerCss, /@layer komerce\s*\{/, `library/${pkg}/dist/styles.layer.css must wrap rules in @layer komerce`);
+    assert.equal((stylesLayerCss.match(/\brem\b/g) || []).length, 0, `library/${pkg}/dist/styles.layer.css must contain 0 rem units`);
+    assert.match(fontsCss, /@font-face[\s\S]*?Plus Jakarta Sans/, `library/${pkg}/dist/fonts.css must provide Plus Jakarta Sans @font-face rules`);
   }
 });

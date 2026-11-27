@@ -170,10 +170,10 @@ function resolveChartTooltip(
   return fallback;
 }
 
-const SERIES_BG = ['bg-chart-series-1', 'bg-chart-series-2', 'bg-chart-series-3', 'bg-chart-series-4', 'bg-chart-series-5'];
-const SERIES_STROKE = ['stroke-chart-series-1', 'stroke-chart-series-2', 'stroke-chart-series-3', 'stroke-chart-series-4', 'stroke-chart-series-5'];
-const SERIES_FILL = ['fill-chart-series-1', 'fill-chart-series-2', 'fill-chart-series-3', 'fill-chart-series-4', 'fill-chart-series-5'];
-const SERIES_TEXT = ['text-chart-series-1', 'text-chart-series-2', 'text-chart-series-3', 'text-chart-series-4', 'text-chart-series-5'];
+const SERIES_BG = ['kd:bg-chart-series-1', 'kd:bg-chart-series-2', 'kd:bg-chart-series-3', 'kd:bg-chart-series-4', 'kd:bg-chart-series-5'];
+const SERIES_STROKE = ['kd:stroke-chart-series-1', 'kd:stroke-chart-series-2', 'kd:stroke-chart-series-3', 'kd:stroke-chart-series-4', 'kd:stroke-chart-series-5'];
+const SERIES_FILL = ['kd:fill-chart-series-1', 'kd:fill-chart-series-2', 'kd:fill-chart-series-3', 'kd:fill-chart-series-4', 'kd:fill-chart-series-5'];
+const SERIES_TEXT = ['kd:text-chart-series-1', 'kd:text-chart-series-2', 'kd:text-chart-series-3', 'kd:text-chart-series-4', 'kd:text-chart-series-5'];
 
 export function formatChartValue(value: number, formatValue?: (val: number) => string): string {
   return typeof formatValue === 'function' ? formatValue(value) : String(value);
@@ -182,12 +182,12 @@ export function formatChartValue(value: number, formatValue?: (val: number) => s
 export function resolveSeriesColor(
   overrideColor: string | undefined,
   sIdx: number,
-  defaultStroke = 'stroke-chart-series-1',
-  defaultFill = 'fill-chart-series-1'
+  defaultStroke = 'kd:stroke-chart-series-1',
+  defaultFill = 'kd:fill-chart-series-1'
 ) {
   if (overrideColor) {
     const trimmed = overrideColor.trim();
-    const bracketMatch = trimmed.match(/^(?:bg|stroke|fill|text)-\[([^\]]+)\]$/);
+    const bracketMatch = trimmed.match(/^(?:kd:)?(?:bg|stroke|fill|text)-\[([^\]]+)\]$/);
     const rawColor = bracketMatch ? bracketMatch[1]!.trim() : trimmed;
     if (rawColor.startsWith('#') || rawColor.startsWith('rgb') || rawColor.startsWith('hsl') || rawColor.startsWith('var(')) {
       return {
@@ -200,21 +200,23 @@ export function resolveSeriesColor(
         bgStyle: rawColor,
       };
     }
-    const token = trimmed.replace(/^(bg|stroke|fill|text)-/, '');
+    const token = trimmed.replace(/^(?:kd:)?(bg|stroke|fill|text)-/, '');
     return {
-      strokeClass: `stroke-${token}`,
-      fillClass: `fill-${token}`,
-      bgClass: `bg-${token}`,
-      textClass: `text-${token}`,
+      strokeClass: `kd:stroke-${token}`,
+      fillClass: `kd:fill-${token}`,
+      bgClass: `kd:bg-${token}`,
+      textClass: `kd:text-${token}`,
       strokeStyle: undefined,
       fillStyle: undefined,
       bgStyle: undefined,
     };
   }
-  const strokeClass = sIdx === 0 && defaultStroke ? defaultStroke : SERIES_STROKE[sIdx % SERIES_STROKE.length]!;
-  const fillClass = sIdx === 0 && defaultFill ? defaultFill : SERIES_FILL[sIdx % SERIES_FILL.length]!;
-  const bgClass = sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'bg-') : SERIES_BG[sIdx % SERIES_BG.length]!;
-  const textClass = sIdx === 0 && defaultFill ? defaultFill.replace('fill-', 'text-') : SERIES_TEXT[sIdx % SERIES_TEXT.length]!;
+  const normStroke = defaultStroke && !defaultStroke.startsWith('kd:') ? `kd:${defaultStroke}` : defaultStroke;
+  const normFill = defaultFill && !defaultFill.startsWith('kd:') ? `kd:${defaultFill}` : defaultFill;
+  const strokeClass = sIdx === 0 && normStroke ? normStroke : SERIES_STROKE[sIdx % SERIES_STROKE.length]!;
+  const fillClass = sIdx === 0 && normFill ? normFill : SERIES_FILL[sIdx % SERIES_FILL.length]!;
+  const bgClass = sIdx === 0 && normFill ? normFill.replace(/^(?:kd:)?fill-/, 'kd:bg-') : SERIES_BG[sIdx % SERIES_BG.length]!;
+  const textClass = sIdx === 0 && normFill ? normFill.replace(/^(?:kd:)?fill-/, 'kd:text-') : SERIES_TEXT[sIdx % SERIES_TEXT.length]!;
   return {
     strokeClass,
     fillClass,
@@ -232,11 +234,11 @@ export function buildSharedTooltipData(
   seriesNames?: string[],
   seriesColors?: string[],
   formatValue?: (val: number) => string,
-  defaultColorClass = 'bg-chart-series-1',
+  defaultColorClass = 'kd:bg-chart-series-1',
   mutedSeries?: ReadonlyArray<number>
 ): SharedChartTooltip {
-  const defaultFill = defaultColorClass.replace(/^bg-/, 'fill-');
-  const defaultStroke = defaultColorClass.replace(/^bg-/, 'stroke-');
+  const defaultFill = defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-');
+  const defaultStroke = defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-');
   const mutedSet = new Set(mutedSeries || []);
   return {
     label,
@@ -262,7 +264,7 @@ export function formatSharedTooltipText(shared: SharedChartTooltip): string {
 
 export function getChartBarState(
   data?: ChartPt[],
-  defaultColorClass = 'bg-chart-series-1',
+  defaultColorClass = 'kd:bg-chart-series-1',
   stacked = false,
   maxScale?: number,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
@@ -289,8 +291,8 @@ export function getChartBarState(
   const scaleMax = maxScale && maxScale > 0 ? maxScale : max;
   const toPct = (val: number) => (scaleMax <= 0 || val < 0 ? '0%' : `${Math.min(100, (val / scaleMax) * 100)}%`);
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
-  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'fill-') : 'fill-chart-series-1';
-  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'stroke-') : 'stroke-chart-series-1';
+  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-') : 'kd:fill-chart-series-1';
+  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-') : 'kd:stroke-chart-series-1';
 
   const rows = rawRows.map((r, rIdx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
@@ -370,8 +372,8 @@ export function getChartLineAxisPoints(
 
 export function getChartLineState(
   data?: ChartPt[],
-  defaultStroke = 'stroke-chart-series-1',
-  defaultFill = 'fill-chart-series-1',
+  defaultStroke = 'kd:stroke-chart-series-1',
+  defaultFill = 'kd:fill-chart-series-1',
   maxScale?: number,
   formatTooltip?: (ctx: ChartTooltipContext) => string,
   formatValue?: (val: number) => string,
@@ -506,7 +508,7 @@ export function getChartLineState(
       topColorClass,
       topColorStyle,
       colWidth,
-      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultFill.replace(/^fill-/, 'bg-'), mutedSeries),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultFill.replace(/^(?:kd:)?fill-/, 'kd:bg-'), mutedSeries),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
@@ -580,7 +582,7 @@ export function getChartPieState(
 
 export function getChartHorizontalBarState(
   data?: ChartPt[],
-  defaultColorClass = 'bg-chart-series-1',
+  defaultColorClass = 'kd:bg-chart-series-1',
   maxScale = 100,
   valueSuffix = '%',
   formatTooltip?: (ctx: ChartTooltipContext) => string,
@@ -601,8 +603,8 @@ export function getChartHorizontalBarState(
   }
   const scaleMax = maxScale > 0 ? Math.max(max, maxScale) : (max > 0 ? max : 100);
   const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : `${v}${valueSuffix}`);
-  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'fill-') : 'fill-chart-series-1';
-  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^bg-/, 'stroke-') : 'stroke-chart-series-1';
+  const defaultFill = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-') : 'kd:fill-chart-series-1';
+  const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-') : 'kd:stroke-chart-series-1';
   const rows = rawRows.map((r, idx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const val = vals[0] ?? 0;
@@ -949,10 +951,10 @@ export function getChartWaterfallState(
     const kind = idx === 0 || item.isTotal ? 'total' : val >= 0 ? 'positive' : 'negative';
     const colorClass =
       kind === 'total'
-        ? 'bg-chart-series-1'
+        ? 'kd:bg-chart-series-1'
         : kind === 'positive'
-          ? 'bg-chart-series-2'
-          : 'bg-chart-series-4';
+          ? 'kd:bg-chart-series-2'
+          : 'kd:bg-chart-series-4';
     return { item, idx, val, start, end, kind, colorClass };
   });
 

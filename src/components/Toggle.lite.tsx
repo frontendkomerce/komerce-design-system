@@ -27,33 +27,33 @@ export default function Toggle(props: ToggleProps) {
   });
 
   return (
-    <button
+    <button data-kd
       type="button"
       aria-pressed={props.pressed}
       aria-disabled={props.disabled}
       aria-label={props.ariaLabel || undefined}
       disabled={props.disabled}
       class={cn(
-        'inline-flex flex-row items-center justify-center rounded-kd-lg font-medium select-none transition-all motion-reduce:transition-none duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary disabled:opacity-50 disabled:cursor-not-allowed',
-        props.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:scale-[0.97]',
+        'kd:inline-flex kd:flex-row kd:items-center kd:justify-center kd:rounded-kd-lg kd:font-medium kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:opacity-50 kd:disabled:cursor-not-allowed',
+        props.disabled ? 'kd:opacity-50 kd:cursor-not-allowed' : 'kd:cursor-pointer kd:active:scale-[0.97]',
         props.pressed
-          ? 'bg-background-muted text-foreground-default shadow-sm'
-          : cn('bg-transparent text-foreground-default', !props.disabled && 'hover:bg-background-muted active:bg-background-interactive'),
+          ? 'kd:bg-background-muted kd:text-foreground-default kd:shadow-sm'
+          : cn('kd:bg-transparent kd:text-foreground-default', !props.disabled && 'kd:hover:bg-background-muted kd:active:bg-background-interactive'),
         props.showText
-          ? cva(props.size, { small: 'min-w-5 h-5 px-2 py-1 gap-1.5 text-xs', medium: 'min-w-6 h-6 px-3 py-1.5 gap-2 text-sm', large: 'min-w-9 h-9 px-4 py-2 gap-2.5 text-base' }, 'medium')
-          : cva(props.size, { small: 'min-w-5 h-5 px-1.5 py-0.5 gap-1 text-xs', medium: 'min-w-6 h-6 px-2 py-1 gap-1 text-sm', large: 'min-w-9 h-9 px-3 py-1.5 gap-1 text-base' }, 'medium'),
+          ? cva(props.size, { small: 'kd:min-w-5 kd:h-5 kd:px-2 kd:py-1 kd:gap-1.5 kd:text-xs', medium: 'kd:min-w-6 kd:h-6 kd:px-3 kd:py-1.5 kd:gap-2 kd:text-sm', large: 'kd:min-w-9 kd:h-9 kd:px-4 kd:py-2 kd:gap-2.5 kd:text-base' }, 'medium')
+          : cva(props.size, { small: 'kd:min-w-5 kd:h-5 kd:px-1.5 kd:py-0.5 kd:gap-1 kd:text-xs', medium: 'kd:min-w-6 kd:h-6 kd:px-2 kd:py-1 kd:gap-1 kd:text-sm', large: 'kd:min-w-9 kd:h-9 kd:px-3 kd:py-1.5 kd:gap-1 kd:text-base' }, 'medium'),
         props.className
       )}
       onClick={() => !props.disabled && (props.onPressedChange ? props.onPressedChange(!props.pressed) : props.onClick && props.onClick())}
     >
       {props.icon}
       <Show when={props.showIcon && !props.icon}>
-        <svg aria-hidden="true" class={cn('shrink-0', cva(props.size, { small: 'h-3 w-3', medium: 'h-4 w-4', large: 'h-5 w-5' }, 'medium'))} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg aria-hidden="true" class={cn('kd:shrink-0', cva(props.size, { small: 'kd:h-3 kd:w-3', medium: 'kd:h-4 kd:w-4', large: 'kd:h-5 kd:w-5' }, 'medium'))} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d={ICON_PATHS.plus} stroke-linecap="round" />
         </svg>
       </Show>
       <Show when={props.children}>
-        <span class="truncate font-medium">{props.children}</span>
+        <span class="kd:truncate kd:font-medium">{props.children}</span>
       </Show>
     </button>
   );

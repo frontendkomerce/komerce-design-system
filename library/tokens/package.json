@@ -5,7 +5,8 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": [
-    "./dist/*.css"
+    "./dist/*.css",
+    "./*.css"
   ],
   "main": "./dist/tokens.js",
   "types": "./dist/tokens.d.ts",
@@ -14,12 +15,18 @@
       "types": "./dist/tokens.d.ts",
       "import": "./dist/tokens.js"
     },
+    "./styles.css": "./dist/styles.css",
+    "./styles.layer.css": "./dist/styles.layer.css",
+    "./fonts.css": "./dist/fonts.css",
     "./tokens.json": "./dist/tokens.json",
     "./tokens.css": "./dist/tokens.css",
     "./theme.css": "./dist/theme.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "styles.css",
+    "styles.layer.css",
+    "fonts.css"
   ],
   "repository": {
     "type": "git",

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Badge, Button, Card, CardFooter, CardHeader, Chart, ChartBar, ChartFunnel,
   ChartGauge, ChartHorizontalBar, ChartLegend, ChartLegendItem, ChartLine,
-  ChartPie, ChartRadar, ChartScatter, ChartWaterfall, Divider, ListItem,
-  Progressbar, Stat, SwitchButton,
-  computeNiceTicks, filterActiveSeries, getChartBarState, getChartLineState,
+  ChartPie, ChartRadar, ChartScatter, ChartWaterfall, Divider, List, ListItem,
+  ListItemContent, ListItemDescription, ListItemTitle, ListItemTrailing,
+  Progressbar, Stat, SwitchButton, Tooltip,
+  computeNiceTicks, createTooltipController, filterActiveSeries, getChartBarState, getChartLineState,
   getChartPieState, getSmoothBezierPath, muteSeriesValues, scaleBand,
   scaleLinear, toggleListItem,
 } from '@komerce-design/react';
@@ -76,11 +77,23 @@ function KpiMetricsRow() {
           data={[{ label: 'SiCepat', value: 44 }, { label: 'JNE', value: 32 }, { label: 'J&T', value: 24 }]}
           barClassName="h-2"
         />
-        <div className="flex flex-col gap-2 mt-1">
-          <ListItem badge="#1" dotTone="series-1" value="44%">SiCepat BEST</ListItem>
-          <ListItem badge="#2" dotTone="series-2" value="32%">JNE Reguler</ListItem>
-          <ListItem badge="#3" dotTone="series-3" value="24%">J&amp;T Express</ListItem>
-        </div>
+        <List gap="sm" className="mt-1">
+          <ListItem dotTone="series-1">
+            <ListItemContent>
+              <ListItemTitle>SiCepat BEST</ListItemTitle>
+              <ListItemDescription>Same-day &amp; next-day hub</ListItemDescription>
+            </ListItemContent>
+            <ListItemTrailing>44%</ListItemTrailing>
+          </ListItem>
+          <ListItem dotTone="series-2">
+            <ListItemTitle>JNE Reguler</ListItemTitle>
+            <ListItemTrailing>32%</ListItemTrailing>
+          </ListItem>
+          <ListItem dotTone="series-3">
+            <ListItemTitle>J&amp;T Express</ListItemTitle>
+            <ListItemTrailing>24%</ListItemTrailing>
+          </ListItem>
+        </List>
       </Card>
       <Card>
         <CardHeader title="Pencapaian SLA Pengiriman">
@@ -144,23 +157,28 @@ function ActiveChartCanvas(props: {
     ? Math.max(100, ...multiData.map((d) => (d.values ?? []).reduce((a, b) => a + b, 0)))
     : Math.max(100, ...multiData.flatMap((d) => d.values ?? [d.value]));
   const nice = computeNiceTicks(rawMax, 5);
-  const shared = { showDataLabels: props.showDataLabels, showTooltip: props.showTooltip, tooltipPosition: props.tooltipPosition, formatValue, formatTooltip };
+  const tip = useMemo(() => createTooltipController({ position: props.tooltipPosition }), [props.tooltipPosition]);
+  const chartTip = props.showTooltip ? tip.bindChart() : {};
+  const shared = { showDataLabels: props.showDataLabels, formatValue, formatTooltip, ...chartTip };
 
-  switch (props.mode) {
-    case 'bar': return <ChartBar data={singleData} yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />;
-    case 'grouped-bar': return <ChartBar data={multiData} yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />;
-    case 'stacked-bar': return <ChartBar data={multiData} stacked yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />;
-    case 'line': return <ChartLine data={singleData} showGridLines={props.showGridLines} {...shared} />;
-    case 'area': return <ChartLine data={singleData} area showGridLines={props.showGridLines} {...shared} />;
-    case 'pie': return <ChartPie data={sliceData} {...shared} />;
-    case 'donut': return <ChartPie data={sliceData} innerRadius={28} {...shared} />;
-    case 'hbar': return <ChartHorizontalBar data={singleData.slice(0, 5)} maxValue={nice.max} {...shared} />;
-    case 'scatter': return <ChartScatter data={scatterData} yTicks={nice.ticks} maxY={nice.max} showGridLines={props.showGridLines} {...shared} />;
-    case 'radar': return <ChartRadar data={multiData.slice(0, 5)} maxValue={120} showTooltip={props.showTooltip} tooltipPosition={props.tooltipPosition} formatValue={formatValue} formatTooltip={formatTooltip} />;
-    case 'gauge': return <ChartGauge value={86} min={0} max={100} {...shared} />;
-    case 'funnel': return <ChartFunnel data={sliceData} {...shared} />;
-    case 'waterfall': return <ChartWaterfall data={WATERFALL_DATA} yTicks={computeNiceTicks(140, 5).ticks} maxValue={140} showGridLines={props.showGridLines} {...shared} />;
-  }
+  return (
+    <>
+      {props.mode === 'bar' && <ChartBar data={singleData} yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />}
+      {props.mode === 'grouped-bar' && <ChartBar data={multiData} yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />}
+      {props.mode === 'stacked-bar' && <ChartBar data={multiData} stacked yTicks={nice.ticks} maxValue={nice.max} showGridLines={props.showGridLines} {...shared} />}
+      {props.mode === 'line' && <ChartLine data={singleData} showGridLines={props.showGridLines} {...shared} />}
+      {props.mode === 'area' && <ChartLine data={singleData} area showGridLines={props.showGridLines} {...shared} />}
+      {props.mode === 'pie' && <ChartPie data={sliceData} {...shared} />}
+      {props.mode === 'donut' && <ChartPie data={sliceData} innerRadius={28} {...shared} />}
+      {props.mode === 'hbar' && <ChartHorizontalBar data={singleData.slice(0, 5)} maxValue={nice.max} {...shared} />}
+      {props.mode === 'scatter' && <ChartScatter data={scatterData} yTicks={nice.ticks} maxY={nice.max} showGridLines={props.showGridLines} {...shared} />}
+      {props.mode === 'radar' && <ChartRadar data={multiData.slice(0, 5)} maxValue={120} formatValue={formatValue} formatTooltip={formatTooltip} {...chartTip} />}
+      {props.mode === 'gauge' && <ChartGauge value={86} min={0} max={100} {...shared} />}
+      {props.mode === 'funnel' && <ChartFunnel data={sliceData} {...shared} />}
+      {props.mode === 'waterfall' && <ChartWaterfall data={WATERFALL_DATA} yTicks={computeNiceTicks(140, 5).ticks} maxValue={140} showGridLines={props.showGridLines} {...shared} />}
+      {props.showTooltip && <Tooltip {...tip.bindTooltip({ position: props.tooltipPosition })} />}
+    </>
+  );
 }
 
 function GeometryReadoutPanel(props: { mutedSeries: number[] }) {

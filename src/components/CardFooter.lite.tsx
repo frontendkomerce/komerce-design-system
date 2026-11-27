@@ -12,7 +12,7 @@ export default function CardFooter(props: CardFooterProps) {
   });
 
   return (
-    <div class={cn('flex flex-wrap items-center gap-2 pt-1', props.className)}>
+    <div data-kd class={cn('kd:flex kd:flex-wrap kd:items-center kd:gap-2 kd:pt-1', props.className)}>
       {props.children}
     </div>
   );

@@ -7,6 +7,7 @@ import {
   bindControllerProps,
   buildCalendarPanel,
   compileMitosis,
+  createFocusTrap,
   datePickerController,
   getChartTableModel,
   getDatePickerState,
@@ -80,6 +81,42 @@ describe('tab group keyboard', () => {
 });
 
 describe('sanitizeHref', () => {
+  it('createFocusTrap honors [data-dialog-initial-focus], alertdialog [data-dialog-cancel], and skips disconnected trigger on cleanup', () => {
+    const trigger = { isConnected: true, focused: 0, focus() { this.focused++; } };
+    const closeBtn = { focused: 0, focus() { this.focused++; }, hasAttribute: () => false, getAttribute: () => null };
+    const cancelBtn = { focused: 0, focus() { this.focused++; }, hasAttribute: () => false, getAttribute: () => null };
+    const initialInput = { focused: 0, focus() { this.focused++; }, hasAttribute: () => false, getAttribute: () => null };
+    const doc = { activeElement: trigger };
+    const alertSurface = {
+      ownerDocument: doc,
+      contains: () => false,
+      getAttribute: (k) => (k === 'role' ? 'alertdialog' : null),
+      querySelectorAll: () => [closeBtn, cancelBtn],
+      querySelector: (sel) => (sel.startsWith('[data-dialog-cancel]') ? cancelBtn : null),
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    const stopAlert = createFocusTrap(alertSurface);
+    assert.equal(cancelBtn.focused, 1, 'alertdialog focuses [data-dialog-cancel] before earlier buttons');
+    assert.equal(closeBtn.focused, 0);
+    trigger.isConnected = false;
+    stopAlert();
+    assert.equal(trigger.focused, 0, 'disconnected trigger is not refocused');
+
+    const dialogSurface = {
+      ownerDocument: doc,
+      contains: () => false,
+      getAttribute: () => 'dialog',
+      querySelectorAll: () => [closeBtn, initialInput],
+      querySelector: (sel) => (sel.startsWith('[data-dialog-initial-focus]') ? initialInput : null),
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    const stopDialog = createFocusTrap(dialogSurface);
+    assert.equal(initialInput.focused, 1, '[data-dialog-initial-focus] wins initial focus');
+    stopDialog();
+  });
+
   it('keeps safe absolute and relative links', () => {
     for (const href of ['https://komerce.id', 'http://a.b/c?d#e', 'mailto:a@b.c', 'tel:+62123', '/orders', './x', '../y', '#home', '?q=1', 'page.html', '//cdn.komerce.id/x']) {
       assert.equal(sanitizeHref(href), href);

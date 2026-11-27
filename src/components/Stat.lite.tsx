@@ -22,23 +22,23 @@ export default function Stat(props: StatProps) {
   });
 
   return (
-    <div class={cn('flex min-w-0 flex-col items-start justify-start gap-0.5', props.className)}>
+    <div data-kd class={cn('kd:flex kd:min-w-0 kd:flex-col kd:items-start kd:justify-start kd:gap-0.5', props.className)}>
       <Show when={!props.reversed && Boolean(props.label)}>
-        <span class="max-w-full truncate text-xs font-normal text-foreground-muted">{props.label}</span>
+        <span class="kd:max-w-full kd:truncate kd:text-xs kd:font-normal kd:text-foreground-muted">{props.label}</span>
       </Show>
       <Show when={props.value}>
         <span
           class={cn(
-            'max-w-full truncate font-semibold',
-            cva(props.size, { sm: 'text-base leading-5', md: 'text-xl leading-6', lg: 'text-2xl leading-7' }, 'md'),
-            props.muted ? 'text-foreground-muted' : 'text-foreground-default'
+            'kd:max-w-full kd:truncate kd:font-semibold',
+            cva(props.size, { sm: 'kd:text-base kd:leading-5', md: 'kd:text-xl kd:leading-6', lg: 'kd:text-2xl kd:leading-7' }, 'md'),
+            props.muted ? 'kd:text-foreground-muted' : 'kd:text-foreground-default'
           )}
         >
           {props.value}
         </span>
       </Show>
       <Show when={props.reversed && Boolean(props.label)}>
-        <span class="max-w-full truncate text-xs font-normal text-foreground-muted">{props.label}</span>
+        <span class="kd:max-w-full kd:truncate kd:text-xs kd:font-normal kd:text-foreground-muted">{props.label}</span>
       </Show>
       <Show when={props.children}>{props.children}</Show>
     </div>

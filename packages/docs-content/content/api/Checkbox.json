@@ -1,0 +1,22 @@
+{
+  "id": "Identitas unik HTML elemen checkbox untuk asosiasi label dan aksesibilitas.",
+  "checked": "Status tercentang terkontrol (true/false); kosongkan untuk mode tak terkontrol.",
+  "indeterminate": "Menampilkan status sebagian terpilih dengan atribut aria-checked='mixed'.",
+  "disabled": "Menonaktifkan interaksi klik dan keyboard pada checkbox.",
+  "required": "Menandai checkbox sebagai kolom wajib diisi pada formulir.",
+  "error": "Mengaktifkan tampilan status kesalahan validasi (aria-invalid='true').",
+  "errorMessage": "Pesan kesalahan validasi yang ditampilkan saat prop error bernilai true.",
+  "validating": "Menandakan proses validasi asinkron sedang berlangsung.",
+  "size": "Ukuran visual kotak centang ('small', 'medium', atau 'large').",
+  "labelPosition": "Posisi label terhadap kotak centang ('left' atau 'right').",
+  "leftLabel": "Flag posisi label di sisi kiri kotak centang.",
+  "rightLabel": "Flag posisi label di sisi kanan kotak centang.",
+  "name": "Nama field untuk pengiriman nilai melalui input tersembunyi formulir native.",
+  "value": "Nilai yang dikirimkan ke formulir saat checkbox tercentang.",
+  "ariaLabel": "Label aksesibilitas (aria-label) bila checkbox tidak merender teks label terlihat.",
+  "children": "Teks atau konten label yang ditampilkan di samping kotak centang.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus checkbox.",
+  "onCheckedChange": "Callback yang dipanggil dengan nilai boolean baru setiap status centang berubah.",
+  "onValueChange": "Callback kompatibel bindField yang dipanggil dengan status boolean terbaru.",
+  "onBlur": "Handler yang dipanggil saat kontrol checkbox kehilangan fokus."
+}

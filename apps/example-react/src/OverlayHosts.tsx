@@ -1,10 +1,11 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import {
-  AlertDialog,
+  Dialog,
   FLOATING_PLACEMENTS,
   IconTruckDelivery,
   Progressbar,
   Toast,
+  Toaster,
   ToastViewport,
   computeDeckOffset,
   computeStackOffset,
@@ -147,6 +148,7 @@ export function IsolatedToastHost(props: { overlay: OverlayInstance; forceExpand
 
   return (
     <>
+      <Toaster placement="top-right" closeButton />
       {FLOATING_PLACEMENTS.map((placement) => {
         const entries = grouped[placement];
         if (!entries || entries.length === 0) return null;
@@ -167,5 +169,5 @@ export function IsolatedToastHost(props: { overlay: OverlayInstance; forceExpand
 export function IsolatedDialogHost(props: { overlay: OverlayInstance }) {
   useSyncExternalStore(props.overlay.subscribeDialog, props.overlay.getDialogSnapshot, props.overlay.getDialogSnapshot);
   useRenderCount('overlay:dialog', 'field');
-  return <AlertDialog {...props.overlay.bindDialog()} />;
+  return <Dialog {...props.overlay.bindDialog()} />;
 }

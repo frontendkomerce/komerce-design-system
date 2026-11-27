@@ -21,13 +21,13 @@ export default function BreadcrumbItem(props: BreadcrumbItemProps) {
   });
 
   return (
-    <li
-      class={cn('inline-flex flex-row items-center gap-1.5', props.className)}
+    <li data-kd
+      class={cn('kd:inline-flex kd:flex-row kd:items-center kd:gap-1.5', props.className)}
     >
       <Show when={sanitizeHref(props.href) && !props.current}>
         <a
           href={sanitizeHref(props.href)}
-          class="flex flex-row justify-center items-center gap-2.5 text-sm font-normal text-foreground-muted hover:text-foreground-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring-primary rounded-kd-xs transition-colors motion-reduce:transition-none"
+          class="kd:flex kd:flex-row kd:justify-center kd:items-center kd:gap-2.5 kd:text-sm kd:font-normal kd:text-foreground-muted kd:hover:text-foreground-default kd:focus-visible:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:rounded-kd-xs kd:transition-colors kd:motion-reduce:transition-none"
         >
           {props.children}
         </a>
@@ -36,17 +36,17 @@ export default function BreadcrumbItem(props: BreadcrumbItemProps) {
         <span
           aria-current={props.current ? 'page' : undefined}
           class={cn(
-            'flex flex-row justify-center items-center gap-2.5 text-sm',
+            'kd:flex kd:flex-row kd:justify-center kd:items-center kd:gap-2.5 kd:text-sm',
             props.current
-              ? 'text-foreground-default font-medium'
-              : 'text-foreground-muted font-normal'
+              ? 'kd:text-foreground-default kd:font-medium'
+              : 'kd:text-foreground-muted kd:font-normal'
           )}
         >
           {props.children}
         </span>
       </Show>
       <Show when={!props.isLast}>
-        <span aria-hidden="true" class="inline-flex items-center text-sm font-normal text-foreground-muted select-none">
+        <span aria-hidden="true" class="kd:inline-flex kd:items-center kd:text-sm kd:font-normal kd:text-foreground-muted kd:select-none">
           {props.separatorIcon}
           <Show when={!props.separatorIcon}>{props.separator}</Show>
         </span>

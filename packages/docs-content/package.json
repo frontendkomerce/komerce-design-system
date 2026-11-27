@@ -1,0 +1,32 @@
+{
+  "name": "@komerce-design/docs-content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.json",
+  "exports": {
+    "./dist/*": "./dist/*",
+    "./content/*": "./content/*",
+    "./styles/*": "./styles/*",
+    "./shell": {
+      "types": "./shell.d.ts",
+      "default": "./shell.js"
+    },
+    "./markdown": "./markdown.js",
+    "./*": "./dist/*"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "generate:api": "node scripts/generate-api.mjs",
+    "check:api": "node scripts/generate-api.mjs --check",
+    "check:behaviors": "node scripts/check-behaviors.mjs",
+    "test": "node --test scripts/checks.test.mjs"
+  },
+  "dependencies": {
+    "rehype-stringify": "^10.0.1",
+    "remark-directive": "^4.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.1",
+    "unified": "^11.0.5"
+  }
+}

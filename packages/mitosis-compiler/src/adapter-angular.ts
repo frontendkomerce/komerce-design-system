@@ -126,9 +126,20 @@ const BOOLEAN_ATTRIBUTES = ['disabled', 'checked', 'required', 'readonly', 'mult
 
 /** Angular keeps `[attr.disabled]="false"` as `disabled="false"` (still disabled); only `null` removes it. */
 function normalizeBooleanAttributes(code: string): string {
-  const re = new RegExp(`\\[attr\\.(${BOOLEAN_ATTRIBUTES.join('|')})\\]="([^"]*)"`, 'g');
+  const re = new RegExp(`\\[attr\\.(${BOOLEAN_ATTRIBUTES.join('|')})\\]="([^"]*)"`, 'gi');
   return code.replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
-    full.replace(tpl, tpl.replace(re, (_m, name: string, expr: string) => `[attr.${name}]="(${expr}) ? '' : null"`))
+    full.replace(
+      tpl,
+      tpl
+        .replace(re, (_m, name: string, expr: string) => `[attr.${name.toLowerCase()}]="(${expr}) ? '' : null"`)
+        .replace(/\[attr\.colSpan\]="([^"]*)"/g, (_m, expr: string) => `[attr.colspan]="(${expr}) && (${expr}) > 1 ? (${expr}) : null"`)
+        .replace(/\[attr\.rowSpan\]="([^"]*)"/g, (_m, expr: string) => `[attr.rowspan]="(${expr}) && (${expr}) > 1 ? (${expr}) : null"`)
+        .replace(/<(input|textarea|select)\b[^>]*>/gi, (tag) =>
+          /\btype="hidden"/i.test(tag)
+            ? tag
+            : tag.replace(/\[attr\.value\]="([^"]*)"/g, (_m, expr: string) => `[value]="(${expr}) ?? ''"`)
+        )
+    )
   );
 }
 
@@ -164,8 +175,8 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
       '<ng-container *ngIf="$1"><ng-container *ngComponentOutlet="$1"></ng-container></ng-container><ng-container *ngIf="!$1"><ng-content select="[$1],[slot=$1]"></ng-content></ng-container>'
     )
     .replace(
-      /\{\{\s*content\s*\}\}/g,
-      '<ng-content select="[content],[slot=content]"></ng-content><ng-container *ngIf="content">{{ content }}</ng-container>'
+      /\{\{\s*(content|marker|prefix|suffix)\s*\}\}/g,
+      '<ng-content select="[$1],[slot=$1]"></ng-content><ng-container *ngIf="$1">{{ $1 }}</ng-container>'
     )
     .replace(
       /(export\s+interface\s+\w+Props\s*\{)([\s\S]*?)(\})/m,
@@ -190,7 +201,9 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
       .replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
         full.replace(
           tpl,
-          tpl.replace(/(?:this\.)?\b(on[A-Z]\w*)\?\.\(/g, (m, name: string) => (outputSet.has(name) ? `this.${name}.emit(` : m))
+          tpl
+            .replace(/(?:this\.)?\b(on[A-Z]\w*)\s*&&\s*(?:this\.)?\1\(/g, (m, name: string) => (outputSet.has(name) ? `this.${name}.emit(` : m))
+            .replace(/(?:this\.)?\b(on[A-Z]\w*)\?\.\(/g, (m, name: string) => (outputSet.has(name) ? `this.${name}.emit(` : m))
         )
       );
   }

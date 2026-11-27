@@ -6893,6 +6893,61 @@ export function getListItemState(props: {
   };
 }
 
+export function getMenuClass(orientation: 'vertical' | 'horizontal' = 'vertical', className = ''): string {
+  const base = orientation === 'horizontal' ? 'kd:flex kd:flex-row kd:flex-wrap kd:items-center kd:gap-1' : 'kd:flex kd:w-full kd:flex-col kd:gap-1';
+  return className ? `${base} ${className}` : base;
+}
+
+export function getMenuButtonClass(opts: {
+  variant?: 'primary' | 'muted';
+  size?: 'sm' | 'md' | 'lg';
+  active?: boolean;
+  disabled?: boolean;
+  showLabel?: boolean;
+  className?: string;
+}): string {
+  const variant = opts.variant || 'muted';
+  const size = opts.size || 'md';
+  const sizeCls = size === 'sm' ? 'kd:px-2 kd:py-1.5 kd:text-xs' : size === 'lg' ? 'kd:px-3 kd:py-3 kd:text-sm' : 'kd:px-2 kd:py-3 kd:text-sm';
+  const alignCls = opts.showLabel === false ? 'kd:justify-center' : 'kd:justify-start';
+  const stateCls = opts.disabled ? 'kd:opacity-50 kd:cursor-not-allowed kd:pointer-events-none' : 'kd:cursor-pointer';
+  let colorCls: string;
+  if (opts.active) {
+    colorCls = variant === 'primary'
+      ? 'kd:bg-primary-default kd:text-kd-primary-foreground kd:font-medium'
+      : 'kd:bg-background-muted kd:text-foreground-default kd:font-medium';
+  } else if (variant === 'primary') {
+    colorCls = opts.disabled
+      ? 'kd:font-normal kd:text-foreground-default'
+      : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-interactive kd:active:bg-background-muted';
+  } else {
+    colorCls = opts.disabled
+      ? 'kd:font-normal kd:text-foreground-default'
+      : 'kd:font-normal kd:text-foreground-default kd:hover:bg-background-muted kd:active:bg-background-interactive';
+  }
+  const base = `kd:flex kd:w-full kd:items-center ${alignCls} kd:gap-2 kd:rounded-kd-lg ${sizeCls} kd:text-left kd:select-none kd:transition-colors kd:motion-reduce:transition-none kd:duration-150 kd:[&>svg]:text-current kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary ${stateCls} ${colorCls}`;
+  return opts.className ? `${base} ${opts.className}` : base;
+}
+
+export function getMenuBadgeClass(opts: { variant?: 'default' | 'inverse'; active?: boolean; parentVariant?: 'primary' | 'muted'; className?: string }): string {
+  const isInverse = opts.variant === 'inverse' || (Boolean(opts.active) && opts.parentVariant === 'primary');
+  const colorCls = isInverse ? 'kd:bg-kd-primary-foreground kd:text-foreground-default' : 'kd:bg-primary-default kd:text-foreground-inverse';
+  const base = `kd:inline-flex kd:shrink-0 kd:items-center kd:justify-center kd:rounded-kd-xl kd:px-2 kd:py-0.5 kd:text-xs kd:font-medium kd:leading-none ${colorCls}`;
+  return opts.className ? `${base} ${opts.className}` : base;
+}
+
+export function getMenuSubClass(layout: 'inline' | 'dropdown' = 'inline', className = ''): string {
+  const base = layout === 'dropdown'
+    ? 'kd:absolute kd:left-0 kd:top-full kd:z-40 kd:mt-1 kd:flex kd:min-w-48 kd:flex-col kd:gap-1 kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-1.5 kd:shadow-md'
+    : 'kd:ml-4 kd:flex kd:flex-col kd:gap-1 kd:border-l kd:border-border-default kd:py-1 kd:pl-2 kd:text-sm kd:text-foreground-default';
+  return className ? `${base} ${className}` : base;
+}
+
+export function getMenuSafeHref(href?: string, disabled?: boolean): string {
+  if (disabled || !href) return '';
+  return sanitizeHref(href);
+}
+
 export interface TableColItem { id: string; label: string; align?: 'left' | 'center' | 'right'; }
 export interface TableCellConfig {
   value?: string;
@@ -6982,7 +7037,13 @@ export interface ControllerSpec {
   handlers: (ctx: ControllerContext) => Record<string, (...args: any[]) => void>;
 }
 
-const DEFAULT_PREFIXED_KEYS: Record<string, string> = { value: 'defaultValue', open: 'defaultOpen', checked: 'defaultChecked', pressed: 'defaultPressed' };
+const DEFAULT_PREFIXED_KEYS: Record<string, string> = {
+  value: 'defaultValue',
+  open: 'defaultOpen',
+  checked: 'defaultChecked',
+  pressed: 'defaultPressed',
+  expanded: 'defaultExpanded',
+};
 
 let instanceCounter = 0;
 
@@ -7247,6 +7308,30 @@ export const dialogDismissField: ControllerSpec = {
 
 export const tooltipController = /* @__PURE__ */ composeControllers(openField, tooltipDismissField);
 export const dialogController = /* @__PURE__ */ composeControllers(openField, dialogDismissField);
+
+export const expandedField: ControllerSpec = {
+  keys: ['expanded'],
+  handlers: ({ raw, resolved, update }) => ({
+    onExpandedChange: (expanded: boolean) => {
+      if (raw.disabled) return;
+      const next = Boolean(expanded);
+      update({ expanded: next });
+      raw.onExpandedChange?.(next);
+    },
+    onClick: () => {
+      if (raw.disabled) return;
+      if (raw.hasSubmenu) {
+        const next = !Boolean(resolved.expanded);
+        update({ expanded: next });
+        raw.onExpandedChange?.(next);
+      }
+      raw.onClick?.();
+    },
+  }),
+};
+
+export const menuItemController = expandedField;
+export const menuSubItemController = expandedField;
 
 /** Selection, paging and sorting specs shared by dropdowns, radios, tables and charts. */
 export const radioField: ControllerSpec = {

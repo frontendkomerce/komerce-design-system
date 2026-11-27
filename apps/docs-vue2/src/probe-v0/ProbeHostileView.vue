@@ -44,7 +44,6 @@ import {
   InputText,
   InputTextArea,
   ListItem,
-  MainMenu,
   MenuItem,
   Pagination,
   Progressbar,
@@ -172,7 +171,6 @@ export default {
     KdInputText: InputText,
     KdInputTextArea: InputTextArea,
     KdListItem: ListItem,
-    KdMainMenu: MainMenu,
     KdMenuItem: MenuItem,
     KdPagination: Pagination,
     KdProgressbar: Progressbar,
@@ -429,11 +427,8 @@ export default {
               <KdSidebarNav data-probe-id="sidebar-nav" :expanded="true" aria-label="Menu Utama">
                 <div data-probe-component="SidebarSection">
                   <KdSidebarSection data-probe-id="sidebar-section" label="Utama" :expanded="true">
-                    <div data-probe-component="MainMenu">
-                      <KdMainMenu data-probe-id="main-menu" :active="true" :show-label="true" :show-leading-icon="true" :show-trailing-icon="true" :show-badge="true" badge-label="Baru">Dashboard</KdMainMenu>
-                    </div>
                     <div data-probe-component="MenuItem">
-                      <KdMenuItem data-probe-id="menu-item" label="Produk" :active="true" :expanded="true" :show-label="true" :show-leading-icon="true" :show-trailing-icon="true" :show-badge="true" badge-label="4">Stok & Varian</KdMenuItem>
+                      <KdMenuItem data-probe-id="menu-item" label="Produk" variant="primary" :active="true" :expanded="true" :show-label="true" :show-leading-icon="true" :show-trailing-icon="true" :show-badge="true" badge-label="4">Stok & Varian</KdMenuItem>
                     </div>
                   </KdSidebarSection>
                 </div>

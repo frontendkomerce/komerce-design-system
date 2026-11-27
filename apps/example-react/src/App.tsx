@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Avatar, Badge, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem,
-  Button, FAB, IconPlaceholder, IconTruckDelivery, MainMenu, MenuItem,
+  Button, FAB, IconPlaceholder, IconTruckDelivery, Menu, MenuAction, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem,
   Sidebar, SidebarAccount, SidebarBrand, SidebarNav, SidebarSection,
   TabItem, Tabs, Topbar, TopbarContent, TopbarTrigger,
   createOverlayController, handleGroupKeyDown,
@@ -85,25 +85,45 @@ function AppSidebar(props: {
       </SidebarBrand>
       <SidebarNav expanded={sidebarExpanded}>
         <SidebarSection label="Focused Pages" expanded={sidebarExpanded}>
-          {SECTION_TABS.map((item) => (
-            <MainMenu key={item.id} active={activeSection === item.id} showBadge={sidebarExpanded} badgeLabel={item.count} leadingIcon={IconPlaceholder} onClick={() => props.onSelectSection(item.id)}>
-              {item.label}
-            </MainMenu>
-          ))}
+          <Menu>
+            {SECTION_TABS.map((item) => (
+              <MenuItem key={item.id} label={item.label} variant="primary" active={activeSection === item.id} showLabel={sidebarExpanded} showBadge={sidebarExpanded} badgeLabel={item.count} leadingIcon={IconPlaceholder} onClick={() => props.onSelectSection(item.id)} />
+            ))}
+          </Menu>
         </SidebarSection>
         <SidebarSection label="Composable Helpers" expanded={sidebarExpanded}>
-          {CONTROLLER_MENUS.map((ctrl) => (
-            <MenuItem
-              key={ctrl.id} label={ctrl.label} hasSubmenu expanded={sidebarExpanded && Boolean(expandedMenus[ctrl.id])}
-              active={ctrl.children.includes(activeSubmenu)} showLabel={sidebarExpanded}
-              showTrailingIcon={sidebarExpanded} showBadge={sidebarExpanded} badgeLabel={ctrl.badge}
-              onClick={() => props.onToggleControllerMenu(ctrl.id)}
-            >
-              {ctrl.children.map((sub) => (
-                <MenuItem key={sub} label={sub} active={activeSubmenu === sub} showLeadingIcon={false} showTrailingIcon={false} onClick={() => props.onSelectSubmenu(sub, ctrl.target)} />
-              ))}
-            </MenuItem>
-          ))}
+          <Menu>
+            {CONTROLLER_MENUS.map((ctrl) => (
+              <MenuItem key={ctrl.id}>
+                <div className="flex w-full items-center gap-1">
+                  <MenuButton
+                    hasSubmenu
+                    expanded={sidebarExpanded && Boolean(expandedMenus[ctrl.id])}
+                    active={ctrl.children.includes(activeSubmenu)}
+                    showLabel={sidebarExpanded}
+                    showTrailingIcon={sidebarExpanded}
+                    leadingIcon={IconPlaceholder}
+                    onClick={() => props.onToggleControllerMenu(ctrl.id)}
+                  >
+                    {ctrl.label}
+                  </MenuButton>
+                  {sidebarExpanded && <MenuBadge>{ctrl.badge}</MenuBadge>}
+                  {sidebarExpanded && <MenuAction ariaLabel={`Options for ${ctrl.label}`}>+</MenuAction>}
+                </div>
+                {sidebarExpanded && Boolean(expandedMenus[ctrl.id]) && (
+                  <MenuSub>
+                    {ctrl.children.map((sub) => (
+                      <MenuSubItem key={sub}>
+                        <MenuSubButton active={activeSubmenu === sub} leadingIcon={IconPlaceholder} onClick={() => props.onSelectSubmenu(sub, ctrl.target)}>
+                          {sub}
+                        </MenuSubButton>
+                      </MenuSubItem>
+                    ))}
+                  </MenuSub>
+                )}
+              </MenuItem>
+            ))}
+          </Menu>
         </SidebarSection>
       </SidebarNav>
       <SidebarAccount expanded={sidebarExpanded}>

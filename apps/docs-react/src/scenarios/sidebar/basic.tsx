@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, MainMenu, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/react';
+import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/react';
 
 export default function ReactSidebarBasicScenario() {
   const [expanded, setExpanded] = useState(true);
@@ -16,8 +16,10 @@ export default function ReactSidebarBasicScenario() {
           <SidebarBrand expanded={expanded}>Komerce</SidebarBrand>
           <SidebarNav expanded={expanded}>
             <SidebarSection label="Menu" expanded={expanded}>
-              <MainMenu active showLabel={expanded} showTrailingIcon={false}>Dashboard</MainMenu>
-              <MainMenu showLabel={expanded} showTrailingIcon={false}>Pesanan</MainMenu>
+              <Menu>
+                <MenuItem label="Dashboard" variant="primary" active showLabel={expanded} />
+                <MenuItem label="Pesanan" variant="primary" showLabel={expanded} />
+              </Menu>
             </SidebarSection>
           </SidebarNav>
         </Sidebar>

@@ -50,11 +50,11 @@
     },
     "Tooltip": {
       "rules": [
-        "Tooltip wraps {props.children} as the interactive trigger element and renders {props.text} inside the floating role=\"tooltip\" bubble. The trigger wrapper span must NEVER apply visual button styles (no border, background, or padding) so {props.children} renders unmodified.",
-        "Support trigger?: 'hover' | 'click' (default 'hover'), focusable?: boolean (default false), open?: boolean, and onOpenChange?: (open: boolean) => void. Hover/focus opening in hover mode is pure CSS (group-hover / group-focus-within) unless open === false; handleTooltipFocus and handleTooltipBlur sync aria-describedby onto the focused interactive child trigger on focusin/focus and remove it on focusout/blur across all 5 targets, while focusable={true} remains available for non-interactive triggers.",
-        "Strictly follow the Figma extraction blueprint for Tooltip Container: inline-flex items-center justify-center gap-0.5 with flex-col (top), flex-col-reverse (bottom), flex-row (left), flex-row-reverse (right), rendering the rounded-kd-lg bg-primary-default px-3 py-2 text-kd-primary-foreground bubble and the circular dot indicator (Vector 1: h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default)."
+        "Tooltip wraps {props.children} as the interactive trigger element and renders {props.content} (ReactNode / named slot #content / slot=\"content\") or fallback {props.text} inside the floating role=\"tooltip\" bubble. The trigger wrapper span must NEVER apply visual button styles (no border, background, or padding) so {props.children} renders unmodified.",
+        "Support trigger?: 'hover' | 'click' (default 'hover'), focusable?: boolean (default false), showDot?: boolean (default true), anchor?: unknown (external anchor for createTooltipController / bindTooltip), open?: boolean, and onOpenChange?: (open: boolean) => void. Hover/focus opening in hover mode is pure CSS (group-hover / group-focus-within) unless open === false; handleTooltipFocus, handleTooltipLeave, and handleTooltipBlur manage persistent autoUpdate floating tracking (with data-floating-flip=\"any\" 4-side adaptive flip and hide() data-reference-hidden) and aria-describedby sync across all 5 targets, while adapters wire open/click-outside/unmount cleanup.",
+        "Strictly follow the Figma extraction blueprint for Tooltip Container: inline-flex items-center justify-center gap-0.5 with flex-col (top), flex-col-reverse (bottom), flex-row (left), flex-row-reverse (right), rendering the rounded-kd-lg bg-primary-default px-3 py-2 text-kd-primary-foreground bubble (with scale transition on the inner bubble, never transition-all on [data-floating]) and the circular dot indicator (Vector 1: h-1.5 w-1.5 shrink-0 rounded-full bg-primary-default)."
       ],
-      "updatedAt": "2026-11-23T18:30:00.000Z"
+      "updatedAt": "2026-11-26T10:12:00.000Z"
     },
     "Table": {
       "rules": [
@@ -137,24 +137,16 @@
     },
     "MenuItem": {
       "rules": [
-        "Support label, active, expanded, hasSubmenu, disabled, showLabel, showLeadingIcon, leadingIcon?: any, showTrailingIcon, trailingIcon?: any, showBadge, badgeLabel, active/disabled visual feedback, and collapsible submenu {props.children} when expanded is true; only render aria-expanded when hasSubmenu or expanded is true so leaf items do not announce aria-expanded=\"false\".",
-        "MenuItem uses bg-background-muted when active or hovered, text-foreground-default for label/icons, bg-primary-default text-foreground-inverse for badge, and rotates trailing chevron (rotate-90) strictly when props.expanded is true."
+        "Unified shadcn-style MenuItem family (Menu, MenuItem, MenuButton, MenuBadge, MenuAction, MenuSub, MenuSubItem, MenuSubButton) replaces MainMenu. Support dual ergonomics (compact label/href/variant/hasSubmenu/expanded/defaultExpanded/onExpandedChange or composable children), vertical & horizontal orientation, recursive 3+ level nesting, leadingIcon/trailingIcon and MenuBadge at all levels, sanitizeHref for links, justify-center when showLabel=false, and conditional aria-expanded only when hasSubmenu or expanded is true.",
+        "variant='primary' uses bg-primary-default text-kd-primary-foreground and inverted badge bg-kd-primary-foreground text-foreground-default when active; variant='muted' uses bg-background-muted text-foreground-default and badge bg-primary-default text-foreground-inverse."
       ],
-      "updatedAt": "2026-11-23T18:30:00.000Z"
-    },
-    "MainMenu": {
-      "rules": [
-        "Support active, disabled, showLabel, showLeadingIcon, leadingIcon?: any, showTrailingIcon, trailingIcon?: any, showBadge, badgeLabel, and active/disabled visual feedback.",
-        "MainMenu State=Default/Hover uses text-foreground-default, hover:bg-background-interactive, and badge bg-primary-default text-foreground-inverse; State=Active/Active-Hover uses bg-primary-default text-kd-primary-foreground (without darkening to hover:bg-primary-hover), transition-colors, icons text-foreground-inverse ([&>svg]:text-current on button), and inverted badge bg-kd-primary-foreground text-foreground-default.",
-        "MainMenu button uses justify-center so collapsed icon-only items (showLabel=false) stay horizontally centered."
-      ],
-      "updatedAt": "2026-11-11T08:26:00.000Z"
+      "updatedAt": "2026-11-27T09:30:00.000Z"
     },
     "Sidebar": {
       "rules": [
-        "SidebarExample must use useStore to toggle expanded ('true' w-60 vs 'false' w-16 collapsed) and active MainMenu item selection."
+        "SidebarExample must use useStore to toggle expanded ('true' w-60 vs 'false' w-16 collapsed) and active MenuItem selection."
       ],
-      "updatedAt": "2026-11-10T10:15:00.000Z"
+      "updatedAt": "2026-11-27T09:30:00.000Z"
     },
     "Topbar": {
       "rules": [
@@ -190,7 +182,7 @@
     },
     "InputFileDropZone": {
       "rules": [
-        "InputFileDropZone supports state?: 'default' | 'focus' | 'filled' | 'error' | 'disabled', keeps border-dashed across all 5 states, uses border-primary-default ring-2 ring-focus-ring-primary in focus state, styles the Remove button in filled state with bg-destructive-background text-kd-primary-foreground hover:bg-destructive-hover, and applies opacity-50 cursor-not-allowed on the root container when disabled.",
+        "InputFileDropZone keeps border-dashed across all states, uses focus-within:border-primary-default focus-within:ring-2 focus-within:ring-focus-ring-primary in focus state, styles the Remove button in filled state with bg-destructive-background text-kd-primary-foreground hover:bg-destructive-hover, and applies opacity-50 cursor-not-allowed on the root container when disabled.",
         "InputFileDropZone in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-kd-destructive-foreground (never border-destructive-default or text-destructive-default), and always renders non-empty errorMessage even when showHint is false.",
         "InputFileDropZone provides interactive drag & drop visual feedback (border-primary-default, bg-primary-subtle, ring-2 ring-focus-ring-primary on the dropzone and text-primary-default on the upload icon) driven by data-[dragging=true] via handleFileDragEnter, handleFileDragOver, handleFileDragLeave, and handleFileDropEvent helpers, and exposes isDragging and onDragStateChange props."
       ],
@@ -198,7 +190,7 @@
     },
     "InputImageUploader": {
       "rules": [
-        "InputImageUploader supports state?: 'default' | 'focus' | 'filled' | 'error' | 'disabled', keeps container border as border-border-default during focus/click (does not change card border color on focus-within/active button clicks), styles the Remove button in filled state with bg-destructive-background text-kd-primary-foreground hover:bg-destructive-hover and Replace button with bg-secondary-default text-kd-secondary-foreground, and renders Hugeicons imageUpload icon in empty preview.",
+        "InputImageUploader keeps container border as border-border-default during focus/click (does not change card border color on focus-within/active button clicks), styles the Remove button in filled state with bg-destructive-background text-kd-primary-foreground hover:bg-destructive-hover and Replace button with bg-secondary-default text-kd-secondary-foreground, and renders Hugeicons imageUpload icon in empty preview.",
         "InputImageUploader in error state applies border-destructive-border ring-2 ring-focus-ring-error and text-kd-destructive-foreground, and always renders non-empty errorMessage even when showHint is false."
       ],
       "updatedAt": "2026-11-12T13:01:00.000Z"

@@ -22,21 +22,116 @@ A secondary or expandable navigation item used within a menu hierarchy. It suppo
 
 | Prop | Type | Default | Options |
 | :--- | :--- | :--- | :--- |
-| `label` | `string` | `'Menu Item'` | - |
+| `label` | `string` | `''` | - |
+| `href` | `string` | `''` | - |
+| `target` | `string` | `''` | - |
+| `rel` | `string` | `''` | - |
+| `variant` | `'primary' \| 'muted'` | `'muted'` | primary, muted |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | sm, md, lg |
+| `active` | `boolean` | `false` | - |
+| `expanded` | `boolean` | `false` | - |
+| `defaultExpanded` | `boolean` | `-` | - |
+| `hasSubmenu` | `boolean` | `false` | - |
+| `disabled` | `boolean` | `false` | - |
+| `showLabel` | `boolean` | `true` | - |
+| `showLeadingIcon` | `boolean` | `false` | - |
+| `showTrailingIcon` | `boolean` | `false` | - |
+| `leadingIcon` | `Component \| ReactNode \| Slot` | `-` | - |
+| `trailingIcon` | `Component \| ReactNode \| Slot` | `-` | - |
+| `showBadge` | `boolean` | `false` | - |
+| `badgeLabel` | `string` | `''` | - |
+| `submenuLayout` | `'inline' \| 'dropdown'` | `'inline'` | inline, dropdown |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `onClick` | `() => void` | `-` | - |
+| `onExpandedChange` | `(expanded: boolean) => void` | `-` | - |
+
+### `Menu`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | vertical, horizontal |
+| `ariaLabel` | `string` | `''` | - |
+| `role` | `string` | `''` | - |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+
+### `MenuAction`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `ariaLabel` | `string` | `'Menu action'` | - |
+| `disabled` | `boolean` | `false` | - |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `onClick` | `() => void` | `-` | - |
+
+### `MenuBadge`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'inverse'` | `'default'` | default, inverse |
+| `active` | `boolean` | `false` | - |
+| `parentVariant` | `'primary' \| 'muted'` | `'muted'` | primary, muted |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+
+### `MenuButton`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | `''` | - |
+| `href` | `string` | `''` | - |
+| `target` | `string` | `''` | - |
+| `rel` | `string` | `''` | - |
+| `variant` | `'primary' \| 'muted'` | `'muted'` | primary, muted |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | sm, md, lg |
 | `active` | `boolean` | `false` | - |
 | `expanded` | `boolean` | `false` | - |
 | `hasSubmenu` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |
 | `showLabel` | `boolean` | `true` | - |
-| `showLeadingIcon` | `boolean` | `true` | - |
-| `showTrailingIcon` | `boolean` | `true` | - |
+| `showTrailingIcon` | `boolean` | `false` | - |
 | `leadingIcon` | `Component \| ReactNode \| Slot` | `-` | - |
 | `trailingIcon` | `Component \| ReactNode \| Slot` | `-` | - |
-| `showBadge` | `boolean` | `false` | - |
-| `badgeLabel` | `string` | `''` | - |
 | `className` | `string` | `''` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 | `onClick` | `() => void` | `-` | - |
+
+### `MenuSub`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'inline' \| 'dropdown'` | `'inline'` | inline, dropdown |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+
+### `MenuSubButton`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | `''` | - |
+| `href` | `string` | `''` | - |
+| `target` | `string` | `''` | - |
+| `rel` | `string` | `''` | - |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | sm, md, lg |
+| `active` | `boolean` | `false` | - |
+| `expanded` | `boolean` | `false` | - |
+| `hasSubmenu` | `boolean` | `false` | - |
+| `disabled` | `boolean` | `false` | - |
+| `showTrailingIcon` | `boolean` | `false` | - |
+| `leadingIcon` | `Component \| ReactNode \| Slot` | `-` | - |
+| `trailingIcon` | `Component \| ReactNode \| Slot` | `-` | - |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
+| `onClick` | `() => void` | `-` | - |
+
+### `MenuSubItem`
+
+| Prop | Type | Default | Options |
+| :--- | :--- | :--- | :--- |
+| `className` | `string` | `''` | - |
+| `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 
 ## Design Tokens & Color Customization
 
@@ -44,13 +139,10 @@ A secondary or expandable navigation item used within a menu hierarchy. It suppo
 
 | Tailwind Token Class | CSS Variable | UI Role |
 | :--- | :--- | :--- |
-| `bg-background-interactive` | `--color-background-interactive` | Background / Surface fill |
 | `bg-background-muted` | `--color-background-muted` | Background / Surface fill |
-| `bg-primary-default` | `--color-primary-default` | Background / Surface fill |
-| `border-border-default` | `--color-border-default` | Border / Divider stroke |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-foreground-default` | `--color-foreground-default` | Text / Foreground color |
-| `text-foreground-inverse` | `--color-foreground-inverse` | Text / Foreground color |
+| `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className

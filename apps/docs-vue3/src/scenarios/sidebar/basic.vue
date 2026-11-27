@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Button, MainMenu, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/vue3';
+import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/vue3';
 
 const expanded = ref(true);
 </script>
@@ -17,8 +17,10 @@ const expanded = ref(true);
         <SidebarBrand :expanded="expanded">Komerce</SidebarBrand>
         <SidebarNav :expanded="expanded">
           <SidebarSection label="Menu" :expanded="expanded">
-            <MainMenu :active="true" :show-label="expanded" :show-trailing-icon="false">Dashboard</MainMenu>
-            <MainMenu :show-label="expanded" :show-trailing-icon="false">Pesanan</MainMenu>
+            <Menu>
+              <MenuItem label="Dashboard" variant="primary" :active="true" :show-label="expanded" />
+              <MenuItem label="Pesanan" variant="primary" :show-label="expanded" />
+            </Menu>
           </SidebarSection>
         </SidebarNav>
       </Sidebar>

@@ -4,7 +4,8 @@ import SidebarBrand from '../components/SidebarBrand.lite';
 import SidebarNav from '../components/SidebarNav.lite';
 import SidebarSection from '../components/SidebarSection.lite';
 import SidebarAccount from '../components/SidebarAccount.lite';
-import MainMenu from '../components/MainMenu.lite';
+import Menu from '../components/Menu.lite';
+import MenuItem from '../components/MenuItem.lite';
 
 export default function SidebarExample() {
   const state = useStore({ expanded: true, activeItem: 'dashboard' });
@@ -27,15 +28,11 @@ export default function SidebarExample() {
         </SidebarBrand>
         <SidebarNav expanded={state.expanded}>
           <SidebarSection label="Management" expanded={state.expanded}>
-            <MainMenu active={state.activeItem === 'dashboard'} showLabel={state.expanded} showTrailingIcon={state.expanded} onClick={() => { state.activeItem = 'dashboard'; }}>
-              Dashboard
-            </MainMenu>
-            <MainMenu active={state.activeItem === 'orders'} showLabel={state.expanded} showTrailingIcon={false} showBadge={state.expanded} badgeLabel="12" onClick={() => { state.activeItem = 'orders'; }}>
-              Orders
-            </MainMenu>
-            <MainMenu active={state.activeItem === 'products'} showLabel={state.expanded} showTrailingIcon={state.expanded} onClick={() => { state.activeItem = 'products'; }}>
-              Products
-            </MainMenu>
+            <Menu>
+              <MenuItem label="Dashboard" variant="primary" active={state.activeItem === 'dashboard'} showLabel={state.expanded} showTrailingIcon={state.expanded} onClick={() => { state.activeItem = 'dashboard'; }} />
+              <MenuItem label="Orders" variant="primary" active={state.activeItem === 'orders'} showLabel={state.expanded} showBadge={state.expanded} badgeLabel="12" onClick={() => { state.activeItem = 'orders'; }} />
+              <MenuItem label="Products" variant="primary" active={state.activeItem === 'products'} showLabel={state.expanded} showTrailingIcon={state.expanded} onClick={() => { state.activeItem = 'products'; }} />
+            </Menu>
           </SidebarSection>
         </SidebarNav>
         <SidebarAccount expanded={state.expanded}>

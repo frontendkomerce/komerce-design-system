@@ -107,7 +107,7 @@ export function collectFamilySources(
 
   const familyNames = new Set<string>();
   const exampleName = `${compName}Example`;
-  const isCompoundFamily = Boolean(allDiskSources[exampleName]) || compName === 'MainMenu';
+  const isCompoundFamily = Boolean(allDiskSources[exampleName]);
 
   if (allDiskSources[exampleName]) familyNames.add(exampleName);
   if (allDiskSources[`${compName}Item`]) familyNames.add(`${compName}Item`);

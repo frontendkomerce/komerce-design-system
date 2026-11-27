@@ -1,4 +1,4 @@
-.PHONY: install test test-ts typecheck build check clean run dev listen sync regen compile review example-react preview-pr preview-build dev-sync audit
+.PHONY: install test test-ts typecheck build check clean run dev listen sync regen compile review docs-build docs-view example-react preview-pr preview-build dev-sync audit
 
 HAS_PNPM := $(shell command -v pnpm 2>/dev/null)
 NIX_BIN := $(shell command -v nix 2>/dev/null || echo /nix/var/nix/profiles/default/bin/nix)
@@ -26,6 +26,13 @@ dev: build listen
 
 review:
 	$(NIX_EXEC) pnpm --dir apps/docs dev
+
+docs-build:
+	$(NIX_EXEC) pnpm --dir packages/docs-content build
+	$(NIX_EXEC) pnpm --filter @komerce-design/docs-react --filter @komerce-design/docs-vue3 --filter @komerce-design/docs-vue2 --filter @komerce-design/docs-svelte --filter @komerce-design/docs-angular build
+
+docs-view: docs-build
+	$(NIX_EXEC) node apps/docs-serve/server.mjs
 
 example-react:
 	$(NIX_EXEC) pnpm --dir apps/example-react dev

@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import {
   ButtonModule,
-  MainMenuModule,
+  MenuItemModule,
+  MenuModule,
   SidebarBrandModule,
   SidebarModule,
   SidebarNavModule,
@@ -11,7 +12,7 @@ import {
 @Component({
   selector: 'scenario-sidebar-basic',
   standalone: true,
-  imports: [ButtonModule, MainMenuModule, SidebarModule, SidebarBrandModule, SidebarNavModule, SidebarSectionModule],
+  imports: [ButtonModule, MenuModule, MenuItemModule, SidebarModule, SidebarBrandModule, SidebarNavModule, SidebarSectionModule],
   template: `
     <div class="kd:flex kd:flex-col kd:gap-3">
       <div>
@@ -24,8 +25,10 @@ import {
           <kd-sidebar-brand [expanded]="expanded">Komerce</kd-sidebar-brand>
           <kd-sidebar-nav [expanded]="expanded">
             <kd-sidebar-section label="Menu" [expanded]="expanded">
-              <kd-main-menu [active]="true" [showLabel]="expanded" [showTrailingIcon]="false">Dashboard</kd-main-menu>
-              <kd-main-menu [showLabel]="expanded" [showTrailingIcon]="false">Pesanan</kd-main-menu>
+              <kd-menu>
+                <kd-menu-item label="Dashboard" variant="primary" [active]="true" [showLabel]="expanded"></kd-menu-item>
+                <kd-menu-item label="Pesanan" variant="primary" [showLabel]="expanded"></kd-menu-item>
+              </kd-menu>
             </kd-sidebar-section>
           </kd-sidebar-nav>
         </kd-sidebar>

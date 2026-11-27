@@ -1,0 +1,7 @@
+{
+  "orientation": "Orientasi daftar menu: 'vertical' (sidebar) atau 'horizontal' (bilah navigasi atas).",
+  "ariaLabel": "Label aksesibilitas untuk daftar menu.",
+  "role": "Override atribut role ARIA pada kontainer menu (bawaan 'list').",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer Menu.",
+  "children": "Daftar item MenuItem di dalam Menu."
+}

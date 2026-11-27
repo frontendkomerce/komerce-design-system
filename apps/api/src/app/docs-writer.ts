@@ -8,11 +8,12 @@ import { generateComponentDoc, generateComponentsIndexDoc, generateTokensDoc } f
 
 const COMPOUND_PARENTS = [
   'InputMultipleFileUpload', 'InputDropdown', 'ToggleGroup', 'Breadcrumb', 'BubbleChat',
-  'Card', 'Chart', 'Dialog', 'ListItem', 'Topbar', 'Sidebar', 'Stepper', 'Table', 'Toast',
+  'Card', 'Chart', 'Dialog', 'ListItem', 'Topbar', 'Sidebar', 'Stepper', 'Table', 'Toast', 'MenuItem',
 ] as const;
 
 export function inferCompoundParent(compName: string): string | undefined {
   if (compName === 'TabItem') return 'Tabs';
+  if (compName === 'Menu' || compName === 'MenuButton' || compName === 'MenuBadge' || compName === 'MenuAction' || compName === 'MenuSub' || compName === 'MenuSubItem' || compName === 'MenuSubButton') return 'MenuItem';
   for (const parent of COMPOUND_PARENTS) {
     if (compName !== parent && compName.startsWith(parent)) return parent;
   }

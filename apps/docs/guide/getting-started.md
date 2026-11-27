@@ -64,7 +64,7 @@ Setiap paket `@komerce-design/<fw>` menyertakan stylesheet terkompilasi mandiri 
 Impor `@komerce-design/<fw>/styles.css` satu kali di entrypoint aplikasi Anda:
 
 ```ts
-// Satu baris untuk seluruh 85 komponen (React, Vue 3, Svelte, Vue 2, Angular)
+// Satu baris untuk seluruh komponen (React, Vue 3, Svelte, Vue 2, Angular)
 import '@komerce-design/react/styles.css';
 // Opsional: muat aturan @font-face Plus Jakarta Sans (styles.css tidak memuat webfont eksternal)
 import '@komerce-design/react/fonts.css';
@@ -90,7 +90,7 @@ Jika aplikasi Anda sendiri menggunakan Tailwind CSS v4 dan ingin memakai token s
 - **`tokens.css`**: Mendefinisikan variabel semantik Light Mode (`:root`) dan Dark Mode (`.dark`) hasil ekstraksi langsung dari Figma.
 - **`theme.css`**: Mendaftarkan blok `@theme` untuk Tailwind CSS v4.
 
-### B. Mengaktifkan Dark Mode
+### C. Mengaktifkan Dark Mode
 
 Cukup tambahkan class `dark` pada elemen `<html>` atau container root aplikasi Anda. Seluruh komponen dan chart akan otomatis beralih ke palet Dark Mode tanpa konfigurasi tambahan:
 
@@ -98,7 +98,7 @@ Cukup tambahkan class `dark` pada elemen `<html>` atau container root aplikasi A
 document.documentElement.classList.toggle('dark');
 ```
 
-### C. Pakai bersama shadcn/ui
+### D. Pakai bersama shadcn/ui
 
 Token Komerce Design System yang berpotensi bentrok dengan variabel bawaan **shadcn/ui** maupun skala radius **Tailwind CSS v4** telah di-*namespace* menggunakan prefiks `kd-`:
 
@@ -124,8 +124,8 @@ Komerce Design System dirancang agar Anda tidak terkunci pada satu tingkat abstr
 | Level | Kapan Dipakai | Contoh |
 | :--- | :--- | :--- |
 | **1. Komponen UI Siap Pakai** | Kebutuhan standar dengan layout dan styling Komerce Design System. | `<Button>`, `<InputText>`, `<Table>`, `<ChartBar>` |
-| **2. Komponen + Headless Controller** | Ingin manajemen state terpusat (validasi form async, sorting/pagination tabel, toast queue) dengan integrasi `bind*` plug-and-play. | [`createFormController`](/core/headless-form), [`createTableController`](/core/headless-table), [`createOverlayController`](/core/headless-primitives) |
-| **3. Full Custom UI (Headless Engine)** | Ingin kontrol 100% atas markup/SVG/DOM sendiri sambil tetap memakai kalkulasi matematika, skala, atau ARIA dari design system. | [`getChart*State` & SVG Scales](/core/headless-chart), [`parseDateInput` & `createDialogState`](/core/headless-primitives) |
+| **2. Komponen + Headless Controller** | Ingin manajemen state terpusat (validasi form async, sorting/pagination tabel, toast queue) dengan integrasi `bind*` plug-and-play. | [`createFormController`](/guides/headless-form), [`createTableController`](/guides/headless-table), [`createOverlayController`](/guides/headless-primitives) |
+| **3. Full Custom UI (Headless Engine)** | Ingin kontrol 100% atas markup/SVG/DOM sendiri sambil tetap memakai kalkulasi matematika, skala, atau ARIA dari design system. | [`getChart*State` & SVG Scales](/guides/headless-chart), [`parseDateInput` & `createDialogState`](/guides/headless-primitives) |
 
 ---
 
@@ -138,7 +138,7 @@ import { Button, Badge } from '@komerce-design/react';
 
 export function App() {
   return (
-    <div className="flex items-center gap-3 p-6">
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 24 }}>
       <Button variant="primary" onClick={() => console.log('Clicked!')}>
         Simpan Perubahan
       </Button>
@@ -154,7 +154,7 @@ import { Button, Badge } from '@komerce-design/vue3';
 </script>
 
 <template>
-  <div class="flex items-center gap-3 p-6">
+  <div style="display: flex; align-items: center; gap: 12px; padding: 24px">
     <Button variant="primary" @click="console.log('Clicked!')">
       Simpan Perubahan
     </Button>
@@ -163,13 +163,13 @@ import { Button, Badge } from '@komerce-design/vue3';
 </template>
 ```
 
-```svelte [Svelte]
+```svelte [Svelte 5]
 <script lang="ts">
   import { Button, Badge } from '@komerce-design/svelte';
 </script>
 
-<div class="flex items-center gap-3 p-6">
-  <Button variant="primary" on:click={() => console.log('Clicked!')}>
+<div style="display: flex; align-items: center; gap: 12px; padding: 24px">
+  <Button variant="primary" onClick={() => console.log('Clicked!')}>
     Simpan Perubahan
   </Button>
   <Badge variant="success">Aktif</Badge>
@@ -182,12 +182,17 @@ import { Button, Badge } from '@komerce-design/vue2';
 
 export default {
   components: { Button, Badge },
+  methods: {
+    handleClick() {
+      console.log('Clicked!');
+    },
+  },
 };
 </script>
 
 <template>
-  <div class="flex items-center gap-3 p-6">
-    <Button variant="primary">Simpan Perubahan</Button>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 24px">
+    <Button variant="primary" :on-click="handleClick">Simpan Perubahan</Button>
     <Badge variant="success">Aktif</Badge>
   </div>
 </template>
@@ -200,13 +205,17 @@ import { ButtonModule, BadgeModule } from '@komerce-design/angular';
 @Component({
   selector: 'app-root',
   template: `
-    <div class="flex items-center gap-3 p-6">
-      <kd-button variant="primary">Simpan Perubahan</kd-button>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 24px">
+      <kd-button variant="primary" (onClick)="handleClick()">Simpan Perubahan</kd-button>
       <kd-badge variant="success">Aktif</kd-badge>
     </div>
   `,
 })
-export class AppComponent {}
+export class AppComponent {
+  handleClick() {
+    console.log('Clicked!');
+  }
+}
 
 @NgModule({
   declarations: [AppComponent],
@@ -217,10 +226,20 @@ export class AppModule {}
 
 :::
 
+### Cheat-Sheet Event & Slot per Framework
+
+| Framework | Event Klik (`Button`) | Event Nilai (`InputText`, `DatePicker`, dll.) | Named Slot (mis. `prefix`, `suffix`, `marker`) |
+| :--- | :--- | :--- | :--- |
+| **React 19** | `onClick={fn}` | `onValueChange={fn}` | Prop JSX (`prefix={<span>Rp</span>}`) |
+| **Vue 3** | `@click="fn"` atau `:on-click="fn"` | `@value-change="fn"` | `#prefix`, `#suffix` |
+| **Vue 2.7** | `:on-click="fn"` (prop callback) | `@value-change="fn"` | `slot="prefix"` / `#prefix` |
+| **Svelte 5** | `onClick={fn}` (prop callback) | `onValueChange={fn}` | `slot="prefix"` / snippet |
+| **Angular 14** | `(onClick)="fn()"` | `(onValueChange)="fn($event)"` | `slot="prefix"` |
+
 ---
 
 ## Langkah Berikutnya
 
-- Jelajahi [Design Tokens Explorer](/tokens) untuk melihat semua warna semantik, sub-brand, tipografi, dan shadow.
-- Lihat [Component Catalog](/components/) atau [Multi-Framework Showcase](/showcase) untuk mencoba semua komponen secara interaktif.
-- Pelajari [Form Validation (`createFormController`)](/core/headless-form), [Data Table (`createTableController`)](/core/headless-table), dan [Headless Chart Engine](/core/headless-chart) untuk skenario aplikasi kompleks.
+- Jelajahi [Design Tokens Explorer](/guides/tokens) untuk melihat semua warna semantik, sub-brand, tipografi, dan shadow.
+- Pilih framework Anda di [Halaman Utama Dokumentasi](/) atau langsung buka [Katalog Komponen React](/react/) untuk mencoba semua komponen secara interaktif.
+- Pelajari [Form Validation (`createFormController`)](/guides/headless-form), [Data Table (`createTableController`)](/guides/headless-table), dan [Headless Chart Engine](/guides/headless-chart) untuk skenario aplikasi kompleks.

@@ -1,0 +1,7 @@
+{
+  "ariaLabel": "Label aksesibilitas untuk tombol aksi sekunder pada item menu.",
+  "disabled": "Menonaktifkan tombol aksi sekunder.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuAction.",
+  "children": "Ikon atau simbol di dalam tombol aksi.",
+  "onClick": "Callback yang dipanggil saat tombol aksi diklik."
+}

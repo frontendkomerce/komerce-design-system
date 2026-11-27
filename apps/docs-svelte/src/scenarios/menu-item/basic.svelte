@@ -1,18 +1,21 @@
 <script lang="ts">
-  import { MenuItem } from '@komerce-design/svelte';
+  import { IconPlaceholder, Menu, MenuItem } from '@komerce-design/svelte';
 
-  let expanded = $state(false);
+  let active = $state('dashboard');
 </script>
 
-<div class="kd:flex kd:max-w-xs kd:flex-col kd:gap-1">
-  <MenuItem label="Pesanan Masuk" active showBadge badgeLabel="12" />
-  <MenuItem
-    label="Pengaturan Kurir"
-    hasSubmenu
-    {expanded}
-    onClick={() => (expanded = !expanded)}
-  >
-    <span>JNE &amp; SiCepat</span>
-  </MenuItem>
-  <MenuItem label="Laporan Terkunci" disabled />
+<div class="kd:w-64 kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-2">
+  <Menu ariaLabel="Navigasi utama">
+    <MenuItem label="Dashboard" variant="primary" active={active === 'dashboard'} showBadge badgeLabel="Baru" onClick={() => (active = 'dashboard')}>
+      {#snippet leadingIcon()}<IconPlaceholder />{/snippet}
+    </MenuItem>
+    <MenuItem label="Produk" hasSubmenu defaultExpanded showBadge badgeLabel="4">
+      {#snippet leadingIcon()}<IconPlaceholder />{/snippet}
+      <MenuItem label="Daftar Produk" active={active === 'list'} onClick={() => (active = 'list')} />
+      <MenuItem label="Pesanan Link" href="#orders" active={active === 'orders'} onClick={() => (active = 'orders')} />
+    </MenuItem>
+    <MenuItem label="Laporan Terkunci" disabled>
+      {#snippet leadingIcon()}<IconPlaceholder />{/snippet}
+    </MenuItem>
+  </Menu>
 </div>

@@ -188,7 +188,6 @@ export default defineConfig({
         items: [
           { text: 'Topbar', link: '/components/topbar' },
           { text: 'Sidebar', link: '/components/sidebar' },
-          { text: 'Main Menu', link: '/components/main-menu' },
           { text: 'Menu Item', link: '/components/menu-item' },
           { text: 'Breadcrumb', link: '/components/breadcrumb' },
           { text: 'Tabs', link: '/components/tabs' },

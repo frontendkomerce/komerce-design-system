@@ -248,13 +248,6 @@ export const DOCS_INDEX: DocsIndexEntry[] = [
     "order": 6
   },
   {
-    "slug": "main-menu",
-    "title": "MainMenu",
-    "family": "Navigasi",
-    "apg": "",
-    "order": 6
-  },
-  {
     "slug": "progressbar",
     "title": "Progressbar",
     "family": "Tampilan Data",
@@ -540,7 +533,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Button (Tombol Tindakan)</h1>\n<p>Komponen <code>Button</code> digunakan untuk memicu tindakan utama maupun sekunder di dalam antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa <code>iframe</code>, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.</p>\n<h2 id=\"contoh\">Contoh</h2>"
+        "html": "<h1>Button (Tombol Tindakan)</h1>\n<p>Komponen <code>Button</code> digunakan untuk memicu tindakan utama maupun sekunder di dalam antarmuka Komerce Design System, mendukung 6 varian visual (<code>primary</code>, <code>secondary</code>, <code>outline</code>, <code>ghost</code>, <code>destructive</code>, <code>link</code>), ikon kiri/kanan, serta integrasi penuh dengan <code>Dialog</code> dan <code>Toast</code>.</p>\n<h2 id=\"contoh\">Contoh</h2>"
       },
       {
         "type": "scenario",
@@ -2197,25 +2190,115 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Toast (Notifikasi Mengambang)</h1>\n<p>Komponen <code>Toast</code> bersama <code>ToastViewport</code> dan <code>createOverlayController</code> menampilkan notifikasi singkat di sudut <em>viewport</em> browser tanpa mengganggu alur kerja pengguna.</p>\n<h2 id=\"contoh\">Contoh</h2>"
+        "html": "<h1>Toast (Notifikasi Mengambang)</h1>\n<p>Komponen <code>Toaster</code> dan fungsi imperatif <code>toast()</code> (serta primitif <code>Toast</code> dan <code>ToastViewport</code>) menampilkan tumpukan notifikasi singkat di sudut <em>viewport</em> browser dengan dukungan <em>drag-to-dismiss</em>, <em>expand</em> saat hover/fokus/<code>Alt+T</code>, dan penutupan otomatis.</p>\n<h2 id=\"mulai-cepat\">Mulai Cepat</h2>\n<p>Pasang <code>&#x3C;Toaster /></code> satu kali di root aplikasi, lalu panggil <code>toast()</code> atau <code>toast.success()</code> / <code>toast.info()</code> / <code>toast.warning()</code> / <code>toast.error()</code> dari mana saja:</p>\n<div class=\"docs-code-card\"><div class=\"docs-code-card-header\"><span class=\"docs-code-card-lang\">TSX</span></div><pre class=\"shiki github-dark\"><code>import { Button, Toaster, toast } from '@komerce-design/react';\n\nexport function App() {\n  return (\n    &#x3C;>\n      &#x3C;Button\n        variant=\"primary\"\n        onClick={() =>\n          toast.success('Perubahan disimpan', {\n            description: 'Pengaturan toko berhasil diperbarui.',\n            duration: 5000,\n          })\n        }\n      >\n        Simpan\n      &#x3C;/Button>\n      &#x3C;Toaster placement=\"top-right\" closeButton />\n    &#x3C;/>\n  );\n}\n</code></pre></div>\n<h2 id=\"contoh\">Contoh</h2>"
       },
       {
         "type": "scenario",
         "id": "toast/basic",
-        "title": "Notifikasi Mengambang",
-        "descriptionHtml": "<p>Klik tombol untuk memicu <code>Toast</code> di sudut kanan atas <em>viewport</em> melalui <code>createOverlayController</code>.</p>",
+        "title": "Notifikasi Mengambang (Toaster & toast)",
+        "descriptionHtml": "<p>Pasang <code>&#x3C;Toaster /></code> satu kali di root aplikasi, lalu panggil <code>toast.success(...)</code>, <code>toast.info(...)</code>, <code>toast.warning(...)</code>, <code>toast.error(...)</code>, atau <code>toast.dismissAll()</code> dari mana saja tanpa perlu mengelola state manual.</p>",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ButtonModule, ToasterModule, toast } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> TYPES</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#9ECBFF\">'success'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'info'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'warning'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'error'</span><span style=\"color:#E1E4E8\">] </span><span style=\"color:#F97583\">as</span><span style=\"color:#F97583\"> const</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-toast-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, ToasterModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-toast-basic\" class=\"kd:flex kd:flex-wrap kd:items-center kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-button variant=\"primary\" (onClick)=\"showToast()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Tampilkan Toast</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-button variant=\"secondary\" (onClick)=\"dismissAll()\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Tutup Semua</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toaster placement=\"top-right\" [closeButton]=\"true\">&#x3C;/kd-toaster></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ToastBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> seq</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 0</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  showToast</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.seq </span><span style=\"color:#F97583\">+=</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    const</span><span style=\"color:#79B8FF\"> type</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> TYPES</span><span style=\"color:#E1E4E8\">[(</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.seq </span><span style=\"color:#F97583\">-</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">%</span><span style=\"color:#79B8FF\"> TYPES</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#79B8FF\">length</span><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    toast[type](</span><span style=\"color:#9ECBFF\">`Perubahan Disimpan #${</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#9ECBFF\">.</span><span style=\"color:#E1E4E8\">seq</span><span style=\"color:#9ECBFF\">}`</span><span style=\"color:#E1E4E8\">, {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      description: </span><span style=\"color:#9ECBFF\">'Geser kiri/kanan untuk dismiss, atau hover / Alt+T untuk expand daftar.'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      duration: </span><span style=\"color:#79B8FF\">5000</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      showClose: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    });</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  dismissAll</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    toast.</span><span style=\"color:#B392F0\">dismissAll</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ToastBasicScenarioComponent;</span></span></code></pre>"
       },
       {
         "type": "scenario",
         "id": "toast/variants",
         "title": "Varian Status",
-        "descriptionHtml": "<p>Gunakan prop <code>type</code> (<code>success</code>, <code>info</code>, <code>warning</code>, <code>error</code>) untuk membedakan tingkat kepentingan pesan.</p>",
+        "descriptionHtml": "<p>Gunakan prop <code>type</code> (<code>success</code>, <code>info</code>, <code>warning</code>, <code>error</code>) atau metode <code>toast[type]()</code> untuk membedakan tingkat kepentingan pesan.</p>",
         "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ToastModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-toast-variants'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ToastModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast [open]=\"true\" placement=\"inline\" type=\"success\" title=\"Berhasil disimpan\" description=\"Perubahan toko aktif.\" [showDescription]=\"true\" [showClose]=\"false\" [duration]=\"0\">&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast [open]=\"true\" placement=\"inline\" type=\"info\" title=\"Sinkronisasi berjalan\" description=\"Memperbarui stok dari gudang.\" [showDescription]=\"true\" [showClose]=\"false\" [duration]=\"0\">&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast [open]=\"true\" placement=\"inline\" type=\"warning\" title=\"Stok menipis\" description=\"Sisa 3 unit pada SKU utama.\" [showDescription]=\"true\" [showClose]=\"false\" [duration]=\"0\">&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-toast [open]=\"true\" placement=\"inline\" type=\"error\" title=\"Gagal mengirim\" description=\"Periksa koneksi internet Anda.\" [showDescription]=\"true\" [showClose]=\"false\" [duration]=\"0\">&#x3C;/kd-toast></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ToastVariantsScenarioComponent</span><span style=\"color:#E1E4E8\"> {}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ToastVariantsScenarioComponent;</span></span></code></pre>"
       },
       {
         "type": "prose",
         "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
+      },
+      {
+        "type": "api",
+        "component": "Toaster",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Toaster"
+          },
+          {
+            "name": "controller",
+            "type": "OverlayControllerHandle",
+            "default": "-",
+            "description": "Controller overlay kustom; default memakai singleton global `toast`."
+          },
+          {
+            "name": "placement",
+            "type": "FloatingPlacement",
+            "default": "'top-right'",
+            "description": "Posisi tumpukan toast di viewport (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`)."
+          },
+          {
+            "name": "visibleToasts",
+            "type": "number",
+            "default": "3",
+            "description": "Jumlah maksimum toast yang terlihat saat tumpukan terlipat."
+          },
+          {
+            "name": "expand",
+            "type": "boolean",
+            "default": "false",
+            "description": "Memperluas daftar toast secara permanen tanpa perlu hover atau fokus."
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "default": "10",
+            "description": "Jarak vertikal antar toast (dalam px) saat tumpukan diperluas."
+          },
+          {
+            "name": "maxHeight",
+            "type": "number",
+            "default": "460",
+            "description": "Tinggi maksimum area daftar toast yang dapat di-scroll (dalam px)."
+          },
+          {
+            "name": "closeButton",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan tombol tutup default pada setiap toast di dalam Toaster."
+          },
+          {
+            "name": "draggable",
+            "type": "boolean",
+            "default": "true",
+            "description": "Mengaktifkan gestur drag/swipe untuk menutup toast."
+          },
+          {
+            "name": "swipeThreshold",
+            "type": "number",
+            "default": "56",
+            "description": "Jarak geser minimum (dalam px) agar toast otomatis tertutup."
+          },
+          {
+            "name": "swipeDirections",
+            "type": "SwipeDirection[]",
+            "default": "-",
+            "description": "Arah swipe yang diizinkan untuk menutup toast (`left`, `right`, `up`, `down`)."
+          },
+          {
+            "name": "hotkey",
+            "type": "string | boolean",
+            "default": "'Alt+t'",
+            "description": "Shortcut keyboard untuk memfokuskan/memperluas daftar toast (default `Alt+T` / `F8`)."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Notifications'",
+            "description": "Label aksesibilitas untuk region daftar notifikasi."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas CSS tambahan pada elemen kontainer Toaster."
+          }
+        ]
       },
       {
         "type": "api",
@@ -2374,8 +2457,92 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         ]
       },
       {
+        "type": "api",
+        "component": "ToastViewport",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen viewport."
+          },
+          {
+            "name": "placement",
+            "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"",
+            "default": "'top-right'",
+            "description": "Posisi viewport di layar (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`)."
+          },
+          {
+            "name": "inline",
+            "type": "boolean",
+            "default": "false",
+            "description": "Merender viewport secara inline di dalam kontainer alih-alih posisi fixed."
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai status tumpukan toast sedang diperluas."
+          },
+          {
+            "name": "scrollable",
+            "type": "boolean",
+            "default": "true",
+            "description": "Mengaktifkan scroll internal ketika daftar toast melebihi batas tinggi."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Notifications'",
+            "description": "Label aksesibilitas untuk region viewport toast."
+          },
+          {
+            "name": "inlineStyle",
+            "type": "Record<string, string>",
+            "default": "-",
+            "description": "Gaya inline tambahan untuk penyesuaian layout viewport."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas CSS tambahan pada elemen ToastViewport."
+          },
+          {
+            "name": "onMouseEnter",
+            "type": "(event?: unknown) => void",
+            "default": "-",
+            "description": "Callback saat pointer masuk ke area viewport."
+          },
+          {
+            "name": "onMouseLeave",
+            "type": "(event?: unknown) => void",
+            "default": "-",
+            "description": "Callback saat pointer keluar dari area viewport."
+          },
+          {
+            "name": "onFocus",
+            "type": "(event?: unknown) => void",
+            "default": "-",
+            "description": "Callback saat fokus keyboard masuk ke viewport."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event?: unknown) => void",
+            "default": "-",
+            "description": "Callback saat fokus keyboard keluar dari viewport."
+          },
+          {
+            "name": "onKeyDown",
+            "type": "(event?: unknown) => void",
+            "default": "-",
+            "description": "Callback keyboard pada viewport (mis. navigasi atau shortcut)."
+          }
+        ]
+      },
+      {
         "type": "prose",
-        "html": "<h2 id=\"aksesibilitas-keyboard\">Aksesibilitas &#x26; Keyboard</h2>"
+        "html": "<div class=\"docs-table-wrap\"><div class=\"docs-table-scroll\"><table class=\"docs-table\"><thead><tr><th>Fungsi (<code class=\"docs-inline-code\">toast.*</code>)</th><th>Signature</th><th>Deskripsi</th></tr></thead><tbody><tr><td><code class=\"docs-inline-code\">toast(title, options?)</code></td><td><code class=\"docs-inline-code\">(title: string, opts?: ToastOptions) =&gt; string</code></td><td>Menampilkan notifikasi baru dan mengembalikan ID toast.</td></tr><tr><td><code class=\"docs-inline-code\">toast.success</code> / <code class=\"docs-inline-code\">info</code> / <code class=\"docs-inline-code\">warning</code> / <code class=\"docs-inline-code\">error</code></td><td><code class=\"docs-inline-code\">(title: string, opts?: ToastOptions) =&gt; string</code></td><td>Shorthand untuk menampilkan toast dengan <code class=\"docs-inline-code\">type</code> status terkait.</td></tr><tr><td><code class=\"docs-inline-code\">toast.dismiss(id?)</code></td><td><code class=\"docs-inline-code\">(id?: string) =&gt; void</code></td><td>Menutup satu toast berdasarkan ID (atau toast terbaru jika kosong).</td></tr><tr><td><code class=\"docs-inline-code\">toast.dismissAll()</code></td><td><code class=\"docs-inline-code\">() =&gt; void</code></td><td>Menutup seluruh toast yang sedang tampil.</td></tr></tbody></table></div></div>\n<h2 id=\"aksesibilitas-keyboard\">Aksesibilitas &#x26; Keyboard</h2>"
       },
       {
         "type": "keyboard",
@@ -3833,14 +4000,28 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>MenuItem (Item Menu Navigasi)</h1>\n<p>Komponen <code>MenuItem</code> menampilkan baris navigasi dengan ikon, lencana opsional, status aktif, status nonaktif, dan submenu yang dapat dibuka-tutup (<code>expanded</code>).</p>\n<h2 id=\"contoh\">Contoh</h2>"
+        "html": "<h1>MenuItem (Item Menu Navigasi)</h1>\n<p>Keluarga komponen navigasi komposabel ala shadcn/ui (<code>Menu</code>, <code>MenuItem</code>, <code>MenuButton</code>, <code>MenuBadge</code>, <code>MenuAction</code>, <code>MenuSub</code>, <code>MenuSubItem</code>, <code>MenuSubButton</code>) yang menyatukan menu utama dan item submenu. Mendukung orientasi <code>vertical</code> &#x26; <code>horizontal</code> (<code>layout=\"dropdown\"</code>), ikon dan lencana di semua level, nesting rekursif 3+ level, serta link <code>href</code> (<code>sanitizeHref</code>).</p>\n<h2 id=\"contoh\">Contoh</h2>"
       },
       {
         "type": "scenario",
         "id": "menu-item/basic",
-        "title": "Item & Submenu",
-        "descriptionHtml": "<p>Klik item yang memiliki <code>hasSubmenu</code> untuk membuka atau menutup daftar submenu di bawahnya.</p>",
-        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { MenuItemModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-menu-item-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [MenuItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-xs kd:flex-col kd:gap-1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu-item label=\"Pesanan Masuk\" [active]=\"true\" [showBadge]=\"true\" badgeLabel=\"12\">&#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu-item</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Pengaturan Kurir\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [hasSubmenu]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [expanded]=\"expanded\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onClick)=\"expanded = !expanded\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;span>JNE &#x26;amp; SiCepat&#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu-item label=\"Laporan Terkunci\" [disabled]=\"true\">&#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> MenuItemBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  expanded</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> MenuItemBasicScenarioComponent;</span></span></code></pre>"
+        "title": "Ringkas, Varian Primary/Muted, & Disclosure",
+        "descriptionHtml": "<p>Gunakan <code>variant=\"primary\"</code> untuk sorotan menu utama atau <code>variant=\"muted\"</code> untuk item sekunder, serta <code>hasSubmenu</code> dan <code>defaultExpanded</code>/<code>expanded</code> untuk submenu.</p>",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { IconPlaceholderModule, MenuItemModule, MenuModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-menu-item-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [IconPlaceholderModule, MenuModule, MenuItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:w-64 kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu ariaLabel=\"Navigasi utama\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-menu-item label=\"Dashboard\" variant=\"primary\" [active]=\"active === 'dashboard'\" [showBadge]=\"true\" badgeLabel=\"Baru\" (onClick)=\"active = 'dashboard'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-menu-item label=\"Produk\" [hasSubmenu]=\"true\" [defaultExpanded]=\"true\" [showBadge]=\"true\" badgeLabel=\"4\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-menu-item label=\"Daftar Produk\" [active]=\"active === 'list'\" (onClick)=\"active = 'list'\">&#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-menu-item label=\"Pesanan Link\" href=\"#orders\" [active]=\"active === 'orders'\" (onClick)=\"active = 'orders'\">&#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-menu-item label=\"Laporan Terkunci\" [disabled]=\"true\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> MenuItemBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  active</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'dashboard'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> MenuItemBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "scenario",
+        "id": "menu-item/composable",
+        "title": "Komposabel 3+ Level dengan Ikon & Badge",
+        "descriptionHtml": "<p>Rangkai <code>Menu</code>, <code>MenuItem</code>, <code>MenuButton</code>, <code>MenuBadge</code>, <code>MenuAction</code>, <code>MenuSub</code>, <code>MenuSubItem</code>, dan <code>MenuSubButton</code> untuk menaruh ikon, badge, dan aksi sekunder di menu utama, submenu, hingga sub-submenu.</p>",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  IconPlaceholderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuActionModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuBadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuSubButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuSubItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuSubModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-menu-item-composable'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    IconPlaceholderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuBadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuActionModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuSubModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuSubItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuSubButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:w-72 kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:p-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu ariaLabel=\"Menu komposabel 3 level\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;div class=\"kd:flex kd:w-full kd:items-center kd:gap-1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-menu-button [hasSubmenu]=\"true\" [expanded]=\"level1\" (onClick)=\"level1 = !level1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              Katalog Produk</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-menu-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-menu-badge>4&#x3C;/kd-menu-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-menu-action ariaLabel=\"Tambah kategori\">+&#x3C;/kd-menu-action></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-menu-sub *ngIf=\"level1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;div class=\"kd:flex kd:w-full kd:items-center kd:gap-1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-menu-sub-button [hasSubmenu]=\"true\" [expanded]=\"level2\" (onClick)=\"level2 = !level2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                  &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                  Inventori</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;/kd-menu-sub-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-menu-badge>3&#x3C;/kd-menu-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-menu-sub *ngIf=\"level2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                  &#x3C;div class=\"kd:flex kd:w-full kd:items-center kd:gap-1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                    &#x3C;kd-menu-sub-button [active]=\"active === 'variants'\" (onClick)=\"active = 'variants'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                      &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                      Varian SKU</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                    &#x3C;/kd-menu-sub-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                    &#x3C;kd-menu-badge>12&#x3C;/kd-menu-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                  &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;/kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                  &#x3C;kd-menu-sub-button href=\"#stock\" [active]=\"active === 'stock'\" (onClick)=\"active = 'stock'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                    &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                    Stok Menipis</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                  &#x3C;/kd-menu-sub-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;/kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-menu-sub></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-menu-sub></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> MenuItemComposableScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  active</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'variants'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  level1</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> true</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  level2</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> true</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> MenuItemComposableScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "scenario",
+        "id": "menu-item/horizontal",
+        "title": "Orientasi Horizontal & Dropdown Submenu",
+        "descriptionHtml": "<p>Atur <code>orientation=\"horizontal\"</code> pada <code>Menu</code> dan <code>layout=\"dropdown\"</code> pada <code>MenuSub</code> untuk bilah navigasi horizontal.</p>",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  IconPlaceholderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuBadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuSubButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuSubItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuSubModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-menu-item-horizontal'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    CommonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    IconPlaceholderModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuBadgeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuSubModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuSubItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    MenuSubButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:pb-24\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-menu orientation=\"horizontal\" ariaLabel=\"Navigasi atas\" className=\"kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-1.5\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-menu-item className=\"kd:w-auto\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-menu-button variant=\"primary\" [active]=\"active === 'overview'\" (onClick)=\"active = 'overview'; open = false\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            Ringkasan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-menu-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-menu-item className=\"kd:w-auto\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-menu-button [hasSubmenu]=\"true\" [expanded]=\"open\" (onClick)=\"open = !open\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            Pengiriman</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-menu-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-menu-sub *ngIf=\"open\" layout=\"dropdown\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;div class=\"kd:flex kd:w-full kd:items-center kd:gap-1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-menu-sub-button [active]=\"active === 'pickup'\" (onClick)=\"active = 'pickup'; open = false\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                  &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                  Jadwal Pickup</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;/kd-menu-sub-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-menu-badge>8&#x3C;/kd-menu-badge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-menu-sub-button [active]=\"active === 'tracking'\" (onClick)=\"active = 'tracking'; open = false\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-icon-placeholder leadingIcon>&#x3C;/kd-icon-placeholder></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                Lacak Resi</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-menu-sub-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-menu-sub-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-menu-sub></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> MenuItemHorizontalScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  active</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'overview'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  open</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> false</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> MenuItemHorizontalScenarioComponent;</span></span></code></pre>"
       },
       {
         "type": "prose",
@@ -3853,8 +4034,38 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
           {
             "name": "label",
             "type": "string",
-            "default": "'Menu Item'",
-            "description": "Teks label utama yang ditampilkan pada item menu."
+            "default": "''",
+            "description": "Teks label utama pada mode ringkas; kosongkan untuk memakai mode komposabel lewat children."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "default": "''",
+            "description": "URL tujuan; bila valid (lolos sanitizeHref), item dirender sebagai tautan <a>."
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "default": "''",
+            "description": "Atribut target HTML untuk elemen tautan <a> (misal '_blank')."
+          },
+          {
+            "name": "rel",
+            "type": "string",
+            "default": "''",
+            "description": "Atribut rel HTML untuk elemen tautan <a> (misal 'noopener noreferrer')."
+          },
+          {
+            "name": "variant",
+            "type": "'primary' | 'muted'",
+            "default": "'muted'",
+            "description": "Varian penekanan visual saat aktif: 'primary' (latar utama) atau 'muted' (latar redup)."
+          },
+          {
+            "name": "size",
+            "type": "'sm' | 'md' | 'lg'",
+            "default": "'md'",
+            "description": "Ukuran padding dan teks item menu ('sm', 'md', atau 'lg')."
           },
           {
             "name": "active",
@@ -3866,61 +4077,73 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "name": "expanded",
             "type": "boolean",
             "default": "false",
-            "description": "Mengontrol keterbukaan area submenu (children) di bawah item menu."
+            "description": "Mengontrol keterbukaan area submenu secara terkontrol."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status keterbukaan awal submenu untuk mode tak terkontrol."
           },
           {
             "name": "hasSubmenu",
             "type": "boolean",
             "default": "false",
-            "description": "Menandakan item menu memiliki submenu agar atribut aria-expanded diterapkan."
+            "description": "Menandakan item menu memiliki submenu agar atribut aria-expanded dan toggle aktif."
           },
           {
             "name": "disabled",
             "type": "boolean",
             "default": "false",
-            "description": "Menonaktifkan interaksi klik dan fokus pada item menu."
+            "description": "Menonaktifkan interaksi klik, navigasi tautan, dan fokus pada item menu."
           },
           {
             "name": "showLabel",
             "type": "boolean",
             "default": "true",
-            "description": "Menampilkan atau menyembunyikan teks label (berguna saat sidebar diciutkan)."
+            "description": "Menampilkan atau menyembunyikan teks label (ikon terpusat saat false)."
           },
           {
             "name": "showLeadingIcon",
             "type": "boolean",
-            "default": "true",
-            "description": "Menampilkan ikon bawaan di sisi kiri label bila leadingIcon tidak diisi."
+            "default": "false",
+            "description": "Mengontrol visibilitas ikon kiri pada mode ringkas."
           },
           {
             "name": "showTrailingIcon",
             "type": "boolean",
-            "default": "true",
+            "default": "false",
             "description": "Menampilkan ikon panah di sisi kanan bila trailingIcon tidak diisi."
           },
           {
             "name": "leadingIcon",
             "type": "any",
             "default": "-",
-            "description": "Komponen atau elemen ikon kustom di sisi kiri label."
+            "description": "Komponen atau slot ikon kustom di sisi kiri label."
           },
           {
             "name": "trailingIcon",
             "type": "any",
             "default": "-",
-            "description": "Komponen atau elemen ikon kustom di sisi kanan label."
+            "description": "Komponen atau slot ikon kustom di sisi kanan label."
           },
           {
             "name": "showBadge",
             "type": "boolean",
             "default": "false",
-            "description": "Menampilkan lencana notifikasi di sisi kanan label."
+            "description": "Menampilkan lencana notifikasi di sisi kanan label pada mode ringkas."
           },
           {
             "name": "badgeLabel",
             "type": "string",
             "default": "''",
-            "description": "Teks atau angka di dalam lencana notifikasi."
+            "description": "Teks atau angka di dalam lencana notifikasi pada mode ringkas."
+          },
+          {
+            "name": "submenuLayout",
+            "type": "'inline' | 'dropdown'",
+            "default": "'inline'",
+            "description": "Tata letak submenu pada mode ringkas: 'inline' (vertikal) atau 'dropdown' (mengambang)."
           },
           {
             "name": "className",
@@ -3933,6 +4156,324 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "() => void",
             "default": "-",
             "description": "Callback yang dipanggil saat item menu yang aktif diklik."
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(expanded: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat status keterbukaan submenu berubah."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "Menu",
+        "rows": [
+          {
+            "name": "orientation",
+            "type": "\"vertical\" | \"horizontal\"",
+            "default": "'vertical'",
+            "description": "Orientasi daftar menu: 'vertical' (sidebar) atau 'horizontal' (bilah navigasi atas)."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas untuk daftar menu."
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "default": "''",
+            "description": "Override atribut role ARIA pada kontainer menu (bawaan 'list')."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer Menu."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "MenuButton",
+        "rows": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label opsional bila tidak memakai children."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "default": "''",
+            "description": "URL tujuan; bila valid (lolos sanitizeHref), tombol dirender sebagai tautan <a>."
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "default": "''",
+            "description": "Atribut target HTML untuk elemen tautan <a>."
+          },
+          {
+            "name": "rel",
+            "type": "string",
+            "default": "''",
+            "description": "Atribut rel HTML untuk elemen tautan <a>."
+          },
+          {
+            "name": "variant",
+            "type": "\"primary\" | \"muted\"",
+            "default": "'muted'",
+            "description": "Varian penekanan visual saat aktif: 'primary' atau 'muted'."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "default": "'md'",
+            "description": "Ukuran padding dan teks tombol menu ('sm', 'md', atau 'lg')."
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai tombol sebagai destinasi aktif (aria-current='page')."
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai status keterbukaan submenu terkait pada atribut aria-expanded."
+          },
+          {
+            "name": "hasSubmenu",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan tombol mengontrol submenu sehingga chevron dan aria-expanded aktif."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan fokus pada tombol menu."
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan atau menyembunyikan teks label (ikon terpusat saat false)."
+          },
+          {
+            "name": "showTrailingIcon",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan ikon panah kanan bila trailingIcon tidak diisi."
+          },
+          {
+            "name": "leadingIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau slot ikon kustom di sisi kiri label."
+          },
+          {
+            "name": "trailingIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau slot ikon kustom di sisi kanan label."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuButton."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol diklik."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "MenuBadge",
+        "rows": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"inverse\"",
+            "default": "'default'",
+            "description": "Varian warna lencana: 'default' (latar primer) atau 'inverse' (kontras di atas item primary aktif)."
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menyesuaikan kontras lencana secara otomatis saat parentVariant bernilai 'primary'."
+          },
+          {
+            "name": "parentVariant",
+            "type": "\"primary\" | \"muted\"",
+            "default": "'muted'",
+            "description": "Varian tombol induk ('primary' atau 'muted') untuk penyesuaian kontras otomatis."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuBadge."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "MenuAction",
+        "rows": [
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Menu action'",
+            "description": "Label aksesibilitas untuk tombol aksi sekunder pada item menu."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan tombol aksi sekunder."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuAction."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol aksi diklik."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "MenuSub",
+        "rows": [
+          {
+            "name": "layout",
+            "type": "\"inline\" | \"dropdown\"",
+            "default": "'inline'",
+            "description": "Tata letak submenu: 'inline' (indentasi vertikal) atau 'dropdown' (panel mengambang untuk menu horizontal)."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada kontainer MenuSub."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "MenuSubItem",
+        "rows": [
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus MenuSubItem."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "MenuSubButton",
+        "rows": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label opsional bila tidak memakai children."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "default": "''",
+            "description": "URL tujuan; bila valid (lolos sanitizeHref), dirender sebagai tautan <a>."
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "default": "''",
+            "description": "Atribut target HTML untuk elemen tautan <a>."
+          },
+          {
+            "name": "rel",
+            "type": "string",
+            "default": "''",
+            "description": "Atribut rel HTML untuk elemen tautan <a>."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "default": "'sm'",
+            "description": "Ukuran padding dan teks tombol submenu ('sm', 'md', atau 'lg')."
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai item submenu sebagai destinasi aktif (aria-current='page')."
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai status keterbukaan sub-submenu di bawahnya (aria-expanded)."
+          },
+          {
+            "name": "hasSubmenu",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandakan item submenu ini memiliki sub-submenu bersarang."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik dan fokus pada tombol submenu."
+          },
+          {
+            "name": "showTrailingIcon",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan ikon panah kanan bila trailingIcon tidak diisi."
+          },
+          {
+            "name": "leadingIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau slot ikon kustom di sisi kiri label submenu."
+          },
+          {
+            "name": "trailingIcon",
+            "type": "any",
+            "default": "-",
+            "description": "Komponen atau slot ikon kustom di sisi kanan label submenu."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuSubButton."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat tombol submenu diklik."
           }
         ]
       },
@@ -4717,122 +5258,6 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       }
     ]
   },
-  "main-menu": {
-    "slug": "main-menu",
-    "title": "MainMenu",
-    "family": "Navigasi",
-    "apg": "",
-    "order": 6,
-    "blocks": [
-      {
-        "type": "prose",
-        "html": "<h1>MainMenu (Menu Utama Sidebar)</h1>\n<p>Komponen <code>MainMenu</code> digunakan untuk tautan navigasi tingkat atas di dalam <code>Sidebar</code> dengan penyorotan status aktif (<code>aria-current=\"page\"</code>).</p>\n<h2 id=\"contoh\">Contoh</h2>"
-      },
-      {
-        "type": "scenario",
-        "id": "main-menu/basic",
-        "title": "Pemakaian Dasar",
-        "descriptionHtml": "<p>Klik item untuk memindahkan status <code>active</code> antar menu utama.</p>",
-        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { MainMenuModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-main-menu-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [MainMenuModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:max-w-xs kd:flex-col kd:gap-1\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-main-menu [active]=\"active === 'dashboard'\" (onClick)=\"active = 'dashboard'\">Dashboard&#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-main-menu [active]=\"active === 'orders'\" [showBadge]=\"true\" badgeLabel=\"8\" (onClick)=\"active = 'orders'\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Pesanan</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-main-menu [disabled]=\"true\">Arsip&#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;span data-testid=\"main-menu-active\" class=\"kd:mt-2 kd:text-sm kd:text-foreground-muted\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        Aktif: {{ active }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/span></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> MainMenuBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  active</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> 'dashboard'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> MainMenuBasicScenarioComponent;</span></span></code></pre>"
-      },
-      {
-        "type": "prose",
-        "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
-      },
-      {
-        "type": "api",
-        "component": "MainMenu",
-        "rows": [
-          {
-            "name": "active",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menandai menu utama sebagai halaman yang sedang aktif (aria-current='page')."
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menonaktifkan interaksi klik dan keyboard pada tombol menu utama."
-          },
-          {
-            "name": "showLabel",
-            "type": "boolean",
-            "default": "true",
-            "description": "Menampilkan atau menyembunyikan teks label (children)."
-          },
-          {
-            "name": "showLeadingIcon",
-            "type": "boolean",
-            "default": "true",
-            "description": "Menampilkan ikon bawaan di sisi kiri bila leadingIcon tidak diisi."
-          },
-          {
-            "name": "showTrailingIcon",
-            "type": "boolean",
-            "default": "true",
-            "description": "Menampilkan ikon panah di sisi kanan bila trailingIcon tidak diisi."
-          },
-          {
-            "name": "leadingIcon",
-            "type": "any",
-            "default": "-",
-            "description": "Komponen atau elemen ikon kustom di sisi kiri menu."
-          },
-          {
-            "name": "trailingIcon",
-            "type": "any",
-            "default": "-",
-            "description": "Komponen atau elemen ikon kustom di sisi kanan menu."
-          },
-          {
-            "name": "showBadge",
-            "type": "boolean",
-            "default": "false",
-            "description": "Menampilkan lencana hitungan di sisi kanan menu."
-          },
-          {
-            "name": "badgeLabel",
-            "type": "string",
-            "default": "''",
-            "description": "Teks atau angka di dalam lencana menu."
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "default": "''",
-            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen tombol MainMenu."
-          },
-          {
-            "name": "onClick",
-            "type": "() => void",
-            "default": "-",
-            "description": "Callback yang dipanggil saat tombol MainMenu diklik."
-          }
-        ]
-      },
-      {
-        "type": "prose",
-        "html": "<h2 id=\"aksesibilitas-keyboard\">Aksesibilitas &#x26; Keyboard</h2>"
-      },
-      {
-        "type": "keyboard",
-        "component": "main-menu",
-        "rows": [
-          {
-            "keys": "Enter / Space",
-            "description": "Memilih item MainMenu dan memperbarui atribut aria-current='page'.",
-            "test": "MainMenu: klik mengganti menu aktif dan menjaga item disabled"
-          }
-        ]
-      },
-      {
-        "type": "status",
-        "component": "main-menu",
-        "status": null
-      }
-    ]
-  },
   "progressbar": {
     "slug": "progressbar",
     "title": "Progressbar",
@@ -4941,7 +5366,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         "id": "sidebar/basic",
         "title": "Mode Lebar & Ciut",
         "descriptionHtml": "<p>Klik tombol untuk mengubah <code>expanded</code> antara tampilan penuh dan tampilan ringkas ikon saja.</p>",
-        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MainMenuModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarBrandModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarNavModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarSectionModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-sidebar-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, MainMenuModule, SidebarModule, SidebarBrandModule, SidebarNavModule, SidebarSectionModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\" size=\"small\" (onClick)=\"expanded = !expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          {{ expanded ? 'Ciutkan Sidebar' : 'Lebarkan Sidebar' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:h-56 kd:overflow-hidden kd:rounded-kd-lg kd:border kd:border-border-default\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-sidebar [expanded]=\"expanded\" ariaLabel=\"Navigasi utama\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-sidebar-brand [expanded]=\"expanded\">Komerce&#x3C;/kd-sidebar-brand></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-sidebar-nav [expanded]=\"expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-sidebar-section label=\"Menu\" [expanded]=\"expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-main-menu [active]=\"true\" [showLabel]=\"expanded\" [showTrailingIcon]=\"false\">Dashboard&#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-main-menu [showLabel]=\"expanded\" [showTrailingIcon]=\"false\">Pesanan&#x3C;/kd-main-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-sidebar-section></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-sidebar-nav></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-sidebar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> SidebarBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  expanded</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> true</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> SidebarBasicScenarioComponent;</span></span></code></pre>"
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ButtonModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  MenuModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarBrandModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarNavModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  SidebarSectionModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-sidebar-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ButtonModule, MenuModule, MenuItemModule, SidebarModule, SidebarBrandModule, SidebarNavModule, SidebarSectionModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:flex kd:flex-col kd:gap-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-button variant=\"outline\" size=\"small\" (onClick)=\"expanded = !expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          {{ expanded ? 'Ciutkan Sidebar' : 'Lebarkan Sidebar' }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-button></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;div class=\"kd:h-56 kd:overflow-hidden kd:rounded-kd-lg kd:border kd:border-border-default\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-sidebar [expanded]=\"expanded\" ariaLabel=\"Navigasi utama\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-sidebar-brand [expanded]=\"expanded\">Komerce&#x3C;/kd-sidebar-brand></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-sidebar-nav [expanded]=\"expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;kd-sidebar-section label=\"Menu\" [expanded]=\"expanded\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;kd-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-menu-item label=\"Dashboard\" variant=\"primary\" [active]=\"true\" [showLabel]=\"expanded\">&#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">                &#x3C;kd-menu-item label=\"Pesanan\" variant=\"primary\" [showLabel]=\"expanded\">&#x3C;/kd-menu-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">              &#x3C;/kd-menu></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">            &#x3C;/kd-sidebar-section></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;/kd-sidebar-nav></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-sidebar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> SidebarBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  expanded</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> true</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> SidebarBasicScenarioComponent;</span></span></code></pre>"
       },
       {
         "type": "prose",

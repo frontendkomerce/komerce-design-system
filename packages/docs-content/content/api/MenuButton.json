@@ -1,0 +1,19 @@
+{
+  "label": "Teks label opsional bila tidak memakai children.",
+  "href": "URL tujuan; bila valid (lolos sanitizeHref), tombol dirender sebagai tautan <a>.",
+  "target": "Atribut target HTML untuk elemen tautan <a>.",
+  "rel": "Atribut rel HTML untuk elemen tautan <a>.",
+  "variant": "Varian penekanan visual saat aktif: 'primary' atau 'muted'.",
+  "size": "Ukuran padding dan teks tombol menu ('sm', 'md', atau 'lg').",
+  "active": "Menandai tombol sebagai destinasi aktif (aria-current='page').",
+  "expanded": "Menandai status keterbukaan submenu terkait pada atribut aria-expanded.",
+  "hasSubmenu": "Menandakan tombol mengontrol submenu sehingga chevron dan aria-expanded aktif.",
+  "disabled": "Menonaktifkan interaksi klik dan fokus pada tombol menu.",
+  "showLabel": "Menampilkan atau menyembunyikan teks label (ikon terpusat saat false).",
+  "showTrailingIcon": "Menampilkan ikon panah kanan bila trailingIcon tidak diisi.",
+  "leadingIcon": "Komponen atau slot ikon kustom di sisi kiri label.",
+  "trailingIcon": "Komponen atau slot ikon kustom di sisi kanan label.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuButton.",
+  "children": "Teks atau konten label tombol menu.",
+  "onClick": "Callback yang dipanggil saat tombol diklik."
+}

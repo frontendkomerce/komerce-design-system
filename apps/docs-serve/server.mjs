@@ -28,7 +28,6 @@ const GUIDE_NAV_GROUPS = [
     items: [
       { slug: 'tokens', title: 'Design Tokens (--kd-*)', file: null },
       { slug: 'getting-started', title: 'Panduan Mulai & Instalasi', file: 'guide/getting-started.md' },
-      { slug: 'overview', title: 'Ringkasan Sistem', file: 'guide/overview.md' },
     ],
   },
   {
@@ -43,6 +42,7 @@ const GUIDE_NAV_GROUPS = [
   {
     family: 'Pipeline & Arsitektur',
     items: [
+      { slug: 'overview', title: 'Ringkasan Pipeline', file: 'guide/overview.md' },
       { slug: 'architecture', title: 'Arsitektur 3-Tier', file: 'guide/architecture.md' },
       { slug: 'figma-plugin', title: 'Plugin Figma', file: 'guide/figma-plugin.md' },
       { slug: 'api-reference', title: 'Referensi CLI & API', file: 'guide/api-reference.md' },

@@ -1,0 +1,7 @@
+{
+  "variant": "Varian warna lencana: 'default' (latar primer) atau 'inverse' (kontras di atas item primary aktif).",
+  "active": "Menyesuaikan kontras lencana secara otomatis saat parentVariant bernilai 'primary'.",
+  "parentVariant": "Varian tombol induk ('primary' atau 'muted') untuk penyesuaian kontras otomatis.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuBadge.",
+  "children": "Teks atau angka yang ditampilkan di dalam lencana."
+}

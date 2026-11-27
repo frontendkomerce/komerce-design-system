@@ -7,7 +7,7 @@ order: 1
 
 # Button (Tombol Tindakan)
 
-Komponen `Button` digunakan untuk memicu tindakan utama maupun sekunder di dalam antarmuka Komerce Design System. Halaman ini dirender secara native untuk framework terpilih tanpa `iframe`, dan setiap kode contoh dibaca langsung dari file skenario asli saat waktu build.
+Komponen `Button` digunakan untuk memicu tindakan utama maupun sekunder di dalam antarmuka Komerce Design System, mendukung 6 varian visual (`primary`, `secondary`, `outline`, `ghost`, `destructive`, `link`), ikon kiri/kanan, serta integrasi penuh dengan `Dialog` dan `Toast`.
 
 ## Contoh
 

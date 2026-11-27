@@ -111,8 +111,7 @@ export const DEFAULT_PROPS_BY_COMPONENT: Record<string, Record<string, any>> = {
   TableNoBodyCell: { no: 1 },
   Sidebar: { expanded: true, brand: 'Komerce', accountLabel: 'Lionel Messi', accountMeta: 'messi@gmail.com', accountInitials: 'LM', brandInitials: 'K', className: 'kd:min-h-[260px] kd:rounded-kd-xl kd:border kd:border-border-default' },
   Topbar: { showSearch: true, searchPlaceholder: 'Search components...', showSidebarToggle: true },
-  MainMenu: { children: 'Dashboard', active: true, showLabel: true, showLeadingIcon: true, showTrailingIcon: true, showBadge: true, badgeLabel: 'New' },
-  MenuItem: { label: 'Products', children: 'Inventory & Variants', active: true, expanded: true, showLabel: true, showLeadingIcon: true, showTrailingIcon: true, showBadge: true, badgeLabel: '4' },
+  MenuItem: { label: 'Products', variant: 'primary', active: true, showLabel: true, showLeadingIcon: true, showTrailingIcon: true, showBadge: true, badgeLabel: '4' },
   IconPlaceholder: { size: 32 },
   IconTruckDelivery: { size: 36 },
   TablerTruckDelivery: { size: 36 },
@@ -241,7 +240,7 @@ export function extractVariantOptions(variants: Record<string, string[]> | undef
   return result;
 }
 
-const COMPACT_STAGE_COMPONENTS = new Set(['MainMenu', 'MenuItem']);
+const COMPACT_STAGE_COMPONENTS = new Set(['MenuItem']);
 const FORM_STAGE_COMPONENTS = new Set([
   'InputText', 'InputTextArea', 'InputDropdown', 'InputOTP', 'InputFileInput',
   'InputFileDropZone', 'InputImageUploader', 'InputMultipleFileUpload',

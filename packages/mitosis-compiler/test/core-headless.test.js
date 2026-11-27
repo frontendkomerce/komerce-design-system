@@ -23,6 +23,12 @@ import {
   checkboxController,
   switchButtonController,
   dialogController,
+  menuItemController,
+  getMenuClass,
+  getMenuButtonClass,
+  getMenuBadgeClass,
+  getMenuSubClass,
+  getMenuSafeHref,
   toastController,
   disposeController,
   getPaginationEntries,
@@ -1614,5 +1620,35 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     // Hidden when markerType="none" or dotTone="none"
     assert.strictEqual(getListItemState({ markerType: 'none' }).isHidden, true);
     assert.strictEqual(getListItemState({ dotTone: 'none' }).isHidden, true);
+  });
+
+  it('MenuItem family helpers & menuItemController support orientation, variants, href sanitization, and disclosure', () => {
+    assert.match(getMenuClass('vertical'), /kd:flex-col/);
+    assert.match(getMenuClass('horizontal'), /kd:flex-row/);
+
+    assert.match(getMenuButtonClass({ variant: 'primary', active: true }), /kd:bg-primary-default/);
+    assert.match(getMenuButtonClass({ variant: 'muted', active: true }), /kd:bg-background-muted/);
+    assert.match(getMenuButtonClass({ showLabel: false }), /kd:justify-center/);
+    assert.match(getMenuButtonClass({ size: 'sm' }), /kd:py-1\.5/);
+
+    assert.match(getMenuBadgeClass({ active: true, parentVariant: 'primary' }), /kd:bg-kd-primary-foreground/);
+    assert.match(getMenuBadgeClass({ active: true, parentVariant: 'muted' }), /kd:bg-primary-default/);
+
+    assert.match(getMenuSubClass('inline'), /kd:border-l/);
+    assert.match(getMenuSubClass('dropdown'), /kd:absolute/);
+
+    assert.strictEqual(getMenuSafeHref('javascript:alert(1)', false), '');
+    assert.strictEqual(getMenuSafeHref('/orders', true), '');
+    assert.strictEqual(getMenuSafeHref('/orders', false), '/orders');
+
+    let state = {};
+    const setState = (fn) => { state = fn(state); };
+    const changes = [];
+    let bound = bindControllerProps({ hasSubmenu: true, defaultExpanded: true, onExpandedChange: (v) => changes.push(v) }, state, setState, menuItemController);
+    assert.strictEqual(bound.expanded, true);
+    bound.onClick();
+    bound = bindControllerProps({ hasSubmenu: true, defaultExpanded: true, onExpandedChange: (v) => changes.push(v) }, state, setState, menuItemController);
+    assert.strictEqual(bound.expanded, false);
+    assert.deepStrictEqual(changes, [false]);
   });
 });

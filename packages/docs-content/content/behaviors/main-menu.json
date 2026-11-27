@@ -1,7 +1,0 @@
-[
-  {
-    "keys": "Enter / Space",
-    "description": "Memilih item MainMenu dan memperbarui atribut aria-current='page'.",
-    "test": "MainMenu: klik mengganti menu aktif dan menjaga item disabled"
-  }
-]

@@ -132,14 +132,17 @@ body:not([data-v0-probe]) {
 }
 
 .docs-sidebar {
+  box-sizing: border-box;
   position: sticky;
   top: 61px;
   height: calc(100vh - 61px);
+  height: calc(100dvh - 61px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   align-self: start;
   border-right: 1px solid var(--kd-color-border-default, rgb(228, 228, 231));
   background-color: var(--kd-color-background-default, rgb(255, 255, 255));
-  padding: 16px;
+  padding: 16px 16px 32px;
 }
 
 @media (max-width: 768px) {
@@ -1059,13 +1062,17 @@ body:not([data-v0-probe]) {
 }
 
 .docs-guide-toc {
+  box-sizing: border-box;
   position: sticky;
   top: 84px;
   max-height: calc(100vh - 104px);
+  max-height: calc(100dvh - 104px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-left: 1px solid var(--kd-color-border-default, rgb(228, 228, 231));
   padding-left: 16px;
   padding-right: 4px;
+  padding-bottom: 24px;
 }
 
 .docs-guide-toc-title {

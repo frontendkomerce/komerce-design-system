@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, MainMenu, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/svelte';
+  import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/svelte';
 
   let expanded = $state(true);
 </script>
@@ -15,8 +15,10 @@
       <SidebarBrand {expanded}>Komerce</SidebarBrand>
       <SidebarNav {expanded}>
         <SidebarSection label="Menu" {expanded}>
-          <MainMenu active showLabel={expanded} showTrailingIcon={false}>Dashboard</MainMenu>
-          <MainMenu showLabel={expanded} showTrailingIcon={false}>Pesanan</MainMenu>
+          <Menu>
+            <MenuItem label="Dashboard" variant="primary" active showLabel={expanded} />
+            <MenuItem label="Pesanan" variant="primary" showLabel={expanded} />
+          </Menu>
         </SidebarSection>
       </SidebarNav>
     </Sidebar>

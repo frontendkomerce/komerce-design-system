@@ -102,82 +102,84 @@ import ScenarioComp_49 from '../scenarios/list-item/custom.component';
 import scenarioCode_49 from '!!raw-loader!../scenarios/list-item/custom.component.ts';
 import ScenarioComp_50 from '../scenarios/list-item/markers.component';
 import scenarioCode_50 from '!!raw-loader!../scenarios/list-item/markers.component.ts';
-import ScenarioComp_51 from '../scenarios/main-menu/basic.component';
-import scenarioCode_51 from '!!raw-loader!../scenarios/main-menu/basic.component.ts';
-import ScenarioComp_52 from '../scenarios/menu-item/basic.component';
-import scenarioCode_52 from '!!raw-loader!../scenarios/menu-item/basic.component.ts';
-import ScenarioComp_53 from '../scenarios/pagination/basic.component';
-import scenarioCode_53 from '!!raw-loader!../scenarios/pagination/basic.component.ts';
-import ScenarioComp_54 from '../scenarios/progressbar/basic.component';
-import scenarioCode_54 from '!!raw-loader!../scenarios/progressbar/basic.component.ts';
-import ScenarioComp_55 from '../scenarios/radio-button/basic.component';
-import scenarioCode_55 from '!!raw-loader!../scenarios/radio-button/basic.component.ts';
-import ScenarioComp_56 from '../scenarios/radio-button/states.component';
-import scenarioCode_56 from '!!raw-loader!../scenarios/radio-button/states.component.ts';
-import ScenarioComp_57 from '../scenarios/sidebar/basic.component';
-import scenarioCode_57 from '!!raw-loader!../scenarios/sidebar/basic.component.ts';
-import ScenarioComp_58 from '../scenarios/slider/basic.component';
-import scenarioCode_58 from '!!raw-loader!../scenarios/slider/basic.component.ts';
-import ScenarioComp_59 from '../scenarios/spinner/basic.component';
-import scenarioCode_59 from '!!raw-loader!../scenarios/spinner/basic.component.ts';
-import ScenarioComp_60 from '../scenarios/spinner/variants.component';
-import scenarioCode_60 from '!!raw-loader!../scenarios/spinner/variants.component.ts';
-import ScenarioComp_61 from '../scenarios/stat/basic.component';
-import scenarioCode_61 from '!!raw-loader!../scenarios/stat/basic.component.ts';
-import ScenarioComp_62 from '../scenarios/stepper/basic.component';
-import scenarioCode_62 from '!!raw-loader!../scenarios/stepper/basic.component.ts';
-import ScenarioComp_63 from '../scenarios/switch-button/basic.component';
-import scenarioCode_63 from '!!raw-loader!../scenarios/switch-button/basic.component.ts';
-import ScenarioComp_64 from '../scenarios/switch-button/states.component';
-import scenarioCode_64 from '!!raw-loader!../scenarios/switch-button/states.component.ts';
-import ScenarioComp_65 from '../scenarios/table/basic.component';
-import scenarioCode_65 from '!!raw-loader!../scenarios/table/basic.component.ts';
-import ScenarioComp_66 from '../scenarios/table/collapsible.component';
-import scenarioCode_66 from '!!raw-loader!../scenarios/table/collapsible.component.ts';
-import ScenarioComp_67 from '../scenarios/table/headless.component';
-import scenarioCode_67 from '!!raw-loader!../scenarios/table/headless.component.ts';
-import ScenarioComp_68 from '../scenarios/table/span.component';
-import scenarioCode_68 from '!!raw-loader!../scenarios/table/span.component.ts';
-import ScenarioComp_69 from '../scenarios/table/tree.component';
-import scenarioCode_69 from '!!raw-loader!../scenarios/table/tree.component.ts';
-import ScenarioComp_70 from '../scenarios/table/virtual.component';
-import scenarioCode_70 from '!!raw-loader!../scenarios/table/virtual.component.ts';
-import ScenarioComp_71 from '../scenarios/tabs/basic.component';
-import scenarioCode_71 from '!!raw-loader!../scenarios/tabs/basic.component.ts';
-import ScenarioComp_72 from '../scenarios/tabs/disabled.component';
-import scenarioCode_72 from '!!raw-loader!../scenarios/tabs/disabled.component.ts';
-import ScenarioComp_73 from '../scenarios/tabs/headless-state.component';
-import scenarioCode_73 from '!!raw-loader!../scenarios/tabs/headless-state.component.ts';
-import ScenarioComp_74 from '../scenarios/time-picker/basic.component';
-import scenarioCode_74 from '!!raw-loader!../scenarios/time-picker/basic.component.ts';
-import ScenarioComp_75 from '../scenarios/time-picker/min-max-disabled.component';
-import scenarioCode_75 from '!!raw-loader!../scenarios/time-picker/min-max-disabled.component.ts';
-import ScenarioComp_76 from '../scenarios/time-picker/range.component';
-import scenarioCode_76 from '!!raw-loader!../scenarios/time-picker/range.component.ts';
-import ScenarioComp_77 from '../scenarios/toast/basic.component';
-import scenarioCode_77 from '!!raw-loader!../scenarios/toast/basic.component.ts';
-import ScenarioComp_78 from '../scenarios/toast/variants.component';
-import scenarioCode_78 from '!!raw-loader!../scenarios/toast/variants.component.ts';
-import ScenarioComp_79 from '../scenarios/toggle/basic.component';
-import scenarioCode_79 from '!!raw-loader!../scenarios/toggle/basic.component.ts';
-import ScenarioComp_80 from '../scenarios/toggle/sizes.component';
-import scenarioCode_80 from '!!raw-loader!../scenarios/toggle/sizes.component.ts';
-import ScenarioComp_81 from '../scenarios/toggle-group/basic.component';
-import scenarioCode_81 from '!!raw-loader!../scenarios/toggle-group/basic.component.ts';
-import ScenarioComp_82 from '../scenarios/toggle-group/sizes.component';
-import scenarioCode_82 from '!!raw-loader!../scenarios/toggle-group/sizes.component.ts';
-import ScenarioComp_83 from '../scenarios/tooltip/basic.component';
-import scenarioCode_83 from '!!raw-loader!../scenarios/tooltip/basic.component.ts';
-import ScenarioComp_84 from '../scenarios/tooltip/chart-bound.component';
-import scenarioCode_84 from '!!raw-loader!../scenarios/tooltip/chart-bound.component.ts';
-import ScenarioComp_85 from '../scenarios/tooltip/click.component';
-import scenarioCode_85 from '!!raw-loader!../scenarios/tooltip/click.component.ts';
-import ScenarioComp_86 from '../scenarios/tooltip/positions.component';
-import scenarioCode_86 from '!!raw-loader!../scenarios/tooltip/positions.component.ts';
-import ScenarioComp_87 from '../scenarios/tooltip/scroll-adaptive.component';
-import scenarioCode_87 from '!!raw-loader!../scenarios/tooltip/scroll-adaptive.component.ts';
-import ScenarioComp_88 from '../scenarios/topbar/basic.component';
-import scenarioCode_88 from '!!raw-loader!../scenarios/topbar/basic.component.ts';
+import ScenarioComp_51 from '../scenarios/menu-item/basic.component';
+import scenarioCode_51 from '!!raw-loader!../scenarios/menu-item/basic.component.ts';
+import ScenarioComp_52 from '../scenarios/menu-item/composable.component';
+import scenarioCode_52 from '!!raw-loader!../scenarios/menu-item/composable.component.ts';
+import ScenarioComp_53 from '../scenarios/menu-item/horizontal.component';
+import scenarioCode_53 from '!!raw-loader!../scenarios/menu-item/horizontal.component.ts';
+import ScenarioComp_54 from '../scenarios/pagination/basic.component';
+import scenarioCode_54 from '!!raw-loader!../scenarios/pagination/basic.component.ts';
+import ScenarioComp_55 from '../scenarios/progressbar/basic.component';
+import scenarioCode_55 from '!!raw-loader!../scenarios/progressbar/basic.component.ts';
+import ScenarioComp_56 from '../scenarios/radio-button/basic.component';
+import scenarioCode_56 from '!!raw-loader!../scenarios/radio-button/basic.component.ts';
+import ScenarioComp_57 from '../scenarios/radio-button/states.component';
+import scenarioCode_57 from '!!raw-loader!../scenarios/radio-button/states.component.ts';
+import ScenarioComp_58 from '../scenarios/sidebar/basic.component';
+import scenarioCode_58 from '!!raw-loader!../scenarios/sidebar/basic.component.ts';
+import ScenarioComp_59 from '../scenarios/slider/basic.component';
+import scenarioCode_59 from '!!raw-loader!../scenarios/slider/basic.component.ts';
+import ScenarioComp_60 from '../scenarios/spinner/basic.component';
+import scenarioCode_60 from '!!raw-loader!../scenarios/spinner/basic.component.ts';
+import ScenarioComp_61 from '../scenarios/spinner/variants.component';
+import scenarioCode_61 from '!!raw-loader!../scenarios/spinner/variants.component.ts';
+import ScenarioComp_62 from '../scenarios/stat/basic.component';
+import scenarioCode_62 from '!!raw-loader!../scenarios/stat/basic.component.ts';
+import ScenarioComp_63 from '../scenarios/stepper/basic.component';
+import scenarioCode_63 from '!!raw-loader!../scenarios/stepper/basic.component.ts';
+import ScenarioComp_64 from '../scenarios/switch-button/basic.component';
+import scenarioCode_64 from '!!raw-loader!../scenarios/switch-button/basic.component.ts';
+import ScenarioComp_65 from '../scenarios/switch-button/states.component';
+import scenarioCode_65 from '!!raw-loader!../scenarios/switch-button/states.component.ts';
+import ScenarioComp_66 from '../scenarios/table/basic.component';
+import scenarioCode_66 from '!!raw-loader!../scenarios/table/basic.component.ts';
+import ScenarioComp_67 from '../scenarios/table/collapsible.component';
+import scenarioCode_67 from '!!raw-loader!../scenarios/table/collapsible.component.ts';
+import ScenarioComp_68 from '../scenarios/table/headless.component';
+import scenarioCode_68 from '!!raw-loader!../scenarios/table/headless.component.ts';
+import ScenarioComp_69 from '../scenarios/table/span.component';
+import scenarioCode_69 from '!!raw-loader!../scenarios/table/span.component.ts';
+import ScenarioComp_70 from '../scenarios/table/tree.component';
+import scenarioCode_70 from '!!raw-loader!../scenarios/table/tree.component.ts';
+import ScenarioComp_71 from '../scenarios/table/virtual.component';
+import scenarioCode_71 from '!!raw-loader!../scenarios/table/virtual.component.ts';
+import ScenarioComp_72 from '../scenarios/tabs/basic.component';
+import scenarioCode_72 from '!!raw-loader!../scenarios/tabs/basic.component.ts';
+import ScenarioComp_73 from '../scenarios/tabs/disabled.component';
+import scenarioCode_73 from '!!raw-loader!../scenarios/tabs/disabled.component.ts';
+import ScenarioComp_74 from '../scenarios/tabs/headless-state.component';
+import scenarioCode_74 from '!!raw-loader!../scenarios/tabs/headless-state.component.ts';
+import ScenarioComp_75 from '../scenarios/time-picker/basic.component';
+import scenarioCode_75 from '!!raw-loader!../scenarios/time-picker/basic.component.ts';
+import ScenarioComp_76 from '../scenarios/time-picker/min-max-disabled.component';
+import scenarioCode_76 from '!!raw-loader!../scenarios/time-picker/min-max-disabled.component.ts';
+import ScenarioComp_77 from '../scenarios/time-picker/range.component';
+import scenarioCode_77 from '!!raw-loader!../scenarios/time-picker/range.component.ts';
+import ScenarioComp_78 from '../scenarios/toast/basic.component';
+import scenarioCode_78 from '!!raw-loader!../scenarios/toast/basic.component.ts';
+import ScenarioComp_79 from '../scenarios/toast/variants.component';
+import scenarioCode_79 from '!!raw-loader!../scenarios/toast/variants.component.ts';
+import ScenarioComp_80 from '../scenarios/toggle/basic.component';
+import scenarioCode_80 from '!!raw-loader!../scenarios/toggle/basic.component.ts';
+import ScenarioComp_81 from '../scenarios/toggle/sizes.component';
+import scenarioCode_81 from '!!raw-loader!../scenarios/toggle/sizes.component.ts';
+import ScenarioComp_82 from '../scenarios/toggle-group/basic.component';
+import scenarioCode_82 from '!!raw-loader!../scenarios/toggle-group/basic.component.ts';
+import ScenarioComp_83 from '../scenarios/toggle-group/sizes.component';
+import scenarioCode_83 from '!!raw-loader!../scenarios/toggle-group/sizes.component.ts';
+import ScenarioComp_84 from '../scenarios/tooltip/basic.component';
+import scenarioCode_84 from '!!raw-loader!../scenarios/tooltip/basic.component.ts';
+import ScenarioComp_85 from '../scenarios/tooltip/chart-bound.component';
+import scenarioCode_85 from '!!raw-loader!../scenarios/tooltip/chart-bound.component.ts';
+import ScenarioComp_86 from '../scenarios/tooltip/click.component';
+import scenarioCode_86 from '!!raw-loader!../scenarios/tooltip/click.component.ts';
+import ScenarioComp_87 from '../scenarios/tooltip/positions.component';
+import scenarioCode_87 from '!!raw-loader!../scenarios/tooltip/positions.component.ts';
+import ScenarioComp_88 from '../scenarios/tooltip/scroll-adaptive.component';
+import scenarioCode_88 from '!!raw-loader!../scenarios/tooltip/scroll-adaptive.component.ts';
+import ScenarioComp_89 from '../scenarios/topbar/basic.component';
+import scenarioCode_89 from '!!raw-loader!../scenarios/topbar/basic.component.ts';
 
 export interface GeneratedScenarioEntry {
   id: string;
@@ -238,42 +240,43 @@ export const GENERATED_SCENARIOS: GeneratedScenarioEntry[] = [
   { id: "list-item/basic", relPath: "src/scenarios/list-item/basic.component.ts", component: ScenarioComp_48, code: scenarioCode_48 },
   { id: "list-item/custom", relPath: "src/scenarios/list-item/custom.component.ts", component: ScenarioComp_49, code: scenarioCode_49 },
   { id: "list-item/markers", relPath: "src/scenarios/list-item/markers.component.ts", component: ScenarioComp_50, code: scenarioCode_50 },
-  { id: "main-menu/basic", relPath: "src/scenarios/main-menu/basic.component.ts", component: ScenarioComp_51, code: scenarioCode_51 },
-  { id: "menu-item/basic", relPath: "src/scenarios/menu-item/basic.component.ts", component: ScenarioComp_52, code: scenarioCode_52 },
-  { id: "pagination/basic", relPath: "src/scenarios/pagination/basic.component.ts", component: ScenarioComp_53, code: scenarioCode_53 },
-  { id: "progressbar/basic", relPath: "src/scenarios/progressbar/basic.component.ts", component: ScenarioComp_54, code: scenarioCode_54 },
-  { id: "radio-button/basic", relPath: "src/scenarios/radio-button/basic.component.ts", component: ScenarioComp_55, code: scenarioCode_55 },
-  { id: "radio-button/states", relPath: "src/scenarios/radio-button/states.component.ts", component: ScenarioComp_56, code: scenarioCode_56 },
-  { id: "sidebar/basic", relPath: "src/scenarios/sidebar/basic.component.ts", component: ScenarioComp_57, code: scenarioCode_57 },
-  { id: "slider/basic", relPath: "src/scenarios/slider/basic.component.ts", component: ScenarioComp_58, code: scenarioCode_58 },
-  { id: "spinner/basic", relPath: "src/scenarios/spinner/basic.component.ts", component: ScenarioComp_59, code: scenarioCode_59 },
-  { id: "spinner/variants", relPath: "src/scenarios/spinner/variants.component.ts", component: ScenarioComp_60, code: scenarioCode_60 },
-  { id: "stat/basic", relPath: "src/scenarios/stat/basic.component.ts", component: ScenarioComp_61, code: scenarioCode_61 },
-  { id: "stepper/basic", relPath: "src/scenarios/stepper/basic.component.ts", component: ScenarioComp_62, code: scenarioCode_62 },
-  { id: "switch-button/basic", relPath: "src/scenarios/switch-button/basic.component.ts", component: ScenarioComp_63, code: scenarioCode_63 },
-  { id: "switch-button/states", relPath: "src/scenarios/switch-button/states.component.ts", component: ScenarioComp_64, code: scenarioCode_64 },
-  { id: "table/basic", relPath: "src/scenarios/table/basic.component.ts", component: ScenarioComp_65, code: scenarioCode_65 },
-  { id: "table/collapsible", relPath: "src/scenarios/table/collapsible.component.ts", component: ScenarioComp_66, code: scenarioCode_66 },
-  { id: "table/headless", relPath: "src/scenarios/table/headless.component.ts", component: ScenarioComp_67, code: scenarioCode_67 },
-  { id: "table/span", relPath: "src/scenarios/table/span.component.ts", component: ScenarioComp_68, code: scenarioCode_68 },
-  { id: "table/tree", relPath: "src/scenarios/table/tree.component.ts", component: ScenarioComp_69, code: scenarioCode_69 },
-  { id: "table/virtual", relPath: "src/scenarios/table/virtual.component.ts", component: ScenarioComp_70, code: scenarioCode_70 },
-  { id: "tabs/basic", relPath: "src/scenarios/tabs/basic.component.ts", component: ScenarioComp_71, code: scenarioCode_71 },
-  { id: "tabs/disabled", relPath: "src/scenarios/tabs/disabled.component.ts", component: ScenarioComp_72, code: scenarioCode_72 },
-  { id: "tabs/headless-state", relPath: "src/scenarios/tabs/headless-state.component.ts", component: ScenarioComp_73, code: scenarioCode_73 },
-  { id: "time-picker/basic", relPath: "src/scenarios/time-picker/basic.component.ts", component: ScenarioComp_74, code: scenarioCode_74 },
-  { id: "time-picker/min-max-disabled", relPath: "src/scenarios/time-picker/min-max-disabled.component.ts", component: ScenarioComp_75, code: scenarioCode_75 },
-  { id: "time-picker/range", relPath: "src/scenarios/time-picker/range.component.ts", component: ScenarioComp_76, code: scenarioCode_76 },
-  { id: "toast/basic", relPath: "src/scenarios/toast/basic.component.ts", component: ScenarioComp_77, code: scenarioCode_77 },
-  { id: "toast/variants", relPath: "src/scenarios/toast/variants.component.ts", component: ScenarioComp_78, code: scenarioCode_78 },
-  { id: "toggle/basic", relPath: "src/scenarios/toggle/basic.component.ts", component: ScenarioComp_79, code: scenarioCode_79 },
-  { id: "toggle/sizes", relPath: "src/scenarios/toggle/sizes.component.ts", component: ScenarioComp_80, code: scenarioCode_80 },
-  { id: "toggle-group/basic", relPath: "src/scenarios/toggle-group/basic.component.ts", component: ScenarioComp_81, code: scenarioCode_81 },
-  { id: "toggle-group/sizes", relPath: "src/scenarios/toggle-group/sizes.component.ts", component: ScenarioComp_82, code: scenarioCode_82 },
-  { id: "tooltip/basic", relPath: "src/scenarios/tooltip/basic.component.ts", component: ScenarioComp_83, code: scenarioCode_83 },
-  { id: "tooltip/chart-bound", relPath: "src/scenarios/tooltip/chart-bound.component.ts", component: ScenarioComp_84, code: scenarioCode_84 },
-  { id: "tooltip/click", relPath: "src/scenarios/tooltip/click.component.ts", component: ScenarioComp_85, code: scenarioCode_85 },
-  { id: "tooltip/positions", relPath: "src/scenarios/tooltip/positions.component.ts", component: ScenarioComp_86, code: scenarioCode_86 },
-  { id: "tooltip/scroll-adaptive", relPath: "src/scenarios/tooltip/scroll-adaptive.component.ts", component: ScenarioComp_87, code: scenarioCode_87 },
-  { id: "topbar/basic", relPath: "src/scenarios/topbar/basic.component.ts", component: ScenarioComp_88, code: scenarioCode_88 },
+  { id: "menu-item/basic", relPath: "src/scenarios/menu-item/basic.component.ts", component: ScenarioComp_51, code: scenarioCode_51 },
+  { id: "menu-item/composable", relPath: "src/scenarios/menu-item/composable.component.ts", component: ScenarioComp_52, code: scenarioCode_52 },
+  { id: "menu-item/horizontal", relPath: "src/scenarios/menu-item/horizontal.component.ts", component: ScenarioComp_53, code: scenarioCode_53 },
+  { id: "pagination/basic", relPath: "src/scenarios/pagination/basic.component.ts", component: ScenarioComp_54, code: scenarioCode_54 },
+  { id: "progressbar/basic", relPath: "src/scenarios/progressbar/basic.component.ts", component: ScenarioComp_55, code: scenarioCode_55 },
+  { id: "radio-button/basic", relPath: "src/scenarios/radio-button/basic.component.ts", component: ScenarioComp_56, code: scenarioCode_56 },
+  { id: "radio-button/states", relPath: "src/scenarios/radio-button/states.component.ts", component: ScenarioComp_57, code: scenarioCode_57 },
+  { id: "sidebar/basic", relPath: "src/scenarios/sidebar/basic.component.ts", component: ScenarioComp_58, code: scenarioCode_58 },
+  { id: "slider/basic", relPath: "src/scenarios/slider/basic.component.ts", component: ScenarioComp_59, code: scenarioCode_59 },
+  { id: "spinner/basic", relPath: "src/scenarios/spinner/basic.component.ts", component: ScenarioComp_60, code: scenarioCode_60 },
+  { id: "spinner/variants", relPath: "src/scenarios/spinner/variants.component.ts", component: ScenarioComp_61, code: scenarioCode_61 },
+  { id: "stat/basic", relPath: "src/scenarios/stat/basic.component.ts", component: ScenarioComp_62, code: scenarioCode_62 },
+  { id: "stepper/basic", relPath: "src/scenarios/stepper/basic.component.ts", component: ScenarioComp_63, code: scenarioCode_63 },
+  { id: "switch-button/basic", relPath: "src/scenarios/switch-button/basic.component.ts", component: ScenarioComp_64, code: scenarioCode_64 },
+  { id: "switch-button/states", relPath: "src/scenarios/switch-button/states.component.ts", component: ScenarioComp_65, code: scenarioCode_65 },
+  { id: "table/basic", relPath: "src/scenarios/table/basic.component.ts", component: ScenarioComp_66, code: scenarioCode_66 },
+  { id: "table/collapsible", relPath: "src/scenarios/table/collapsible.component.ts", component: ScenarioComp_67, code: scenarioCode_67 },
+  { id: "table/headless", relPath: "src/scenarios/table/headless.component.ts", component: ScenarioComp_68, code: scenarioCode_68 },
+  { id: "table/span", relPath: "src/scenarios/table/span.component.ts", component: ScenarioComp_69, code: scenarioCode_69 },
+  { id: "table/tree", relPath: "src/scenarios/table/tree.component.ts", component: ScenarioComp_70, code: scenarioCode_70 },
+  { id: "table/virtual", relPath: "src/scenarios/table/virtual.component.ts", component: ScenarioComp_71, code: scenarioCode_71 },
+  { id: "tabs/basic", relPath: "src/scenarios/tabs/basic.component.ts", component: ScenarioComp_72, code: scenarioCode_72 },
+  { id: "tabs/disabled", relPath: "src/scenarios/tabs/disabled.component.ts", component: ScenarioComp_73, code: scenarioCode_73 },
+  { id: "tabs/headless-state", relPath: "src/scenarios/tabs/headless-state.component.ts", component: ScenarioComp_74, code: scenarioCode_74 },
+  { id: "time-picker/basic", relPath: "src/scenarios/time-picker/basic.component.ts", component: ScenarioComp_75, code: scenarioCode_75 },
+  { id: "time-picker/min-max-disabled", relPath: "src/scenarios/time-picker/min-max-disabled.component.ts", component: ScenarioComp_76, code: scenarioCode_76 },
+  { id: "time-picker/range", relPath: "src/scenarios/time-picker/range.component.ts", component: ScenarioComp_77, code: scenarioCode_77 },
+  { id: "toast/basic", relPath: "src/scenarios/toast/basic.component.ts", component: ScenarioComp_78, code: scenarioCode_78 },
+  { id: "toast/variants", relPath: "src/scenarios/toast/variants.component.ts", component: ScenarioComp_79, code: scenarioCode_79 },
+  { id: "toggle/basic", relPath: "src/scenarios/toggle/basic.component.ts", component: ScenarioComp_80, code: scenarioCode_80 },
+  { id: "toggle/sizes", relPath: "src/scenarios/toggle/sizes.component.ts", component: ScenarioComp_81, code: scenarioCode_81 },
+  { id: "toggle-group/basic", relPath: "src/scenarios/toggle-group/basic.component.ts", component: ScenarioComp_82, code: scenarioCode_82 },
+  { id: "toggle-group/sizes", relPath: "src/scenarios/toggle-group/sizes.component.ts", component: ScenarioComp_83, code: scenarioCode_83 },
+  { id: "tooltip/basic", relPath: "src/scenarios/tooltip/basic.component.ts", component: ScenarioComp_84, code: scenarioCode_84 },
+  { id: "tooltip/chart-bound", relPath: "src/scenarios/tooltip/chart-bound.component.ts", component: ScenarioComp_85, code: scenarioCode_85 },
+  { id: "tooltip/click", relPath: "src/scenarios/tooltip/click.component.ts", component: ScenarioComp_86, code: scenarioCode_86 },
+  { id: "tooltip/positions", relPath: "src/scenarios/tooltip/positions.component.ts", component: ScenarioComp_87, code: scenarioCode_87 },
+  { id: "tooltip/scroll-adaptive", relPath: "src/scenarios/tooltip/scroll-adaptive.component.ts", component: ScenarioComp_88, code: scenarioCode_88 },
+  { id: "topbar/basic", relPath: "src/scenarios/topbar/basic.component.ts", component: ScenarioComp_89, code: scenarioCode_89 },
 ];

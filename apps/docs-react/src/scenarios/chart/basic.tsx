@@ -1,5 +1,5 @@
-import React from 'react';
-import { Chart, ChartBar, ChartLegend, ChartLegendItem } from '@komerce-design/react';
+import React, { useMemo } from 'react';
+import { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/react';
 
 const DATA = [
   { label: 'Sen', value: 120 },
@@ -10,9 +10,12 @@ const DATA = [
 ];
 
 export default function ReactChartBasicScenario() {
+  const tip = useMemo(() => createTooltipController({ position: 'top' }), []);
+
   return (
     <Chart title="Ringkasan Pengiriman" description="Jumlah paket harian minggu ini">
-      <ChartBar yTicks={[200, 150, 100, 50, 0]} maxValue={200} data={DATA} />
+      <ChartBar yTicks={[200, 150, 100, 50, 0]} maxValue={200} data={DATA} {...tip.bindChart()} />
+      <Tooltip {...tip.bindTooltip()} />
       <ChartLegend>
         <ChartLegendItem colorClass="kd:bg-chart-series-1">Paket Terkirim</ChartLegendItem>
       </ChartLegend>

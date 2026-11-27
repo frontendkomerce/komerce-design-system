@@ -1,0 +1,19 @@
+{
+  "data": "Array data batang horizontal ({ label, value?, values?, tooltip? }).",
+  "maxValue": "Nilai maksimum skala 100% lebar batang horizontal.",
+  "valueSuffix": "Akhiran satuan nilai default (mis. '%' atau '').",
+  "stacked": "Menampilkan komposisi proporsi dalam satu pita batang horizontal bertumpuk.",
+  "seriesNames": "Daftar nama seri untuk multi-series horizontal bar.",
+  "seriesColors": "Daftar warna kustom per seri (kelas token kd: atau kode warna CSS).",
+  "hideZeroDataLabels": "Menyembunyikan label nilai data yang bernilai 0.",
+  "dataLabelBadge": "Menampilkan nilai di ujung kanan batang dalam bentuk badge.",
+  "showLabels": "Menampilkan label kategori di sisi kiri batang.",
+  "showDataLabels": "Menampilkan nilai terformat di sisi kanan batang.",
+  "formatTooltip": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string.",
+  "formatValue": "Fungsi pemformat tampilan angka nilai data.",
+  "onPointHover": "Callback saat kursor masuk/keluar batang (terhubung via tip.bindChart()).",
+  "barColorClass": "Kelas warna default batang seri pertama.",
+  "barClassName": "Kelas tinggi dan radius track batang horizontal.",
+  "ariaLabel": "Label aksesibilitas untuk grafik batang horizontal.",
+  "className": "Kelas utilitas CSS tambahan pada wadah ChartHorizontalBar."
+}

@@ -1,0 +1,15 @@
+{
+  "data": "Array dimensi sumbu radar ({ label, value?, values?, tooltip? }, minimal 3 sumbu).",
+  "rings": "Jumlah cincin poligon konsentris pada jaring radar.",
+  "maxValue": "Nilai maksimum pada lingkar terluar sumbu radar.",
+  "seriesNames": "Daftar nama seri yang dibandingkan pada poligon radar.",
+  "seriesColors": "Daftar warna kustom per seri.",
+  "showDataLabels": "Menampilkan angka nilai di setiap sudut poligon radar.",
+  "hideZeroDataLabels": "Menyembunyikan label nilai yang bernilai 0.",
+  "dataLabelBadge": "Menampilkan label nilai dengan gaya badge.",
+  "formatTooltip": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string.",
+  "formatValue": "Fungsi pemformat tampilan nilai numerik.",
+  "onPointHover": "Callback saat kursor berada di titik sumbu radar (via tip.bindChart()).",
+  "ariaLabel": "Label aksesibilitas untuk grafik radar.",
+  "className": "Kelas utilitas CSS tambahan pada wadah ChartRadar."
+}

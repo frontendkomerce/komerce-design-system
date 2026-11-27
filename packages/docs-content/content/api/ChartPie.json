@@ -1,0 +1,13 @@
+{
+  "data": "Array potongan data lingkaran/donat ({ label, value, tooltip? }).",
+  "innerRadius": "Radius lubang tengah (0..49); 0 untuk Pie Chart penuh, >0 untuk Donut Chart.",
+  "centerLabel": "Teks ringkasan utama di tengah lubang Donut Chart.",
+  "showDataLabels": "Menampilkan label total atau centerLabel di tengah Donut Chart.",
+  "formatTooltip": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string.",
+  "formatValue": "Fungsi pemformat tampilan nilai numerik dan total.",
+  "onPointHover": "Callback saat kursor masuk/keluar segmen (terhubung via tip.bindChart()).",
+  "chartClassName": "Kelas ukuran SVG lingkaran (default kd:h-40 kd:w-40).",
+  "centerLabelClassName": "Kelas tipografi untuk teks di tengah Donut Chart.",
+  "ariaLabel": "Label aksesibilitas untuk grafik Pie/Donut.",
+  "className": "Kelas utilitas CSS tambahan pada wadah ChartPie."
+}

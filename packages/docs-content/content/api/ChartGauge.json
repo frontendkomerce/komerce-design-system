@@ -1,0 +1,14 @@
+{
+  "value": "Nilai capaian saat ini pada indikator busur Gauge.",
+  "min": "Nilai batas minimum busur Gauge.",
+  "max": "Nilai batas maksimum busur Gauge.",
+  "label": "Teks label kustom di tengah busur (menggantikan persentase default).",
+  "tooltip": "Teks atau fungsi pemformat tooltip khusus untuk Gauge.",
+  "showDataLabels": "Menampilkan angka persentase/label di bagian tengah busur.",
+  "formatTooltip": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string.",
+  "formatValue": "Fungsi pemformat angka persentase capaian.",
+  "onPointHover": "Callback saat kursor berada di atas busur Gauge (via tip.bindChart()).",
+  "strokeClass": "Kelas warna garis busur capaian.",
+  "ariaLabel": "Label aksesibilitas untuk grafik Gauge.",
+  "className": "Kelas utilitas CSS tambahan pada wadah ChartGauge."
+}

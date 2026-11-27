@@ -1,7 +1,17 @@
 [
   {
-    "keys": "Hover / Focus",
-    "description": "Menampilkan grafik batang beserta judul, label sumbu, dan legenda seri data.",
-    "test": "Chart: merender judul, grafik batang, dan legenda seri data"
+    "keys": "Hover / Pointer",
+    "description": "Merender batang ChartBar dengan dimensi nyata (> 0px) dan menampilkan Tooltip melalui createTooltipController.",
+    "test": "Chart: merender judul, grafik batang dengan dimensi nyata (> 0px), dan tooltip terhubung"
+  },
+  {
+    "keys": "Click / Enter / Space (Legend)",
+    "description": "Menampilkan seluruh 9 sub-komponen visualisasi (Stacked Bar, Horizontal Bar, Line/Area, Pie/Donut, Scatter, Radar, Gauge, Funnel, Waterfall) serta toggle mute seri pada legenda interaktif.",
+    "test": "Chart: merender seluruh varian grafik (Stacked, Horizontal, Line/Area, Pie/Donut, Scatter, Radar, Gauge, Funnel, Waterfall) dengan dimensi > 0px"
+  },
+  {
+    "keys": "Drag Select (Brush Zoom) & Reset",
+    "description": "Menyeleksi area plot dengan drag kursor untuk memperbesar (zoom-in) rentang data dan mengembalikannya lewat tombol Reset Zoom.",
+    "test": "Chart: mendukung seleksi rentang drag-to-zoom (brush select) dan tombol Reset Zoom"
   }
 ]

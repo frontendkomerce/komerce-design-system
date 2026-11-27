@@ -1,11 +1,12 @@
 <script>
-import { Chart, ChartBar, ChartLegend, ChartLegendItem } from '@komerce-design/vue2';
+import { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/vue2';
 
 export default {
   name: 'Vue2ChartBasicScenario',
-  components: { Chart, ChartBar, ChartLegend, ChartLegendItem },
+  components: { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip },
   data() {
     return {
+      tip: createTooltipController({ position: 'top' }),
       data: [
         { label: 'Sen', value: 120 },
         { label: 'Sel', value: 90 },
@@ -20,7 +21,8 @@ export default {
 
 <template>
   <Chart title="Ringkasan Pengiriman" description="Jumlah paket harian minggu ini">
-    <ChartBar :y-ticks="[200, 150, 100, 50, 0]" :max-value="200" :data="data" />
+    <ChartBar :y-ticks="[200, 150, 100, 50, 0]" :max-value="200" :data="data" v-bind="tip.bindChart()" />
+    <Tooltip v-bind="tip.bindTooltip()" />
     <ChartLegend>
       <ChartLegendItem color-class="kd:bg-chart-series-1">Paket Terkirim</ChartLegendItem>
     </ChartLegend>

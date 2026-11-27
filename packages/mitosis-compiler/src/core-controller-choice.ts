@@ -98,3 +98,5 @@ export const paginationController = pageField;
 export const tableHeaderCellController = sortField;
 export const tableExpandCellController = tableRowExpandField;
 export const chartLineController = zoomField;
+export const chartBarController = zoomField;
+export const chartWaterfallController = zoomField;

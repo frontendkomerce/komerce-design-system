@@ -1858,6 +1858,7 @@ export interface TooltipControllerOptions {
 export interface TooltipSnapshot<T = unknown> {
   open: boolean;
   anchor: unknown | null;
+  text: string;
   data: T | null;
   position: 'top' | 'bottom' | 'left' | 'right';
   align: 'start' | 'center' | 'end';
@@ -1865,6 +1866,7 @@ export interface TooltipSnapshot<T = unknown> {
 
 export interface ChartPointHoverEvent<T = unknown> {
   anchor: unknown;
+  text?: string;
   label?: string;
   items?: readonly unknown[];
   data?: T;
@@ -1876,16 +1878,26 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
   const channel = createSubscribableChannel<TooltipSnapshot<T>>({
     open: false,
     anchor: null,
+    text: '',
     data: null,
     position: defaultPosition,
     align: defaultAlign,
   });
 
-  const show = (anchor: unknown, data: T, overrides?: Partial<TooltipControllerOptions>) => {
+  const show = (anchor: unknown, data: T, overrides?: Partial<TooltipControllerOptions> & { text?: string }) => {
     const prev = channel.getSnapshot();
+    const fallbackText =
+      typeof overrides?.text === 'string'
+        ? overrides.text
+        : typeof data === 'string'
+          ? data
+          : typeof (data as unknown as { tooltipText?: unknown } | null)?.tooltipText === 'string'
+            ? ((data as unknown as { tooltipText: string }).tooltipText)
+            : '';
     channel.setSnapshot({
       open: true,
       anchor: anchor ?? null,
+      text: fallbackText,
       data,
       position: overrides?.position ?? prev.position,
       align: overrides?.align ?? prev.align,
@@ -1898,11 +1910,24 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
     channel.setSnapshot({ ...prev, open: false });
   };
 
-  const handlePointHover = (event: ChartPointHoverEvent<T> | null | undefined) => {
+  const handlePointHover = (event: ChartPointHoverEvent<any> | null | undefined) => {
     const rawAnchor = event?.anchor as { querySelector?: (s: string) => unknown } | null | undefined;
     const pointAnchor = (typeof rawAnchor?.querySelector === 'function' && rawAnchor.querySelector('[data-floating-anchor]')) || event?.anchor;
-    if (pointAnchor) show(pointAnchor, (event?.data !== undefined ? event.data : (event as unknown as T)));
-    else hide();
+    if (pointAnchor) {
+      const payload = (event?.data !== undefined ? event.data : event) as unknown as T;
+      const itemSummary = Array.isArray(event?.items)
+        ? (event.items as Array<{ name?: string; displayValue?: string }>)
+            .map((it) => `${it?.name ? `${it.name}: ` : ''}${it?.displayValue ?? ''}`)
+            .filter(Boolean)
+            .join(' • ')
+        : '';
+      const computedText =
+        event?.text ||
+        (event?.label && itemSummary ? `${event.label} — ${itemSummary}` : event?.label || itemSummary || '');
+      show(pointAnchor, payload, { text: computedText });
+    } else {
+      hide();
+    }
   };
 
   return {
@@ -1915,7 +1940,7 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
     hide,
     handlePointHover,
     bindChart: () => ({ onPointHover: handlePointHover }),
-    bindTrigger: (data: T, overrides?: Partial<TooltipControllerOptions>) => ({
+    bindTrigger: (data: T, overrides?: Partial<TooltipControllerOptions> & { text?: string }) => ({
       onMouseEnter: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
       onFocus: (event: { currentTarget?: unknown } | null | undefined) => show(event?.currentTarget ?? null, data, overrides),
       onMouseLeave: () => hide(),
@@ -1926,6 +1951,7 @@ export function createTooltipController<T = unknown>(options: TooltipControllerO
       return {
         open: snap.open,
         anchor: snap.anchor,
+        ...(snap.text ? { text: snap.text } : {}),
         position: (overrides?.position as TooltipControllerOptions['position']) ?? snap.position,
         align: (overrides?.align as TooltipControllerOptions['align']) ?? snap.align,
         __store: channel.store,
@@ -7319,6 +7345,8 @@ export const paginationController = pageField;
 export const tableHeaderCellController = sortField;
 export const tableExpandCellController = tableRowExpandField;
 export const chartLineController = zoomField;
+export const chartBarController = zoomField;
+export const chartWaterfallController = zoomField;
 
 const FILE_COMPANION_KEYS = ['fileName', 'files', 'imageSrc'] as const;
 

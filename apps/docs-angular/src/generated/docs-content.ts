@@ -1453,7 +1453,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-text",
-        "status": null
+        "status": {
+          "InputText: mengetik teks memperbarui nilai terkontrol": "passed"
+        }
       }
     ]
   },
@@ -2682,7 +2684,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-dropdown",
-        "status": null
+        "status": {
+          "InputDropdown: klik membuka opsi dan memilih item memperbarui nilai": "passed"
+        }
       }
     ]
   },
@@ -6152,14 +6156,73 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
     "blocks": [
       {
         "type": "prose",
-        "html": "<h1>Chart (Visualisasi Grafik)</h1>\n<p>Komponen <code>Chart</code> menjadi wadah bagi 9 tipe visualisasi (<code>ChartBar</code>, <code>ChartLine</code>, <code>ChartPie</code>, <code>ChartHorizontalBar</code>, <code>ChartScatter</code>, <code>ChartRadar</code>, <code>ChartGauge</code>, <code>ChartFunnel</code>, <code>ChartWaterfall</code>) lengkap dengan <code>ChartLegend</code> dan <code>ChartLegendItem</code>.</p>\n<h2 id=\"contoh\">Contoh</h2>"
+        "html": "<h1>Chart (Visualisasi Grafik)</h1>\n<p>Komponen <code>Chart</code> menjadi wadah bagi 9 sub-komponen visualisasi yang mencakup 12 varian grafik (<code>ChartBar</code>, <code>ChartLine</code>, <code>ChartPie</code>, <code>ChartHorizontalBar</code>, <code>ChartScatter</code>, <code>ChartRadar</code>, <code>ChartGauge</code>, <code>ChartFunnel</code>, <code>ChartWaterfall</code>) lengkap dengan <code>ChartLegend</code>, <code>ChartLegendItem</code>, serta integrasi <code>Tooltip</code> (<code>createTooltipController</code>) dan seleksi zoom (<em>Brush Select Zoom</em>).</p>\n<h2 id=\"1-grafik-batang-tooltip-terhubung-chart-basic\">1. Grafik Batang &#x26; Tooltip Terhubung (<code>chart/basic</code>)</h2>\n<p>Gabungkan <code>Chart</code>, <code>ChartBar</code>, <code>ChartLegend</code>, dan <code>Tooltip</code> melalui <code>createTooltipController</code> (<code>tip.bindChart()</code> + <code>tip.bindTooltip()</code>) untuk menyajikan tren data harian dengan tooltip adaptif tanpa membungkus setiap batang.</p>"
       },
       {
         "type": "scenario",
         "id": "chart/basic",
-        "title": "Grafik Batang",
-        "descriptionHtml": "<p>Gabungkan <code>Chart</code>, <code>ChartBar</code>, dan <code>ChartLegend</code> untuk menyajikan tren data harian.</p>",
-        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { ChartBarModule, ChartLegendItemModule, ChartLegendModule, ChartModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ChartModule, ChartBarModule, ChartLegendModule, ChartLegendItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;kd-chart title=\"Ringkasan Pengiriman\" description=\"Jumlah paket harian minggu ini\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-bar [yTicks]=\"[200, 150, 100, 50, 0]\" [maxValue]=\"200\" [data]=\"data\">&#x3C;/kd-chart-bar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-1\">Paket Terkirim&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartBasicScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  data</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Sen'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">120</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Sel'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">90</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Rab'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">165</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Kam'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">110</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Jum'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">150</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartBasicScenarioComponent;</span></span></code></pre>"
+        "title": "Grafik Batang (Bar Chart)",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartBarModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLegendItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLegendModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TooltipModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTooltipController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-basic'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ChartModule, ChartBarModule, ChartLegendModule, ChartLegendItemModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;kd-chart title=\"Ringkasan Pengiriman\" description=\"Jumlah paket harian minggu ini\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-bar</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [yTicks]=\"[200, 150, 100, 50, 0]\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [maxValue]=\"200\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [data]=\"data\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-chart-bar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"snap.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [anchor]=\"snap.anchor\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [text]=\"snap.text\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [position]=\"snap.position\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"!$event &#x26;&#x26; tip.hide()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-1\">Paket Terkirim&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartBasicScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tip</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTooltipController</span><span style=\"color:#E1E4E8\">({ position: </span><span style=\"color:#9ECBFF\">'top'</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">getSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">subscribeChanges</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  data</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Sen'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">120</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Sel'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">90</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Rab'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">165</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Kam'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">110</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Jum'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">150</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartBasicScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2 id=\"2-stacked-bar-horizontal-bar-chart-stacked-horizontal\">2. Stacked Bar &#x26; Horizontal Bar (<code>chart/stacked-horizontal</code>)</h2>\n<p>Gunakan <code>ChartBar</code> dengan <code>stacked={true}</code> untuk komposisi multi-seri bertumpuk, dan <code>ChartHorizontalBar</code> untuk perbandingan peringkat kategori maupun proporsi pita horizontal (<code>stacked</code>).</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "chart/stacked-horizontal",
+        "title": "Stacked Bar & Horizontal Bar",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartBarModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartHorizontalBarModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLegendItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLegendModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TooltipModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTooltipController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-stacked-horizontal'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ChartModule, ChartBarModule, ChartHorizontalBarModule, ChartLegendModule, ChartLegendItemModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:grid kd:w-full kd:grid-cols-1 kd:gap-4 kd:md:grid-cols-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Komposisi Kanal (Stacked Bar)\" description=\"Distribusi pesanan per kanal\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-bar</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [yTicks]=\"[200, 150, 100, 50, 0]\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [maxValue]=\"200\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [stacked]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [seriesNames]=\"['Reguler', 'Express', 'Kargo']\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [data]=\"stackedData\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-bar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-1\">Reguler&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-2\">Express&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-3\">Kargo&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Peringkat Layanan (Horizontal Bar)\" description=\"Porsi pemakaian fitur (%)\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-horizontal-bar</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [maxValue]=\"100\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          valueSuffix=\"%\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [data]=\"horizontalData\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-horizontal-bar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"snap.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [anchor]=\"snap.anchor\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [text]=\"snap.text\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [position]=\"snap.position\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"!$event &#x26;&#x26; tip.hide()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartStackedHorizontalScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tip</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTooltipController</span><span style=\"color:#E1E4E8\">({ position: </span><span style=\"color:#9ECBFF\">'top'</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">getSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">subscribeChanges</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  stackedData</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Sen'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">60</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">45</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">30</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Sel'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">45</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">35</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">25</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Rab'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">80</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">50</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">40</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Kam'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">55</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">40</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">30</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  horizontalData</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Komship'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">85</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Kompack'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">65</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Komtim'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">50</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Komcards'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">35</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartStackedHorizontalScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2 id=\"3-grafik-garis-smooth-area-legenda-interaktif-chart-line-area\">3. Grafik Garis, Smooth Area &#x26; Legenda Interaktif (<code>chart/line-area</code>)</h2>\n<p>Gunakan <code>ChartLine</code> dengan <code>area={true}</code>, <code>areaGradient={true}</code>, dan <code>smooth={true}</code> untuk tren multi-seri. Klik item pada <code>ChartLegendItem</code> (<code>interactive={true}</code>) untuk menyembunyikan atau menampilkan seri tertentu (<code>mutedSeries</code>).</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "chart/line-area",
+        "title": "Line & Smooth Area Chart",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLegendItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLegendModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLineModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TooltipModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTooltipController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  toggleListItem,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-line-area'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CommonModule, ChartModule, ChartLineModule, ChartLegendModule, ChartLegendItemModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;kd-chart title=\"Tren Pendapatan Bulanan\" description=\"Klik item legenda untuk menyembunyikan atau menampilkan seri\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-legend-item</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          *ngFor=\"let s of series; let idx = index\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [color]=\"s.color\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [interactive]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [active]=\"!mutedSeries.includes(idx)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onClick)=\"toggleSeries(idx)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          {{ s.name }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart-line</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [area]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [areaGradient]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [smooth]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showDataLabels]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [seriesNames]=\"seriesNames\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [seriesColors]=\"seriesColors\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [mutedSeries]=\"mutedSeries\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [data]=\"data\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-chart-line></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"snap.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [anchor]=\"snap.anchor\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [text]=\"snap.text\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [position]=\"snap.position\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"!$event &#x26;&#x26; tip.hide()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartLineAreaScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tip</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTooltipController</span><span style=\"color:#E1E4E8\">({ position: </span><span style=\"color:#9ECBFF\">'top'</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">getSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">subscribeChanges</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  mutedSeries</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">[] </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> [];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  series</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { name: </span><span style=\"color:#9ECBFF\">'Pendapatan'</span><span style=\"color:#E1E4E8\">, color: </span><span style=\"color:#9ECBFF\">'#08A0F7'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { name: </span><span style=\"color:#9ECBFF\">'Target'</span><span style=\"color:#E1E4E8\">, color: </span><span style=\"color:#9ECBFF\">'#10B981'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  seriesNames</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.series.</span><span style=\"color:#B392F0\">map</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">s</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> s.name);</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  seriesColors</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.series.</span><span style=\"color:#B392F0\">map</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">s</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> s.color);</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  data</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Jan'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">120</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">100</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Feb'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">145</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">115</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Mar'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">132</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">130</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Apr'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">178</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">145</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Mei'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">195</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">160</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  toggleSeries</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#FFAB70\">idx</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> number</span><span style=\"color:#E1E4E8\">)</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.mutedSeries </span><span style=\"color:#F97583\">=</span><span style=\"color:#B392F0\"> toggleListItem</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.mutedSeries, idx);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartLineAreaScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2 id=\"4-seleksi-rentang-drag-to-zoom-chart-zoom-select\">4. Seleksi Rentang Drag-to-Zoom (<code>chart/zoom-select</code>)</h2>\n<p>Aktifkan <code>zoomable={true}</code> pada <code>ChartLine</code>, <code>ChartBar</code>, atau <code>ChartWaterfall</code> agar pengguna dapat men-drag area plot (<em>brush select</em>) untuk memperbesar rentang data tertentu, lalu klik tombol <strong>Reset Zoom</strong> untuk kembali ke rentang penuh.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "chart/zoom-select",
+        "title": "Drag-Select (Brush) Zoom & Reset",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartBarModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLineModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TooltipModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTooltipController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-zoom-select'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ChartModule, ChartLineModule, ChartBarModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:grid kd:w-full kd:grid-cols-1 kd:gap-4 kd:md:grid-cols-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Line Chart Drag-to-Zoom\" description=\"Drag kursor secara horizontal pada area grafik untuk zoom\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-line</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [zoomable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [area]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [smooth]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [data]=\"zoomData\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-line></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Bar Chart Drag-to-Zoom\" description=\"Drag kursor pada area batang untuk memperbesar rentang hari\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-bar</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [zoomable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [yTicks]=\"[200, 150, 100, 50, 0]\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [maxValue]=\"200\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [data]=\"zoomData\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-bar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"snap.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [anchor]=\"snap.anchor\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [text]=\"snap.text\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [position]=\"snap.position\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"!$event &#x26;&#x26; tip.hide()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartZoomSelectScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tip</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTooltipController</span><span style=\"color:#E1E4E8\">({ position: </span><span style=\"color:#9ECBFF\">'top'</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">getSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">subscribeChanges</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  zoomData</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'D1'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">85</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'D2'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">110</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'D3'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">95</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'D4'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">150</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'D5'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">175</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'D6'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">130</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'D7'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">190</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'D8'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">160</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartZoomSelectScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2 id=\"5-pie-donut-chart-chart-pie-donut\">5. Pie &#x26; Donut Chart (<code>chart/pie-donut</code>)</h2>\n<p>Gunakan <code>ChartPie</code> dengan <code>innerRadius={0}</code> untuk Pie Chart penuh atau <code>innerRadius > 0</code> beserta <code>centerLabel</code> untuk Donut Chart.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "chart/pie-donut",
+        "title": "Pie & Donut Chart",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLegendItemModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartLegendModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartPieModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TooltipModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTooltipController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-pie-donut'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ChartModule, ChartPieModule, ChartLegendModule, ChartLegendItemModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:grid kd:w-full kd:grid-cols-1 kd:gap-4 kd:md:grid-cols-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Donut Chart\" description=\"Proporsi layanan dengan label total di tengah\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-pie</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [innerRadius]=\"30\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          centerLabel=\"45.2K\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [data]=\"pieData\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-pie></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-1\">Express&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-2\">Reguler&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-3\">Kargo&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          &#x3C;kd-chart-legend-item colorClass=\"kd:bg-chart-series-4\">Instan&#x3C;/kd-chart-legend-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-chart-legend></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Pie Chart\" description=\"Lingkaran penuh (innerRadius = 0)\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-pie [innerRadius]=\"0\" [data]=\"pieData\" (onPointHover)=\"tip.handlePointHover($event)\">&#x3C;/kd-chart-pie></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"snap.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [anchor]=\"snap.anchor\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [text]=\"snap.text\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [position]=\"snap.position\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"!$event &#x26;&#x26; tip.hide()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartPieDonutScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tip</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTooltipController</span><span style=\"color:#E1E4E8\">({ position: </span><span style=\"color:#9ECBFF\">'top'</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">getSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">subscribeChanges</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  pieData</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Express'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">45</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Reguler'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">30</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Kargo'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">15</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Instan'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">10</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartPieDonutScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2 id=\"6-scatter-radar-chart-chart-scatter-radar\">6. Scatter &#x26; Radar Chart (<code>chart/scatter-radar</code>)</h2>\n<p>Gunakan <code>ChartScatter</code> untuk memetakan distribusi korelasi titik 2D <code>(x, y)</code> dan <code>ChartRadar</code> untuk membandingkan profil performa multi-sumbu.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "chart/scatter-radar",
+        "title": "Scatter & Radar Chart",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartRadarModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartScatterModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TooltipModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTooltipController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-scatter-radar'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ChartModule, ChartScatterModule, ChartRadarModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:grid kd:w-full kd:grid-cols-1 kd:gap-4 kd:md:grid-cols-2\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Korelasi Volume vs SLA (Scatter)\" description=\"Sebaran koordinat performa gudang\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-scatter</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [yTicks]=\"[100, 75, 50, 25, 0]\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [xTicks]=\"[0, 25, 50, 75, 100]\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [data]=\"scatterData\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-scatter></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Profil Performa Kurir (Radar)\" description=\"Perbandingan multi-dimensi antar mitra\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-radar</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [seriesNames]=\"['Mitra Utama', 'Rata-rata']\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [data]=\"radarData\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-radar></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"snap.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [anchor]=\"snap.anchor\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [text]=\"snap.text\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [position]=\"snap.position\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"!$event &#x26;&#x26; tip.hide()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartScatterRadarScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tip</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTooltipController</span><span style=\"color:#E1E4E8\">({ position: </span><span style=\"color:#9ECBFF\">'top'</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">getSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">subscribeChanges</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  scatterData</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Gudang A'</span><span style=\"color:#E1E4E8\">, x: </span><span style=\"color:#79B8FF\">20</span><span style=\"color:#E1E4E8\">, y: </span><span style=\"color:#79B8FF\">45</span><span style=\"color:#E1E4E8\">, series: </span><span style=\"color:#79B8FF\">0</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Gudang B'</span><span style=\"color:#E1E4E8\">, x: </span><span style=\"color:#79B8FF\">55</span><span style=\"color:#E1E4E8\">, y: </span><span style=\"color:#79B8FF\">72</span><span style=\"color:#E1E4E8\">, series: </span><span style=\"color:#79B8FF\">0</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Gudang C'</span><span style=\"color:#E1E4E8\">, x: </span><span style=\"color:#79B8FF\">82</span><span style=\"color:#E1E4E8\">, y: </span><span style=\"color:#79B8FF\">88</span><span style=\"color:#E1E4E8\">, series: </span><span style=\"color:#79B8FF\">1</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Gudang D'</span><span style=\"color:#E1E4E8\">, x: </span><span style=\"color:#79B8FF\">38</span><span style=\"color:#E1E4E8\">, y: </span><span style=\"color:#79B8FF\">30</span><span style=\"color:#E1E4E8\">, series: </span><span style=\"color:#79B8FF\">1</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  radarData</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Kecepatan'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">85</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">70</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Akurasi'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">90</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">75</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Biaya'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">70</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">85</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Jangkauan'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">80</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">65</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'SLA'</span><span style=\"color:#E1E4E8\">, values: [</span><span style=\"color:#79B8FF\">88</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">78</span><span style=\"color:#E1E4E8\">] },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartScatterRadarScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
+        "html": "<h2 id=\"7-gauge-funnel-waterfall-chart-chart-gauge-funnel-waterfall\">7. Gauge, Funnel &#x26; Waterfall Chart (<code>chart/gauge-funnel-waterfall</code>)</h2>\n<p>Gunakan <code>ChartGauge</code> untuk indikator pencapaian target SLA/KPI, <code>ChartFunnel</code> untuk tahapan konversi bertingkat, dan <code>ChartWaterfall</code> untuk jembatan perubahan kumulatif laba/rugi.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "chart/gauge-funnel-waterfall",
+        "title": "Gauge, Funnel & Waterfall Chart",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component, OnDestroy } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartFunnelModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartGaugeModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ChartWaterfallModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  TooltipModule,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  createTooltipController,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">} </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-chart-gauge-funnel-waterfall'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [ChartModule, ChartGaugeModule, ChartFunnelModule, ChartWaterfallModule, TooltipModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div class=\"kd:grid kd:w-full kd:grid-cols-1 kd:gap-4 kd:md:grid-cols-3\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Pencapaian SLA (Gauge)\" description=\"Target pengiriman tepat waktu\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-gauge</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [value]=\"84\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [min]=\"0\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [max]=\"100\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-gauge></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Konversi Pesanan (Funnel)\" description=\"Tahapan dari kunjungan hingga lunas\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-funnel [data]=\"funnelData\" (onPointHover)=\"tip.handlePointHover($event)\">&#x3C;/kd-chart-funnel></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-chart title=\"Jembatan Laba Bersih (Waterfall)\" description=\"Perubahan kumulatif pendapatan\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-chart-waterfall</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [zoomable]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [yTicks]=\"[200, 150, 100, 50, 0]\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [maxValue]=\"200\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [showDataLabels]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          [data]=\"waterfallData\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          (onPointHover)=\"tip.handlePointHover($event)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        >&#x3C;/kd-chart-waterfall></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-chart></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-tooltip</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [open]=\"snap.open\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [anchor]=\"snap.anchor\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [text]=\"snap.text\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [position]=\"snap.position\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onOpenChange)=\"!$event &#x26;&#x26; tip.hide()\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      >&#x3C;/kd-tooltip></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> ChartGaugeFunnelWaterfallScenarioComponent</span><span style=\"color:#F97583\"> implements</span><span style=\"color:#B392F0\"> OnDestroy</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  tip</span><span style=\"color:#F97583\"> =</span><span style=\"color:#B392F0\"> createTooltipController</span><span style=\"color:#E1E4E8\">({ position: </span><span style=\"color:#9ECBFF\">'top'</span><span style=\"color:#E1E4E8\"> });</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  snap</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">getSnapshot</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">  private</span><span style=\"color:#FFAB70\"> unsub</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.tip.</span><span style=\"color:#B392F0\">subscribeChanges</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">next</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.snap </span><span style=\"color:#F97583\">=</span><span style=\"color:#E1E4E8\"> next;</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  });</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  funnelData</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Kunjungan'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">12500</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Keranjang'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">6400</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Checkout'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">3200</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Lunas'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">2100</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  waterfallData</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Awal'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">120</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'+Jual'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">55</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'-Retur'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#F97583\">-</span><span style=\"color:#79B8FF\">25</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'-Biaya'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#F97583\">-</span><span style=\"color:#79B8FF\">20</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    { label: </span><span style=\"color:#9ECBFF\">'Akhir'</span><span style=\"color:#E1E4E8\">, value: </span><span style=\"color:#79B8FF\">130</span><span style=\"color:#E1E4E8\">, isTotal: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  ];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#B392F0\">  ngOnDestroy</span><span style=\"color:#E1E4E8\">()</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> void</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#79B8FF\">    this</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">unsub</span><span style=\"color:#E1E4E8\">();</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> ChartGaugeFunnelWaterfallScenarioComponent;</span></span></code></pre>"
       },
       {
         "type": "prose",
@@ -6190,19 +6253,981 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         ]
       },
       {
+        "type": "api",
+        "component": "ChartBar",
+        "rows": [
+          {
+            "name": "data",
+            "type": "ChartDataPoint[]",
+            "default": "[]",
+            "description": "Array titik data grafik batang ({ label, value?, values?, tooltip? })."
+          },
+          {
+            "name": "yTicks",
+            "type": "number[]",
+            "default": "[]",
+            "description": "Daftar nilai label sumbu Y dari atas ke bawah."
+          },
+          {
+            "name": "maxValue",
+            "type": "number",
+            "default": "0",
+            "description": "Batas nilai maksimum skala sumbu Y (0 untuk hitung otomatis dari data)."
+          },
+          {
+            "name": "zoomRange",
+            "type": "ChartZoomRange",
+            "default": "-",
+            "description": "Rentang indeks [start, end] aktif saat zoom diterapkan."
+          },
+          {
+            "name": "zoomable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengaktifkan seleksi rentang dengan drag kursor (brush select) untuk zoom."
+          },
+          {
+            "name": "resetZoomLabel",
+            "type": "string",
+            "default": "'Reset Zoom'",
+            "description": "Teks tombol untuk mengembalikan tampilan zoom ke data penuh."
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menumpuk multi-seri dalam satu batang vertikal (Stacked Bar)."
+          },
+          {
+            "name": "seriesNames",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar nama seri untuk tabel aksesibilitas dan payload onPointHover."
+          },
+          {
+            "name": "seriesColors",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar warna kustom per seri (kelas token kd: atau kode warna CSS)."
+          },
+          {
+            "name": "hideZeroDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menyembunyikan label nilai data yang bernilai 0."
+          },
+          {
+            "name": "dataLabelBadge",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan label nilai data di atas batang dalam bentuk badge."
+          },
+          {
+            "name": "showGridLines",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan garis bantu horizontal pada area plot grafik."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan nilai numerik di atas setiap batang."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat tampilan angka nilai data dan tooltip."
+          },
+          {
+            "name": "formatYTick",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat khusus untuk label angka pada sumbu Y."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor masuk/keluar batang (terhubung otomatis via tip.bindChart())."
+          },
+          {
+            "name": "onZoomRangeChange",
+            "type": "(range: ChartZoomRange | undefined) => void",
+            "default": "-",
+            "description": "Callback saat rentang zoom berubah akibat drag-select atau tombol Reset Zoom."
+          },
+          {
+            "name": "barColorClass",
+            "type": "string",
+            "default": "'kd:bg-chart-series-1'",
+            "description": "Kelas warna default batang seri pertama."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Bar chart'",
+            "description": "Label aksesibilitas untuk elemen gambar grafik dan caption tabel data."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartBar."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartLine",
+        "rows": [
+          {
+            "name": "data",
+            "type": "ChartPoint[]",
+            "default": "[]",
+            "description": "Array titik data grafik garis/area ({ label, value?, values?, tooltip? })."
+          },
+          {
+            "name": "yTicks",
+            "type": "number[]",
+            "default": "-",
+            "description": "Daftar nilai label sumbu Y (kosongkan untuk skala nice ticks otomatis)."
+          },
+          {
+            "name": "maxValue",
+            "type": "number",
+            "default": "0",
+            "description": "Batas nilai maksimum skala sumbu Y (0 untuk hitung otomatis dari data)."
+          },
+          {
+            "name": "zoomRange",
+            "type": "ChartZoomRange",
+            "default": "-",
+            "description": "Rentang indeks [start, end] aktif saat zoom diterapkan."
+          },
+          {
+            "name": "zoomable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengaktifkan seleksi rentang dengan drag kursor (brush select) untuk zoom."
+          },
+          {
+            "name": "resetZoomLabel",
+            "type": "string",
+            "default": "'Reset Zoom'",
+            "description": "Teks tombol untuk mengembalikan tampilan zoom ke data penuh."
+          },
+          {
+            "name": "area",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengisi area di bawah garis grafik (Area Chart)."
+          },
+          {
+            "name": "areaGradient",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menggunakan gradasi vertikal transparan pada isian Area Chart."
+          },
+          {
+            "name": "smooth",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menggambar kurva kubik Bézier yang mulus antar titik data."
+          },
+          {
+            "name": "seriesNames",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar nama seri untuk multi-series line/area chart."
+          },
+          {
+            "name": "seriesColors",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar warna kustom per seri (kelas token kd: atau kode warna CSS)."
+          },
+          {
+            "name": "mutedSeries",
+            "type": "number[]",
+            "default": "-",
+            "description": "Daftar indeks seri yang disembunyikan (di-mute lewat klik legend)."
+          },
+          {
+            "name": "hideZeroDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menyembunyikan label nilai pada titik data yang bernilai 0."
+          },
+          {
+            "name": "dataLabelBadge",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan label angka langsung pada titik koordinat sebagai badge."
+          },
+          {
+            "name": "showGridLines",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan garis bantu horizontal pada area plot grafik."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan label nilai numerik di setiap titik data."
+          },
+          {
+            "name": "showAxisLabels",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan label kategori pada sumbu X di bawah grafik."
+          },
+          {
+            "name": "showDots",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan titik lingkaran pada setiap koordinat data."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat tampilan angka nilai data dan tooltip."
+          },
+          {
+            "name": "formatYTick",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat khusus untuk label angka pada sumbu Y."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor berada di atas titik/kolom (terhubung via tip.bindChart())."
+          },
+          {
+            "name": "onZoomRangeChange",
+            "type": "(range: ChartZoomRange | undefined) => void",
+            "default": "-",
+            "description": "Callback saat rentang zoom berubah akibat drag-select atau Reset Zoom."
+          },
+          {
+            "name": "strokeClass",
+            "type": "string",
+            "default": "'kd:stroke-chart-series-1'",
+            "description": "Kelas warna garis seri pertama."
+          },
+          {
+            "name": "fillClass",
+            "type": "string",
+            "default": "'kd:fill-chart-series-1'",
+            "description": "Kelas warna isian area seri pertama."
+          },
+          {
+            "name": "chartClassName",
+            "type": "string",
+            "default": "'kd:h-40'",
+            "description": "Kelas CSS untuk mengatur tinggi area plot SVG (mis. kd:h-48)."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Line chart'",
+            "description": "Label aksesibilitas untuk area grafik garis."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartLine."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartPie",
+        "rows": [
+          {
+            "name": "data",
+            "type": "ChartPoint[]",
+            "default": "[]",
+            "description": "Array potongan data lingkaran/donat ({ label, value, tooltip? })."
+          },
+          {
+            "name": "innerRadius",
+            "type": "number",
+            "default": "0",
+            "description": "Radius lubang tengah (0..49); 0 untuk Pie Chart penuh, >0 untuk Donut Chart."
+          },
+          {
+            "name": "centerLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Teks ringkasan utama di tengah lubang Donut Chart."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan label total atau centerLabel di tengah Donut Chart."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat tampilan nilai numerik dan total."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor masuk/keluar segmen (terhubung via tip.bindChart())."
+          },
+          {
+            "name": "chartClassName",
+            "type": "string",
+            "default": "'kd:h-40 kd:w-40'",
+            "description": "Kelas ukuran SVG lingkaran (default kd:h-40 kd:w-40)."
+          },
+          {
+            "name": "centerLabelClassName",
+            "type": "string",
+            "default": "'kd:w-20 kd:text-base'",
+            "description": "Kelas tipografi untuk teks di tengah Donut Chart."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Pie chart'",
+            "description": "Label aksesibilitas untuk grafik Pie/Donut."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartPie."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartHorizontalBar",
+        "rows": [
+          {
+            "name": "data",
+            "type": "ChartDataPoint[]",
+            "default": "[]",
+            "description": "Array data batang horizontal ({ label, value?, values?, tooltip? })."
+          },
+          {
+            "name": "maxValue",
+            "type": "number",
+            "default": "100",
+            "description": "Nilai maksimum skala 100% lebar batang horizontal."
+          },
+          {
+            "name": "valueSuffix",
+            "type": "string",
+            "default": "'%'",
+            "description": "Akhiran satuan nilai default (mis. '%' atau '')."
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan komposisi proporsi dalam satu pita batang horizontal bertumpuk."
+          },
+          {
+            "name": "seriesNames",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar nama seri untuk multi-series horizontal bar."
+          },
+          {
+            "name": "seriesColors",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar warna kustom per seri (kelas token kd: atau kode warna CSS)."
+          },
+          {
+            "name": "hideZeroDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menyembunyikan label nilai data yang bernilai 0."
+          },
+          {
+            "name": "dataLabelBadge",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan nilai di ujung kanan batang dalam bentuk badge."
+          },
+          {
+            "name": "showLabels",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan label kategori di sisi kiri batang."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan nilai terformat di sisi kanan batang."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat tampilan angka nilai data."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor masuk/keluar batang (terhubung via tip.bindChart())."
+          },
+          {
+            "name": "barColorClass",
+            "type": "string",
+            "default": "'kd:bg-chart-series-1'",
+            "description": "Kelas warna default batang seri pertama."
+          },
+          {
+            "name": "barClassName",
+            "type": "string",
+            "default": "'kd:h-5 kd:rounded-kd-sm'",
+            "description": "Kelas tinggi dan radius track batang horizontal."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Horizontal bar chart'",
+            "description": "Label aksesibilitas untuk grafik batang horizontal."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartHorizontalBar."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartScatter",
+        "rows": [
+          {
+            "name": "data",
+            "type": "ChartScatterPoint[]",
+            "default": "[]",
+            "description": "Array titik koordinat 2D ({ label?, x, y, series?, tooltip? })."
+          },
+          {
+            "name": "yTicks",
+            "type": "number[]",
+            "default": "[]",
+            "description": "Daftar nilai label sumbu vertikal (Y)."
+          },
+          {
+            "name": "xTicks",
+            "type": "number[]",
+            "default": "[]",
+            "description": "Daftar nilai label sumbu horizontal (X)."
+          },
+          {
+            "name": "maxX",
+            "type": "number",
+            "default": "100",
+            "description": "Nilai maksimum domain sumbu X."
+          },
+          {
+            "name": "maxY",
+            "type": "number",
+            "default": "100",
+            "description": "Nilai maksimum domain sumbu Y."
+          },
+          {
+            "name": "seriesNames",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar nama kelompok seri titik scatter."
+          },
+          {
+            "name": "seriesColors",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar warna kustom per seri."
+          },
+          {
+            "name": "hideZeroDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menyembunyikan label titik ketika nilai y adalah 0."
+          },
+          {
+            "name": "dataLabelBadge",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan label titik dalam bentuk badge berwarna."
+          },
+          {
+            "name": "showGridLines",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan garis bantu horizontal pada area plot."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan teks label di atas setiap titik koordinat."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat tampilan nilai koordinat X dan Y."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor berada di atas titik scatter (via tip.bindChart())."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Scatter chart'",
+            "description": "Label aksesibilitas untuk grafik scatter."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartScatter."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartRadar",
+        "rows": [
+          {
+            "name": "data",
+            "type": "ChartDataPoint[]",
+            "default": "[]",
+            "description": "Array dimensi sumbu radar ({ label, value?, values?, tooltip? }, minimal 3 sumbu)."
+          },
+          {
+            "name": "rings",
+            "type": "number",
+            "default": "3",
+            "description": "Jumlah cincin poligon konsentris pada jaring radar."
+          },
+          {
+            "name": "maxValue",
+            "type": "number",
+            "default": "100",
+            "description": "Nilai maksimum pada lingkar terluar sumbu radar."
+          },
+          {
+            "name": "seriesNames",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar nama seri yang dibandingkan pada poligon radar."
+          },
+          {
+            "name": "seriesColors",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar warna kustom per seri."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan angka nilai di setiap sudut poligon radar."
+          },
+          {
+            "name": "hideZeroDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menyembunyikan label nilai yang bernilai 0."
+          },
+          {
+            "name": "dataLabelBadge",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan label nilai dengan gaya badge."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat tampilan nilai numerik."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor berada di titik sumbu radar (via tip.bindChart())."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Radar chart'",
+            "description": "Label aksesibilitas untuk grafik radar."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartRadar."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartGauge",
+        "rows": [
+          {
+            "name": "value",
+            "type": "number",
+            "default": "75",
+            "description": "Nilai capaian saat ini pada indikator busur Gauge."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "0",
+            "description": "Nilai batas minimum busur Gauge."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100",
+            "description": "Nilai batas maksimum busur Gauge."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "''",
+            "description": "Teks label kustom di tengah busur (menggantikan persentase default)."
+          },
+          {
+            "name": "tooltip",
+            "type": "string | ((ctx: ChartTooltipContext) => string)",
+            "default": "''",
+            "description": "Teks atau fungsi pemformat tooltip khusus untuk Gauge."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan angka persentase/label di bagian tengah busur."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat angka persentase capaian."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor berada di atas busur Gauge (via tip.bindChart())."
+          },
+          {
+            "name": "strokeClass",
+            "type": "string",
+            "default": "'kd:stroke-chart-series-1'",
+            "description": "Kelas warna garis busur capaian."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Gauge chart'",
+            "description": "Label aksesibilitas untuk grafik Gauge."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartGauge."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartFunnel",
+        "rows": [
+          {
+            "name": "data",
+            "type": "ChartDataPoint[]",
+            "default": "[]",
+            "description": "Array tahapan konversi dari atas ke bawah ({ label, value, tooltip? })."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan angka nilai di sebelah kanan setiap pita tahapan."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat angka nilai tahapan konversi."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor berada di atas tahapan funnel (via tip.bindChart())."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Funnel chart'",
+            "description": "Label aksesibilitas untuk grafik Funnel."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartFunnel."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartWaterfall",
+        "rows": [
+          {
+            "name": "data",
+            "type": "ChartWaterfallPoint[]",
+            "default": "[]",
+            "description": "Array langkah perubahan kumulatif ({ label, value, isTotal?, tooltip? })."
+          },
+          {
+            "name": "yTicks",
+            "type": "number[]",
+            "default": "[]",
+            "description": "Daftar nilai label sumbu Y dari atas ke bawah."
+          },
+          {
+            "name": "maxValue",
+            "type": "number",
+            "default": "0",
+            "description": "Batas nilai maksimum skala sumbu Y (0 untuk hitung otomatis dari puncak kumulatif)."
+          },
+          {
+            "name": "zoomRange",
+            "type": "ChartZoomRange",
+            "default": "-",
+            "description": "Rentang indeks [start, end] aktif saat zoom diterapkan."
+          },
+          {
+            "name": "zoomable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengaktifkan seleksi rentang dengan drag kursor (brush select) untuk zoom."
+          },
+          {
+            "name": "resetZoomLabel",
+            "type": "string",
+            "default": "'Reset Zoom'",
+            "description": "Teks tombol untuk mengembalikan tampilan zoom ke data penuh."
+          },
+          {
+            "name": "showGridLines",
+            "type": "boolean",
+            "default": "true",
+            "description": "Menampilkan garis bantu horizontal pada area plot."
+          },
+          {
+            "name": "showDataLabels",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan angka selisih (+/-) atau total di atas setiap batang."
+          },
+          {
+            "name": "formatTooltip",
+            "type": "(ctx: ChartTooltipContext) => string",
+            "default": "-",
+            "description": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "-",
+            "description": "Fungsi pemformat tampilan angka pada label dan tooltip."
+          },
+          {
+            "name": "onPointHover",
+            "type": "(event: ChartPointHoverEvent | null) => void",
+            "default": "-",
+            "description": "Callback saat kursor berada di atas batang waterfall (via tip.bindChart())."
+          },
+          {
+            "name": "onZoomRangeChange",
+            "type": "(range: ChartZoomRange | undefined) => void",
+            "default": "-",
+            "description": "Callback saat rentang zoom berubah akibat drag-select atau Reset Zoom."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "'Waterfall chart'",
+            "description": "Label aksesibilitas untuk grafik Waterfall."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah ChartWaterfall."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartLegend",
+        "rows": [
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada wadah baris legenda."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "ChartLegendItem",
+        "rows": [
+          {
+            "name": "color",
+            "type": "string",
+            "default": "''",
+            "description": "Kode warna CSS atau kelas token warna indikator seri."
+          },
+          {
+            "name": "colorClass",
+            "type": "string",
+            "default": "'kd:bg-chart-series-1'",
+            "description": "Kelas utilitas warna latar titik indikator seri (mis. kd:bg-chart-series-1)."
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengaktifkan mode tombol toggle agar seri dapat di-mute/unmute dengan klik atau Enter/Space."
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "default": "true",
+            "description": "Status aktif seri saat mode interactive digunakan (false meredupkan indikator)."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan interaksi klik pada item legenda."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan pada item legenda."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "default": "-",
+            "description": "Callback saat item legenda interaktif diklik atau ditekan lewat keyboard."
+          }
+        ]
+      },
+      {
         "type": "prose",
-        "html": "<h2 id=\"aksesibilitas-keyboard\">Aksesibilitas &#x26; Keyboard</h2>"
+        "html": "<h2 id=\"interaksi-keyboard-aksesibilitas\">Interaksi Keyboard &#x26; Aksesibilitas</h2>"
       },
       {
         "type": "keyboard",
         "component": "chart",
         "rows": [
           {
-            "keys": "Hover / Focus",
-            "description": "Menampilkan grafik batang beserta judul, label sumbu, dan legenda seri data.",
-            "test": "Chart: merender judul, grafik batang, dan legenda seri data"
+            "keys": "Hover / Pointer",
+            "description": "Merender batang ChartBar dengan dimensi nyata (> 0px) dan menampilkan Tooltip melalui createTooltipController.",
+            "test": "Chart: merender judul, grafik batang dengan dimensi nyata (> 0px), dan tooltip terhubung"
+          },
+          {
+            "keys": "Click / Enter / Space (Legend)",
+            "description": "Menampilkan seluruh 9 sub-komponen visualisasi (Stacked Bar, Horizontal Bar, Line/Area, Pie/Donut, Scatter, Radar, Gauge, Funnel, Waterfall) serta toggle mute seri pada legenda interaktif.",
+            "test": "Chart: merender seluruh varian grafik (Stacked, Horizontal, Line/Area, Pie/Donut, Scatter, Radar, Gauge, Funnel, Waterfall) dengan dimensi > 0px"
+          },
+          {
+            "keys": "Drag Select (Brush Zoom) & Reset",
+            "description": "Menyeleksi area plot dengan drag kursor untuk memperbesar (zoom-in) rentang data dan mengembalikannya lewat tombol Reset Zoom.",
+            "test": "Chart: mendukung seleksi rentang drag-to-zoom (brush select) dan tombol Reset Zoom"
           }
         ]
+      },
+      {
+        "type": "prose",
+        "html": "<h2 id=\"status-verifikasi-e2e\">Status Verifikasi E2E</h2>"
       },
       {
         "type": "status",

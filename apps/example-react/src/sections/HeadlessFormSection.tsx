@@ -66,8 +66,14 @@ function DatePickerField(props: { form: ShipmentFormInstance }) {
           id="f-time" label="Jam Pickup" open={timeState.open} value={timeState.value}
           selectedHour={timeState.hour} selectedMinute={timeState.minute}
           onOpenChange={(open) => setTimeState((s) => ({ ...s, open }))}
-          onHourSelect={(hour) => setTimeState((s) => ({ ...s, hour, value: `${String(hour).padStart(2, '0')}:${String(s.minute).padStart(2, '0')}` }))}
-          onMinuteSelect={(minute) => setTimeState((s) => ({ ...s, minute, value: `${String(s.hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}` }))}
+          onHourSelect={(hour) => setTimeState((s) => {
+            const h = typeof hour === 'number' ? hour : hour.value;
+            return { ...s, hour: h, value: `${String(h).padStart(2, '0')}:${String(s.minute).padStart(2, '0')}` };
+          })}
+          onMinuteSelect={(minute) => setTimeState((s) => {
+            const m = typeof minute === 'number' ? minute : minute.value;
+            return { ...s, minute: m, value: `${String(s.hour).padStart(2, '0')}:${String(m).padStart(2, '0')}` };
+          })}
         />
       </div>
     </div>

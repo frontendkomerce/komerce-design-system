@@ -696,8 +696,9 @@ export function createTableController<T extends Record<string, any>>(options: Ta
     bindVirtualScroll: () => ({
       stickyHeader: true,
       maxHeight: `${containerHeight}px`,
-      onScroll: (event: { currentTarget?: ScrollBottomMetrics; target?: ScrollBottomMetrics }) => {
-        const el = event?.currentTarget ?? event?.target;
+      onScroll: (event: unknown) => {
+        const ev = (event ?? {}) as { currentTarget?: ScrollBottomMetrics; target?: ScrollBottomMetrics };
+        const el = ev.currentTarget ?? ev.target;
         if (!el) return;
         setScrollTop(el.scrollTop);
         if (options.infinite?.enabled && isNearScrollBottom(el, options.infinite.threshold ?? 64)) {
@@ -708,8 +709,9 @@ export function createTableController<T extends Record<string, any>>(options: Ta
     bindInfiniteScroll: () => ({
       reachEndThreshold: options.infinite?.threshold ?? 64,
       onReachEnd: () => triggerLoadMore(),
-      onScroll: (event: { currentTarget?: ScrollBottomMetrics; target?: ScrollBottomMetrics }) => {
-        const el = event?.currentTarget ?? event?.target;
+      onScroll: (event: unknown) => {
+        const ev = (event ?? {}) as { currentTarget?: ScrollBottomMetrics; target?: ScrollBottomMetrics };
+        const el = ev.currentTarget ?? ev.target;
         if (el && isNearScrollBottom(el, options.infinite?.threshold ?? 64)) {
           triggerLoadMore();
         }

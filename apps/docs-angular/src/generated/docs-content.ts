@@ -391,12 +391,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "form",
-        "status": {
-          "Form: validasi dasar, cross-field password, punish-late/reward-early, dan reset": "passed",
-          "Form: validasi async dengan debounce, AbortSignal, setFieldError, dan clearFieldErrors": "passed",
-          "Form: matriks komponen all-fields dengan bindCheckboxField dan bindRadioField": "passed",
-          "Form: isolasi update per-field hanya memperbarui field yang berubah": "passed"
-        }
+        "status": null
       }
     ]
   },
@@ -1446,9 +1441,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-text",
-        "status": {
-          "InputText: mengetik teks memperbarui nilai terkontrol": "passed"
-        }
+        "status": null
       }
     ]
   },
@@ -2174,10 +2167,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "tabs",
-        "status": {
-          "Tabs: klik mengganti panel aktif dan ArrowRight memindahkan fokus tab": "passed",
-          "Tabs: melewati tab disabled saat navigasi panah dan mendukung controlled createTabsState": "passed"
-        }
+        "status": null
       }
     ]
   },
@@ -2851,9 +2841,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-dropdown",
-        "status": {
-          "InputDropdown: klik membuka opsi dan memilih item memperbarui nilai": "passed"
-        }
+        "status": null
       }
     ]
   },
@@ -5062,10 +5050,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "date-picker",
-        "status": {
-          "DatePicker: membuka kalender, memilih tanggal, dan menutup popup": "passed",
-          "DatePicker: mendukung mode range, month/year, natural-language ID/EN, dan custom format + showTime": "passed"
-        }
+        "status": null
       }
     ]
   },
@@ -5718,9 +5703,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "time-picker",
-        "status": {
-          "TimePicker: mendukung mode single, mode range (Start & End), dan batas waktu minTime/maxTime/disabledTime": "passed"
-        }
+        "status": null
       }
     ]
   },

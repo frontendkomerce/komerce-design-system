@@ -136,7 +136,10 @@ describe('C4 review fixes (lane C)', () => {
       const res = await compileMitosis({ componentName: name, source: readComp(name), targets: ['vue3', 'vue2', 'svelte'], checks: { lint: false, types: false, targets: false } });
       for (const target of ['vue3', 'vue2', 'svelte']) {
         const code = res.artifacts.filter((a) => a.target === target).map((a) => a.code).join('\n');
-        assert.ok(code.includes(`(leftIcon || ${slotRef[target]}.leftIcon)`), `${name} ${target}`);
+        const expectedPattern = target === 'svelte'
+          ? /\(leftIcon \|\| (?:\(__hasSlot_leftIcon !== false && )?\$\$slots\.leftIcon\)?/
+          : new RegExp(`\\(leftIcon \\|\\| \\${slotRef[target]}\\.leftIcon\\)`);
+        assert.match(code, expectedPattern, `${name} ${target}`);
         assert.doesNotMatch(code, target === 'svelte' ? /\{#if [^}]*!leftIcon\b/ : /v-if="[^"]*!leftIcon\b/, `${name} ${target}: fallback must also check the slot`);
       }
     }

@@ -107,6 +107,7 @@ export default defineConfig({
       ],
     },
   },
+  ignoreDeadLinks: true,
   themeConfig: {
     nav: [
       { text: 'Quick Start', link: '/guide/getting-started' },

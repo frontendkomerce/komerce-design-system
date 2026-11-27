@@ -399,87 +399,570 @@ function renderPickerHtml() {
 </html>`;
 }
 
-function parseTokensFromCss() {
-  if (!fs.existsSync(tokensRawCssPath)) return { colors: [], others: [] };
-  const raw = fs.readFileSync(tokensRawCssPath, 'utf8');
-  const rootMatch = raw.match(/:root\s*\{([\s\S]*?)\}/);
-  const body = rootMatch ? rootMatch[1] : raw;
-  const colors = [];
-  const others = [];
-  for (const line of body.split('\n')) {
-    const match = line.match(/^\s*(--[a-z0-9-]+)\s*:\s*([^;]+);/i);
-    if (!match) continue;
-    const name = match[1];
-    const kdName = name.startsWith('--kd-') ? name : `--kd-${name.slice(2)}`;
-    const value = match[2].trim();
-    if (name.startsWith('--color-') || value.startsWith('rgb') || value.startsWith('#')) {
-      colors.push({ name: kdName, value });
-    } else {
-      others.push({ name: kdName, value });
-    }
-  }
-  return { colors, others };
+function rgbToHex(value) {
+  const m = String(value || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([0-9.]+))?\s*\)/i);
+  if (!m) return value;
+  const r = Number(m[1]).toString(16).padStart(2, '0');
+  const g = Number(m[2]).toString(16).padStart(2, '0');
+  const b = Number(m[3]).toString(16).padStart(2, '0');
+  const a = m[4] !== undefined ? Number(m[4]) : 1;
+  if (a < 1) return value;
+  return `#${r}${g}${b}`.toUpperCase();
 }
 
-function renderTokensBody() {
-  const { colors, others } = parseTokensFromCss();
-  const colorCards = colors
-    .map(
-      (tok) => `
-      <div class="docs-token-card">
-        <div class="docs-token-swatch" style="background-color: ${escapeHtml(tok.value)}"></div>
-        <div>
-          <div class="docs-token-name">${escapeHtml(tok.name)}</div>
-          <div class="docs-token-value">${escapeHtml(tok.value)}</div>
+function parseCssVarBlock(block) {
+  const map = new Map();
+  for (const line of String(block || '').split('\n')) {
+    const match = line.match(/^\s*(--[a-z0-9-]+)\s*:\s*([^;]+);/i);
+    if (match) map.set(match[1], match[2].trim());
+  }
+  return map;
+}
+
+const COLOR_GROUP_DEFS = [
+  {
+    id: 'interactive',
+    title: 'Primary, Secondary & Interactive',
+    desc: 'Warna aksi utama tombol, tab aktif, switch, link, dan state hover/pressed.',
+    match: (slug) => /^(primary|secondary|accent|ghost)-/.test(slug),
+  },
+  {
+    id: 'surface',
+    title: 'Background & Surface',
+    desc: 'Latar halaman, card, input, panel sekunder, dan backdrop modal.',
+    match: (slug) => /^(background|overlay)-/.test(slug),
+  },
+  {
+    id: 'foreground',
+    title: 'Foreground & Typography',
+    desc: 'Warna teks utama, subjudul, placeholder/muted, dan teks di atas latar gelap.',
+    match: (slug) => /^foreground-/.test(slug),
+  },
+  {
+    id: 'border',
+    title: 'Border & Focus Ring',
+    desc: 'Garis batas komponen dan cincin fokus aksesibilitas keyboard.',
+    match: (slug) => /^(border|focus-ring)-/.test(slug),
+  },
+  {
+    id: 'status',
+    title: 'Status & Feedback',
+    desc: 'Indikator semantik untuk kondisi berhasil, peringatan, error/destruktif, dan info.',
+    match: (slug) => /^(success|warning|destructive|info)-/.test(slug),
+  },
+  {
+    id: 'chart',
+    title: 'Chart Visualization',
+    desc: 'Palet seri data untuk seluruh komponen grafik (ChartBar, ChartLine, ChartPie, dll).',
+    match: (slug) => /^chart-/.test(slug),
+  },
+  {
+    id: 'brand',
+    title: 'Sub-Brand Komerce',
+    desc: 'Identitas warna produk ekosistem Komerce untuk kustomisasi tema atau badge.',
+    match: (slug) => /^brand-/.test(slug),
+  },
+];
+
+function parseTokensFromCss() {
+  if (!fs.existsSync(tokensRawCssPath)) {
+    return {
+      colorGroups: [],
+      totalColors: 0,
+      typography: [],
+      radius: [],
+      shadows: [],
+      controlHeights: [],
+      spacings: [],
+      others: [],
+    };
+  }
+  const raw = fs.readFileSync(tokensRawCssPath, 'utf8');
+  const rootMatch = raw.match(/:root\s*\{([\s\S]*?)\}/);
+  const darkMatch = raw.match(/\.dark\s*\{([\s\S]*?)\}/);
+  const lightVars = parseCssVarBlock(rootMatch ? rootMatch[1] : raw);
+  const darkVars = parseCssVarBlock(darkMatch ? darkMatch[1] : '');
+
+  const colorItems = [];
+  const radius = [];
+  const shadows = [];
+  const controlHeights = [];
+  const spacings = [];
+  const others = [];
+
+  for (const [rawName, lightVal] of lightVars.entries()) {
+    const kdName = rawName.startsWith('--kd-') ? rawName : `--kd-${rawName.slice(2)}`;
+    const darkVal = darkVars.get(rawName) || lightVal;
+
+    if (rawName.startsWith('--color-')) {
+      const twSlug = rawName.slice('--color-'.length);
+      const cleanSlug = twSlug.replace(/^kd-/, '');
+      colorItems.push({
+        slug: cleanSlug,
+        twSlug,
+        cssVar: kdName,
+        rawVar: rawName,
+        bgClass: `kd:bg-${twSlug}`,
+        textClass: `kd:text-${twSlug}`,
+        lightVal,
+        darkVal,
+        lightHex: rgbToHex(lightVal),
+        darkHex: rgbToHex(darkVal),
+        hasDarkOverride: darkVars.has(rawName) && darkVal !== lightVal,
+      });
+    } else if (rawName.startsWith('--radius-')) {
+      const slug = rawName.slice('--radius-'.length);
+      radius.push({
+        slug,
+        cssVar: kdName,
+        twClass: `kd:rounded-${slug}`,
+        value: lightVal,
+        px: parseFloat(lightVal) || 0,
+      });
+    } else if (rawName.startsWith('--shadow-')) {
+      const slug = rawName.slice('--shadow-'.length);
+      const isFocus = slug.startsWith('focus-ring-');
+      shadows.push({
+        slug,
+        label: isFocus ? `Focus Ring ${slug.replace('focus-ring-', '')}` : `Shadow ${slug.toUpperCase()}`,
+        cssVar: kdName,
+        twClass: isFocus ? `kd:ring-${slug}` : `kd:shadow-${slug}`,
+        value: lightVal,
+        isFocus,
+      });
+    } else if (rawName.startsWith('--sizing-control-height-')) {
+      const slug = rawName.slice('--sizing-control-height-'.length);
+      controlHeights.push({
+        slug,
+        label: `Control ${slug}`,
+        cssVar: kdName,
+        value: lightVal,
+        px: parseFloat(lightVal) || 0,
+      });
+    } else if (rawName.startsWith('--spacing-')) {
+      const slug = rawName.slice('--spacing-'.length);
+      spacings.push({
+        slug,
+        label: `Spacing ${slug}`,
+        cssVar: kdName,
+        value: lightVal,
+        px: parseFloat(lightVal) || 0,
+      });
+    } else if (!rawName.startsWith('--font-')) {
+      others.push({ name: kdName, value: lightVal });
+    }
+  }
+
+  colorItems.sort((a, b) => a.slug.localeCompare(b.slug));
+  const colorGroups = COLOR_GROUP_DEFS.map((grp) => ({
+    ...grp,
+    items: colorItems.filter((item) => grp.match(item.slug)),
+  })).filter((grp) => grp.items.length > 0);
+
+  const groupedSlugs = new Set(colorGroups.flatMap((g) => g.items.map((i) => i.slug)));
+  const ungrouped = colorItems.filter((i) => !groupedSlugs.has(i.slug));
+  if (ungrouped.length > 0) {
+    colorGroups.push({ id: 'other', title: 'Lainnya', desc: 'Token warna tambahan.', items: ungrouped });
+  }
+
+  const typoSpecs = [
+    { id: 'heading-1', label: 'Heading 1', prefix: '--font-heading-1', sample: 'Design System Typography', defaultWeight: '600' },
+    { id: 'heading-2', label: 'Heading 2', prefix: '--font-heading-2', sample: 'Multi-Framework UI Tokens', defaultWeight: '600' },
+    { id: 'heading-3', label: 'Heading 3', prefix: '--font-heading-3', sample: 'Konsisten di 5 Framework', defaultWeight: '600' },
+    { id: 'heading-4', label: 'Heading 4', prefix: '--font-heading-4', sample: 'Judul Kartu & Seksi Halaman', defaultWeight: '600' },
+    { id: 'paragraph-title', label: 'Paragraph Title', prefix: '--font-paragraph-title', sample: 'Ringkasan Pesanan & Pengiriman Hari Ini', defaultWeight: '500' },
+    { id: 'paragraph-body', label: 'Paragraph Body', prefix: '--font-paragraph-body', sample: 'Semua komponen membaca token semantik sehingga mode terang, mode gelap, dan override brand berjalan otomatis.', defaultWeight: '400' },
+    { id: 'paragraph-caption', label: 'Paragraph Caption', prefix: '--font-paragraph-caption', sample: 'Diperbarui 5 menit lalu · Disinkronkan dari Figma', defaultWeight: '400' },
+    { id: 'paragraph-label', label: 'Paragraph Label', prefix: '--font-paragraph-label', sample: 'BADGE STATUS · MICRO LABEL', defaultWeight: '600' },
+  ];
+
+  const typography = typoSpecs
+    .map((spec) => {
+      const fontSize = lightVars.get(`${spec.prefix}-font-size`);
+      if (!fontSize) return null;
+      return {
+        id: spec.id,
+        label: spec.label,
+        sample: spec.sample,
+        fontSize,
+        lineHeight: lightVars.get(`${spec.prefix}-line-height`) || 'normal',
+        letterSpacing: lightVars.get(`${spec.prefix}-letter-spacing`) || '0',
+        fontWeight: lightVars.get(`${spec.prefix}-weight`) || spec.defaultWeight,
+        cssVars: [
+          `--kd-${spec.prefix.slice(2)}-font-size`,
+          `--kd-${spec.prefix.slice(2)}-line-height`,
+        ],
+      };
+    })
+    .filter(Boolean);
+
+  radius.sort((a, b) => a.px - b.px);
+  controlHeights.sort((a, b) => a.px - b.px);
+  spacings.sort((a, b) => a.px - b.px);
+
+  return {
+    colorGroups,
+    totalColors: colorItems.length,
+    typography,
+    radius,
+    shadows,
+    controlHeights,
+    spacings,
+    others,
+  };
+}
+
+const TOKENS_GUIDE_MARKDOWN = `
+## Cara Kerja & Pilihan Integrasi
+
+Seluruh komponen Komerce Design System membaca variabel CSS semantik dari Figma yang mendukung **Light Mode** (\`:root\`) dan **Dark Mode** (\`.dark\`) secara otomatis. Pilih pendekatan sesuai kebutuhan aplikasi Anda:
+
+| Kebutuhan Anda | Yang Perlu Di-import | Cara Pakai |
+|---|---|---|
+| **Hanya pakai komponen DS** (rekomendasi) | \`@komerce-design/<fw>/styles.css\` | Sudah termasuk seluruh token \`--kd-*\` dan utility \`kd:\`. **Zero setup.** |
+| **Ganti warna tema / sub-brand** | Tidak perlu paket tambahan | Override variabel \`--kd-color-*\` di CSS root atau container wrapper. |
+| **Pakai token di markup HTML/JSX sendiri** | \`@komerce-design/tokens\` | Impor \`tokens.css\` & \`theme.css\` untuk Tailwind v4, atau \`tokens\` di JS/TS. |
+
+::: tip Aman Dipakai Bersama shadcn/ui & Tailwind Lama
+Token yang berpotensi bentrok dengan variabel **shadcn/ui** atau skala radius Tailwind v4 sudah diberi namespace \`kd-\` (contoh: \`--kd-color-kd-primary-foreground\` dan \`--kd-radius-kd-md\`). Seluruh utility internal juga memakai prefix \`kd:\` sehingga aman di aplikasi Bootstrap maupun Tailwind v3/v4.
+:::
+
+## Kustomisasi Tema, Sub-Brand & Dark Mode
+
+Anda bisa mengubah warna utama komponen (seperti \`Button\`, \`SwitchButton\`, \`Tabs\`, atau \`Slider\`) secara global maupun hanya di satu bagian halaman tanpa menyentuh source komponen:
+
+::: code-group
+
+\`\`\`css [Override CSS (--kd-*)]
+/* Terapkan tema sub-brand Kompack secara lokal pada satu container */
+.tema-kompack {
+  --kd-color-primary-default: var(--kd-color-brand-kompack-primary);
+  --kd-color-primary-hover: var(--kd-color-brand-kompack-secondary);
+}
+\`\`\`
+
+\`\`\`tsx [Override per Komponen (kd:)]
+// Gunakan utility berprefiks kd: langsung pada prop className / class
+<Button className="kd:bg-brand-komtim-primary kd:hover:bg-brand-komtim-secondary kd:text-kd-primary-foreground">
+  Kirim via Komtim
+</Button>
+\`\`\`
+
+\`\`\`css [Tailwind v4 (@komerce-design/tokens)]
+/* src/styles/main.css — pakai token DS di markup aplikasi Anda sendiri */
+@import "tailwindcss";
+@import "@komerce-design/tokens/tokens.css";
+@import "@komerce-design/tokens/theme.css";
+@import "@komerce-design/react/styles.css";
+\`\`\`
+
+\`\`\`ts [JavaScript / TypeScript & Dark Mode]
+import { tokens } from '@komerce-design/tokens';
+
+// Pakai nilai token langsung di konfigurasi chart / canvas
+const primaryColor = tokens['color-primary-default'];
+
+// Aktifkan Dark Mode — seluruh token :root otomatis beralih ke .dark
+document.documentElement.classList.toggle('dark');
+\`\`\`
+
+:::
+`;
+
+async function renderTokensBody() {
+  const parsed = parseTokensFromCss();
+  const guide = await renderGuideDocument(TOKENS_GUIDE_MARKDOWN);
+
+  const totalCount =
+    parsed.totalColors +
+    parsed.typography.length +
+    parsed.radius.length +
+    parsed.shadows.length +
+    parsed.controlHeights.length +
+    parsed.spacings.length;
+
+  const colorSectionsHtml = parsed.colorGroups
+    .map((grp) => {
+      const cards = grp.items
+        .map((tok) => {
+          const filterText = `${tok.slug} ${tok.cssVar} ${tok.bgClass} ${tok.lightHex} ${tok.darkHex}`.toLowerCase();
+          const swatchHtml = tok.hasDarkOverride
+            ? `<div class="docs-token-swatch-pair">
+                <div class="docs-token-swatch-half" style="background-color: ${escapeHtml(tok.lightVal)}" title="Light: ${escapeHtml(tok.lightVal)}">
+                  <span class="docs-token-mode-pill docs-token-mode-pill--light">☀️ ${escapeHtml(tok.lightHex)}</span>
+                </div>
+                <div class="docs-token-swatch-half" style="background-color: ${escapeHtml(tok.darkVal)}" title="Dark: ${escapeHtml(tok.darkVal)}">
+                  <span class="docs-token-mode-pill docs-token-mode-pill--dark">🌙 ${escapeHtml(tok.darkHex)}</span>
+                </div>
+              </div>`
+            : `<div class="docs-token-swatch-single" style="background-color: ${escapeHtml(tok.lightVal)}" title="${escapeHtml(tok.lightVal)}">
+                <span class="docs-token-mode-pill docs-token-mode-pill--light">${escapeHtml(tok.lightHex)}</span>
+              </div>`;
+
+          return `
+          <div class="docs-token-card-v2" data-token-item data-token-filter="${escapeHtml(filterText)}">
+            ${swatchHtml}
+            <div class="docs-token-card-body">
+              <div class="docs-token-card-title">${escapeHtml(tok.slug)}</div>
+              <div class="docs-token-chip-row">
+                <button type="button" class="docs-token-chip docs-token-chip--primary" data-token-copy="${escapeHtml(tok.cssVar)}" title="Salin CSS variable">${escapeHtml(tok.cssVar)}</button>
+                <button type="button" class="docs-token-chip" data-token-copy="${escapeHtml(tok.bgClass)}" title="Salin class background">${escapeHtml(tok.bgClass)}</button>
+              </div>
+            </div>
+          </div>`;
+        })
+        .join('\n');
+
+      return `
+      <div class="docs-token-group" data-token-group>
+        <div class="docs-token-group-head">
+          <div>
+            <h3 class="docs-token-group-title">${escapeHtml(grp.title)}</h3>
+            <p class="docs-token-group-desc">${escapeHtml(grp.desc)}</p>
+          </div>
+          <span class="docs-picker-badge" data-token-group-count>${grp.items.length} token</span>
         </div>
-      </div>`
-    )
+        <div class="docs-token-grid-v2">${cards}</div>
+      </div>`;
+    })
     .join('\n');
 
-  const otherRows = others
-    .map(
-      (tok) => `
-      <tr>
-        <td><code>${escapeHtml(tok.name)}</code></td>
-        <td><code>${escapeHtml(tok.value)}</code></td>
-      </tr>`
-    )
+  const typoHtml = parsed.typography
+    .map((t) => {
+      const filterText = `${t.id} ${t.label} ${t.fontSize} ${t.cssVars.join(' ')}`.toLowerCase();
+      return `
+      <div class="docs-token-typo-card" data-token-item data-token-filter="${escapeHtml(filterText)}">
+        <div class="docs-token-typo-meta">
+          <div class="docs-token-card-title">${escapeHtml(t.label)}</div>
+          <div class="docs-token-typo-specs">
+            <span>Size <strong>${escapeHtml(t.fontSize)}</strong></span>
+            <span>Line <strong>${escapeHtml(t.lineHeight)}</strong></span>
+            <span>Weight <strong>${escapeHtml(t.fontWeight)}</strong></span>
+            <span>Tracking <strong>${escapeHtml(t.letterSpacing)}</strong></span>
+          </div>
+          <div class="docs-token-chip-row">
+            ${t.cssVars
+              .map(
+                (v) =>
+                  `<button type="button" class="docs-token-chip" data-token-copy="${escapeHtml(v)}" title="Salin CSS variable">${escapeHtml(v)}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="docs-token-typo-preview" style="font-size: ${escapeHtml(t.fontSize)}; line-height: ${escapeHtml(t.lineHeight)}; font-weight: ${escapeHtml(t.fontWeight)}; letter-spacing: ${escapeHtml(t.letterSpacing)};">
+          ${escapeHtml(t.sample)}
+        </div>
+      </div>`;
+    })
     .join('\n');
 
-  return `
+  const radiusHtml = parsed.radius
+    .map((r) => {
+      const filterText = `${r.slug} ${r.cssVar} ${r.twClass} ${r.value}`.toLowerCase();
+      return `
+      <div class="docs-token-radius-card" data-token-item data-token-filter="${escapeHtml(filterText)}">
+        <div class="docs-token-radius-box" style="border-radius: ${escapeHtml(r.value)}"></div>
+        <div class="docs-token-card-title">${escapeHtml(r.slug)} · ${escapeHtml(r.value)}</div>
+        <div class="docs-token-chip-row">
+          <button type="button" class="docs-token-chip docs-token-chip--primary" data-token-copy="${escapeHtml(r.cssVar)}">${escapeHtml(r.cssVar)}</button>
+          <button type="button" class="docs-token-chip" data-token-copy="${escapeHtml(r.twClass)}">${escapeHtml(r.twClass)}</button>
+        </div>
+      </div>`;
+    })
+    .join('\n');
+
+  const shadowHtml = parsed.shadows
+    .map((sh) => {
+      const filterText = `${sh.slug} ${sh.label} ${sh.cssVar} ${sh.twClass}`.toLowerCase();
+      return `
+      <div class="docs-token-shadow-card" data-token-item data-token-filter="${escapeHtml(filterText)}">
+        <div class="docs-token-shadow-stage">
+          <div class="docs-token-shadow-box" style="box-shadow: ${escapeHtml(sh.value)}">
+            <span>${escapeHtml(sh.label)}</span>
+          </div>
+        </div>
+        <div class="docs-token-card-body">
+          <div class="docs-token-value">${escapeHtml(sh.value)}</div>
+          <div class="docs-token-chip-row">
+            <button type="button" class="docs-token-chip docs-token-chip--primary" data-token-copy="${escapeHtml(sh.cssVar)}">${escapeHtml(sh.cssVar)}</button>
+            <button type="button" class="docs-token-chip" data-token-copy="${escapeHtml(sh.twClass)}">${escapeHtml(sh.twClass)}</button>
+          </div>
+        </div>
+      </div>`;
+    })
+    .join('\n');
+
+  const sizingRowsHtml = [...parsed.controlHeights, ...parsed.spacings]
+    .map((s) => {
+      const filterText = `${s.slug} ${s.label} ${s.cssVar} ${s.value}`.toLowerCase();
+      const barWidth = Math.min(100, Math.max(2, Math.round((s.px / 96) * 100)));
+      return `
+      <div class="docs-token-sizing-row" data-token-item data-token-filter="${escapeHtml(filterText)}">
+        <div class="docs-token-sizing-info">
+          <span class="docs-token-card-title">${escapeHtml(s.label)}</span>
+          <button type="button" class="docs-token-chip" data-token-copy="${escapeHtml(s.cssVar)}">${escapeHtml(s.cssVar)}</button>
+        </div>
+        <div class="docs-token-sizing-bar-wrap">
+          <div class="docs-token-sizing-bar" style="width: ${barWidth}%"></div>
+          <span class="docs-token-sizing-val">${escapeHtml(s.value)}</span>
+        </div>
+      </div>`;
+    })
+    .join('\n');
+
+  const explorerHtml = `
     <div class="docs-page">
       <section class="docs-hero">
         <div class="docs-meta-row">
           <span class="docs-picker-badge">@komerce-design/tokens</span>
-          <span class="docs-picker-badge">Kontrak CSS V0</span>
+          <span class="docs-picker-badge">Light &amp; Dark Mode</span>
+          <span class="docs-picker-badge">Sinkron Figma</span>
         </div>
-        <h1 class="docs-home-title">Design Tokens (--kd-*)</h1>
+        <h1 class="docs-home-title">Design Tokens</h1>
         <p class="docs-home-lead">
-          Seluruh paket framework sudah membundel CSS siap pakai (<code class="docs-inline-code">@komerce-design/&lt;fw&gt;/styles.css</code>)
-          dengan prefix <code class="docs-inline-code">kd:</code> dan variabel <code class="docs-inline-code">--kd-*</code>.
-          Untuk markup aplikasi sendiri yang memakai utility DS, impor <code class="docs-inline-code">@komerce-design/tokens/theme.css</code>.
+          Fondasi visual Komerce Design System untuk warna semantik, sub-brand, tipografi, border radius, shadow, dan skala dimensi.
+          Semua komponen sudah membundel token ini secara otomatis melalui <code class="docs-inline-code">styles.css</code>.
         </p>
       </section>
 
-      <section class="docs-section">
-        <h2 id="token-warna" class="docs-section-title">Token Warna Semantik (${colors.length})</h2>
-        <div class="docs-token-grid">${colorCards}</div>
-      </section>
+      <article class="docs-prose">
+        ${guide.html}
+      </article>
 
-      ${
-        others.length > 0
-          ? `<section class="docs-section">
-              <h2 id="token-lainnya" class="docs-section-title">Token Tipografi, Radius & Lainnya (${others.length})</h2>
-              <div class="docs-table-wrap">
-                <table class="docs-table">
-                  <thead><tr><th>Variabel</th><th>Nilai</th></tr></thead>
-                  <tbody>${otherRows}</tbody>
-                </table>
-              </div>
-            </section>`
-          : ''
-      }
-    </div>`;
+      <section class="docs-section" id="token-explorer">
+        <h2 class="docs-section-title">Token Explorer Interaktif</h2>
+        <p class="docs-token-group-desc" style="margin-bottom: 16px;">
+          Klik chip mana saja untuk menyalin nama variabel CSS (<code class="docs-inline-code">--kd-*</code>) atau utility class Tailwind ke clipboard.
+        </p>
+
+        <div class="docs-token-toolbar">
+          <div class="docs-token-tabs" role="tablist" aria-label="Kategori Design Token">
+            <button type="button" class="docs-token-tab is-active" data-token-tab="all">Semua <span class="docs-token-tab-count">${totalCount}</span></button>
+            <button type="button" class="docs-token-tab" data-token-tab="colors">Warna <span class="docs-token-tab-count">${parsed.totalColors}</span></button>
+            <button type="button" class="docs-token-tab" data-token-tab="typography">Tipografi <span class="docs-token-tab-count">${parsed.typography.length}</span></button>
+            <button type="button" class="docs-token-tab" data-token-tab="radius">Radius <span class="docs-token-tab-count">${parsed.radius.length}</span></button>
+            <button type="button" class="docs-token-tab" data-token-tab="shadows">Shadow &amp; Focus <span class="docs-token-tab-count">${parsed.shadows.length}</span></button>
+            <button type="button" class="docs-token-tab" data-token-tab="sizing">Spacing &amp; Tinggi <span class="docs-token-tab-count">${parsed.controlHeights.length + parsed.spacings.length}</span></button>
+          </div>
+          <input type="search" class="docs-token-search" data-token-search placeholder="Cari token (mis. primary, kompack, heading, md, shadow)..." aria-label="Cari design token" />
+        </div>
+
+        <div class="docs-token-toast" data-token-toast hidden></div>
+
+        <div class="docs-token-panel" data-token-panel="colors">
+          <h2 id="token-warna" class="docs-section-title">Token Warna Semantik &amp; Sub-Brand (${parsed.totalColors})</h2>
+          ${colorSectionsHtml}
+        </div>
+
+        <div class="docs-token-panel" data-token-panel="typography">
+          <h2 id="token-tipografi" class="docs-section-title">Skala Tipografi — Plus Jakarta Sans (${parsed.typography.length})</h2>
+          <div class="docs-token-typo-list" data-token-group>${typoHtml}</div>
+        </div>
+
+        <div class="docs-token-panel" data-token-panel="radius">
+          <h2 id="token-radius" class="docs-section-title">Border Radius (${parsed.radius.length})</h2>
+          <div class="docs-token-radius-grid" data-token-group>${radiusHtml}</div>
+        </div>
+
+        <div class="docs-token-panel" data-token-panel="shadows">
+          <h2 id="token-shadow" class="docs-section-title">Elevation Shadow &amp; Focus Ring (${parsed.shadows.length})</h2>
+          <div class="docs-token-shadow-grid" data-token-group>${shadowHtml}</div>
+        </div>
+
+        <div class="docs-token-panel" data-token-panel="sizing">
+          <h2 id="token-sizing" class="docs-section-title">Control Height &amp; Spacing (${parsed.controlHeights.length + parsed.spacings.length})</h2>
+          <div class="docs-token-sizing-list" data-token-group>${sizingRowsHtml}</div>
+        </div>
+
+        <div class="docs-status-card" data-token-empty hidden>
+          Tidak ada token yang cocok dengan kata kunci pencarian Anda.
+        </div>
+      </section>
+    </div>
+    <script>
+      (function () {
+        var activeTab = 'all';
+        var searchInput = document.querySelector('[data-token-search]');
+        var toast = document.querySelector('[data-token-toast]');
+        var emptyState = document.querySelector('[data-token-empty]');
+        var panels = Array.from(document.querySelectorAll('[data-token-panel]'));
+        var toastTimer = null;
+
+        function applyFilters() {
+          var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+          var visibleItems = 0;
+
+          panels.forEach(function (panel) {
+            var panelName = panel.getAttribute('data-token-panel');
+            var tabMatch = activeTab === 'all' || activeTab === panelName;
+            if (!tabMatch) {
+              panel.hidden = true;
+              return;
+            }
+            var panelMatches = 0;
+            panel.querySelectorAll('[data-token-group]').forEach(function (group) {
+              var groupMatches = 0;
+              group.querySelectorAll('[data-token-item]').forEach(function (item) {
+                var hay = item.getAttribute('data-token-filter') || '';
+                var hit = !q || hay.indexOf(q) !== -1;
+                item.hidden = !hit;
+                if (hit) groupMatches++;
+              });
+              group.hidden = groupMatches === 0;
+              var countBadge = group.querySelector('[data-token-group-count]');
+              if (countBadge) countBadge.textContent = groupMatches + ' token';
+              panelMatches += groupMatches;
+            });
+            panel.hidden = panelMatches === 0;
+            visibleItems += panelMatches;
+          });
+
+          if (emptyState) emptyState.hidden = visibleItems > 0;
+        }
+
+        document.addEventListener('click', function (e) {
+          var tabBtn = e.target.closest('[data-token-tab]');
+          if (tabBtn) {
+            activeTab = tabBtn.getAttribute('data-token-tab') || 'all';
+            document.querySelectorAll('[data-token-tab]').forEach(function (btn) {
+              btn.classList.toggle('is-active', btn === tabBtn);
+            });
+            applyFilters();
+            return;
+          }
+
+          var copyBtn = e.target.closest('[data-token-copy]');
+          if (copyBtn) {
+            var text = copyBtn.getAttribute('data-token-copy') || '';
+            if (text && navigator.clipboard) {
+              navigator.clipboard.writeText(text).catch(function () {});
+            }
+            if (toast) {
+              toast.innerHTML = 'Tersalin ke clipboard: <code>' + text.replace(/</g, '&lt;') + '</code>';
+              toast.hidden = false;
+              clearTimeout(toastTimer);
+              toastTimer = setTimeout(function () { toast.hidden = true; }, 2200);
+            }
+          }
+        });
+
+        if (searchInput) {
+          searchInput.addEventListener('input', applyFilters);
+        }
+      })();
+    </script>`;
+
+  const headings = [
+    ...guide.headings,
+    { id: 'token-explorer', text: 'Token Explorer Interaktif' },
+    { id: 'token-warna', text: 'Token Warna' },
+    { id: 'token-tipografi', text: 'Skala Tipografi' },
+    { id: 'token-radius', text: 'Border Radius' },
+    { id: 'token-shadow', text: 'Shadow & Focus Ring' },
+    { id: 'token-sizing', text: 'Spacing & Tinggi Kontrol' },
+  ];
+
+  return { html: explorerHtml, headings };
 }
 
 const GUIDE_ITEMS = GUIDE_NAV_GROUPS.flatMap((group) => group.items);
@@ -492,11 +975,9 @@ async function renderGuidePageHtml(slug) {
   let contentHtml = '';
   let headings = [];
   if (slug === 'tokens') {
-    contentHtml = renderTokensBody();
-    headings = [
-      { id: 'token-warna', text: 'Token Warna Semantik' },
-      { id: 'token-lainnya', text: 'Token Tipografi, Radius & Lainnya' },
-    ];
+    const tokensPage = await renderTokensBody();
+    contentHtml = tokensPage.html;
+    headings = tokensPage.headings;
   } else {
     const filePath = path.join(docsMarkdownRoot, item.file);
     if (!fs.existsSync(filePath)) return null;

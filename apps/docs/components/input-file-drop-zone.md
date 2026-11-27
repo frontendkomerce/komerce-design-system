@@ -41,7 +41,6 @@ A large upload target for adding a file by drag and drop or by opening the devic
 | `validating` | `boolean` | `false` | - |
 | `accept` | `string` | `''` | - |
 | `icon` | `Component \| ReactNode \| Slot` | `-` | - |
-| `state` | `'default' \| 'focus' \| 'filled' \| 'error' \| 'disabled'` | `'default'` | default, focus, filled, error, disabled |
 | `isDragging` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |
 | `required` | `boolean` | `false` | - |

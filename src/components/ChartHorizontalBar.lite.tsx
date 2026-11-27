@@ -1,5 +1,5 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { cn, getChartHorizontalBarState, type ChartTooltipContext } from './utils';
+import { cn, getChartHorizontalBarState, handleTooltipFocus, handleTooltipLeave, getTooltipPlacement, type ChartTooltipContext, type ChartPointHoverEvent } from './utils';
 import Tooltip from './Tooltip.lite';
 import ChartDataTable from './ChartDataTable.lite';
 
@@ -11,6 +11,7 @@ export interface ChartHorizontalBarProps {
   showLabels?: boolean; showDataLabels?: boolean; showTooltip?: boolean;
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right'; tooltipClassName?: string;
   formatTooltip?: (ctx: ChartTooltipContext) => string; formatValue?: (value: number) => string;
+  onPointHover?: (event: ChartPointHoverEvent | null) => void;
   barColorClass?: string; barClassName?: string; ariaLabel?: string; className?: string;
 }
 
@@ -41,9 +42,9 @@ export default function ChartHorizontalBar(props: ChartHorizontalBarProps) {
       <Show when={!props.stacked}>
         <For each={getChartHorizontalBarState(props.data, props.barColorClass, props.maxValue, props.valueSuffix, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels).rows}>
           {(row) => (
-            <div key={row.key} class={cn('group/col relative flex w-full flex-row items-center justify-start gap-2 rounded-kd-xs transition-colors motion-reduce:transition-none duration-150', props.sharedTooltip && 'hover:bg-background-muted/40')}>
-              <Show when={props.sharedTooltip && props.showTooltip}>
-                <div class={cn('pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-1.5 flex min-w-32 -translate-x-1/2 flex-col gap-1 rounded-kd-lg border border-border-default bg-background-default p-2 text-xs shadow-md opacity-0 transition-opacity motion-reduce:transition-none duration-150 group-hover/col:visible group-hover/col:opacity-100', props.tooltipClassName)}>
+            <div key={row.key} data-floating-anchor onMouseEnter={(event) => (props.onPointHover ? props.onPointHover({ anchor: event.currentTarget, label: row.sharedTooltip.label, items: row.sharedTooltip.items, data: row.sharedTooltip }) : props.sharedTooltip && handleTooltipFocus(event))} onMouseLeave={(event) => (props.onPointHover ? props.onPointHover(null) : props.sharedTooltip && handleTooltipLeave(event))} class={cn('group/col relative flex w-full flex-row items-center justify-start gap-2 rounded-kd-xs transition-colors motion-reduce:transition-none duration-150', (props.sharedTooltip || props.onPointHover) && 'hover:bg-background-muted/40')}>
+              <Show when={props.sharedTooltip && props.showTooltip && !props.onPointHover}>
+                <div role="tooltip" data-floating={getTooltipPlacement(props.tooltipPosition, 'center')} data-floating-offset="8" data-floating-flip="any" class={cn('pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-1.5 flex min-w-32 -translate-x-1/2 flex-col gap-1 rounded-kd-lg border border-border-default bg-background-default p-2 text-xs shadow-md opacity-0 transition-[opacity,visibility] motion-reduce:transition-none duration-150 data-[reference-hidden=true]:invisible group-hover/col:visible group-hover/col:opacity-100', props.tooltipClassName)}>
                   <span class="font-semibold text-foreground-default">{row.sharedTooltip.label}</span>
                   <For each={row.sharedTooltip.items}>{(item) => <div key={item.key} class="flex items-center justify-between gap-3"><span class="flex items-center gap-1.5 text-foreground-muted"><span class={cn('h-2 w-2 shrink-0 rounded-full', item.colorClass)} style={item.colorStyle ? { backgroundColor: item.colorStyle } : undefined} />{item.name}</span><span class="font-medium text-foreground-default">{item.displayValue}</span></div>}</For>
                 </div>
@@ -55,7 +56,7 @@ export default function ChartHorizontalBar(props: ChartHorizontalBarProps) {
                 <For each={row.bars}>
                   {(bar) => (
                     <div key={bar.key} class="flex w-full flex-row items-center gap-2">
-                      <Tooltip focusable={false} text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="flex-1">
+                      <Tooltip focusable={false} text={bar.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip && !props.onPointHover ? undefined : false} contentClassName={props.tooltipClassName} className="flex-1">
                         <div class={cn('flex w-full flex-row items-center justify-start bg-background-muted', props.barClassName)}>
                           <div class={cn('h-full rounded-kd-sm transition-all motion-reduce:transition-none duration-150', bar.colorClass)} style={bar.colorStyle ? { width: bar.width, backgroundColor: bar.colorStyle } : { width: bar.width }} />
                         </div>

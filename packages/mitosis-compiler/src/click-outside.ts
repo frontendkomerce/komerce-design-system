@@ -5,7 +5,7 @@ export interface ClickOutsideSpec {
 }
 
 export const CLICK_OUTSIDE_SPECS: readonly ClickOutsideSpec[] = [
-  { componentName: 'InputDropdown', hasStateDisabled: true, hasDropdownKeyDown: true },
+  { componentName: 'InputDropdown', hasStateDisabled: false, hasDropdownKeyDown: true },
   { componentName: 'DatePicker', hasStateDisabled: false, hasDropdownKeyDown: false },
   { componentName: 'TimePicker', hasStateDisabled: false, hasDropdownKeyDown: false },
 ];
@@ -67,7 +67,93 @@ export function findClickOutsideSpec(code: string, mode: 'function' | 'interface
   return match ? CLICK_OUTSIDE_SPECS.find((s) => s.componentName === match[1]) : undefined;
 }
 
+function isTooltipCode(code: string, mode: 'function' | 'interface'): boolean {
+  if (!/\bdata-floating-anchor\b/.test(code)) return false;
+  return mode === 'function' ? /\bfunction\s+Tooltip\b/.test(code) : /\bexport\s+interface\s+TooltipProps\b/.test(code);
+}
+
+function wireReactTooltipFloating(code: string): string {
+  let out = appendNamedImport(code, './utils', ['registerClickOutside', 'setFloatingTriggerState', 'detachFloating']);
+  out = out.replace(
+    /(\n\s*return\s*\()/,
+    `\n  const __rootRef = React.useRef<HTMLSpanElement>(null);\n  const __onOpenChangeRef = React.useRef(props.onOpenChange);\n  __onOpenChangeRef.current = props.onOpenChange;\n  React.useEffect(() => {\n    const el = __rootRef.current;\n    if (!el) return;\n    const isOpen = props.open === true && !props.dismissed;\n    setFloatingTriggerState(el, { open: isOpen, anchor: props.anchor, forceUpdate: isOpen }, { floatingSelector: '[role="tooltip"][data-floating]' });\n    if (!isOpen || props.trigger !== 'click') return;\n    const __stopOutside = registerClickOutside(el, () => {\n      __onOpenChangeRef.current?.(false);\n    });\n    return () => {\n      __stopOutside();\n    };\n  }, [props.open, props.dismissed, props.trigger, props.position, props.align, props.anchor]);\n  React.useEffect(() => () => {\n    if (__rootRef.current) detachFloating(__rootRef.current);\n  }, []);$1`
+  );
+  return out.replace(/(\n\s*return\s*\(\s*<span\b)/, '$1 ref={__rootRef}');
+}
+
+function wireVue3TooltipFloating(code: string): string {
+  let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
+  out = appendNamedImport(out, './utils', ['registerClickOutside', 'setFloatingTriggerState', 'detachFloating']);
+  const hookBlock = `const __rootRef = ref<HTMLElement | null>(null);
+let __cleanupOutside: (() => void) | null = null;
+const __teardownOutside = () => {
+  if (__cleanupOutside) {
+    __cleanupOutside();
+    __cleanupOutside = null;
+  }
+};
+watch(
+  [() => Boolean(props.open === true && !props.dismissed), () => props.trigger, () => props.position, () => props.align, () => props.anchor, __rootRef],
+  ([isOpen, trigger, _pos, _al, anchor, el]) => {
+    __teardownOutside();
+    if (!el) return;
+    setFloatingTriggerState(el, { open: isOpen, anchor, forceUpdate: isOpen }, { floatingSelector: '[role="tooltip"][data-floating]' });
+    if (isOpen && trigger === 'click') {
+      __cleanupOutside = registerClickOutside(el, () => {
+        props.onOpenChange?.(false);
+      });
+    }
+  },
+  { flush: 'post' }
+);
+onBeforeUnmount(() => {
+  __teardownOutside();
+  if (__rootRef.value) detachFloating(__rootRef.value);
+});
+`;
+  out = out.replace(/(<\/script>)/, `${hookBlock}$1`);
+  return out.replace(/(<template>\s*<span\b)/, '$1 ref="__rootRef"');
+}
+
+function wireSvelteTooltipFloating(code: string): string {
+  const instScriptRe = /(<script(?![^>]*context=["']module["'])[^>]*>)([\s\S]*?)(<\/script>)/;
+  const match = code.match(instScriptRe);
+  if (!match) return code;
+  let scriptBody = appendNamedImport(match[2]!, 'svelte', ['onDestroy'], /^(\s*)/);
+  scriptBody = appendNamedImport(scriptBody, './utils', ['registerClickOutside', 'setFloatingTriggerState', 'detachFloating']);
+  const hookBlock = `
+  let __rootRef: HTMLElement | null = null;
+  let __cleanupOutside: (() => void) | null = null;
+  function __teardownOutside() {
+    if (__cleanupOutside) {
+      __cleanupOutside();
+      __cleanupOutside = null;
+    }
+  }
+  function __syncTooltipFloating(isOpen: boolean, trig: any, _pos: any, _al: any, anc: any, el: HTMLElement | null) {
+    __teardownOutside();
+    if (!el) return;
+    setFloatingTriggerState(el, { open: isOpen, anchor: anc, forceUpdate: isOpen }, { floatingSelector: '[role="tooltip"][data-floating]' });
+    if (isOpen && trig === 'click') {
+      __cleanupOutside = registerClickOutside(el, () => {
+        onOpenChange?.(false);
+      });
+    }
+  }
+  $: __syncTooltipFloating(Boolean(open === true && !dismissed), trigger, position, align, anchor, __rootRef);
+  onDestroy(() => {
+    __teardownOutside();
+    if (__rootRef) detachFloating(__rootRef);
+  });
+`;
+  const updatedScript = `${match[1]}${scriptBody.trimEnd()}\n${hookBlock}${match[3]}`;
+  const afterIdx = match.index! + match[0].length;
+  const templatePart = code.slice(afterIdx).replace(/<span\b/, '<span bind:this={__rootRef}');
+  return code.slice(0, match.index) + updatedScript + templatePart;
+}
+
 export function wireReactClickOutside(code: string): string {
+  if (isTooltipCode(code, 'function')) return wireReactTooltipFloating(code);
   const spec = findClickOutsideSpec(code, 'function');
   if (!spec) return code;
   const utilsSymbols = spec.hasDropdownKeyDown
@@ -89,6 +175,7 @@ export function wireReactClickOutside(code: string): string {
 }
 
 export function wireVue3ClickOutside(code: string): string {
+  if (isTooltipCode(code, 'interface')) return wireVue3TooltipFloating(code);
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
   let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
@@ -135,6 +222,7 @@ onBeforeUnmount(__teardownClickOutside);${keyDownBlock}
 }
 
 export function wireSvelteClickOutside(code: string): string {
+  if (isTooltipCode(code, 'interface')) return wireSvelteTooltipFloating(code);
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
   const instScriptRe = /(<script(?![^>]*context=["']module["'])[^>]*>)([\s\S]*?)(<\/script>)/;

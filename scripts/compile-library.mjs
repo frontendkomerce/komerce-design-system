@@ -201,7 +201,12 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
   const vue2Exports = entries.map(({ name }) => `export { default as ${name} } from './${name}.vue';`).join('\n');
   await fs.writeFile(path.join(libraryDir, 'vue2/dist/index.ts'), `${vue2Exports}\nexport * from './utils';\nexport * from './runtime';${sfcTypeSection}`, 'utf-8');
 
-  const angularExports = entries.map(({ name }) => `export { default as ${name}, ${name}Module${typeSpec(name)} } from './${name}';`).join('\n');
+  const angularExports = (await Promise.all(entries.map(async ({ name }) => {
+    const ngCode = await fs.readFile(path.join(libraryDir, `angular/dist/${name}.ts`), 'utf-8');
+    const slotDirs = [...ngCode.matchAll(/export\s+class\s+([A-Za-z0-9_$]+Slot)\b/g)].map((m) => m[1]);
+    const slotSpec = slotDirs.length > 0 ? `, ${slotDirs.join(', ')}` : '';
+    return `export { default as ${name}, ${name}Module${slotSpec}${typeSpec(name)} } from './${name}';`;
+  }))).join('\n');
   await fs.writeFile(path.join(libraryDir, 'angular/dist/index.ts'), `${angularExports}\nexport * from './utils';\n`, 'utf-8');
 
   await emitTokensPackage(rootDir, tokensDistDir);

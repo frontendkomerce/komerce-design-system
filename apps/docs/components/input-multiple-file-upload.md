@@ -37,7 +37,6 @@ A multi-file upload input for adding and managing several files in one interacti
 | `errorMessage` | `string` | `''` | - |
 | `validating` | `boolean` | `false` | - |
 | `accept` | `string` | `'image/png,image/jpeg,application/pdf,application/zip'` | - |
-| `state` | `'default' \| 'focus' \| 'filled' \| 'error' \| 'disabled'` | `'default'` | default, focus, filled, error, disabled |
 | `disabled` | `boolean` | `false` | - |
 | `required` | `boolean` | `true` | - |
 | `showLabel` | `boolean` | `true` | - |

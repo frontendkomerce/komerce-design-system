@@ -34,7 +34,6 @@ export default function InputMultipleFileUploadExample() {
         label="Attachments"
         fileCount={(Number(state.showInvoice) + Number(state.showCatalog) + Number(state.showArchive)) + ' of 5'}
         hint="Up to 5 files, 10 MB each."
-        state={state.hasError ? 'error' : 'filled'}
         error={state.hasError}
         errorMessage={state.hasError ? 'One or more files failed verification.' : ''}
       >

@@ -38,7 +38,6 @@ An image-specific uploader for selecting or dropping an image and communicating 
 | `fileMetadata` | `string` | `''` | - |
 | `imageSrc` | `string` | `''` | - |
 | `icon` | `Component \| ReactNode \| Slot` | `-` | - |
-| `state` | `'default' \| 'focus' \| 'filled' \| 'error' \| 'disabled'` | `'default'` | default, focus, filled, error, disabled |
 | `hint` | `string \| ((fileName: string) => string)` | `'For best results, use a 1:1 image.'` | - |
 | `hintErrorText` | `string` | `-` | - |
 | `error` | `boolean` | `false` | - |

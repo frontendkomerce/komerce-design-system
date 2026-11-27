@@ -47,7 +47,6 @@ export default function InputDropdownExample() {
         label="Department"
         placeholder="Choose department"
         hint="Select your department or area of work."
-        state={state.isDisabled ? 'disabled' : state.hasError ? 'error' : 'default'}
         error={state.hasError}
         errorMessage={state.hasError ? 'Please select a valid department.' : ''}
         disabled={state.isDisabled}

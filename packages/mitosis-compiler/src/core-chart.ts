@@ -408,7 +408,7 @@ export function getChartLineState(
   }
   const scaleMax = maxScale && maxScale > 0 ? maxScale : (max > 0 ? max : 1);
   if (max <= 0) max = 1;
-  const colWidth = winCount > 0 ? Number((100 / winCount).toFixed(2)) : 100;
+  const colWidth = winCount > 1 ? Number((100 / (winCount - 1)).toFixed(2)) : 100;
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const toX = (idx: number) => (winCount > 1 ? Number((((idx - winStart) / (winCount - 1)) * 100).toFixed(2)) : 50);
 

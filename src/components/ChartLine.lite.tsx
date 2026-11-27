@@ -1,5 +1,5 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, formatChartValue, resolveChartYScale, getChartLineState, getChartLineAxisPoints, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, bindControllerProps, type ChartTooltipContext, type ChartZoomRange } from './utils';
+import { cn, formatChartValue, resolveChartYScale, getChartLineState, getChartLineAxisPoints, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, handleTooltipFocus, handleTooltipLeave, getTooltipPlacement, bindControllerProps, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
 import Tooltip from './Tooltip.lite';
 import ChartDataTable from './ChartDataTable.lite';
 
@@ -10,7 +10,7 @@ export interface ChartLineProps {
   seriesNames?: string[]; seriesColors?: string[]; mutedSeries?: number[]; sharedTooltip?: boolean; hideZeroDataLabels?: boolean; dataLabelBadge?: boolean;
   showGridLines?: boolean; showDataLabels?: boolean; showAxisLabels?: boolean; showDots?: boolean;
   showTooltip?: boolean; tooltipPosition?: 'top' | 'bottom' | 'left' | 'right'; tooltipClassName?: string;
-  formatTooltip?: (ctx: ChartTooltipContext) => string; formatValue?: (value: number) => string; formatYTick?: (value: number) => string;
+  formatTooltip?: (ctx: ChartTooltipContext) => string; formatValue?: (value: number) => string; formatYTick?: (value: number) => string; onPointHover?: (event: ChartPointHoverEvent | null) => void;
   onZoomRangeChange?: (range: ChartZoomRange | undefined) => void; strokeClass?: string; fillClass?: string; chartClassName?: string; ariaLabel?: string; className?: string;
 }
 
@@ -51,22 +51,22 @@ export default function ChartLine(props: ChartLineProps) {
             {(dot) => (
               <div key={dot.key} class={cn('absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all motion-reduce:transition-none duration-500 ease-out', dot.muted ? 'pointer-events-none scale-75 opacity-0' : 'scale-100 opacity-100')} style={{ left: `${dot.x}%`, top: `${dot.y}%` }}>
                 <Show when={props.showDataLabels && dot.showDataLabel}><span class={cn('pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap transition-transform motion-reduce:transition-none duration-200', props.dataLabelBadge ? cn('top-1/2 -translate-y-1/2 rounded border border-white px-1.5 py-0.5 text-xs leading-tight font-semibold text-kd-primary-foreground shadow-xs', dot.colorClass) : 'bottom-full mb-1 text-xs font-medium text-foreground-default')} style={props.dataLabelBadge && dot.bgStyle ? { backgroundColor: dot.bgStyle } : undefined}>{dot.displayValue}</span></Show>
-                <Tooltip focusable={false} text={dot.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip ? undefined : false} contentClassName={props.tooltipClassName}>
+                <Tooltip focusable={false} text={dot.tooltipText} position={props.tooltipPosition} open={props.showTooltip && !props.sharedTooltip && !props.onPointHover ? undefined : false} contentClassName={props.tooltipClassName}>
                   <div class="flex h-5 w-5 items-center justify-center"><Show when={props.showDots && !props.dataLabelBadge}><span class={cn('h-2 w-2 origin-center rounded-full transition-transform motion-reduce:transition-none duration-150 group-hover:scale-150', dot.colorClass)} style={dot.bgStyle ? { backgroundColor: dot.bgStyle } : undefined} /></Show></div>
                 </Tooltip>
               </div>
             )}
           </For>
-          <Show when={props.sharedTooltip && props.showTooltip}>
+          <Show when={(props.sharedTooltip || props.onPointHover) && props.showTooltip}>
             <For each={getChartLineState(props.data, props.strokeClass, props.fillClass, resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).maxScale, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.mutedSeries, props.zoomRange).points}>
               {(point) => (
-                <div key={point.key} class={cn('group/col absolute inset-y-0 z-20 flex -translate-x-1/2 flex-col items-center transition-all motion-reduce:transition-none duration-500 ease-out', !point.inWindow && 'pointer-events-none opacity-0')} style={{ left: `${point.x}%`, width: `${point.colWidth}%` }}>
+                <div key={point.key} onMouseEnter={(event) => (props.onPointHover ? props.onPointHover({ anchor: event.currentTarget, label: point.sharedTooltip.label, items: point.sharedTooltip.items, data: point.sharedTooltip }) : handleTooltipFocus(event))} onMouseLeave={(event) => (props.onPointHover ? props.onPointHover(null) : handleTooltipLeave(event))} class={cn('group/col absolute inset-y-0 z-20 flex -translate-x-1/2 flex-col items-center transition-all motion-reduce:transition-none duration-500 ease-out', !point.inWindow && 'pointer-events-none opacity-0')} style={{ left: `${point.x}%`, width: `${point.colWidth}%` }}>
                   <div class="pointer-events-none h-full w-px bg-border-default opacity-0 transition-opacity motion-reduce:transition-none duration-200 group-hover/col:opacity-100" />
-                  <div class={cn('pointer-events-none absolute left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full border-2 border-background-default opacity-0 shadow-xs transition-all motion-reduce:transition-none duration-200 ease-out group-hover/col:scale-100 group-hover/col:opacity-100', point.topColorClass)} style={{ top: `${point.minY}%`, backgroundColor: point.topColorStyle }} />
-                  <div class={cn('pointer-events-none invisible absolute left-1/2 z-30 mb-3 flex min-w-40 -translate-x-1/2 translate-y-2 scale-95 flex-col gap-1 rounded-kd-lg border border-border-default bg-background-default p-2.5 text-xs shadow-md opacity-0 transition-all motion-reduce:transition-none duration-200 ease-out group-hover/col:visible group-hover/col:translate-y-0 group-hover/col:scale-100 group-hover/col:opacity-100', props.tooltipClassName)} style={{ bottom: `${point.tooltipBottom}%` }}>
+                  <div data-floating-anchor class={cn('pointer-events-none absolute left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background-default opacity-0 shadow-xs transition-opacity motion-reduce:transition-none duration-200 ease-out group-hover/col:opacity-100', point.topColorClass)} style={{ top: `${point.minY}%`, backgroundColor: point.topColorStyle }} />
+                  <Show when={!props.onPointHover}><div role="tooltip" data-floating={getTooltipPlacement(props.tooltipPosition, 'center')} data-floating-offset="8" data-floating-flip="any" class={cn('pointer-events-none invisible absolute left-1/2 z-50 mb-3 flex min-w-40 -translate-x-1/2 flex-col gap-1 rounded-kd-lg border border-border-default bg-background-default p-2.5 text-xs shadow-md opacity-0 transition-[opacity,visibility] motion-reduce:transition-none duration-150 data-[reference-hidden=true]:invisible group-hover/col:visible group-hover/col:opacity-100', props.tooltipClassName)} style={{ bottom: `${point.tooltipBottom}%` }}>
                     <span class="font-semibold text-foreground-default">{point.sharedTooltip.label}</span>
                     <For each={point.sharedTooltip.items}>{(item) => <div key={item.key} class="flex items-center justify-between gap-4"><span class="flex items-center gap-1.5 whitespace-nowrap text-foreground-muted"><span class={cn('h-2 w-2 shrink-0 rounded-full', item.colorClass)} style={item.colorStyle ? { backgroundColor: item.colorStyle } : undefined} />{item.name}</span><span class="whitespace-nowrap font-medium text-foreground-default">{item.displayValue}</span></div>}</For>
-                  </div>
+                  </div></Show>
                 </div>
               )}
             </For>

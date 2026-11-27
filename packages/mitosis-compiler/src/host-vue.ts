@@ -53,6 +53,8 @@ export default {
     kdResolved(this: any) {
       void this.kdCtrlTick;
       const raw: Record<string, any> = {};
+      if (this.$attrs?.__store !== undefined) raw.__store = this.$attrs.__store;
+      if (this.$attrs?.__overrides !== undefined) raw.__overrides = this.$attrs.__overrides;
       for (const key of Object.keys(this.$props)) {
         if (this.$props[key] !== undefined) raw[key] = this.$props[key];
       }
@@ -106,6 +108,8 @@ ${hasId ? `    const autoId = createInstanceId('${tag}');\n` : ''}    const tick
     return () => {
       void tick.value;
       const raw: Record<string, any> = {};
+      if (attrs.__store !== undefined) raw.__store = attrs.__store;
+      if (attrs.__overrides !== undefined) raw.__overrides = attrs.__overrides;
       for (const key of Object.keys(props)) {
         if ((props as Record<string, any>)[key] !== undefined) raw[key] = (props as Record<string, any>)[key];
       }

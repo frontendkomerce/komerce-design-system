@@ -7,7 +7,6 @@ export interface InputDropdownProps {
   disabled?: boolean; required?: boolean; showLabel?: boolean; showHint?: boolean;
   showSearch?: boolean; showLeftIcon?: boolean; showRightIcon?: boolean;
   leftIcon?: any; rightIcon?: any;
-  state?: 'default' | 'focus' | 'filled' | 'error' | 'disabled';
   children?: any; className?: string; /** @internal */ snapshot?: DropdownSnapshot;
   onValueChange?: (value: string) => void;
   onSelect?: (value: string) => void;
@@ -21,7 +20,7 @@ export default function InputDropdown(props: InputDropdownProps) {
     open: false, value: '', displayValue: '', searchQuery: '', searchPlaceholder: 'Search',
     label: '', placeholder: 'Select option', hint: '', error: false, errorMessage: '', validating: false, disabled: false,
     required: false, showLabel: true, showHint: false, showSearch: true,
-    showLeftIcon: false, showRightIcon: true, state: 'default', className: '',
+    showLeftIcon: false, showRightIcon: true, className: '',
   });
 
   return (
@@ -36,20 +35,20 @@ export default function InputDropdown(props: InputDropdownProps) {
       <div class="relative w-full">
         <button
           data-floating-anchor
-          type="button" role={props.showSearch ? undefined : 'combobox'} aria-haspopup="listbox" disabled={props.disabled || props.state === 'disabled'}
+          type="button" role={props.showSearch ? undefined : 'combobox'} aria-haspopup="listbox" disabled={props.disabled}
           aria-expanded={props.snapshot.isOpen} aria-controls={props.snapshot.isOpen ? props.id + '-listbox' : undefined} aria-invalid={props.snapshot.hasError} aria-busy={props.snapshot.isValidating || undefined}
           aria-describedby={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== '' ? props.id + '-hint' : undefined}
-          class={cn('flex h-9 w-full flex-row items-center justify-between gap-1.5 rounded-kd-lg border px-3 py-2 text-left shadow-sm transition-colors motion-reduce:transition-none focus:outline-none disabled:cursor-not-allowed disabled:opacity-50', props.disabled || props.state === 'disabled' ? 'cursor-not-allowed opacity-50 bg-background-muted border-border-default' : cn('cursor-pointer bg-background-default hover:bg-background-subtle', props.snapshot.hasError ? 'border-destructive-border ring-2 ring-focus-ring-error' : props.snapshot.isOpen ? 'border-primary-border-emphasis ring-2 ring-focus-ring-primary' : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'))}
-          onClick={() => !(props.disabled || props.state === 'disabled') && props.onOpenChange && props.onOpenChange(!props.open)}
+          class={cn('flex h-9 w-full flex-row items-center justify-between gap-1.5 rounded-kd-lg border px-3 py-2 text-left shadow-sm transition-colors motion-reduce:transition-none focus:outline-none disabled:cursor-not-allowed disabled:opacity-50', props.disabled ? 'cursor-not-allowed opacity-50 bg-background-muted border-border-default' : cn('cursor-pointer bg-background-default hover:bg-background-subtle', props.snapshot.hasError ? 'border-destructive-border ring-2 ring-focus-ring-error' : props.snapshot.isOpen ? 'border-primary-border-emphasis ring-2 ring-focus-ring-primary' : 'border-border-default focus:border-primary-border-emphasis focus:ring-2 focus:ring-focus-ring-primary'))}
+          onClick={() => !props.disabled && props.onOpenChange && props.onOpenChange(!props.open)}
           onKeyDown={(event) => event.key === 'Escape' && props.open && props.onOpenChange && props.onOpenChange(false)}
-          onBlur={(event) => !(props.disabled || props.state === 'disabled') && props.onBlur && props.onBlur(event)}
+          onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)}
         >
           <span class="flex items-center gap-2.5 truncate">
             {props.leftIcon}
             <Show when={props.showLeftIcon && !props.leftIcon}>
               <svg aria-hidden="true" class={cn('h-4 w-4 shrink-0', props.snapshot.hasError ? 'text-kd-destructive-foreground' : 'text-foreground-muted')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.menu} stroke-linecap="round" /></svg>
             </Show>
-            <span class={cn('truncate text-base font-normal', props.value !== '' || props.state === 'filled' ? 'text-foreground-default' : 'text-foreground-subtle')}>
+            <span class={cn('truncate text-base font-normal', props.value !== '' ? 'text-foreground-default' : 'text-foreground-subtle')}>
               {props.snapshot.displayText}
             </span>
           </span>

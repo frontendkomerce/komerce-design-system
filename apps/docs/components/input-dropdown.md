@@ -46,7 +46,6 @@ A selection input that lets users choose one option from a predefined list while
 | `showRightIcon` | `boolean` | `true` | - |
 | `leftIcon` | `Component \| ReactNode \| Slot` | `-` | - |
 | `rightIcon` | `Component \| ReactNode \| Slot` | `-` | - |
-| `state` | `'default' \| 'focus' \| 'filled' \| 'error' \| 'disabled'` | `'default'` | default, focus, filled, error, disabled |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 | `className` | `string` | `''` | - |
 | `onValueChange` | `(value: string) => void` | `-` | - |

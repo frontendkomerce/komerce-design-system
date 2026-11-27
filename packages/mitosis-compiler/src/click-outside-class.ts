@@ -57,7 +57,60 @@ ${spec.hasDropdownKeyDown ? VUE2_KEYDOWN_METHOD : ''}    __syncClickOutside() {
 `;
 }
 
+function isTooltipClassCode(code: string): boolean {
+  return /\bdata-floating-anchor\b/.test(code) && /\bexport\s+interface\s+TooltipProps\b/.test(code);
+}
+
+function wireVue2TooltipFloating(code: string): string {
+  let out = appendNamedImport(code, './utils', ['registerClickOutside', 'setFloatingTriggerState', 'detachFloating']);
+  out = out.replace(/(<template>\s*<span\b)/, '$1 ref="__rootRef"');
+  const exportRange = findObjectLiteralRange(out, /export\s+default\s*\{/);
+  if (!exportRange) return out;
+  const body = out.slice(exportRange.bodyStart, exportRange.bodyEnd).trimEnd();
+  const comma = body.length > 0 && !body.endsWith(',') ? ',' : '';
+  const block = `
+  mounted() {
+    (this as any).__syncTooltipFloating();
+  },
+  beforeDestroy() {
+    (this as any).__teardownTooltipOutside();
+    const el = (this as any).$refs?.__rootRef;
+    if (el) detachFloating(el);
+  },
+  watch: {
+    open() { (this as any).__syncTooltipFloating(); },
+    dismissed() { (this as any).__syncTooltipFloating(); },
+    trigger() { (this as any).__syncTooltipFloating(); },
+    position() { (this as any).__syncTooltipFloating(); },
+    align() { (this as any).__syncTooltipFloating(); },
+    anchor() { (this as any).__syncTooltipFloating(); },
+  },
+  methods: {
+    __teardownTooltipOutside() {
+      if ((this as any).__cleanupOutside) {
+        (this as any).__cleanupOutside();
+        (this as any).__cleanupOutside = null;
+      }
+    },
+    __syncTooltipFloating() {
+      (this as any).__teardownTooltipOutside();
+      const el = (this as any).$refs?.__rootRef;
+      if (!el) return;
+      const isOpen = Boolean((this as any).open === true && !(this as any).dismissed);
+      setFloatingTriggerState(el, { open: isOpen, anchor: (this as any).anchor, forceUpdate: isOpen }, { floatingSelector: '[role="tooltip"][data-floating]' });
+      if (isOpen && (this as any).trigger === 'click') {
+        (this as any).__cleanupOutside = registerClickOutside(el, () => {
+          (this as any).onOpenChange?.(false);
+        });
+      }
+    },
+  },
+`;
+  return out.slice(0, exportRange.bodyStart) + `${body}${comma}${block}` + out.slice(exportRange.bodyEnd);
+}
+
 export function wireVue2ClickOutside(code: string): string {
+  if (isTooltipClassCode(code)) return wireVue2TooltipFloating(code);
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
   let out = appendNamedImport(code, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating']);
@@ -130,7 +183,69 @@ ${spec.hasDropdownKeyDown ? ANGULAR_KEYDOWN_METHOD : ''}  private __syncClickOut
 `;
 }
 
+function wireAngularTooltipFloating(code: string): string {
+  let out = appendNamedImport(code, './utils', ['registerClickOutside', 'setFloatingTriggerState', 'detachFloating']);
+  out = appendNamedImport(out, '@angular/core', ['ElementRef', 'Optional', 'AfterViewInit', 'OnChanges', 'OnDestroy']);
+  out = out.replace(
+    /(export\s+default\s+class\s+[A-Za-z0-9_$]+)(\s*\{)/,
+    '$1 implements AfterViewInit, OnChanges, OnDestroy$2'
+  );
+  const classMatch = out.match(/export\s+default\s+class\s+[A-Za-z0-9_$]+(?:\s+implements\s+[^{]+)?\s*\{/);
+  if (!classMatch || classMatch.index === undefined) return out;
+  const insertIdx = classMatch.index + classMatch[0].length;
+  const members = `
+  private __viewInitialized = false;
+  private __cleanupOutside: (() => void) | null = null;
+
+  constructor(@Optional() private __elRef?: ElementRef) {}
+
+  ngAfterViewInit(): void {
+    this.__viewInitialized = true;
+    this.__syncTooltipFloating();
+  }
+
+  ngOnChanges(): void {
+    if (this.__viewInitialized) {
+      this.__syncTooltipFloating();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.__teardownTooltipOutside();
+    const el = this.__tooltipRoot();
+    if (el) detachFloating(el);
+  }
+
+  private __tooltipRoot(): any {
+    const host = this.__elRef?.nativeElement;
+    return host?.querySelector?.('[data-floating-anchor]') ?? host ?? null;
+  }
+
+  private __teardownTooltipOutside(): void {
+    if (this.__cleanupOutside) {
+      this.__cleanupOutside();
+      this.__cleanupOutside = null;
+    }
+  }
+
+  private __syncTooltipFloating(): void {
+    this.__teardownTooltipOutside();
+    const el = this.__tooltipRoot();
+    if (!el) return;
+    const isOpen = Boolean((this as any).open === true && !(this as any).dismissed);
+    setFloatingTriggerState(el, { open: isOpen, anchor: (this as any).anchor, forceUpdate: isOpen }, { floatingSelector: '[role="tooltip"][data-floating]' });
+    if (isOpen && (this as any).trigger === 'click') {
+      this.__cleanupOutside = registerClickOutside(el, () => {
+        (this as any).onOpenChange?.emit?.(false);
+      });
+    }
+  }
+`;
+  return out.slice(0, insertIdx) + members + out.slice(insertIdx);
+}
+
 export function wireAngularClickOutside(code: string): string {
+  if (isTooltipClassCode(code)) return wireAngularTooltipFloating(code);
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
   let out = appendNamedImport(code, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating']);

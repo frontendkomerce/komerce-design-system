@@ -58,8 +58,8 @@ export function loadWorkspaceDiskSnapshots(
               break;
             }
           }
-          if (!derivedFrom && (name === 'TabItem' || name === 'MenuItem')) {
-            derivedFrom = name === 'TabItem' ? 'Tabs' : 'MainMenu';
+          if (!derivedFrom && name === 'TabItem') {
+            derivedFrom = 'Tabs';
           }
         }
       }

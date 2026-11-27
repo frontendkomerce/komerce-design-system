@@ -51,8 +51,7 @@ export const KNOWN_COMPONENTS: ComponentItem[] = [
   // Navigation & Flows (Figma groups: Navigation, Breadcrumb, Tabs, Pagination, Stepper)
   { name: 'Topbar', slug: 'topbar', category: 'navigation', description: 'Application header bar composable with TopbarTrigger, Breadcrumb, and TopbarContent.' },
   { name: 'Sidebar', slug: 'sidebar', category: 'navigation', description: 'Collapsible vertical navigation shell (expanded 240px / collapsed 64px) with brand, sections, and account footer.' },
-  { name: 'MainMenu', slug: 'main-menu', category: 'navigation', description: 'Primary sidebar navigation button with leading icon, badge counter, and active highlight.' },
-  { name: 'MenuItem', slug: 'menu-item', category: 'navigation', description: 'Expandable navigation item supporting nested submenu items, icons, and badges.' },
+  { name: 'MenuItem', slug: 'menu-item', category: 'navigation', description: 'Composable navigation menu item supporting vertical/horizontal layouts, icons, badges, links, and multi-level submenus.' },
   { name: 'Breadcrumb', slug: 'breadcrumb', category: 'navigation', description: 'Hierarchical trail composed with BreadcrumbItem links and BreadcrumbEllipsis.' },
   { name: 'Tabs', slug: 'tabs', category: 'navigation', description: 'Segmented tablist container composed with interactive TabItem triggers.' },
   { name: 'Pagination', slug: 'pagination', category: 'navigation', description: 'Page navigation control with Previous/Next buttons, page numbers, and smart ellipsis.' },

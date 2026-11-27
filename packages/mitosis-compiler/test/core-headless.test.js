@@ -23,6 +23,12 @@ import {
   checkboxController,
   switchButtonController,
   alertDialogController,
+  menuItemController,
+  getMenuClass,
+  getMenuButtonClass,
+  getMenuBadgeClass,
+  getMenuSubClass,
+  getMenuSafeHref,
   toastController,
   disposeController,
   getPaginationEntries,
@@ -1268,5 +1274,35 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(cb.checked, false);
     assert.strictEqual(sw.checked, false);
     form.dispose();
+  });
+
+  it('MenuItem family helpers & menuItemController support orientation, variants, href sanitization, and disclosure', () => {
+    assert.match(getMenuClass('vertical'), /flex-col/);
+    assert.match(getMenuClass('horizontal'), /flex-row/);
+
+    assert.match(getMenuButtonClass({ variant: 'primary', active: true }), /bg-primary-default/);
+    assert.match(getMenuButtonClass({ variant: 'muted', active: true }), /bg-background-muted/);
+    assert.match(getMenuButtonClass({ showLabel: false }), /justify-center/);
+    assert.match(getMenuButtonClass({ size: 'sm' }), /py-1\.5/);
+
+    assert.match(getMenuBadgeClass({ active: true, parentVariant: 'primary' }), /bg-kd-primary-foreground/);
+    assert.match(getMenuBadgeClass({ active: true, parentVariant: 'muted' }), /bg-primary-default/);
+
+    assert.match(getMenuSubClass('inline'), /border-l/);
+    assert.match(getMenuSubClass('dropdown'), /absolute/);
+
+    assert.strictEqual(getMenuSafeHref('javascript:alert(1)', false), '');
+    assert.strictEqual(getMenuSafeHref('/orders', true), '');
+    assert.strictEqual(getMenuSafeHref('/orders', false), '/orders');
+
+    let state = {};
+    const setState = (fn) => { state = fn(state); };
+    const changes = [];
+    let bound = bindControllerProps({ hasSubmenu: true, defaultExpanded: true, onExpandedChange: (v) => changes.push(v) }, state, setState, menuItemController);
+    assert.strictEqual(bound.expanded, true);
+    bound.onClick();
+    bound = bindControllerProps({ hasSubmenu: true, defaultExpanded: true, onExpandedChange: (v) => changes.push(v) }, state, setState, menuItemController);
+    assert.strictEqual(bound.expanded, false);
+    assert.deepStrictEqual(changes, [false]);
   });
 });

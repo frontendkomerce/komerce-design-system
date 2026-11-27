@@ -24,7 +24,13 @@ export interface ControllerSpec {
   handlers: (ctx: ControllerContext) => Record<string, (...args: any[]) => void>;
 }
 
-const DEFAULT_PREFIXED_KEYS: Record<string, string> = { value: 'defaultValue', open: 'defaultOpen', checked: 'defaultChecked', pressed: 'defaultPressed' };
+const DEFAULT_PREFIXED_KEYS: Record<string, string> = {
+  value: 'defaultValue',
+  open: 'defaultOpen',
+  checked: 'defaultChecked',
+  pressed: 'defaultPressed',
+  expanded: 'defaultExpanded',
+};
 
 let instanceCounter = 0;
 
@@ -265,3 +271,27 @@ export const tooltipDismissField: ControllerSpec = {
 
 export const tooltipController = /* @__PURE__ */ composeControllers(openField, tooltipDismissField);
 export const alertDialogController = /* @__PURE__ */ composeControllers(openField, dismissField);
+
+export const expandedField: ControllerSpec = {
+  keys: ['expanded'],
+  handlers: ({ raw, resolved, update }) => ({
+    onExpandedChange: (expanded: boolean) => {
+      if (raw.disabled) return;
+      const next = Boolean(expanded);
+      update({ expanded: next });
+      raw.onExpandedChange?.(next);
+    },
+    onClick: () => {
+      if (raw.disabled) return;
+      if (raw.hasSubmenu) {
+        const next = !Boolean(resolved.expanded);
+        update({ expanded: next });
+        raw.onExpandedChange?.(next);
+      }
+      raw.onClick?.();
+    },
+  }),
+};
+
+export const menuItemController = expandedField;
+export const menuSubItemController = expandedField;

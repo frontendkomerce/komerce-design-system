@@ -722,12 +722,20 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     const React = (await import('react')).default;
     const { renderToStaticMarkup } = await import('react-dom/server');
     const ts = (await import('typescript')).default;
+    const utilsMod = await import('../dist/index.js');
     const reactCode = res.artifacts.find((a) => a.target === 'react').code
       .replace(/import\s+\*\s+as\s+React\s+from\s+["']react["'];/, '')
       .replace(/import\s*\{[^}]+\}\s*from\s*["']\.\/utils["'];/, '');
     const js = ts.transpileModule(reactCode, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2020 } }).outputText;
     const exportsObj = {};
-    new Function('exports', 'React', 'cn', 'ICON_PATHS', js)(exportsObj, React, (...a) => a.filter(Boolean).join(' '), { chevronRight: 'M0 0' });
+    new Function(
+      'exports', 'React', 'cn', 'ICON_PATHS', 'bindControllerProps', 'menuItemController',
+      'getMenuButtonClass', 'getMenuBadgeClass', 'getMenuSubClass', 'getMenuSafeHref', js
+    )(
+      exportsObj, React, (...a) => a.filter(Boolean).join(' '), { chevronRight: 'M0 0' },
+      utilsMod.bindControllerProps, utilsMod.menuItemController,
+      utilsMod.getMenuButtonClass, utilsMod.getMenuBadgeClass, utilsMod.getMenuSubClass, utilsMod.getMenuSafeHref
+    );
     const MenuItemComp = exportsObj.default;
 
     const leafHtml = renderToStaticMarkup(React.createElement(MenuItemComp, { label: 'Leaf Item' }));

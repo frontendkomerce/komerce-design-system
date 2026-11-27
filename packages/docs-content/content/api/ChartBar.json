@@ -1,0 +1,23 @@
+{
+  "data": "Array titik data grafik batang ({ label, value?, values?, tooltip? }).",
+  "yTicks": "Daftar nilai label sumbu Y dari atas ke bawah.",
+  "maxValue": "Batas nilai maksimum skala sumbu Y (0 untuk hitung otomatis dari data).",
+  "zoomRange": "Rentang indeks [start, end] aktif saat zoom diterapkan.",
+  "zoomable": "Mengaktifkan seleksi rentang dengan drag kursor (brush select) untuk zoom.",
+  "resetZoomLabel": "Teks tombol untuk mengembalikan tampilan zoom ke data penuh.",
+  "stacked": "Menumpuk multi-seri dalam satu batang vertikal (Stacked Bar).",
+  "seriesNames": "Daftar nama seri untuk tabel aksesibilitas dan payload onPointHover.",
+  "seriesColors": "Daftar warna kustom per seri (kelas token kd: atau kode warna CSS).",
+  "hideZeroDataLabels": "Menyembunyikan label nilai data yang bernilai 0.",
+  "dataLabelBadge": "Menampilkan label nilai data di atas batang dalam bentuk badge.",
+  "showGridLines": "Menampilkan garis bantu horizontal pada area plot grafik.",
+  "showDataLabels": "Menampilkan nilai numerik di atas setiap batang.",
+  "formatTooltip": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string.",
+  "formatValue": "Fungsi pemformat tampilan angka nilai data dan tooltip.",
+  "formatYTick": "Fungsi pemformat khusus untuk label angka pada sumbu Y.",
+  "onPointHover": "Callback saat kursor masuk/keluar batang (terhubung otomatis via tip.bindChart()).",
+  "onZoomRangeChange": "Callback saat rentang zoom berubah akibat drag-select atau tombol Reset Zoom.",
+  "barColorClass": "Kelas warna default batang seri pertama.",
+  "ariaLabel": "Label aksesibilitas untuk elemen gambar grafik dan caption tabel data.",
+  "className": "Kelas utilitas CSS tambahan pada wadah ChartBar."
+}

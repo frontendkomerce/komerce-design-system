@@ -70,6 +70,38 @@ export default function DemoList(props: DemoListProps) {
     assert.ok(res.artifacts[0].code.includes('items: () => []'));
   });
 
+  it('preserves static className prop passed to child components in Vue 3 and Vue 2 output', async () => {
+    const source = `import { useDefaultProps } from '@builder.io/mitosis';
+import Tooltip from './Tooltip.lite';
+
+export interface BarHostProps {
+  label?: string;
+}
+
+export default function BarHost(props: BarHostProps) {
+  useDefaultProps<BarHostProps>({ label: 'Mon' });
+  return (
+    <div class="w-full">
+      <Tooltip text={props.label} className="kd:h-full kd:w-full">
+        <div class="kd:h-full kd:w-full kd:bg-chart-series-1" />
+      </Tooltip>
+    </div>
+  );
+}`;
+    const res = await compileMitosis({
+      componentName: 'BarHost',
+      source,
+      targets: ['vue3', 'vue2'],
+      checks: { lint: false, types: false, targets: false },
+      normalize: true,
+    });
+    assert.strictEqual(res.success, true);
+    const vue3Code = res.artifacts.find((a) => a.target === 'vue3').code;
+    const vue2Code = res.artifacts.find((a) => a.target === 'vue2').code;
+    assert.match(vue3Code, /:className="['"]kd:h-full kd:w-full['"]"/, 'Vue 3 must pass static className to child component');
+    assert.match(vue2Code, /:className="['"]kd:h-full kd:w-full['"]"/, 'Vue 2 must pass static className to child component');
+  });
+
   it('bindControllerProps keeps uncontrolled state and lets controlled props win', () => {
     let state = {};
     const setState = (fn) => { state = fn(state); };

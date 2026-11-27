@@ -1,17 +1,14 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { cn, getChartFunnelState, type ChartTooltipContext } from './utils';
-import Tooltip from './Tooltip.lite';
+import { cn, getChartFunnelState, type ChartTooltipContext, type ChartPointHoverEvent } from './utils';
 import type { ChartDataPoint } from './Chart.lite';
 import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartFunnelProps {
   data?: ChartDataPoint[];
   showDataLabels?: boolean;
-  showTooltip?: boolean;
-  tooltipPosition?: 'top' | 'bottom' | 'left' | 'right';
-  tooltipClassName?: string;
   formatTooltip?: (ctx: ChartTooltipContext) => string;
   formatValue?: (value: number) => string;
+  onPointHover?: (event: ChartPointHoverEvent | null) => void;
   ariaLabel?: string;
   className?: string;
 }
@@ -20,9 +17,6 @@ export default function ChartFunnel(props: ChartFunnelProps) {
   useDefaultProps({
     data: [],
     showDataLabels: true,
-    showTooltip: true,
-    tooltipPosition: 'top',
-    tooltipClassName: '',
     ariaLabel: 'Funnel chart',
     className: '',
   });
@@ -41,11 +35,13 @@ export default function ChartFunnel(props: ChartFunnelProps) {
               {step.label}
             </span>
             <div class="kd:flex kd:flex-1 kd:flex-row kd:items-center kd:justify-start kd:gap-2.5">
-              <div style={{ width: step.width }}>
-                <Tooltip focusable={false} text={step.tooltipText} position={props.tooltipPosition} open={props.showTooltip ? undefined : false} contentClassName={props.tooltipClassName} className="kd:w-full">
-                  <div class={cn('kd:h-7 kd:w-full kd:rounded-kd-sm kd:transition-all kd:motion-reduce:transition-none kd:duration-150', step.colorClass)} />
-                </Tooltip>
-              </div>
+              <div
+                data-floating-anchor
+                onMouseEnter={(event) => props.onPointHover && props.onPointHover({ anchor: event.currentTarget, text: step.tooltipText, label: step.label, data: step })}
+                onMouseLeave={() => props.onPointHover && props.onPointHover(null)}
+                class={cn('kd:h-7 kd:rounded-kd-sm kd:transition-all kd:motion-reduce:transition-none kd:duration-150', step.colorClass)}
+                style={{ width: step.width }}
+              />
               <Show when={props.showDataLabels}>
                 <span class="kd:shrink-0 kd:text-xs kd:font-semibold kd:text-foreground-default">
                   {step.displayValue}

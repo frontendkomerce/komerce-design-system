@@ -70,7 +70,7 @@ function normalizeEventBindingCode(code: string): string {
   return `{ ${trimmed} }`;
 }
 
-function transformAstAttrs(node: any, attrMap: Record<string, string>) {
+function transformAstAttrs(node: any, attrMap: Record<string, string>, options?: { preserveChildClassName?: boolean }) {
   if (!node || typeof node !== 'object') return;
   if (node['@type'] === '@builder.io/mitosis/node') {
     for (const [fromAttr, toAttr] of Object.entries(attrMap)) {
@@ -83,6 +83,17 @@ function transformAstAttrs(node: any, attrMap: Record<string, string>) {
         delete node.bindings[fromAttr];
       }
     }
+    if (options?.preserveChildClassName && typeof node.name === 'string' && /^[A-Z]/.test(node.name)) {
+      if (node.properties && node.properties.className !== undefined && !node.bindings?.className) {
+        node.bindings = node.bindings || {};
+        node.bindings.className = {
+          code: JSON.stringify(String(node.properties.className)),
+          bindingType: 'expression',
+          type: 'single',
+        };
+        delete node.properties.className;
+      }
+    }
     if (node.bindings && typeof node.name === 'string' && /^[A-Z]/.test(node.name)) {
       for (const [key, binding] of Object.entries<any>(node.bindings)) {
         if (/^on[A-Z]/.test(key) && binding && typeof binding.code === 'string') {
@@ -92,14 +103,14 @@ function transformAstAttrs(node: any, attrMap: Record<string, string>) {
     }
   }
   for (const val of Object.values(node)) {
-    if (Array.isArray(val)) val.forEach((child) => transformAstAttrs(child, attrMap));
-    else if (val && typeof val === 'object') transformAstAttrs(val, attrMap);
+    if (Array.isArray(val)) val.forEach((child) => transformAstAttrs(child, attrMap, options));
+    else if (val && typeof val === 'object') transformAstAttrs(val, attrMap, options);
   }
 }
 
-function createSvgAttrPlugin(attrMap: Record<string, string>) {
+function createSvgAttrPlugin(attrMap: Record<string, string>, options?: { preserveChildClassName?: boolean }) {
   const runPre = (json: any) => {
-    transformAstAttrs(json, attrMap);
+    transformAstAttrs(json, attrMap, options);
     return json;
   };
   const runPreCode = (code: string) =>
@@ -114,6 +125,7 @@ function createSvgAttrPlugin(attrMap: Record<string, string>) {
 }
 
 const svgKebabPlugin = () => createSvgAttrPlugin(SVG_CAMEL_TO_KEBAB);
+const vueSvgKebabPlugin = () => createSvgAttrPlugin(SVG_CAMEL_TO_KEBAB, { preserveChildClassName: true });
 
 function cloneAst<T>(ast: T): T {
   return JSON.parse(JSON.stringify(ast));
@@ -224,7 +236,7 @@ export async function compileMitosis(req: CompileRequest): Promise<CompileRespon
           break;
         }
         case 'vue3': {
-          const generator = componentToVue({ api: 'composition', typescript: true, plugins: [svgKebabPlugin()] });
+          const generator = componentToVue({ api: 'composition', typescript: true, plugins: [vueSvgKebabPlugin()] });
           const res = generator({ component });
           const rawVue3 = typeof res === 'string' ? res : await res;
           code = adaptVue3Output(rawVue3, effectiveSource);
@@ -232,7 +244,7 @@ export async function compileMitosis(req: CompileRequest): Promise<CompileRespon
           break;
         }
         case 'vue2': {
-          const generator = componentToVue({ api: 'options', defineComponent: false, typescript: true, plugins: [svgKebabPlugin()] });
+          const generator = componentToVue({ api: 'options', defineComponent: false, typescript: true, plugins: [vueSvgKebabPlugin()] });
           const res = generator({ component });
           const rawVue2 = typeof res === 'string' ? res : await res;
           code = adaptVue2Output(rawVue2, effectiveSource);

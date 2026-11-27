@@ -1,0 +1,10 @@
+{
+  "color": "Kode warna CSS atau kelas token warna indikator seri.",
+  "colorClass": "Kelas utilitas warna latar titik indikator seri (mis. kd:bg-chart-series-1).",
+  "interactive": "Mengaktifkan mode tombol toggle agar seri dapat di-mute/unmute dengan klik atau Enter/Space.",
+  "active": "Status aktif seri saat mode interactive digunakan (false meredupkan indikator).",
+  "disabled": "Menonaktifkan interaksi klik pada item legenda.",
+  "className": "Kelas utilitas CSS tambahan pada item legenda.",
+  "children": "Label nama seri data.",
+  "onClick": "Callback saat item legenda interaktif diklik atau ditekan lewat keyboard."
+}

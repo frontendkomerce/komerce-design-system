@@ -1,0 +1,16 @@
+{
+  "data": "Array langkah perubahan kumulatif ({ label, value, isTotal?, tooltip? }).",
+  "yTicks": "Daftar nilai label sumbu Y dari atas ke bawah.",
+  "maxValue": "Batas nilai maksimum skala sumbu Y (0 untuk hitung otomatis dari puncak kumulatif).",
+  "zoomRange": "Rentang indeks [start, end] aktif saat zoom diterapkan.",
+  "zoomable": "Mengaktifkan seleksi rentang dengan drag kursor (brush select) untuk zoom.",
+  "resetZoomLabel": "Teks tombol untuk mengembalikan tampilan zoom ke data penuh.",
+  "showGridLines": "Menampilkan garis bantu horizontal pada area plot.",
+  "showDataLabels": "Menampilkan angka selisih (+/-) atau total di atas setiap batang.",
+  "formatTooltip": "Fungsi pemformat teks tooltip (ctx: ChartTooltipContext) => string.",
+  "formatValue": "Fungsi pemformat tampilan angka pada label dan tooltip.",
+  "onPointHover": "Callback saat kursor berada di atas batang waterfall (via tip.bindChart()).",
+  "onZoomRangeChange": "Callback saat rentang zoom berubah akibat drag-select atau Reset Zoom.",
+  "ariaLabel": "Label aksesibilitas untuk grafik Waterfall.",
+  "className": "Kelas utilitas CSS tambahan pada wadah ChartWaterfall."
+}

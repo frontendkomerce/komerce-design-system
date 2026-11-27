@@ -55,7 +55,7 @@ body:not([data-v0-probe]) {
 .docs-header {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 45;
   border-bottom: 1px solid var(--kd-color-border-default, rgb(228, 228, 231));
   background: var(--docs-surface-raised);
   box-shadow: 0 1px 3px rgba(10, 10, 10, 0.05);

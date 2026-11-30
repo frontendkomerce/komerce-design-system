@@ -26,7 +26,15 @@ A selection input that lets users choose one option from a predefined list while
 | :--- | :--- | :--- | :--- |
 | `open` | `boolean` | `false` | - |
 | `value` | `string` | `''` | - |
+| `values` | `string[]` | `-` | - |
+| `defaultValues` | `string[]` | `-` | - |
+| `multiple` | `boolean` | `false` | - |
+| `maxSelected` | `number` | `0` | - |
+| `maxSelectedHint` | `string` | `''` | - |
+| `maxVisibleChips` | `number` | `-` | - |
+| `closeOnSelect` | `boolean` | `-` | - |
 | `displayValue` | `string \| ((value: string) => string)` | `''` | - |
+| `displayValues` | `Array<{ value: string; label: string }> \| ((values: string[]) => Array<{ value: string; label: string }>)` | `-` | - |
 | `searchQuery` | `string` | `''` | - |
 | `searchPlaceholder` | `string` | `'Search'` | - |
 | `id` | `string` | `-` | - |
@@ -42,6 +50,8 @@ A selection input that lets users choose one option from a predefined list while
 | `showLabel` | `boolean` | `true` | - |
 | `showHint` | `boolean` | `false` | - |
 | `showSearch` | `boolean` | `true` | - |
+| `prefix` | `any` | `-` | - |
+| `suffix` | `any` | `-` | - |
 | `showLeftIcon` | `boolean` | `false` | - |
 | `showRightIcon` | `boolean` | `true` | - |
 | `leftIcon` | `Component \| ReactNode \| Slot` | `-` | - |
@@ -49,6 +59,8 @@ A selection input that lets users choose one option from a predefined list while
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 | `className` | `string` | `''` | - |
 | `onValueChange` | `(value: string) => void` | `-` | - |
+| `onValuesChange` | `(values: string[]) => void` | `-` | - |
+| `onRemoveValue` | `(value: string) => void` | `-` | - |
 | `onSelect` | `(value: string) => void` | `-` | - |
 | `onSearchChange` | `(value: string) => void` | `-` | - |
 | `onOpenChange` | `(open: boolean) => void` | `-` | - |
@@ -62,6 +74,7 @@ A selection input that lets users choose one option from a predefined list while
 | `value` | `string` | `''` | - |
 | `selected` | `boolean` | `false` | - |
 | `disabled` | `boolean` | `false` | - |
+| `multiple` | `boolean` | `false` | - |
 | `children` | `ReactNode \| Slot \| ng-content` | `-` | - |
 | `className` | `string` | `''` | - |
 | `onSelect` | `(value: string) => void` | `-` | - |
@@ -75,9 +88,11 @@ A selection input that lets users choose one option from a predefined list while
 | `bg-background-default` | `--color-background-default` | Background / Surface fill |
 | `bg-background-muted` | `--color-background-muted` | Background / Surface fill |
 | `bg-background-subtle` | `--color-background-subtle` | Background / Surface fill |
+| `bg-primary-default` | `--color-primary-default` | Background / Surface fill |
 | `border-border-default` | `--color-border-default` | Border / Divider stroke |
 | `border-destructive-border` | `--color-destructive-border` | Border / Divider stroke |
 | `border-primary-border-emphasis` | `--color-primary-border-emphasis` | Border / Divider stroke |
+| `border-primary-default` | `--color-primary-default` | Border / Divider stroke |
 | `ring-focus-ring-error` | `--color-focus-ring-error` | Focus ring highlight |
 | `ring-focus-ring-primary` | `--color-focus-ring-primary` | Focus ring highlight |
 | `text-destructive-default` | `--color-destructive-default` | Text / Foreground color |
@@ -85,6 +100,7 @@ A selection input that lets users choose one option from a predefined list while
 | `text-foreground-muted` | `--color-foreground-muted` | Text / Foreground color |
 | `text-foreground-subtle` | `--color-foreground-subtle` | Text / Foreground color |
 | `text-kd-destructive-foreground` | `--color-kd-destructive-foreground` | Text / Foreground color |
+| `text-kd-primary-foreground` | `--color-kd-primary-foreground` | Text / Foreground color |
 
 ```tsx
 // 1. Direct token override via className

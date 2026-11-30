@@ -2635,6 +2635,17 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       },
       {
         "type": "prose",
+        "html": "<h2 id=\"mode-multi-select-maxselected\">Mode Multi-Select &#x26; <code>maxSelected</code></h2>\n<p>Aktifkan <code>multiple={true}</code> bersama <code>values</code>, <code>onValuesChange</code>, dan <code>displayValues</code> untuk merender chip pilihan di trigger dengan tombol hapus (<code>×</code>), serta <code>multiple={true}</code> pada <code>InputDropdownItem</code> untuk menampilkan indikator checkbox. Secara bawaan trigger tetap satu baris (<code>36px</code>) dan jumlah chip yang tampil menyesuaikan lebar trigger secara dinamis (<code>ResizeObserver</code>) dengan badge <code>+N</code> untuk sisanya (hover/fokus untuk tooltip, klik <code>+N</code> atau buka popup untuk melihat semua chip terpilih; isi <code>maxVisibleChips={N}</code> untuk batas tetap, atau <code>0</code>/<code>Infinity</code> untuk wrap semua chip). Gunakan <code>maxSelected</code> dan <code>maxSelectedHint</code> untuk membatasi jumlah pilihan maksimal; opsi yang belum terpilih otomatis dinonaktifkan saat batas tercapai sementara opsi terpilih tetap dapat di-uncheck.</p>"
+      },
+      {
+        "type": "scenario",
+        "id": "input-dropdown/multi-select",
+        "title": "Mode Multi-Select & maxSelected",
+        "descriptionHtml": "<p>Pilih beberapa kurir sekaligus (maksimal 3) dengan tampilan chip satu baris, tooltip/popup detail pilihan, dan pencarian opsi.</p>",
+        "codeHtml": "<pre class=\"shiki github-dark\" style=\"background-color:#24292e;color:#e1e4e8\" tabindex=\"0\"><code><span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { CommonModule } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/common'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { Component } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@angular/core'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">import</span><span style=\"color:#E1E4E8\"> { InputDropdownItemModule, InputDropdownModule, getDropdownOptions } </span><span style=\"color:#F97583\">from</span><span style=\"color:#9ECBFF\"> '@komerce-design/angular'</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> COURIERS</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { value: </span><span style=\"color:#9ECBFF\">'jne'</span><span style=\"color:#E1E4E8\">, label: </span><span style=\"color:#9ECBFF\">'JNE Express'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { value: </span><span style=\"color:#9ECBFF\">'jnt'</span><span style=\"color:#E1E4E8\">, label: </span><span style=\"color:#9ECBFF\">'J&#x26;T Express'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { value: </span><span style=\"color:#9ECBFF\">'sicepat'</span><span style=\"color:#E1E4E8\">, label: </span><span style=\"color:#9ECBFF\">'SiCepat'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { value: </span><span style=\"color:#9ECBFF\">'anteraja'</span><span style=\"color:#E1E4E8\">, label: </span><span style=\"color:#9ECBFF\">'AnterAja'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  { value: </span><span style=\"color:#9ECBFF\">'ninja'</span><span style=\"color:#E1E4E8\">, label: </span><span style=\"color:#9ECBFF\">'Ninja Xpress'</span><span style=\"color:#E1E4E8\"> },</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">@</span><span style=\"color:#B392F0\">Component</span><span style=\"color:#E1E4E8\">({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  selector: </span><span style=\"color:#9ECBFF\">'scenario-input-dropdown-multi-select'</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  standalone: </span><span style=\"color:#79B8FF\">true</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  imports: [CommonModule, InputDropdownModule, InputDropdownItemModule],</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  template: </span><span style=\"color:#9ECBFF\">`</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;div data-testid=\"scenario-input-dropdown-multi-select\" class=\"kd:max-w-sm\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;kd-input-dropdown</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        label=\"Kurir Pengiriman (Multi-Select, max 3)\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        placeholder=\"Pilih kurir\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [multiple]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [maxSelected]=\"3\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        maxSelectedHint=\"Maksimal 3 kurir dapat dipilih.\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [showSearch]=\"true\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        searchPlaceholder=\"Cari kurir...\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [searchQuery]=\"query\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [values]=\"selected\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        [displayValues]=\"displayValues\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onSearchChange)=\"query = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        (onValuesChange)=\"selected = $event\"</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      ></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;kd-input-dropdown-item *ngFor=\"let item of filtered\" [value]=\"item.value\" [multiple]=\"true\" [selected]=\"item.selected\" [disabled]=\"item.disabled\"></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">          {{ item.label }}</span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">        &#x3C;/kd-input-dropdown-item></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">      &#x3C;/kd-input-dropdown></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">    &#x3C;/div></span></span>\n<span class=\"line\"><span style=\"color:#9ECBFF\">  `</span><span style=\"color:#E1E4E8\">,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">})</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> class</span><span style=\"color:#B392F0\"> InputDropdownMultiSelectScenarioComponent</span><span style=\"color:#E1E4E8\"> {</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  selected</span><span style=\"color:#F97583\"> =</span><span style=\"color:#E1E4E8\"> [</span><span style=\"color:#9ECBFF\">'jne'</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#9ECBFF\">'jnt'</span><span style=\"color:#E1E4E8\">];</span></span>\n<span class=\"line\"><span style=\"color:#FFAB70\">  query</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> ''</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> filtered</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#B392F0\"> getDropdownOptions</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#79B8FF\">COURIERS</span><span style=\"color:#E1E4E8\">, </span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.query, </span><span style=\"color:#79B8FF\">this</span><span style=\"color:#E1E4E8\">.selected, </span><span style=\"color:#79B8FF\">3</span><span style=\"color:#E1E4E8\">);</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">  get</span><span style=\"color:#B392F0\"> displayValues</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line\"><span style=\"color:#F97583\">    return</span><span style=\"color:#79B8FF\"> this</span><span style=\"color:#E1E4E8\">.selected.</span><span style=\"color:#B392F0\">map</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">v</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> ({</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      value: v,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">      label: </span><span style=\"color:#79B8FF\">COURIERS</span><span style=\"color:#E1E4E8\">.</span><span style=\"color:#B392F0\">find</span><span style=\"color:#E1E4E8\">((</span><span style=\"color:#FFAB70\">c</span><span style=\"color:#E1E4E8\">) </span><span style=\"color:#F97583\">=></span><span style=\"color:#E1E4E8\"> c.value </span><span style=\"color:#F97583\">===</span><span style=\"color:#E1E4E8\"> v)?.label </span><span style=\"color:#F97583\">||</span><span style=\"color:#E1E4E8\"> v,</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">    }));</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">  }</span></span>\n<span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span>\n<span class=\"line\"></span>\n<span class=\"line\"><span style=\"color:#F97583\">export</span><span style=\"color:#F97583\"> default</span><span style=\"color:#E1E4E8\"> InputDropdownMultiSelectScenarioComponent;</span></span></code></pre>"
+      },
+      {
+        "type": "prose",
         "html": "<h2 id=\"referensi-api\">Referensi API</h2>"
       },
       {
@@ -2651,13 +2662,61 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "name": "value",
             "type": "string",
             "default": "''",
-            "description": "Nilai opsi yang sedang terpilih."
+            "description": "Nilai opsi yang sedang terpilih (mode single-select)."
+          },
+          {
+            "name": "values",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar nilai opsi terpilih secara terkontrol saat mode multiple aktif."
+          },
+          {
+            "name": "defaultValues",
+            "type": "string[]",
+            "default": "-",
+            "description": "Daftar nilai awal opsi terpilih untuk mode multiple tak terkontrol."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "default": "false",
+            "description": "Mengaktifkan mode pemilihan banyak opsi (multi-select) dengan chip dan aria-multiselectable."
+          },
+          {
+            "name": "maxSelected",
+            "type": "number",
+            "default": "0",
+            "description": "Batas maksimal jumlah opsi yang dapat dipilih pada mode multiple."
+          },
+          {
+            "name": "maxSelectedHint",
+            "type": "string",
+            "default": "''",
+            "description": "Teks banner informasi opsional di atas daftar opsi saat batas maxSelected tercapai."
+          },
+          {
+            "name": "maxVisibleChips",
+            "type": "number",
+            "default": "-",
+            "description": "Jumlah maksimal chip sebaris di trigger (bawaan otomatis menyesuaikan lebar trigger; isi angka > 0 untuk batas tetap, atau 0/Infinity untuk wrap semua chip)."
+          },
+          {
+            "name": "closeOnSelect",
+            "type": "boolean",
+            "default": "-",
+            "description": "Menutup popup setelah opsi dipilih (default true pada single-select, false pada multiple)."
           },
           {
             "name": "displayValue",
             "type": "string | ((value: string) => string)",
             "default": "''",
             "description": "Teks label yang ditampilkan pada tombol pemicu (string atau fungsi berdasarkan value)."
+          },
+          {
+            "name": "displayValues",
+            "type": "Array<{ value: string; label: string; }> | ((values: string[]) => Array<{ value: string; label: string; }>)",
+            "default": "-",
+            "description": "Daftar pasangan { value, label } atau fungsi resolver untuk merender chip pilihan di trigger."
           },
           {
             "name": "searchQuery",
@@ -2795,7 +2854,19 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "name": "onValueChange",
             "type": "(value: string) => void",
             "default": "-",
-            "description": "Callback dengan nilai opsi terpilih baru saat pilihan berubah."
+            "description": "Callback dengan nilai opsi terpilih baru saat pilihan berubah (single-select)."
+          },
+          {
+            "name": "onValuesChange",
+            "type": "(values: string[]) => void",
+            "default": "-",
+            "description": "Callback dengan daftar nilai terpilih baru saat pilihan berubah pada mode multiple."
+          },
+          {
+            "name": "onRemoveValue",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback saat tombol hapus (×) pada chip pilihan diklik di mode multiple."
           },
           {
             "name": "onSelect",
@@ -2820,6 +2891,54 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "(event: unknown) => void",
             "default": "-",
             "description": "Callback saat kontrol dropdown kehilangan fokus."
+          }
+        ]
+      },
+      {
+        "type": "api",
+        "component": "InputDropdownItem",
+        "rows": [
+          {
+            "name": "id",
+            "type": "string",
+            "default": "-",
+            "description": "Identitas unik elemen opsi dropdown."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "''",
+            "description": "Nilai unik opsi yang dikirimkan saat dipilih."
+          },
+          {
+            "name": "selected",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menandai apakah opsi sedang terpilih."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menonaktifkan opsi agar tidak dapat dipilih."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "default": "false",
+            "description": "Menampilkan indikator checkbox (checked/unchecked/disabled) sejajar teks opsi untuk mode multi-select."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "default": "''",
+            "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen opsi."
+          },
+          {
+            "name": "onSelect",
+            "type": "(value: string) => void",
+            "default": "-",
+            "description": "Callback saat item opsi diklik."
           }
         ]
       },

@@ -1,0 +1,10 @@
+{
+  "id": "Identitas unik elemen opsi dropdown.",
+  "value": "Nilai unik opsi yang dikirimkan saat dipilih.",
+  "selected": "Menandai apakah opsi sedang terpilih.",
+  "disabled": "Menonaktifkan opsi agar tidak dapat dipilih.",
+  "multiple": "Menampilkan indikator checkbox (checked/unchecked/disabled) sejajar teks opsi untuk mode multi-select.",
+  "children": "Label atau konten teks opsi.",
+  "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen opsi.",
+  "onSelect": "Callback saat item opsi diklik."
+}

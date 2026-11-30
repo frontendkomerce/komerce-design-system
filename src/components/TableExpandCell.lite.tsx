@@ -53,7 +53,7 @@ export default function TableExpandCell(props: TableExpandCellProps) {
             aria-controls={props.ariaControls || undefined}
             aria-label={props.ariaLabel || (props.expanded ? 'Collapse row' : 'Expand row')}
             onClick={(event) => {
-              event?.stopPropagation?.();
+              event && event.stopPropagation && event.stopPropagation();
               props.onToggle && props.onToggle();
             }}
             class="kd:inline-flex kd:h-6 kd:w-6 kd:shrink-0 kd:cursor-pointer kd:items-center kd:justify-center kd:rounded-kd-sm kd:text-foreground-muted kd:transition-colors kd:motion-reduce:transition-none kd:hover:bg-background-muted kd:hover:text-foreground-default kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary"

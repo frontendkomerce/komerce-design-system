@@ -48,7 +48,7 @@ export default function TableEmpty(props: TableEmptyProps) {
           <Show when={props.showCTA && props.ctaLabel}>
             <button
               type="button"
-              onClick={() => props.onCtaClick?.()}
+              onClick={() => props.onCtaClick && props.onCtaClick()}
               class="kd:flex kd:cursor-pointer kd:flex-row kd:items-center kd:justify-center kd:gap-2 kd:rounded-kd-lg kd:bg-primary-default kd:px-4 kd:py-2 kd:text-center kd:text-sm kd:font-medium kd:text-kd-primary-foreground kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:hover:bg-primary-hover kd:active:bg-primary-pressed kd:active:scale-[0.97]"
             >
               {props.ctaLabel}

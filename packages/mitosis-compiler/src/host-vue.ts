@@ -15,24 +15,25 @@ function buildVueTypedPropsBlock(
   componentName: string,
   propNames: string[],
   info?: PropsInterfaceInfo
-): { ifaceName: string; typeImportSpec: string; reexportLine: string; declBlock: string; propsObject: string } {
+): { ifaceName: string; typeImportSpec: string; utilsTypeImportLine: string; reexportLine: string; declBlock: string; propsObject: string } {
   const ifaceName = info?.interfaceName ?? `${componentName}Props`;
   const typeImports = info?.utilsTypeImports ?? [];
   const typeImportSpec = typeImports.length ? `, ${typeImports.map((t) => `type ${t}`).join(', ')}` : '';
+  const utilsTypeImportLine = typeImports.length ? `import type { ${typeImports.join(', ')} } from './utils';\n` : '';
   const reexportLine = typeImports.length ? `export type { ${typeImports.join(', ')} };\n` : '';
   const declBlock = info?.declarationBlock ?? `export interface ${ifaceName} {\n${propNames.map((k) => `  ${k}?: any;`).join('\n')}\n}`;
   const entries = propNames.map((k) => `    ${k}: { type: null as unknown as PropType<${ifaceName}['${k}']> },`).join('\n');
-  return { ifaceName, typeImportSpec, reexportLine, declBlock, propsObject: `{\n${entries}\n  }` };
+  return { ifaceName, typeImportSpec, utilsTypeImportLine, reexportLine, declBlock, propsObject: `{\n${entries}\n  }` };
 }
 
 export function buildVue2Host(componentName: string, propNames: string[], info?: PropsInterfaceInfo): string {
   const tag = `kd-${toKebab(componentName)}`;
-  const { ifaceName, typeImportSpec, reexportLine, declBlock, propsObject } = buildVueTypedPropsBlock(componentName, propNames, info);
+  const { ifaceName, utilsTypeImportLine, reexportLine, declBlock, propsObject } = buildVueTypedPropsBlock(componentName, propNames, info);
   return `<script lang="ts">
 import type { DefineComponent, PropType } from 'vue';
 import View from './${componentName}View.vue';
-import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)}${typeImportSpec} } from './utils';
-${reexportLine}
+import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from './utils';
+${utilsTypeImportLine}${reexportLine}
 ${declBlock}
 
 export default {

@@ -43,6 +43,26 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     const content = await fs.readFile(path.join(libraryDir, 'vue2/dist', file), 'utf-8');
     const match = content.match(/export\s+default\s*\{\s*name:\s*"([^"]+)"/);
     assert.ok(match && match[1].startsWith('kd-'), `${file} must declare a kd- prefixed Vue 2 component name`);
+    const scriptStart = content.indexOf('<script');
+    const scriptEnd = content.lastIndexOf('</script>');
+    if (scriptStart >= 0 && scriptEnd > scriptStart) {
+      const scriptBody = content.slice(scriptStart, scriptEnd);
+      assert.doesNotMatch(
+        scriptBody,
+        /import\s+\{[^}]*\btype\s+/,
+        `${file} must not use TS 4.5 inline type imports (incompatible with Babel 7.12)`
+      );
+    }
+    const tplStart = content.indexOf('<template>');
+    const tplEnd = content.lastIndexOf('</template>');
+    if (tplStart >= 0 && tplEnd > tplStart) {
+      const tplBody = content.slice(tplStart + '<template>'.length, tplEnd);
+      assert.doesNotMatch(
+        tplBody,
+        /\?\.|\?\?/,
+        `${file} template must not use ?. or ?? (incompatible with vue-template-compiler 2.6)`
+      );
+    }
   }
   const vue2Hosts = vue2Files.filter((f) => vue2Files.includes(f.replace(/\.vue$/, 'View.vue')));
   assert.ok(vue2Hosts.includes('DatePicker.vue'), 'controller-backed DatePicker must compile to a Vue 2 host');
@@ -492,6 +512,8 @@ test('V0 CSS contract guard: all class tokens in sources use kd: prefix, roots c
     assert.equal((stylesCss.match(/\brem\b/g) || []).length, 0, `library/${pkg}/dist/styles.css must contain 0 rem units`);
     assert.equal((stylesCss.match(/@layer\b/g) || []).length, 0, `library/${pkg}/dist/styles.css must be unlayered (0 @layer blocks)`);
     assert.match(stylesCss, /\[data-kd\]/, `library/${pkg}/dist/styles.css must include [data-kd] scoped reset`);
+    assert.match(stylesCss, /:where\([^)]*\[data-kd\]/, `library/${pkg}/dist/styles.css preflight must wrap [data-kd] in :where() for zero specificity`);
+    assert.doesNotMatch(stylesCss, /\[data-kd\]\s+:where\(/, `library/${pkg}/dist/styles.css must not use [0,1,0] "[data-kd] :where(" preflight selectors`);
     assert.match(stylesCss, /\.dark\s*\{[\s\S]*?--kd-color-primary-default:/, `library/${pkg}/dist/styles.css must define --kd-color-* in .dark`);
     assert.match(stylesCss, /\[role="button"\]/, `library/${pkg}/dist/styles.css must include [role="button"] cursor reset`);
     assert.doesNotMatch(stylesCss, /@font-face|fonts\.googleapis\.com/, `library/${pkg}/dist/styles.css must not load webfonts`);

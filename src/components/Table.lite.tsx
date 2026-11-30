@@ -33,7 +33,7 @@ export default function Table(props: TableProps) {
       style={props.maxHeight ? { maxHeight: props.maxHeight, overflowAnchor: 'none' } : undefined}
       onScroll={(event) => {
         props.onScroll && props.onScroll(event);
-        props.onReachEnd && isNearScrollBottom(event?.currentTarget, props.reachEndThreshold) && props.onReachEnd();
+        props.onReachEnd && isNearScrollBottom(event && event.currentTarget, props.reachEndThreshold) && props.onReachEnd();
       }}
       class={cn(
         'kd:w-full kd:overflow-x-auto kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default',

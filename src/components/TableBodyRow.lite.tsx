@@ -24,7 +24,7 @@ export default function TableBodyRow(props: TableBodyRowProps) {
       aria-disabled={props.disabled ? 'true' : undefined}
       data-expanded={props.expanded !== undefined ? (props.expanded ? 'true' : 'false') : undefined}
       aria-rowindex={props.ariaRowIndex}
-      onClick={(event) => !props.disabled && props.onClick?.(event)}
+      onClick={(event) => !props.disabled && props.onClick && props.onClick(event)}
       class={cn(
         'kd:border-b kd:border-border-default kd:transition-colors kd:motion-reduce:transition-none kd:hover:bg-background-subtle',
         props.selected ? 'kd:bg-primary-subtle' : 'kd:bg-background-default',

@@ -405,7 +405,8 @@ export default function Demo(props: DemoProps) {
     const code = res.artifacts.find((a) => a.target === 'vue2').code;
     assert.doesNotMatch(code, /<template[^>]*:key=/, 'no key on <template v-for>');
     assert.match(code, /<li\s+:key="item"/);
-    assert.match(code, /<div style="display: contents" v-if="open">/, 'root <Show> becomes a real element');
+    assert.match(code, /<ul\s+v-if="open">/, 'single-root <Show> moves v-if onto <ul> without display:contents wrapper');
+    assert.doesNotMatch(code, /display:\s*contents/, 'single-root <Show> must not emit display:contents wrapper');
     assert.doesNotMatch(code, /@click="async /);
 
     const { compileTemplate } = await import('vue2/compiler-sfc');
@@ -413,6 +414,27 @@ export default function Demo(props: DemoProps) {
     const compiled = compileTemplate({ source: template, filename: 'Demo.vue', isProduction: true });
     assert.deepStrictEqual(compiled.errors, []);
     assert.match(compiled.code, /on:\{"click":\(event\) =>/, 'handler is bound directly, not wrapped as a statement');
+  });
+
+  it('compiles TableVirtualSpacer for Vue 2 with v-if directly on <tr> and no display:contents wrapper', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+    const src = fs.readFileSync(path.join(rootDir, 'src/components/TableVirtualSpacer.lite.tsx'), 'utf8');
+    const res = await compileMitosis({
+      componentName: 'TableVirtualSpacer',
+      source: src,
+      targets: ['vue2'],
+    });
+    assert.strictEqual(res.success, true, JSON.stringify(res.errors));
+    const code = res.artifacts.find((a) => a.target === 'vue2').code;
+    assert.doesNotMatch(code, /display:\s*contents/, 'TableVirtualSpacer must not wrap <tr> in display:contents div');
+    assert.match(code, /<tr\s+v-if="Boolean\(height && height > 0\)"/, 'v-if must be placed directly on root <tr>');
+    const { compileTemplate } = await import('vue2/compiler-sfc');
+    const template = code.slice('<template>'.length, code.lastIndexOf('</template>'));
+    const compiled = compileTemplate({ source: template, filename: 'TableVirtualSpacer.vue', isProduction: true });
+    assert.deepStrictEqual(compiled.errors, []);
   });
 
   it('emits Angular 19+ compatible metadata, unique defaults, $event bindings and template globals', async () => {

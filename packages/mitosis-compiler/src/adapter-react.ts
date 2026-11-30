@@ -87,7 +87,8 @@ function injectReactUseId(code: string): string {
   const defaultBlockMatch = code.match(/(props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/);
   if (!defaultBlockMatch) return code;
   const block = defaultBlockMatch[1]!;
-  if (!/export\s+interface\s+\w+Props\s*\{[^}]*\bid\?\s*:/.test(code)) return code;
+  const ifaceMatch = code.match(/export\s+interface\s+\w+Props\s*\{[\s\S]*?\n\}/);
+  if (!ifaceMatch || !/\bid\?\s*:/.test(ifaceMatch[0])) return code;
 
   const updatedBlock = block.replace(
     /^(\s*id\s*:\s*)(["'][^"']+["'])(\s*,?\s*)$/m,

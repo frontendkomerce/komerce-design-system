@@ -45,7 +45,7 @@ export default function StepperIndicator(props: StepperIndicatorProps) {
         </svg>
       </Show>
       <Show when={!props.icon && props.status !== 'completed'}>
-        <span class="kd:text-center">{(props.index ?? 0) + 1}</span>
+        <span class="kd:text-center">{(props.index !== undefined && props.index !== null ? props.index : 0) + 1}</span>
       </Show>
     </div>
   );

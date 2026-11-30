@@ -264,24 +264,23 @@ const PX_THEME_OVERRIDES = `
 `;
 
 const SCOPED_RESET_CSS = `
-/* Komerce Design V0 — Scoped Reset (specificity 0,1,0) */
-[data-kd],
-[data-kd] :where(*),
-[data-kd]::after,
-[data-kd]::before,
-[data-kd] ::after,
-[data-kd] ::before,
-[data-kd]::backdrop,
-[data-kd] ::backdrop,
-[data-kd]::file-selector-button,
-[data-kd] ::file-selector-button {
+/* Komerce Design V0 — Scoped Reset (zero specificity via :where) */
+:where([data-kd], [data-kd] *),
+:where([data-kd])::after,
+:where([data-kd])::before,
+:where([data-kd]) ::after,
+:where([data-kd]) ::before,
+:where([data-kd])::backdrop,
+:where([data-kd]) ::backdrop,
+:where([data-kd])::file-selector-button,
+:where([data-kd]) ::file-selector-button {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   border: 0 solid;
 }
 
-[data-kd] {
+:where([data-kd]) {
   font-family: var(--kd-font-body, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
   font-size: 16px;
   font-weight: 400;
@@ -295,118 +294,99 @@ const SCOPED_RESET_CSS = `
   -webkit-tap-highlight-color: transparent;
 }
 
-[data-kd]:where(hr),
-[data-kd] :where(hr) {
+:where([data-kd]:is(hr), [data-kd] hr) {
   height: 0;
   color: inherit;
   border-top-width: 1px;
 }
 
-[data-kd]:where(abbr[title]),
-[data-kd] :where(abbr[title]) {
+:where([data-kd]:is(abbr[title]), [data-kd] abbr[title]) {
   -webkit-text-decoration: underline dotted;
   text-decoration: underline dotted;
 }
 
-[data-kd]:where(h1, h2, h3, h4, h5, h6),
-[data-kd] :where(h1, h2, h3, h4, h5, h6) {
+:where([data-kd]:is(h1, h2, h3, h4, h5, h6), [data-kd] :is(h1, h2, h3, h4, h5, h6)) {
   font-size: inherit;
   font-weight: inherit;
   line-height: inherit;
   color: inherit;
 }
 
-[data-kd]:where(p, blockquote, dl, dd, figure, pre, address),
-[data-kd] :where(p, blockquote, dl, dd, figure, pre, address) {
+:where([data-kd]:is(p, blockquote, dl, dd, figure, pre, address), [data-kd] :is(p, blockquote, dl, dd, figure, pre, address)) {
   margin: 0;
 }
 
-[data-kd]:where(a),
-[data-kd] :where(a),
-[data-kd]:where(a):hover,
-[data-kd] :where(a):hover {
+:where([data-kd]:is(a), [data-kd] a, [data-kd]:is(a):hover, [data-kd] a:hover) {
   color: inherit;
   -webkit-text-decoration: inherit;
   text-decoration: inherit;
 }
 
-[data-kd]:where(b, strong),
-[data-kd] :where(b, strong) {
+:where([data-kd]:is(b, strong), [data-kd] :is(b, strong)) {
   font-weight: bolder;
 }
 
-[data-kd]:where(code, kbd, samp, pre),
-[data-kd] :where(code, kbd, samp, pre) {
+:where([data-kd]:is(code, kbd, samp, pre), [data-kd] :is(code, kbd, samp, pre)) {
   font-family: var(--kd-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
   font-size: 1em;
 }
 
-[data-kd]:where(small),
-[data-kd] :where(small) {
+:where([data-kd]:is(small), [data-kd] small) {
   font-size: 80%;
 }
 
-[data-kd]:where(sub, sup),
-[data-kd] :where(sub, sup) {
+:where([data-kd]:is(sub, sup), [data-kd] :is(sub, sup)) {
   font-size: 75%;
   line-height: 0;
   position: relative;
   vertical-align: baseline;
 }
 
-[data-kd]:where(sub),
-[data-kd] :where(sub) {
+:where([data-kd]:is(sub), [data-kd] sub) {
   bottom: -0.25em;
 }
 
-[data-kd]:where(sup),
-[data-kd] :where(sup) {
+:where([data-kd]:is(sup), [data-kd] sup) {
   top: -0.5em;
 }
 
-[data-kd]:where(table),
-[data-kd] :where(table) {
+:where([data-kd]:is(table), [data-kd] table) {
   text-indent: 0;
   border-color: inherit;
   border-collapse: collapse;
 }
 
-[data-kd]:where(caption),
-[data-kd] :where(caption) {
+:where([data-kd]:is(caption), [data-kd] caption) {
   text-align: inherit;
   color: inherit;
   caption-side: top;
 }
 
-[data-kd]:where(th),
-[data-kd] :where(th) {
+:where([data-kd]:is(th), [data-kd] th) {
   text-align: inherit;
   color: inherit;
 }
 
-[data-kd]:where(ol, ul, menu),
-[data-kd] :where(ol, ul, menu) {
+:where([data-kd]:is(ol, ul, menu), [data-kd] :is(ol, ul, menu)) {
   list-style: none;
 }
 
-[data-kd]:where(img, svg, video, canvas, audio, iframe, embed, object),
-[data-kd] :where(img, svg, video, canvas, audio, iframe, embed, object) {
+:where([data-kd]:is(img, svg, video, canvas, audio, iframe, embed, object), [data-kd] :is(img, svg, video, canvas, audio, iframe, embed, object)) {
   display: block;
   vertical-align: middle;
 }
 
-[data-kd]:where(img, video),
-[data-kd] :where(img, video) {
+:where([data-kd]:is(img, video), [data-kd] :is(img, video)) {
   max-width: 100%;
   height: auto;
 }
 
-[data-kd]:where(label) {
+:where([data-kd]:is(label)) {
   display: inline;
   margin: 0;
 }
 
-[data-kd] :where(label) {
+:where([data-kd] label) {
   display: inline;
   margin: 0;
   color: inherit;
@@ -414,8 +394,8 @@ const SCOPED_RESET_CSS = `
   line-height: inherit;
 }
 
-[data-kd]:where(button, input, select, optgroup, textarea),
-[data-kd]::file-selector-button {
+:where([data-kd]:is(button, input, select, optgroup, textarea)),
+:where([data-kd])::file-selector-button {
   font-feature-settings: normal;
   font-variation-settings: normal;
   letter-spacing: normal;
@@ -424,8 +404,8 @@ const SCOPED_RESET_CSS = `
   opacity: 1;
 }
 
-[data-kd] :where(button, input, select, optgroup, textarea),
-[data-kd] ::file-selector-button {
+:where([data-kd] :is(button, input, select, optgroup, textarea)),
+:where([data-kd]) ::file-selector-button {
   font: inherit;
   font-feature-settings: inherit;
   font-variation-settings: inherit;
@@ -436,17 +416,13 @@ const SCOPED_RESET_CSS = `
   opacity: 1;
 }
 
-[data-kd]:where(button, [type="button"], [type="reset"], [type="submit"]),
-[data-kd] :where(button, [type="button"], [type="reset"], [type="submit"]),
-[data-kd]::file-selector-button,
-[data-kd] ::file-selector-button {
+:where([data-kd]:is(button, [type="button"], [type="reset"], [type="submit"]), [data-kd] :is(button, [type="button"], [type="reset"], [type="submit"])),
+:where([data-kd])::file-selector-button,
+:where([data-kd]) ::file-selector-button {
   appearance: button;
 }
 
-[data-kd]:where([role="button"]),
-[data-kd] :where([role="button"]),
-[data-kd]:where(button, [type="button"], [type="reset"], [type="submit"], [role="button"]):not(:disabled),
-[data-kd] :where(button, [type="button"], [type="reset"], [type="submit"], [role="button"]):not(:disabled) {
+:where([data-kd]:is([role="button"]), [data-kd] [role="button"], [data-kd]:is(button, [type="button"], [type="reset"], [type="submit"], [role="button"]):not(:disabled), [data-kd] :is(button, [type="button"], [type="reset"], [type="submit"], [role="button"]):not(:disabled)) {
   cursor: pointer;
 }
 
@@ -462,25 +438,22 @@ const SCOPED_RESET_CSS = `
   cursor: default;
 }
 
-[data-kd]:where(button):focus,
-[data-kd] :where(button):focus {
+:where([data-kd]:is(button):focus, [data-kd] button:focus) {
   outline: none;
 }
 
-[data-kd]:where([type="search"]),
-[data-kd] :where([type="search"]) {
+:where([data-kd]:is([type="search"]), [data-kd] [type="search"]) {
   -webkit-appearance: none;
   appearance: none;
   outline-offset: -2px;
 }
 
-[data-kd]:where(textarea),
-[data-kd] :where(textarea) {
+:where([data-kd]:is(textarea), [data-kd] textarea) {
   resize: vertical;
 }
 
-[data-kd]::placeholder,
-[data-kd] ::placeholder {
+:where([data-kd])::placeholder,
+:where([data-kd]) ::placeholder {
   opacity: 1;
   color: color-mix(in oklab, currentcolor 50%, transparent);
 }

@@ -75,12 +75,81 @@ function moveTemplateKeysToChildren(template: string): string {
   );
 }
 
-/** Vue 2 needs one real root element; a root `<template v-if>` (from a root <Show>) becomes a layout-neutral div. */
+const VOID_HTML_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+
+/** Find the end index (exclusive) of the opening HTML tag starting at `start`, respecting quoted attributes. */
+function findTagEnd(html: string, start: number): number {
+  let quote: string | null = null;
+  for (let i = start; i < html.length; i += 1) {
+    const ch = html[i];
+    if (quote) {
+      if (ch === quote && html[i - 1] !== '\\') quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '>') {
+      return i + 1;
+    }
+  }
+  return -1;
+}
+
+/** If `content` is a single HTML element without conflicting directives, attach `templateAttrs` directly to it. */
+function attachAttrsToSingleChild(content: string, templateAttrs: string): string | null {
+  const nameMatch = content.match(/^<([A-Za-z][\w-]*)(?=[\s/>])/);
+  const tag = nameMatch?.[1];
+  if (!nameMatch || !tag) return null;
+  const openEnd = findTagEnd(content, 0);
+  if (openEnd < 0) return null;
+  const openTag = content.slice(0, openEnd);
+  const innerTag = openTag.slice(1 + tag.length, -1);
+  const selfClose = innerTag.endsWith('/');
+  const attrs = selfClose ? innerTag.slice(0, -1) : innerTag;
+  if (/\b(?:v-if|v-else-if|v-else|v-for)=/.test(attrs)) return null;
+  if (selfClose || VOID_HTML_TAGS.has(tag.toLowerCase())) {
+    return openEnd === content.length ? `<${tag}${templateAttrs}${attrs}${selfClose ? '/' : ''}>` : null;
+  }
+  const lowerTag = tag.toLowerCase();
+  let depth = 1;
+  let i = openEnd;
+  while (i < content.length) {
+    const lt = content.indexOf('<', i);
+    if (lt < 0) break;
+    if (content.startsWith('<!--', lt)) {
+      const endComment = content.indexOf('-->', lt + 4);
+      i = endComment < 0 ? content.length : endComment + 3;
+      continue;
+    }
+    const end = findTagEnd(content, lt);
+    if (end < 0) break;
+    const raw = content.slice(lt + 1, end - 1).trim();
+    const isClosing = raw.startsWith('/');
+    const tagToken = (isClosing ? raw.slice(1) : raw).match(/^([A-Za-z][\w-]*)/)?.[1]?.toLowerCase();
+    if (tagToken === lowerTag) {
+      if (isClosing) depth -= 1;
+      else if (!raw.endsWith('/')) depth += 1;
+      if (depth === 0) {
+        return end === content.length ? `<${tag}${templateAttrs}${attrs}>${content.slice(openEnd)}` : null;
+      }
+    }
+    i = end;
+  }
+  return null;
+}
+
+/** Vue 2 needs one real root element; move root `<template v-if>` onto a single child element when possible. */
 function ensureSingleRootElement(template: string): string {
   const inner = template.trim();
-  const open = inner.match(/^<template(\s[^>]*)>/);
-  if (!open || !inner.endsWith('</template>')) return template;
-  return `<div style="display: contents"${open[1]}>${inner.slice(open[0].length, -'</template>'.length)}</div>`;
+  if (!inner.startsWith('<template') || !inner.endsWith('</template>')) return template;
+  const openEnd = findTagEnd(inner, 0);
+  if (openEnd < 0) return template;
+  const templateAttrs = inner.slice('<template'.length, openEnd - 1);
+  if (!/^\s/.test(templateAttrs)) return template;
+  const content = inner.slice(openEnd, -'</template>'.length).trim();
+  if (!/\bv-for=/.test(templateAttrs)) {
+    const unwrapped = attachAttrsToSingleChild(content, templateAttrs);
+    if (unwrapped) return unwrapped;
+  }
+  return `<div style="display: contents"${templateAttrs}>${content}</div>`;
 }
 
 /**

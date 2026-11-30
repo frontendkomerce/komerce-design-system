@@ -17,12 +17,14 @@ function buildVue2ClickOutsideBlock(spec: ClickOutsideSpec): string {
   const stateWatch = spec.hasStateDisabled
     ? '\n    state() {\n      (this as any).__syncClickOutside();\n    },'
     : '';
+  const vue2ChipMount = spec.hasChipOverflow ? '\n    (this as any).__cleanupChipOverflow = observeDropdownChipOverflow((this as any).$refs?.__rootRef);' : '';
+  const vue2ChipDestroy = spec.hasChipOverflow ? '\n    if ((this as any).__cleanupChipOverflow) { (this as any).__cleanupChipOverflow(); (this as any).__cleanupChipOverflow = null; }' : '';
   return `
   mounted() {
-    (this as any).__syncClickOutside();
+    (this as any).__syncClickOutside();${vue2ChipMount}
   },
   beforeDestroy() {
-    (this as any).__teardownClickOutside();
+    (this as any).__teardownClickOutside();${vue2ChipDestroy}
   },
   watch: {
     open() {
@@ -113,7 +115,9 @@ export function wireVue2ClickOutside(code: string): string {
   if (isTooltipClassCode(code)) return wireVue2TooltipFloating(code);
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
-  let out = appendNamedImport(code, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating']);
+  const vue2Utils = spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating'];
+  if (spec.hasChipOverflow) vue2Utils.push('observeDropdownChipOverflow');
+  let out = appendNamedImport(code, './utils', vue2Utils);
   const keyDownAttr = spec.hasDropdownKeyDown ? ' @keydown="__onDropdownKeyDown"' : '';
   out = out.replace(/(<template>\s*<div\b)/, `$1 ref="__rootRef"${keyDownAttr}`);
   const exportRange = findObjectLiteralRange(out, /export\s+default\s*\{/);
@@ -137,15 +141,18 @@ function buildAngularClickOutsideMembers(spec: ClickOutsideSpec): string {
   const activeExpr = spec.hasStateDisabled
     ? 'Boolean(this.open && !this.disabled && this.state !== "disabled")'
     : 'Boolean(this.open && !this.disabled)';
+  const ngChipField = spec.hasChipOverflow ? '\n  private __cleanupChipOverflow: (() => void) | null = null;' : '';
+  const ngChipMount = spec.hasChipOverflow ? '\n    this.__cleanupChipOverflow = observeDropdownChipOverflow(this.__elRef?.nativeElement);' : '';
+  const ngChipDestroy = spec.hasChipOverflow ? '\n    if (this.__cleanupChipOverflow) { this.__cleanupChipOverflow(); this.__cleanupChipOverflow = null; }' : '';
   return `
   private __viewInitialized = false;
-  private __cleanupClickOutside: (() => void) | null = null;
+  private __cleanupClickOutside: (() => void) | null = null;${ngChipField}
 
   constructor(@Optional() private __elRef?: ElementRef) {}
 
   ngAfterViewInit(): void {
     this.__viewInitialized = true;
-    this.__syncClickOutside();
+    this.__syncClickOutside();${ngChipMount}
   }
 
   ngOnChanges(): void {
@@ -155,7 +162,7 @@ function buildAngularClickOutsideMembers(spec: ClickOutsideSpec): string {
   }
 
   ngOnDestroy(): void {
-    this.__teardownClickOutside();
+    this.__teardownClickOutside();${ngChipDestroy}
   }
 
   private __teardownClickOutside(): void {
@@ -248,7 +255,9 @@ export function wireAngularClickOutside(code: string): string {
   if (isTooltipClassCode(code)) return wireAngularTooltipFloating(code);
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
-  let out = appendNamedImport(code, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating']);
+  const vue2Utils = spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating'];
+  if (spec.hasChipOverflow) vue2Utils.push('observeDropdownChipOverflow');
+  let out = appendNamedImport(code, './utils', vue2Utils);
   if (spec.hasDropdownKeyDown) out = out.replace(/(template:\s*`\s*<div\b)/, '$1 (keydown)="__onDropdownKeyDown($event)"');
   out = appendNamedImport(out, '@angular/core', [
     'ElementRef',

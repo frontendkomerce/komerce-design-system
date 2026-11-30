@@ -547,6 +547,118 @@ export function handleGridKeyDown(
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focusCell);
 }
 
+/** Measures visible multi-select chips against available trigger width and toggles `+N` overflow badge. */
+export function syncDropdownChipOverflow(root: unknown): void {
+  const el = root as (A11yElement & { querySelectorAll?: (s: string) => ArrayLike<any> }) | null | undefined;
+  if (!el || typeof el.querySelector !== 'function') return;
+  const anchor = el.querySelector('[data-floating-anchor]') as (HTMLElement & { querySelector: any; querySelectorAll: any }) | null;
+  if (!anchor) return;
+  const chipsWrap = anchor.querySelector('[data-kd-chips]') as (HTMLElement & { dataset?: Record<string, string> }) | null;
+  const moreWrap = anchor.querySelector('[data-kd-chip-more]') as HTMLElement | null;
+  const popupSelected = el.querySelector('[data-kd-popup-selected]') as HTMLElement | null;
+  if (!chipsWrap) {
+    moreWrap?.classList?.add('kd:hidden');
+    popupSelected?.classList?.add('kd:hidden');
+    return;
+  }
+  const chips = Array.from(chipsWrap.querySelectorAll('[data-kd-chip]') as ArrayLike<HTMLElement>);
+  const isFixedOrWrapped = chipsWrap.getAttribute('data-wrapped') === 'true' || chipsWrap.getAttribute('data-fixed-limit') === 'true';
+  if (isFixedOrWrapped || chips.length === 0) {
+    for (const c of chips) c.classList.remove('kd:hidden');
+    return;
+  }
+  for (const c of chips) c.classList.remove('kd:hidden');
+  moreWrap?.classList.add('kd:hidden');
+
+  const innerW = anchor.clientWidth || 0;
+  if (innerW <= 0) {
+    popupSelected?.classList.add('kd:hidden');
+    return;
+  }
+  const style = typeof getComputedStyle === 'function' ? getComputedStyle(anchor) : null;
+  const padX = style ? (parseFloat(style.paddingLeft || '0') + parseFloat(style.paddingRight || '0')) : 24;
+  const btn = anchor.querySelector('button[aria-haspopup="listbox"]') as HTMLElement | null;
+  const btnLeftW = (btn?.firstElementChild as HTMLElement | null)?.offsetWidth || 0;
+  const btnRightW = (btn?.lastElementChild as HTMLElement | null)?.offsetWidth || 16;
+  const maxRowW = Math.max(40, innerW - padX - btnLeftW - btnRightW - 18);
+
+  const chipGap = 4;
+  const totalW = chips.reduce((sum, c, idx) => sum + (c.offsetWidth || 0) + (idx > 0 ? chipGap : 0), 0);
+  if (totalW <= maxRowW) {
+    moreWrap?.classList.add('kd:hidden');
+    popupSelected?.classList.add('kd:hidden');
+    return;
+  }
+
+  moreWrap?.classList.remove('kd:hidden');
+  const moreW = (moreWrap?.offsetWidth || 28) + 6;
+  const budget = Math.max(40, maxRowW - moreW);
+  let used = 0;
+  const hiddenLabels: string[] = [];
+  for (let i = 0; i < chips.length; i++) {
+    const chip = chips[i]!;
+    const w = (chip.offsetWidth || 0) + (i > 0 ? chipGap : 0);
+    if (i === 0 || (hiddenLabels.length === 0 && used + w <= budget)) {
+      used += w;
+    } else {
+      chip.classList.add('kd:hidden');
+      const lbl = chip.getAttribute('data-chip-label') || '';
+      if (lbl) hiddenLabels.push(lbl);
+    }
+  }
+
+  const hiddenCount = hiddenLabels.length;
+  if (hiddenCount > 0 && moreWrap) {
+    const joined = hiddenLabels.join(', ');
+    const moreBtn = moreWrap.querySelector('button');
+    const tip = moreWrap.querySelector('[role="tooltip"]');
+    if (moreBtn) {
+      moreBtn.textContent = '+' + hiddenCount;
+      moreBtn.setAttribute('title', joined);
+      moreBtn.setAttribute('aria-label', `${hiddenCount} more selected: ${joined}`);
+    }
+    if (tip) tip.textContent = joined;
+    popupSelected?.classList.remove('kd:hidden');
+  } else {
+    moreWrap?.classList.add('kd:hidden');
+    popupSelected?.classList.add('kd:hidden');
+  }
+}
+
+/** Observes trigger width & chip DOM mutations to keep multi-select chip overflow in sync. */
+export function observeDropdownChipOverflow(root: unknown): () => void {
+  if (!root || typeof window === 'undefined') return () => {};
+  const el = root as A11yElement;
+  const anchor = el.querySelector?.('[data-floating-anchor]') as HTMLElement | null | undefined;
+  let mo: MutationObserver | null = null;
+  const observeMo = () => {
+    if (mo && anchor) mo.observe(anchor, { childList: true, subtree: true, characterData: true });
+  };
+  const run = () => {
+    mo?.disconnect();
+    try {
+      syncDropdownChipOverflow(el);
+    } finally {
+      observeMo();
+    }
+  };
+  run();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+  let ro: ResizeObserver | null = null;
+  if (anchor && typeof ResizeObserver !== 'undefined') {
+    ro = new ResizeObserver(run);
+    ro.observe(anchor);
+  }
+  if (anchor && typeof MutationObserver !== 'undefined') {
+    mo = new MutationObserver(run);
+    observeMo();
+  }
+  return () => {
+    ro?.disconnect();
+    mo?.disconnect();
+  };
+}
+
 /**
  * URL safety for rendered links. React and Angular neutralise `javascript:` hrefs themselves,
  * Vue and Svelte do not, so every target routes hrefs through this helper for parity.
@@ -3213,13 +3325,17 @@ export function filterDropdownOptions<T extends { label: string; value: string }
 }
 
 export function getDropdownOptions(
-  options: ReadonlyArray<DropdownOptionInput> = [], query = '', selectedValue = ''
+  options: ReadonlyArray<DropdownOptionInput> = [], query = '', selectedValue: string | string[] = '', maxSelected = 0
 ): DropdownOptionEntry[] {
-  const normalized = (options || []).map((item) =>
-    typeof item === 'string'
-      ? { label: item, value: item, selected: item === selectedValue, disabled: false }
-      : { label: item.label, value: item.value, selected: item.value === selectedValue, disabled: Boolean(item.disabled) }
-  );
+  const selectedArr = Array.isArray(selectedValue) ? selectedValue : [selectedValue];
+  const isMax = Array.isArray(selectedValue) && maxSelected > 0 && selectedArr.length >= maxSelected;
+  const normalized = (options || []).map((item) => {
+    const val = typeof item === 'string' ? item : item.value;
+    const label = typeof item === 'string' ? item : item.label;
+    const selected = selectedArr.includes(val);
+    const baseDisabled = typeof item === 'string' ? false : Boolean(item.disabled);
+    return { label, value: val, selected, disabled: baseDisabled || (isMax && !selected) };
+  });
   return filterDropdownOptions(normalized, query);
 }
 
@@ -5937,10 +6053,16 @@ export function getOtpState(props: { value?: string; length?: number; error?: bo
 
 export type OtpSnapshot = ReturnType<typeof getOtpState>;
 
-export function getDropdownState<T extends { label: string; value: string }>(props: {
+export function getDropdownState<T extends { label: string; value: string; disabled?: boolean }>(props: {
   options?: T[];
   value?: string;
+  values?: string[];
+  multiple?: boolean;
+  maxSelected?: number;
+  maxSelectedHint?: string;
+  maxVisibleChips?: number;
   displayValue?: string | ((value: string) => string);
+  displayValues?: Array<{ value: string; label: string }> | ((values: string[]) => Array<{ value: string; label: string }>);
   placeholder?: string;
   searchQuery?: string;
   open?: boolean;
@@ -5954,6 +6076,35 @@ export function getDropdownState<T extends { label: string; value: string }>(pro
   const hasError = Boolean(props.error || props.state === 'error' || hasErrorText);
   const options = Array.isArray(props.options) ? props.options : [];
   const filtered = filterDropdownOptions(options, props.searchQuery);
+  const isMultiple = Boolean(props.multiple);
+  const selectedValues: string[] = [];
+  if (isMultiple && Array.isArray(props.values)) {
+    for (const v of props.values) {
+      const s = String(v ?? '');
+      if (s !== '' && !selectedValues.includes(s)) selectedValues.push(s);
+    }
+  }
+  const optLabelMap = new Map<string, string>(options.map((o) => [o.value, o.label]));
+  const dvLabelMap = new Map<string, string>(
+    Array.isArray(props.displayValues) ? props.displayValues.map((d) => [d.value, d.label]) : []
+  );
+  const selectedChips: Array<{ value: string; label: string }> = isMultiple
+    ? (typeof props.displayValues === 'function'
+        ? props.displayValues(selectedValues)
+        : selectedValues.map((v) => ({ value: v, label: dvLabelMap.get(v) || optLabelMap.get(v) || v })))
+    : [];
+  const rawMaxVisible = props.maxVisibleChips;
+  const isAutoChips = rawMaxVisible === undefined;
+  const isChipsWrapped = Boolean(isMultiple && !isAutoChips && (!Number.isFinite(rawMaxVisible) || rawMaxVisible <= 0));
+  const hasFixedLimit = Boolean(isMultiple && !isAutoChips && Number.isFinite(rawMaxVisible) && rawMaxVisible > 0);
+  const chipLimit = hasFixedLimit ? Math.floor(rawMaxVisible as number) : selectedChips.length;
+  const visibleChips = isMultiple ? selectedChips.slice(0, chipLimit) : [];
+  const hiddenChips = isMultiple ? selectedChips.slice(chipLimit) : [];
+  const hiddenChipCount = Math.max(0, selectedChips.length - visibleChips.length);
+  const hiddenChipLabels = hiddenChips.map((c) => c.label).join(', ');
+  const maxLimit = typeof props.maxSelected === 'number' && props.maxSelected > 0 ? props.maxSelected : 0;
+  const isMaxReached = Boolean(isMultiple && maxLimit > 0 && selectedValues.length >= maxLimit);
+  const maxHintText = isMaxReached && props.maxSelectedHint ? String(props.maxSelectedHint) : '';
   const matched = options.find((o) => o.value === props.value);
   const valStr = String(props.value ?? '');
   const resolvedHint = typeof props.hint === 'function' ? props.hint(valStr) : (props.hint ?? '');
@@ -5962,14 +6113,25 @@ export function getDropdownState<T extends { label: string; value: string }>(pro
       ? (valStr !== '' ? props.displayValue(valStr) : '')
       : (props.displayValue ?? '');
   const selectedLabel = matched ? matched.label : '';
-  const displayText =
-    valStr !== ''
-      ? (customDisplay || selectedLabel || valStr)
-      : (props.placeholder || 'Select option');
+  const hasValue = isMultiple ? selectedValues.length > 0 : valStr !== '';
+  const displayText = isMultiple
+    ? (selectedChips.length > 0 ? selectedChips.map((c) => c.label).join(', ') : (props.placeholder || 'Select option'))
+    : (valStr !== '' ? (customDisplay || selectedLabel || valStr) : (props.placeholder || 'Select option'));
   return {
     hasError,
     isValidating: Boolean(props.validating),
     isOpen: Boolean(props.open || props.state === 'focus'),
+    isMultiple,
+    selectedValues,
+    selectedChips,
+    visibleChips,
+    hiddenChipCount,
+    hiddenChipLabels,
+    isChipsWrapped,
+    hasFixedChipLimit: hasFixedLimit,
+    isMaxReached,
+    maxHintText,
+    hasValue,
     filtered,
     selectedLabel,
     displayText,
@@ -7041,6 +7203,7 @@ export interface ControllerSpec {
 
 const DEFAULT_PREFIXED_KEYS: Record<string, string> = {
   value: 'defaultValue',
+  values: 'defaultValues',
   open: 'defaultOpen',
   checked: 'defaultChecked',
   pressed: 'defaultPressed',
@@ -7349,12 +7512,23 @@ export const radioField: ControllerSpec = {
   }),
 };
 
+function dedupeValues(arr: unknown): string[] {
+  if (!Array.isArray(arr)) return [];
+  const out: string[] = [];
+  for (const item of arr) {
+    const s = String(item ?? '');
+    if (s !== '' && !out.includes(s)) out.push(s);
+  }
+  return out;
+}
+
 export const searchSelectField: ControllerSpec = {
-  keys: ['searchQuery', 'searchValue'],
+  keys: ['values', 'searchQuery', 'searchValue'],
   resolve: ({ resolved }) => {
+    if (resolved.multiple && !Array.isArray(resolved.values)) resolved.values = [];
     resolved.snapshot = getDropdownState(resolved);
   },
-  handlers: ({ raw, update }) => ({
+  handlers: ({ raw, resolved, update }) => ({
     onOpenChange: (open: boolean) => {
       update({ open, ...(!open ? { searchQuery: '', searchValue: '' } : {}) });
       raw.onOpenChange?.(open);
@@ -7363,10 +7537,37 @@ export const searchSelectField: ControllerSpec = {
     onSearchChange: (query: string) => { update({ searchQuery: query, searchValue: query }); raw.onSearchChange?.(query); },
     onSelect: (val: any) => {
       if (isDomEventLike(val)) { raw.onSelect?.(val); return; }
-      update({ value: val, open: false, searchQuery: '', searchValue: '' });
+      if (resolved.multiple) {
+        const current = dedupeValues(resolved.values);
+        const strVal = String(val ?? '');
+        const exists = current.includes(strVal);
+        let nextValues: string[];
+        if (exists) {
+          nextValues = current.filter((v) => v !== strVal);
+        } else {
+          const max = typeof resolved.maxSelected === 'number' && resolved.maxSelected > 0 ? resolved.maxSelected : 0;
+          if (max > 0 && current.length >= max) return;
+          nextValues = [...current, strVal];
+        }
+        const shouldClose = resolved.closeOnSelect === true;
+        update({ values: nextValues, ...(shouldClose ? { open: false, searchQuery: '', searchValue: '' } : {}) });
+        raw.onSelect?.(strVal);
+        raw.onValuesChange?.(nextValues);
+        if (shouldClose) raw.onOpenChange?.(false);
+        return;
+      }
+      const shouldClose = resolved.closeOnSelect !== false;
+      update({ value: val, ...(shouldClose ? { open: false, searchQuery: '', searchValue: '' } : {}) });
       raw.onSelect?.(val);
       raw.onValueChange?.(val);
-      raw.onOpenChange?.(false);
+      if (shouldClose) raw.onOpenChange?.(false);
+    },
+    onRemoveValue: (val: string) => {
+      const current = dedupeValues(resolved.values);
+      const strVal = String(val ?? '');
+      const nextValues = current.filter((v) => v !== strVal);
+      update({ values: nextValues });
+      raw.onValuesChange?.(nextValues);
     },
   }),
 };

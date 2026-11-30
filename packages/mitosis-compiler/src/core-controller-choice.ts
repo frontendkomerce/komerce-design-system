@@ -15,12 +15,23 @@ export const radioField: ControllerSpec = {
   }),
 };
 
+function dedupeValues(arr: unknown): string[] {
+  if (!Array.isArray(arr)) return [];
+  const out: string[] = [];
+  for (const item of arr) {
+    const s = String(item ?? '');
+    if (s !== '' && !out.includes(s)) out.push(s);
+  }
+  return out;
+}
+
 export const searchSelectField: ControllerSpec = {
-  keys: ['searchQuery', 'searchValue'],
+  keys: ['values', 'searchQuery', 'searchValue'],
   resolve: ({ resolved }) => {
+    if (resolved.multiple && !Array.isArray(resolved.values)) resolved.values = [];
     resolved.snapshot = getDropdownState(resolved);
   },
-  handlers: ({ raw, update }) => ({
+  handlers: ({ raw, resolved, update }) => ({
     onOpenChange: (open: boolean) => {
       update({ open, ...(!open ? { searchQuery: '', searchValue: '' } : {}) });
       raw.onOpenChange?.(open);
@@ -29,10 +40,37 @@ export const searchSelectField: ControllerSpec = {
     onSearchChange: (query: string) => { update({ searchQuery: query, searchValue: query }); raw.onSearchChange?.(query); },
     onSelect: (val: any) => {
       if (isDomEventLike(val)) { raw.onSelect?.(val); return; }
-      update({ value: val, open: false, searchQuery: '', searchValue: '' });
+      if (resolved.multiple) {
+        const current = dedupeValues(resolved.values);
+        const strVal = String(val ?? '');
+        const exists = current.includes(strVal);
+        let nextValues: string[];
+        if (exists) {
+          nextValues = current.filter((v) => v !== strVal);
+        } else {
+          const max = typeof resolved.maxSelected === 'number' && resolved.maxSelected > 0 ? resolved.maxSelected : 0;
+          if (max > 0 && current.length >= max) return;
+          nextValues = [...current, strVal];
+        }
+        const shouldClose = resolved.closeOnSelect === true;
+        update({ values: nextValues, ...(shouldClose ? { open: false, searchQuery: '', searchValue: '' } : {}) });
+        raw.onSelect?.(strVal);
+        raw.onValuesChange?.(nextValues);
+        if (shouldClose) raw.onOpenChange?.(false);
+        return;
+      }
+      const shouldClose = resolved.closeOnSelect !== false;
+      update({ value: val, ...(shouldClose ? { open: false, searchQuery: '', searchValue: '' } : {}) });
       raw.onSelect?.(val);
       raw.onValueChange?.(val);
-      raw.onOpenChange?.(false);
+      if (shouldClose) raw.onOpenChange?.(false);
+    },
+    onRemoveValue: (val: string) => {
+      const current = dedupeValues(resolved.values);
+      const strVal = String(val ?? '');
+      const nextValues = current.filter((v) => v !== strVal);
+      update({ values: nextValues });
+      raw.onValuesChange?.(nextValues);
     },
   }),
 };

@@ -546,3 +546,115 @@ export function handleGridKeyDown(
   if (typeof queueMicrotask === 'function') queueMicrotask(focusCell);
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focusCell);
 }
+
+/** Measures visible multi-select chips against available trigger width and toggles `+N` overflow badge. */
+export function syncDropdownChipOverflow(root: unknown): void {
+  const el = root as (A11yElement & { querySelectorAll?: (s: string) => ArrayLike<any> }) | null | undefined;
+  if (!el || typeof el.querySelector !== 'function') return;
+  const anchor = el.querySelector('[data-floating-anchor]') as (HTMLElement & { querySelector: any; querySelectorAll: any }) | null;
+  if (!anchor) return;
+  const chipsWrap = anchor.querySelector('[data-kd-chips]') as (HTMLElement & { dataset?: Record<string, string> }) | null;
+  const moreWrap = anchor.querySelector('[data-kd-chip-more]') as HTMLElement | null;
+  const popupSelected = el.querySelector('[data-kd-popup-selected]') as HTMLElement | null;
+  if (!chipsWrap) {
+    moreWrap?.classList?.add('kd:hidden');
+    popupSelected?.classList?.add('kd:hidden');
+    return;
+  }
+  const chips = Array.from(chipsWrap.querySelectorAll('[data-kd-chip]') as ArrayLike<HTMLElement>);
+  const isFixedOrWrapped = chipsWrap.getAttribute('data-wrapped') === 'true' || chipsWrap.getAttribute('data-fixed-limit') === 'true';
+  if (isFixedOrWrapped || chips.length === 0) {
+    for (const c of chips) c.classList.remove('kd:hidden');
+    return;
+  }
+  for (const c of chips) c.classList.remove('kd:hidden');
+  moreWrap?.classList.add('kd:hidden');
+
+  const innerW = anchor.clientWidth || 0;
+  if (innerW <= 0) {
+    popupSelected?.classList.add('kd:hidden');
+    return;
+  }
+  const style = typeof getComputedStyle === 'function' ? getComputedStyle(anchor) : null;
+  const padX = style ? (parseFloat(style.paddingLeft || '0') + parseFloat(style.paddingRight || '0')) : 24;
+  const btn = anchor.querySelector('button[aria-haspopup="listbox"]') as HTMLElement | null;
+  const btnLeftW = (btn?.firstElementChild as HTMLElement | null)?.offsetWidth || 0;
+  const btnRightW = (btn?.lastElementChild as HTMLElement | null)?.offsetWidth || 16;
+  const maxRowW = Math.max(40, innerW - padX - btnLeftW - btnRightW - 18);
+
+  const chipGap = 4;
+  const totalW = chips.reduce((sum, c, idx) => sum + (c.offsetWidth || 0) + (idx > 0 ? chipGap : 0), 0);
+  if (totalW <= maxRowW) {
+    moreWrap?.classList.add('kd:hidden');
+    popupSelected?.classList.add('kd:hidden');
+    return;
+  }
+
+  moreWrap?.classList.remove('kd:hidden');
+  const moreW = (moreWrap?.offsetWidth || 28) + 6;
+  const budget = Math.max(40, maxRowW - moreW);
+  let used = 0;
+  const hiddenLabels: string[] = [];
+  for (let i = 0; i < chips.length; i++) {
+    const chip = chips[i]!;
+    const w = (chip.offsetWidth || 0) + (i > 0 ? chipGap : 0);
+    if (i === 0 || (hiddenLabels.length === 0 && used + w <= budget)) {
+      used += w;
+    } else {
+      chip.classList.add('kd:hidden');
+      const lbl = chip.getAttribute('data-chip-label') || '';
+      if (lbl) hiddenLabels.push(lbl);
+    }
+  }
+
+  const hiddenCount = hiddenLabels.length;
+  if (hiddenCount > 0 && moreWrap) {
+    const joined = hiddenLabels.join(', ');
+    const moreBtn = moreWrap.querySelector('button');
+    const tip = moreWrap.querySelector('[role="tooltip"]');
+    if (moreBtn) {
+      moreBtn.textContent = '+' + hiddenCount;
+      moreBtn.setAttribute('title', joined);
+      moreBtn.setAttribute('aria-label', `${hiddenCount} more selected: ${joined}`);
+    }
+    if (tip) tip.textContent = joined;
+    popupSelected?.classList.remove('kd:hidden');
+  } else {
+    moreWrap?.classList.add('kd:hidden');
+    popupSelected?.classList.add('kd:hidden');
+  }
+}
+
+/** Observes trigger width & chip DOM mutations to keep multi-select chip overflow in sync. */
+export function observeDropdownChipOverflow(root: unknown): () => void {
+  if (!root || typeof window === 'undefined') return () => {};
+  const el = root as A11yElement;
+  const anchor = el.querySelector?.('[data-floating-anchor]') as HTMLElement | null | undefined;
+  let mo: MutationObserver | null = null;
+  const observeMo = () => {
+    if (mo && anchor) mo.observe(anchor, { childList: true, subtree: true, characterData: true });
+  };
+  const run = () => {
+    mo?.disconnect();
+    try {
+      syncDropdownChipOverflow(el);
+    } finally {
+      observeMo();
+    }
+  };
+  run();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+  let ro: ResizeObserver | null = null;
+  if (anchor && typeof ResizeObserver !== 'undefined') {
+    ro = new ResizeObserver(run);
+    ro.observe(anchor);
+  }
+  if (anchor && typeof MutationObserver !== 'undefined') {
+    mo = new MutationObserver(run);
+    observeMo();
+  }
+  return () => {
+    ro?.disconnect();
+    mo?.disconnect();
+  };
+}

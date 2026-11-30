@@ -26,6 +26,7 @@ export interface ControllerSpec {
 
 const DEFAULT_PREFIXED_KEYS: Record<string, string> = {
   value: 'defaultValue',
+  values: 'defaultValues',
   open: 'defaultOpen',
   checked: 'defaultChecked',
   pressed: 'defaultPressed',

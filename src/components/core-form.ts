@@ -60,13 +60,17 @@ export function filterDropdownOptions<T extends { label: string; value: string }
 }
 
 export function getDropdownOptions(
-  options: ReadonlyArray<DropdownOptionInput> = [], query = '', selectedValue = ''
+  options: ReadonlyArray<DropdownOptionInput> = [], query = '', selectedValue: string | string[] = '', maxSelected = 0
 ): DropdownOptionEntry[] {
-  const normalized = (options || []).map((item) =>
-    typeof item === 'string'
-      ? { label: item, value: item, selected: item === selectedValue, disabled: false }
-      : { label: item.label, value: item.value, selected: item.value === selectedValue, disabled: Boolean(item.disabled) }
-  );
+  const selectedArr = Array.isArray(selectedValue) ? selectedValue : [selectedValue];
+  const isMax = Array.isArray(selectedValue) && maxSelected > 0 && selectedArr.length >= maxSelected;
+  const normalized = (options || []).map((item) => {
+    const val = typeof item === 'string' ? item : item.value;
+    const label = typeof item === 'string' ? item : item.label;
+    const selected = selectedArr.includes(val);
+    const baseDisabled = typeof item === 'string' ? false : Boolean(item.disabled);
+    return { label, value: val, selected, disabled: baseDisabled || (isMax && !selected) };
+  });
   return filterDropdownOptions(normalized, query);
 }
 

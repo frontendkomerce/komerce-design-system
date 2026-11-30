@@ -99,11 +99,11 @@
       "angular": 1005
     },
     "ChartBar": {
-      "react": 2005,
-      "vue3": 3520,
-      "vue2": 3152,
+      "react": 2018,
+      "vue3": 3523,
+      "vue2": 3156,
       "svelte": 7297,
-      "angular": 5274
+      "angular": 5277
     },
     "ChartDataTable": {
       "react": 400,
@@ -199,7 +199,7 @@
     "Dialog": {
       "react": 2246,
       "vue3": 3725,
-      "vue2": 3418,
+      "vue2": 3392,
       "svelte": 8183,
       "angular": 6117
     },
@@ -253,18 +253,18 @@
       "angular": 2226
     },
     "InputDropdown": {
-      "react": 2362,
-      "vue3": 4099,
-      "vue2": 3553,
-      "svelte": 10496,
-      "angular": 6866
+      "react": 3253,
+      "vue3": 5555,
+      "vue2": 4539,
+      "svelte": 13520,
+      "angular": 8541
     },
     "InputDropdownItem": {
-      "react": 613,
-      "vue3": 928,
-      "vue2": 677,
-      "svelte": 1500,
-      "angular": 1119
+      "react": 868,
+      "vue3": 1287,
+      "vue2": 940,
+      "svelte": 2090,
+      "angular": 1486
     },
     "InputFileDropZone": {
       "react": 1849,
@@ -512,11 +512,11 @@
       "angular": 1081
     },
     "StepperIndicator": {
-      "react": 738,
-      "vue3": 1096,
-      "vue2": 818,
-      "svelte": 2400,
-      "angular": 1575
+      "react": 758,
+      "vue3": 1108,
+      "vue2": 829,
+      "svelte": 2429,
+      "angular": 1597
     },
     "StepperItem": {
       "react": 853,
@@ -547,11 +547,11 @@
       "angular": 816
     },
     "Table": {
-      "react": 708,
-      "vue3": 1116,
-      "vue2": 849,
-      "svelte": 2130,
-      "angular": 1450
+      "react": 712,
+      "vue3": 1118,
+      "vue2": 851,
+      "svelte": 2132,
+      "angular": 1453
     },
     "TableBody": {
       "react": 248,
@@ -568,11 +568,11 @@
       "angular": 982
     },
     "TableBodyRow": {
-      "react": 483,
-      "vue3": 756,
-      "vue2": 608,
-      "svelte": 1478,
-      "angular": 1046
+      "react": 482,
+      "vue3": 754,
+      "vue2": 609,
+      "svelte": 1477,
+      "angular": 1044
     },
     "TableCellValue": {
       "react": 765,
@@ -596,23 +596,23 @@
       "angular": 3004
     },
     "TableEmpty": {
-      "react": 939,
-      "vue3": 1469,
-      "vue2": 1070,
-      "svelte": 3468,
-      "angular": 2009
+      "react": 941,
+      "vue3": 1471,
+      "vue2": 1072,
+      "svelte": 3472,
+      "angular": 2015
     },
     "TableExpandCell": {
-      "react": 1107,
-      "vue3": 2084,
-      "vue2": 2069,
-      "svelte": 4579,
-      "angular": 3493
+      "react": 1111,
+      "vue3": 2090,
+      "vue2": 2073,
+      "svelte": 4581,
+      "angular": 3498
     },
     "TableExpandableRow": {
       "react": 427,
       "vue3": 741,
-      "vue2": 501,
+      "vue2": 475,
       "svelte": 1385,
       "angular": 936
     },
@@ -668,7 +668,7 @@
     "TableVirtualSpacer": {
       "react": 356,
       "vue3": 593,
-      "vue2": 419,
+      "vue2": 397,
       "svelte": 1052,
       "angular": 906
     },
@@ -689,7 +689,7 @@
     "Toast": {
       "react": 2126,
       "vue3": 3561,
-      "vue2": 3226,
+      "vue2": 3207,
       "svelte": 8752,
       "angular": 6084
     },
@@ -751,7 +751,7 @@
     }
   },
   "bundles": {
-    "react-bundle:Button": 12150,
-    "react-bundle:DatePicker": 30634
+    "react-bundle:Button": 12151,
+    "react-bundle:DatePicker": 30640
   }
 }

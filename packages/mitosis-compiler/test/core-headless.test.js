@@ -20,6 +20,7 @@ import {
   inputFileInputController,
   inputFileDropZoneController,
   inputImageUploaderController,
+  inputDropdownController,
   checkboxController,
   switchButtonController,
   dialogController,
@@ -1650,5 +1651,130 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     bound = bindControllerProps({ hasSubmenu: true, defaultExpanded: true, onExpandedChange: (v) => changes.push(v) }, state, setState, menuItemController);
     assert.strictEqual(bound.expanded, false);
     assert.deepStrictEqual(changes, [false]);
+  });
+
+  it('inputDropdownController & getDropdownState support multi-select, dedupe, maxSelected, uncheck when full, search, onRemoveValue, and form reset', () => {
+    // 1. Dedupe & displayValues label resolution
+    const snap = getDropdownState({
+      multiple: true,
+      values: ['jne', 'jne', 'jnt', ''],
+      maxSelected: 2,
+      maxSelectedHint: 'Maksimal 2 kurir',
+      displayValues: [{ value: 'jne', label: 'JNE Express' }, { value: 'jnt', label: 'J&T Express' }],
+    });
+    assert.deepStrictEqual(snap.selectedValues, ['jne', 'jnt']);
+    assert.deepStrictEqual(snap.selectedChips, [
+      { value: 'jne', label: 'JNE Express' },
+      { value: 'jnt', label: 'J&T Express' },
+    ]);
+    assert.strictEqual(snap.isMaxReached, true);
+    assert.strictEqual(snap.maxHintText, 'Maksimal 2 kurir');
+    assert.strictEqual(snap.displayText, 'JNE Express, J&T Express');
+    // Default (maxVisibleChips undefined) = auto-fit mode: all selected chips stay in DOM for ResizeObserver measurement
+    assert.strictEqual(snap.visibleChips.length, 2);
+    assert.strictEqual(snap.hiddenChipCount, 0);
+    assert.strictEqual(snap.isChipsWrapped, false);
+    assert.strictEqual(snap.hasFixedChipLimit, false);
+
+    // Explicit maxVisibleChips: 1 and 2
+    const snapOne = getDropdownState({
+      multiple: true,
+      values: ['jne', 'jnt'],
+      maxVisibleChips: 1,
+      displayValues: [{ value: 'jne', label: 'JNE Express' }, { value: 'jnt', label: 'J&T Express' }],
+    });
+    assert.deepStrictEqual(snapOne.visibleChips, [{ value: 'jne', label: 'JNE Express' }]);
+    assert.strictEqual(snapOne.hiddenChipCount, 1);
+    assert.strictEqual(snapOne.hiddenChipLabels, 'J&T Express');
+    assert.strictEqual(snapOne.hasFixedChipLimit, true);
+
+    const snapTwo = getDropdownState({
+      multiple: true,
+      values: ['jne', 'jnt', 'sicepat'],
+      maxVisibleChips: 2,
+      displayValues: [
+        { value: 'jne', label: 'JNE Express' },
+        { value: 'jnt', label: 'J&T Express' },
+        { value: 'sicepat', label: 'SiCepat' },
+      ],
+    });
+    assert.deepStrictEqual(snapTwo.visibleChips, [
+      { value: 'jne', label: 'JNE Express' },
+      { value: 'jnt', label: 'J&T Express' },
+    ]);
+    assert.strictEqual(snapTwo.hiddenChipCount, 1);
+    assert.strictEqual(snapTwo.hiddenChipLabels, 'SiCepat');
+    assert.strictEqual(snapTwo.isChipsWrapped, false);
+    assert.strictEqual(snapTwo.hasFixedChipLimit, true);
+
+    for (const unlimited of [0, Infinity]) {
+      const snapAll = getDropdownState({
+        multiple: true,
+        values: ['jne', 'jnt', 'sicepat'],
+        maxVisibleChips: unlimited,
+      });
+      assert.strictEqual(snapAll.visibleChips.length, 3);
+      assert.strictEqual(snapAll.hiddenChipCount, 0);
+      assert.strictEqual(snapAll.hiddenChipLabels, '');
+      assert.strictEqual(snapAll.isChipsWrapped, true);
+      assert.strictEqual(snapAll.hasFixedChipLimit, false);
+    }
+
+    // 2. getDropdownOptions disables unselected items when maxSelected reached
+    const opts = getDropdownOptions(['jne', 'jnt', 'sicepat'], '', ['jne', 'jnt'], 2);
+    assert.strictEqual(opts[0].selected, true);
+    assert.strictEqual(opts[0].disabled, false);
+    assert.strictEqual(opts[2].selected, false);
+    assert.strictEqual(opts[2].disabled, true);
+
+    // 3. Uncontrolled controller: toggle, stay open (closeOnSelect default false), search preserved, maxSelected guard, uncheck when full, onRemoveValue
+    let state = {};
+    const setState = (fn) => { state = fn(state); };
+    const emitted = [];
+    const raw = {
+      multiple: true,
+      maxSelected: 2,
+      defaultOpen: true,
+      onValuesChange: (vals) => emitted.push(vals),
+    };
+    let bound = bindControllerProps(raw, state, setState, inputDropdownController);
+    bound.onSearchChange('j');
+    bound = bindControllerProps(raw, state, setState, inputDropdownController);
+    assert.strictEqual(bound.searchQuery, 'j');
+
+    bound.onSelect('jne');
+    bound = bindControllerProps(raw, state, setState, inputDropdownController);
+    assert.deepStrictEqual(bound.values, ['jne']);
+    assert.strictEqual(bound.open, true);
+    assert.strictEqual(bound.searchQuery, 'j');
+
+    bound.onSelect('jnt');
+    bound = bindControllerProps(raw, state, setState, inputDropdownController);
+    assert.deepStrictEqual(bound.values, ['jne', 'jnt']);
+
+    // Guard maxSelected: adding a 3rd option is ignored
+    const callsBeforeMax = emitted.length;
+    bound.onSelect('sicepat');
+    bound = bindControllerProps(raw, state, setState, inputDropdownController);
+    assert.deepStrictEqual(bound.values, ['jne', 'jnt']);
+    assert.strictEqual(emitted.length, callsBeforeMax);
+
+    // Uncheck while full is allowed
+    bound.onSelect('jne');
+    bound = bindControllerProps(raw, state, setState, inputDropdownController);
+    assert.deepStrictEqual(bound.values, ['jnt']);
+
+    // Remove via chip button without closing dropdown
+    bound.onRemoveValue('jnt');
+    bound = bindControllerProps(raw, state, setState, inputDropdownController);
+    assert.deepStrictEqual(bound.values, []);
+    assert.strictEqual(bound.open, true);
+
+    // 4. Form reset integration
+    const form = createFormController({ initialValues: { couriers: ['jne'] } });
+    form.setValue('couriers', ['jne', 'jnt']);
+    assert.deepStrictEqual(form.bindField('couriers').value, ['jne', 'jnt']);
+    form.reset();
+    assert.deepStrictEqual(form.bindField('couriers').value, ['jne']);
   });
 });

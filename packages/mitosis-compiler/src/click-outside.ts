@@ -2,10 +2,11 @@ export interface ClickOutsideSpec {
   componentName: 'InputDropdown' | 'DatePicker' | 'TimePicker';
   hasStateDisabled: boolean;
   hasDropdownKeyDown: boolean;
+  hasChipOverflow?: boolean;
 }
 
 export const CLICK_OUTSIDE_SPECS: readonly ClickOutsideSpec[] = [
-  { componentName: 'InputDropdown', hasStateDisabled: false, hasDropdownKeyDown: true },
+  { componentName: 'InputDropdown', hasStateDisabled: false, hasDropdownKeyDown: true, hasChipOverflow: true },
   { componentName: 'DatePicker', hasStateDisabled: false, hasDropdownKeyDown: false },
   { componentName: 'TimePicker', hasStateDisabled: false, hasDropdownKeyDown: false },
 ];
@@ -159,14 +160,18 @@ export function wireReactClickOutside(code: string): string {
   const utilsSymbols = spec.hasDropdownKeyDown
     ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown']
     : ['registerClickOutside', 'attachFloating'];
+  if (spec.hasChipOverflow) utilsSymbols.push('observeDropdownChipOverflow');
   let out = appendNamedImport(code, './utils', utilsSymbols);
   const disabledGuard = spec.hasStateDisabled
     ? 'props.disabled || props.state === "disabled"'
     : 'props.disabled';
   const deps = spec.hasStateDisabled ? 'props.open, props.disabled, props.state' : 'props.open, props.disabled';
+  const chipEffect = spec.hasChipOverflow
+    ? `\n  React.useEffect(() => observeDropdownChipOverflow(__rootRef.current), []);`
+    : '';
   out = out.replace(
     /(\n\s*return\s*\()/,
-    `\n  const __rootRef = React.useRef<HTMLDivElement>(null);\n  const __onOpenChangeRef = React.useRef(props.onOpenChange);\n  __onOpenChangeRef.current = props.onOpenChange;\n  React.useEffect(() => {\n    if (!props.open || ${disabledGuard} || !__rootRef.current) return;\n    const __stopFloating = attachFloating(__rootRef.current);\n    const __stopOutside = registerClickOutside(__rootRef.current, () => {\n      __onOpenChangeRef.current?.(false);\n    });\n    return () => {\n      __stopOutside();\n      __stopFloating();\n    };\n  }, [${deps}]);$1`
+    `\n  const __rootRef = React.useRef<HTMLDivElement>(null);\n  const __onOpenChangeRef = React.useRef(props.onOpenChange);\n  __onOpenChangeRef.current = props.onOpenChange;${chipEffect}\n  React.useEffect(() => {\n    if (!props.open || ${disabledGuard} || !__rootRef.current) return;\n    const __stopFloating = attachFloating(__rootRef.current);\n    const __stopOutside = registerClickOutside(__rootRef.current, () => {\n      __onOpenChangeRef.current?.(false);\n    });\n    return () => {\n      __stopOutside();\n      __stopFloating();\n    };\n  }, [${deps}]);$1`
   );
   const keyDownAttr = spec.hasDropdownKeyDown
     ? ' onKeyDown={(event) => handleDropdownKeyDown(event as any, __rootRef.current, Boolean(props.open), props.onOpenChange)}'
@@ -178,16 +183,20 @@ export function wireVue3ClickOutside(code: string): string {
   if (isTooltipCode(code, 'interface')) return wireVue3TooltipFloating(code);
   const spec = findClickOutsideSpec(code, 'interface');
   if (!spec) return code;
-  let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
+  let out = appendNamedImport(code, 'vue', spec.hasChipOverflow ? ['ref', 'watch', 'onMounted', 'onBeforeUnmount'] : ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
   const utilsSymbols = spec.hasDropdownKeyDown
     ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown']
     : ['registerClickOutside', 'attachFloating'];
+  if (spec.hasChipOverflow) utilsSymbols.push('observeDropdownChipOverflow');
   out = appendNamedImport(out, './utils', utilsSymbols);
   const activeExpr = spec.hasStateDisabled
     ? 'Boolean(props.open && !props.disabled && props.state !== "disabled")'
     : 'Boolean(props.open && !props.disabled)';
   const keyDownBlock = spec.hasDropdownKeyDown
     ? `\nconst __onDropdownKeyDown = (event: KeyboardEvent) => {\n  handleDropdownKeyDown(event, __rootRef.value, Boolean(props.open), props.onOpenChange);\n};`
+    : '';
+  const chipMount = spec.hasChipOverflow
+    ? `\nlet __cleanupChipOverflow: (() => void) | null = null;\nonMounted(() => { __cleanupChipOverflow = observeDropdownChipOverflow(__rootRef.value); });\nonBeforeUnmount(() => { __cleanupChipOverflow?.(); });`
     : '';
   const hookBlock = `const __rootRef = ref<HTMLElement | null>(null);
 let __cleanupClickOutside: (() => void) | null = null;
@@ -196,7 +205,7 @@ const __teardownClickOutside = () => {
     __cleanupClickOutside();
     __cleanupClickOutside = null;
   }
-};
+};${chipMount}
 watch(
   [() => ${activeExpr}, __rootRef],
   ([isOpen, el]) => {
@@ -228,14 +237,17 @@ export function wireSvelteClickOutside(code: string): string {
   const instScriptRe = /(<script(?![^>]*context=["']module["'])[^>]*>)([\s\S]*?)(<\/script>)/;
   const match = code.match(instScriptRe);
   if (!match) return code;
-  let scriptBody = appendNamedImport(match[2]!, 'svelte', ['onDestroy'], /^(\s*)/);
-  scriptBody = appendNamedImport(scriptBody, './utils', spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating']);
+  let scriptBody = appendNamedImport(match[2]!, 'svelte', spec.hasChipOverflow ? ['onMount', 'onDestroy'] : ['onDestroy'], /^(\s*)/);
+  const svelteUtils = spec.hasDropdownKeyDown ? ['registerClickOutside', 'attachFloating', 'handleDropdownKeyDown'] : ['registerClickOutside', 'attachFloating'];
+  if (spec.hasChipOverflow) svelteUtils.push('observeDropdownChipOverflow');
+  scriptBody = appendNamedImport(scriptBody, './utils', svelteUtils);
   const activeExpr = spec.hasStateDisabled
     ? 'Boolean(open && !disabled && state !== "disabled")'
     : 'Boolean(open && !disabled)';
+  const svelteMount = spec.hasChipOverflow ? '\n  onMount(() => observeDropdownChipOverflow(__rootRef));' : '';
   const hookBlock = `
   let __rootRef: HTMLElement | null = null;
-  let __cleanupClickOutside: (() => void) | null = null;
+  let __cleanupClickOutside: (() => void) | null = null;${svelteMount}
   function __teardownClickOutside() {
     if (__cleanupClickOutside) {
       __cleanupClickOutside();

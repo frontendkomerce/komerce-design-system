@@ -1,11 +1,11 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, handleListboxClick, handleOverlayEscape, ICON_PATHS, bindControllerProps, type DropdownSnapshot } from './utils';
+import { cn, handleListboxClick, ICON_PATHS, bindControllerProps, type DropdownSnapshot } from './utils';
 
 export interface InputDropdownProps {
   open?: boolean; /** Initial open state when uncontrolled. */ defaultOpen?: boolean; value?: string; /** Initial value when uncontrolled. */ defaultValue?: string; values?: string[]; defaultValues?: string[]; multiple?: boolean; maxSelected?: number; maxSelectedHint?: string; maxVisibleChips?: number;
   closeOnSelect?: boolean; displayValue?: string | ((value: string) => string);
   displayValues?: Array<{ value: string; label: string }> | ((values: string[]) => Array<{ value: string; label: string }>);
-  searchQuery?: string; searchPlaceholder?: string; id?: string; name?: string;
+  searchQuery?: string; searchPlaceholder?: string; /** Automatically filter projected option items locally by searchQuery (default true; set false for server-side search). */ filterLocal?: boolean; id?: string; name?: string;
   label?: string; placeholder?: string; hint?: string | ((value: string) => string); error?: boolean; errorMessage?: string; validating?: boolean;
   disabled?: boolean; required?: boolean; showLabel?: boolean; showHint?: boolean;
   showSearch?: boolean; prefix?: any; suffix?: any; showLeftIcon?: boolean; showRightIcon?: boolean; leftIcon?: any; rightIcon?: any;
@@ -16,7 +16,7 @@ export interface InputDropdownProps {
 
 export default function InputDropdown(props: InputDropdownProps) {
   useDefaultProps({
-    open: false, value: '', multiple: false, maxSelected: 0, maxSelectedHint: '', displayValue: '', searchQuery: '', searchPlaceholder: 'Search',
+    open: false, value: '', multiple: false, maxSelected: 0, maxSelectedHint: '', displayValue: '', searchQuery: '', searchPlaceholder: 'Search', filterLocal: true,
     label: '', placeholder: 'Select option', hint: '', error: false, errorMessage: '', validating: false, disabled: false,
     required: false, showLabel: true, showHint: false, showSearch: true, showLeftIcon: false, showRightIcon: true, className: '',
   });
@@ -54,7 +54,7 @@ export default function InputDropdown(props: InputDropdownProps) {
           <Show when={props.showSearch}>
             <div class="kd:flex kd:w-full kd:flex-row kd:items-center kd:justify-start kd:gap-2 kd:border-b kd:border-border-default kd:px-3 kd:py-2">
               <svg aria-hidden="true" class="kd:h-4 kd:w-4 kd:shrink-0 kd:text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d={ICON_PATHS.search} stroke-linecap="round" stroke-linejoin="round" /></svg>
-              <input type="search" role="combobox" aria-autocomplete="list" aria-expanded={props.snapshot.isOpen} aria-controls={props.snapshot.isOpen ? props.id + '-listbox' : undefined} value={props.searchQuery} placeholder={props.searchPlaceholder} aria-label="Search options" class="kd:w-full kd:bg-transparent kd:text-sm kd:text-foreground-default kd:outline-none kd:placeholder:text-foreground-subtle" onInput={(event) => props.onSearchChange && props.onSearchChange(event.target.value)} onKeyDown={(event) => handleOverlayEscape(event, props.snapshot.isOpen, props.onOpenChange)} />
+              <input type="search" role="combobox" aria-autocomplete="list" aria-expanded={props.snapshot.isOpen} aria-controls={props.snapshot.isOpen ? props.id + '-listbox' : undefined} value={props.searchQuery} placeholder={props.searchPlaceholder} aria-label="Search options" class="kd:w-full kd:bg-transparent kd:text-sm kd:text-foreground-default kd:outline-none kd:placeholder:text-foreground-subtle" onInput={(event) => props.onSearchChange && props.onSearchChange(event.target.value)} />
             </div>
           </Show>
           <Show when={props.snapshot.maxHintText !== ''}><div class="kd:w-full kd:border-b kd:border-border-default kd:bg-background-subtle kd:px-3 kd:py-1.5 kd:text-xs kd:text-foreground-muted">{props.snapshot.maxHintText}</div></Show>

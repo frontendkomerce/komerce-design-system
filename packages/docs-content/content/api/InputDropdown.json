@@ -12,6 +12,7 @@
   "displayValues": "Daftar pasangan { value, label } atau fungsi resolver untuk merender chip pilihan di trigger.",
   "searchQuery": "Kata kunci pencarian terkontrol saat showSearch aktif.",
   "searchPlaceholder": "Teks placeholder pada kolom pencarian di dalam popup dropdown.",
+  "filterLocal": "Menyaring opsi dropdown secara lokal secara otomatis saat pengguna mengetik di kotak pencarian (default true; set false untuk pencarian server-side lewat onSearchChange).",
   "id": "Identitas unik elemen pemicu dropdown.",
   "name": "Nama field untuk pengiriman nilai melalui input tersembunyi formulir.",
   "label": "Teks label di atas dropdown serta aria-label daftar opsi.",

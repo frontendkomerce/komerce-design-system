@@ -331,17 +331,25 @@ export function handleListboxClick(
   focusOverlayTrigger(event?.currentTarget ?? option);
 }
 
+function invokeBoolCallback(
+  cb: ((value: boolean) => void) | { emit?: (value: boolean) => void } | undefined,
+  value: boolean
+): void {
+  if (typeof cb === 'function') cb(value);
+  else if (cb && typeof cb.emit === 'function') cb.emit(value);
+}
+
 export function handleDropdownKeyDown(
   event: A11yKeyboardEvent,
   container: A11yElement | null | undefined,
   isOpen: boolean,
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | { emit?: (open: boolean) => void }
 ): void {
   if (!container) return;
   const key = event.key;
   if (key === 'Escape' && isOpen) {
     event.preventDefault?.();
-    onOpenChange?.(false);
+    invokeBoolCallback(onOpenChange, false);
     focusOverlayTrigger(container);
     return;
   }
@@ -401,7 +409,7 @@ export function handleDropdownKeyDown(
       if (!listbox || typeof listbox.querySelectorAll !== 'function') return;
       const options = Array.from(
         listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"]), button:not([disabled])')
-      );
+      ).filter((el) => !(el as { hidden?: boolean; disabled?: boolean }).hidden && !(el as { disabled?: boolean }).disabled && el.getAttribute?.('aria-disabled') !== 'true');
       if (options.length === 0) return;
       const focusedEl = doc?.activeElement ?? active;
       const currentIdx = focusedEl ? options.indexOf(focusedEl) : -1;
@@ -414,7 +422,7 @@ export function handleDropdownKeyDown(
       const matchIdx = findTypeaheadMatch(options.map(getOptionLabel), state.buffer, searchFromIdx);
       if (matchIdx >= 0 && options[matchIdx]) {
         event.preventDefault?.();
-        if (!isOpen) onOpenChange?.(true);
+        if (!isOpen) invokeBoolCallback(onOpenChange, true);
         focusElementSafely(options[matchIdx]);
       }
     }
@@ -423,7 +431,7 @@ export function handleDropdownKeyDown(
   if (!isOpen) {
     if (key === 'ArrowDown' || key === 'ArrowUp') {
       event.preventDefault?.();
-      onOpenChange?.(true);
+      invokeBoolCallback(onOpenChange, true);
     }
     return;
   }
@@ -431,7 +439,7 @@ export function handleDropdownKeyDown(
   if (!listbox || typeof listbox.querySelectorAll !== 'function') return;
   const options = Array.from(
     listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"]), button:not([disabled])')
-  );
+  ).filter((el) => !(el as { hidden?: boolean; disabled?: boolean }).hidden && !(el as { disabled?: boolean }).disabled && el.getAttribute?.('aria-disabled') !== 'true');
   if (options.length === 0) return;
   const doc = docOf(container);
   const active = doc?.activeElement ?? null;
@@ -3272,6 +3280,17 @@ export function getPaginationEntries(current = 1, total = 1): PaginationEntry[] 
   return entries;
 }
 
+export function parseDateRange(value?: string | null): { start: string; end: string } | null {
+  if (!value || typeof value !== 'string') return null;
+  const parts = value
+    .trim()
+    .split(/\s*(?:–|—|\.\.)\s*|\s+(?:to|s\/d)\s+/i)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  return { start: parts[0], end: parts[1] };
+}
+
 export function getBreadcrumbItems<T extends { label: string; href?: string; current?: boolean }>(
   items: T[] = [],
   collapsed = false
@@ -3492,20 +3511,29 @@ export function createFormController<T extends Record<string, any>>(options: For
   };
   const handleBlur = (name: keyof T & string) => { ensureField(name).touched = true; void validateField(name, 'blur'); };
 
+  const getRuleProps = (rule?: FormFieldRule<any, T>) => {
+    const out: { required?: boolean; maxLength?: number } = {};
+    if (rule?.required) out.required = true;
+    if (rule?.maxLength !== undefined) {
+      out.maxLength = typeof rule.maxLength === 'number' ? rule.maxLength : rule.maxLength.value;
+    }
+    return out;
+  };
+
   return {
     getFieldState: <K extends keyof T & string>(name: K): FormFieldState<T[K]> => ({ ...ensureField(name) }),
     getValues, setValue, handleBlur, validateField,
     bindField: <K extends keyof T & string>(name: K) => {
       const st = ensureField(name);
-      return { name, value: st.value, errorMessage: st.errorMessage, error: st.error, validating: st.validating, onValueChange: (val: T[K]) => setValue(name, val), onBlur: () => handleBlur(name) };
+      return { name, value: st.value, errorMessage: st.errorMessage, error: st.error, validating: st.validating, ...getRuleProps(rules[name]), onValueChange: (val: T[K]) => setValue(name, val), onBlur: () => handleBlur(name) };
     },
     bindCheckboxField: <K extends keyof T & string>(name: K) => {
       const st = ensureField(name);
-      return { name, checked: Boolean(st.value), errorMessage: st.errorMessage, error: st.error, onCheckedChange: (checked: boolean) => setValue(name, checked as unknown as T[K], { shouldValidate: true }), onBlur: () => handleBlur(name) };
+      return { name, checked: Boolean(st.value), errorMessage: st.errorMessage, error: st.error, ...(rules[name]?.required ? { required: true } : {}), onCheckedChange: (checked: boolean) => setValue(name, checked as unknown as T[K], { shouldValidate: true }), onBlur: () => handleBlur(name) };
     },
     bindRadioField: <K extends keyof T & string>(name: K, optionValue: T[K]) => {
       const st = ensureField(name);
-      return { name, value: String(optionValue), checked: st.value === optionValue, errorMessage: st.errorMessage, error: st.error, onValueChange: () => setValue(name, optionValue, { shouldValidate: true }), onChange: () => setValue(name, optionValue, { shouldValidate: true }), onBlur: () => handleBlur(name) };
+      return { name, value: String(optionValue), checked: st.value === optionValue, errorMessage: st.errorMessage, error: st.error, ...(rules[name]?.required ? { required: true } : {}), onValueChange: () => setValue(name, optionValue, { shouldValidate: true }), onChange: () => setValue(name, optionValue, { shouldValidate: true }), onBlur: () => handleBlur(name) };
     },
     setFieldError: <K extends keyof T & string>(name: K, message: string) => {
       cancelAsync(name); Object.assign(ensureField(name), { errorMessage: message || '', error: Boolean(message), validating: false }); notifyField(name);
@@ -4617,6 +4645,7 @@ export function getPieSlices(values: number[], radius = 50, innerRadius = 0) {
 export interface ChartTooltipContext {
   label: string;
   value: number;
+  pointIndex?: number;
   seriesIndex?: number;
   seriesName?: string;
   total?: number;
@@ -5003,7 +5032,7 @@ export function getChartLineState(
         tooltipText: resolveChartTooltip(
           r.tooltip,
           formatTooltip,
-          { label: r.label, value: v, seriesIndex: sIdx, seriesName: sName, total, percentage: pct },
+          { label: r.label, value: v, pointIndex: i, seriesIndex: sIdx, seriesName: sName, total, percentage: pct },
           fallback
         ),
       };
@@ -5026,7 +5055,7 @@ export function getChartLineState(
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: primaryVal, seriesIndex: 0, seriesName: seriesNames?.[0], total },
+        { label: r.label, value: primaryVal, pointIndex: i, seriesIndex: 0, seriesName: seriesNames?.[0], total },
         vals.length > 1
           ? `${r.label}: ${vals.map((v, idx) => `${seriesNames?.[idx] || `S${idx + 1}`} ${fmtVal(v)}`).join(' • ')}`
           : `${r.label}: ${fmtVal(primaryVal)}`
@@ -7688,6 +7717,43 @@ function dedupeValues(arr: unknown): string[] {
   return out;
 }
 
+export function syncDropdownSearchFilter(
+  listboxOrId: unknown,
+  query: string,
+  filterLocal = true
+): number {
+  if (filterLocal === false) return -1;
+  const listbox =
+    typeof listboxOrId === 'string'
+      ? typeof document !== 'undefined' && listboxOrId
+        ? document.getElementById(listboxOrId)
+        : null
+      : (listboxOrId as { querySelectorAll?: (sel: string) => ArrayLike<any> } | null);
+  if (!listbox || typeof listbox.querySelectorAll !== 'function') return -1;
+  const q = (query || '').trim().toLowerCase();
+  let visible = 0;
+  const nodes = Array.from(listbox.querySelectorAll('[role="option"]'));
+  for (let i = 0; i < nodes.length; i++) {
+    const el = nodes[i];
+    const text = (el.textContent || '').trim().toLowerCase();
+    const val = (el.getAttribute?.('data-value') || '').trim().toLowerCase();
+    const match = q === '' || text.includes(q) || (val !== '' && val.includes(q));
+    el.hidden = !match;
+    if (el.style) el.style.display = match ? '' : 'none';
+    if (match) visible += 1;
+  }
+  return visible;
+}
+
+function scheduleDropdownFilter(resolved: Record<string, any>, query: string): void {
+  if (resolved.filterLocal === false || !resolved.id) return;
+  const listboxId = `${resolved.id}-listbox`;
+  syncDropdownSearchFilter(listboxId, query, true);
+  if (typeof queueMicrotask === 'function') {
+    queueMicrotask(() => syncDropdownSearchFilter(listboxId, query, true));
+  }
+}
+
 export const searchSelectField: ControllerSpec = {
   keys: ['values', 'searchQuery', 'searchValue'],
   resolve: ({ resolved }) => {
@@ -7697,10 +7763,15 @@ export const searchSelectField: ControllerSpec = {
   handlers: ({ raw, resolved, update }) => ({
     onOpenChange: (open: boolean) => {
       update({ open, ...(!open ? { searchQuery: '', searchValue: '' } : {}) });
+      scheduleDropdownFilter(resolved, open ? String(resolved.searchQuery || '') : '');
       raw.onOpenChange?.(open);
       if (!open) raw.onBlur?.();
     },
-    onSearchChange: (query: string) => { update({ searchQuery: query, searchValue: query }); raw.onSearchChange?.(query); },
+    onSearchChange: (query: string) => {
+      update({ searchQuery: query, searchValue: query });
+      scheduleDropdownFilter(resolved, query);
+      raw.onSearchChange?.(query);
+    },
     onSelect: (val: any) => {
       if (isDomEventLike(val)) { raw.onSelect?.(val); return; }
       if (resolved.multiple) {
@@ -7717,6 +7788,7 @@ export const searchSelectField: ControllerSpec = {
         }
         const shouldClose = resolved.closeOnSelect === true;
         update({ values: nextValues, ...(shouldClose ? { open: false, searchQuery: '', searchValue: '' } : {}) });
+        if (shouldClose) scheduleDropdownFilter(resolved, '');
         raw.onSelect?.(strVal);
         raw.onValuesChange?.(nextValues);
         if (shouldClose) raw.onOpenChange?.(false);
@@ -7724,6 +7796,7 @@ export const searchSelectField: ControllerSpec = {
       }
       const shouldClose = resolved.closeOnSelect !== false;
       update({ value: val, ...(shouldClose ? { open: false, searchQuery: '', searchValue: '' } : {}) });
+      if (shouldClose) scheduleDropdownFilter(resolved, '');
       raw.onSelect?.(val);
       raw.onValueChange?.(val);
       if (shouldClose) raw.onOpenChange?.(false);

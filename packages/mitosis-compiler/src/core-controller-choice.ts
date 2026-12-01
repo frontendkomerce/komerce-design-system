@@ -25,6 +25,43 @@ function dedupeValues(arr: unknown): string[] {
   return out;
 }
 
+export function syncDropdownSearchFilter(
+  listboxOrId: unknown,
+  query: string,
+  filterLocal = true
+): number {
+  if (filterLocal === false) return -1;
+  const listbox =
+    typeof listboxOrId === 'string'
+      ? typeof document !== 'undefined' && listboxOrId
+        ? document.getElementById(listboxOrId)
+        : null
+      : (listboxOrId as { querySelectorAll?: (sel: string) => ArrayLike<any> } | null);
+  if (!listbox || typeof listbox.querySelectorAll !== 'function') return -1;
+  const q = (query || '').trim().toLowerCase();
+  let visible = 0;
+  const nodes = Array.from(listbox.querySelectorAll('[role="option"]'));
+  for (let i = 0; i < nodes.length; i++) {
+    const el = nodes[i];
+    const text = (el.textContent || '').trim().toLowerCase();
+    const val = (el.getAttribute?.('data-value') || '').trim().toLowerCase();
+    const match = q === '' || text.includes(q) || (val !== '' && val.includes(q));
+    el.hidden = !match;
+    if (el.style) el.style.display = match ? '' : 'none';
+    if (match) visible += 1;
+  }
+  return visible;
+}
+
+function scheduleDropdownFilter(resolved: Record<string, any>, query: string): void {
+  if (resolved.filterLocal === false || !resolved.id) return;
+  const listboxId = `${resolved.id}-listbox`;
+  syncDropdownSearchFilter(listboxId, query, true);
+  if (typeof queueMicrotask === 'function') {
+    queueMicrotask(() => syncDropdownSearchFilter(listboxId, query, true));
+  }
+}
+
 export const searchSelectField: ControllerSpec = {
   keys: ['values', 'searchQuery', 'searchValue'],
   resolve: ({ resolved }) => {
@@ -34,10 +71,15 @@ export const searchSelectField: ControllerSpec = {
   handlers: ({ raw, resolved, update }) => ({
     onOpenChange: (open: boolean) => {
       update({ open, ...(!open ? { searchQuery: '', searchValue: '' } : {}) });
+      scheduleDropdownFilter(resolved, open ? String(resolved.searchQuery || '') : '');
       raw.onOpenChange?.(open);
       if (!open) raw.onBlur?.();
     },
-    onSearchChange: (query: string) => { update({ searchQuery: query, searchValue: query }); raw.onSearchChange?.(query); },
+    onSearchChange: (query: string) => {
+      update({ searchQuery: query, searchValue: query });
+      scheduleDropdownFilter(resolved, query);
+      raw.onSearchChange?.(query);
+    },
     onSelect: (val: any) => {
       if (isDomEventLike(val)) { raw.onSelect?.(val); return; }
       if (resolved.multiple) {
@@ -54,6 +96,7 @@ export const searchSelectField: ControllerSpec = {
         }
         const shouldClose = resolved.closeOnSelect === true;
         update({ values: nextValues, ...(shouldClose ? { open: false, searchQuery: '', searchValue: '' } : {}) });
+        if (shouldClose) scheduleDropdownFilter(resolved, '');
         raw.onSelect?.(strVal);
         raw.onValuesChange?.(nextValues);
         if (shouldClose) raw.onOpenChange?.(false);
@@ -61,6 +104,7 @@ export const searchSelectField: ControllerSpec = {
       }
       const shouldClose = resolved.closeOnSelect !== false;
       update({ value: val, ...(shouldClose ? { open: false, searchQuery: '', searchValue: '' } : {}) });
+      if (shouldClose) scheduleDropdownFilter(resolved, '');
       raw.onSelect?.(val);
       raw.onValueChange?.(val);
       if (shouldClose) raw.onOpenChange?.(false);

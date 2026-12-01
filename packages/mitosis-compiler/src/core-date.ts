@@ -619,6 +619,17 @@ export function getPaginationEntries(current = 1, total = 1): PaginationEntry[] 
   return entries;
 }
 
+export function parseDateRange(value?: string | null): { start: string; end: string } | null {
+  if (!value || typeof value !== 'string') return null;
+  const parts = value
+    .trim()
+    .split(/\s*(?:–|—|\.\.)\s*|\s+(?:to|s\/d)\s+/i)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  return { start: parts[0], end: parts[1] };
+}
+
 export function getBreadcrumbItems<T extends { label: string; href?: string; current?: boolean }>(
   items: T[] = [],
   collapsed = false

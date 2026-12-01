@@ -331,17 +331,25 @@ export function handleListboxClick(
   focusOverlayTrigger(event?.currentTarget ?? option);
 }
 
+function invokeBoolCallback(
+  cb: ((value: boolean) => void) | { emit?: (value: boolean) => void } | undefined,
+  value: boolean
+): void {
+  if (typeof cb === 'function') cb(value);
+  else if (cb && typeof cb.emit === 'function') cb.emit(value);
+}
+
 export function handleDropdownKeyDown(
   event: A11yKeyboardEvent,
   container: A11yElement | null | undefined,
   isOpen: boolean,
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | { emit?: (open: boolean) => void }
 ): void {
   if (!container) return;
   const key = event.key;
   if (key === 'Escape' && isOpen) {
     event.preventDefault?.();
-    onOpenChange?.(false);
+    invokeBoolCallback(onOpenChange, false);
     focusOverlayTrigger(container);
     return;
   }
@@ -401,7 +409,7 @@ export function handleDropdownKeyDown(
       if (!listbox || typeof listbox.querySelectorAll !== 'function') return;
       const options = Array.from(
         listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"]), button:not([disabled])')
-      );
+      ).filter((el) => !(el as { hidden?: boolean; disabled?: boolean }).hidden && !(el as { disabled?: boolean }).disabled && el.getAttribute?.('aria-disabled') !== 'true');
       if (options.length === 0) return;
       const focusedEl = doc?.activeElement ?? active;
       const currentIdx = focusedEl ? options.indexOf(focusedEl) : -1;
@@ -414,7 +422,7 @@ export function handleDropdownKeyDown(
       const matchIdx = findTypeaheadMatch(options.map(getOptionLabel), state.buffer, searchFromIdx);
       if (matchIdx >= 0 && options[matchIdx]) {
         event.preventDefault?.();
-        if (!isOpen) onOpenChange?.(true);
+        if (!isOpen) invokeBoolCallback(onOpenChange, true);
         focusElementSafely(options[matchIdx]);
       }
     }
@@ -423,7 +431,7 @@ export function handleDropdownKeyDown(
   if (!isOpen) {
     if (key === 'ArrowDown' || key === 'ArrowUp') {
       event.preventDefault?.();
-      onOpenChange?.(true);
+      invokeBoolCallback(onOpenChange, true);
     }
     return;
   }
@@ -431,7 +439,7 @@ export function handleDropdownKeyDown(
   if (!listbox || typeof listbox.querySelectorAll !== 'function') return;
   const options = Array.from(
     listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"]), button:not([disabled])')
-  );
+  ).filter((el) => !(el as { hidden?: boolean; disabled?: boolean }).hidden && !(el as { disabled?: boolean }).disabled && el.getAttribute?.('aria-disabled') !== 'true');
   if (options.length === 0) return;
   const doc = docOf(container);
   const active = doc?.activeElement ?? null;

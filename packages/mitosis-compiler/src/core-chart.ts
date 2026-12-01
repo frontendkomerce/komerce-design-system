@@ -119,6 +119,7 @@ export function getPieSlices(values: number[], radius = 50, innerRadius = 0) {
 export interface ChartTooltipContext {
   label: string;
   value: number;
+  pointIndex?: number;
   seriesIndex?: number;
   seriesName?: string;
   total?: number;
@@ -505,7 +506,7 @@ export function getChartLineState(
         tooltipText: resolveChartTooltip(
           r.tooltip,
           formatTooltip,
-          { label: r.label, value: v, seriesIndex: sIdx, seriesName: sName, total, percentage: pct },
+          { label: r.label, value: v, pointIndex: i, seriesIndex: sIdx, seriesName: sName, total, percentage: pct },
           fallback
         ),
       };
@@ -528,7 +529,7 @@ export function getChartLineState(
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
-        { label: r.label, value: primaryVal, seriesIndex: 0, seriesName: seriesNames?.[0], total },
+        { label: r.label, value: primaryVal, pointIndex: i, seriesIndex: 0, seriesName: seriesNames?.[0], total },
         vals.length > 1
           ? `${r.label}: ${vals.map((v, idx) => `${seriesNames?.[idx] || `S${idx + 1}`} ${fmtVal(v)}`).join(' • ')}`
           : `${r.label}: ${fmtVal(primaryVal)}`

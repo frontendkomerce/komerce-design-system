@@ -2,7 +2,6 @@ import { useStore } from '@builder.io/mitosis';
 import Card from '../components/Card.lite';
 import CardHeader from '../components/CardHeader.lite';
 import CardFooter from '../components/CardFooter.lite';
-import Stat from '../components/Stat.lite';
 import Divider from '../components/Divider.lite';
 import ListItem from '../components/ListItem.lite';
 import ListItemTitle from '../components/ListItemTitle.lite';
@@ -21,7 +20,7 @@ export default function CardExample() {
         <CardHeader title="Total Revenue">
           <Badge variant="success">↑ +20.1%</Badge>
         </CardHeader>
-        <Stat value="$45,231.89" size="lg" />
+        <span class="kd:text-2xl kd:leading-7 kd:font-semibold kd:text-foreground-default">$45,231.89</span>
         <ChartLine data={[{ label: 'W1', value: 28 }, { label: 'W2', value: 42 }, { label: 'W3', value: 36 }, { label: 'W4', value: 64 }]} showGridLines={false} showAxisLabels={false} showDots={false} chartClassName="kd:h-10" area={true} />
       </Card>
       <Card>
@@ -30,15 +29,21 @@ export default function CardExample() {
             +{state.goalProgress}%
           </button>
         </CardHeader>
-        <Stat value="$38,400" size="lg" />
+        <span class="kd:text-2xl kd:leading-7 kd:font-semibold kd:text-foreground-default">$38,400</span>
         <Progressbar value={state.goalProgress} showLabel={true} showPercentage={false} label={(pct) => `${pct}% completed`} indicatorClassName="kd:bg-chart-series-1" />
       </Card>
       <Card>
         <CardHeader title="User Balance Comparison" />
         <div class="kd:flex kd:flex-row kd:items-center kd:gap-3">
-          <Stat value="Rp 2.45M" label="User A" reversed={true} className="kd:flex-1" />
+          <div class="kd:flex kd:flex-1 kd:flex-col kd:gap-0.5">
+            <span class="kd:text-xl kd:leading-6 kd:font-semibold kd:text-foreground-default">Rp 2.45M</span>
+            <span class="kd:text-xs kd:text-foreground-muted">User A</span>
+          </div>
           <Divider orientation="vertical" className="kd:h-9" />
-          <Stat value="Rp 1.80M" label="User B" reversed={true} muted={true} className="kd:flex-1" />
+          <div class="kd:flex kd:flex-1 kd:flex-col kd:gap-0.5">
+            <span class="kd:text-xl kd:leading-6 kd:font-semibold kd:text-foreground-muted">Rp 1.80M</span>
+            <span class="kd:text-xs kd:text-foreground-muted">User B</span>
+          </div>
         </div>
         <CardFooter>
           <Badge variant="success">↑ +36%</Badge>

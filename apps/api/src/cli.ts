@@ -111,7 +111,10 @@ async function main(): Promise<void> {
     await startServer(true);
     return;
   }
-  await startServer(false);
+  console.error(
+    '[Komerce Design] Remote API server mode is deprecated/closed. Use "komerce listen" for Figma export or "komerce sync|inspect|build|regen".'
+  );
+  process.exit(1);
 }
 
 main().catch((err) => {

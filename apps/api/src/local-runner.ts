@@ -180,7 +180,7 @@ export async function runLocalRegenCommand(argv: string[], cwd = process.cwd()):
     compileLibrary: true,
   });
   console.error(
-    `✅ Regenerated ${res.updatedComponents.join(', ')} (${res.filesWritten} files updated in src/, library/*, and apps/docs)`
+    `✅ Regenerated ${res.updatedComponents.join(', ')} (${res.filesWritten} files updated in src/ and library/*)`
   );
 }
 
@@ -214,6 +214,6 @@ export async function runLocalBuildCommand(argv: string[], cwd = process.cwd()):
     compileLibrary: true,
   });
   console.error(
-    `✅ Workspace synced (${res.syncedComponents.length} components, ${res.docsUpdated} markdown docs, library/* & apps/docs preview compiled)`
+    `✅ Workspace synced (${res.syncedComponents.length} components, ${res.docsUpdated} docs entries, library/* compiled)`
   );
 }

@@ -30,7 +30,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/dwlhm/komerce-design.git",
+    "url": "https://gitlab.komerce.id/frontend/komerce-design-component.git",
     "directory": "library/tokens"
   }
 }

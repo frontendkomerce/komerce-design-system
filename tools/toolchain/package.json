@@ -1,17 +1,8 @@
 {
-  "name": "@komerce-design/docs",
+  "name": "@komerce-design/toolchain",
   "version": "0.1.0",
   "private": true,
-  "description": "Documentation for the Komerce Design System Multi-Framework Pipeline",
-  "scripts": {
-    "predev": "node scripts/compile-docs-components.mjs",
-    "dev": "vitepress dev .",
-    "prebuild": "node scripts/compile-docs-components.mjs",
-    "build": "vitepress build .",
-    "preview": "vitepress preview .",
-    "test": "node --test scripts/*.test.mjs",
-    "audit:a11y": "node scripts/a11y-audit.mjs"
-  },
+  "description": "Shared compiler, typecheck, and a11y audit tooling for Komerce Design System",
   "dependencies": {
     "@angular/common": "22.2.4",
     "@angular/core": "22.2.4",
@@ -30,16 +21,13 @@
     "@angular/compiler": "22.2.4",
     "@angular/compiler-cli": "22.2.4",
     "@babel/core": "8.0.1",
-    "@komerce-design/mitosis-compiler": "workspace:*",
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^4.3.4",
     "axe-core": "4.14.1",
     "esbuild": "^0.25.0",
     "svelte-check": "3.8.6",
     "typescript": "6.0.3",
-    "vitepress": "^1.5.0",
     "vue-tsc": "2.2.12"
   }
 }

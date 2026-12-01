@@ -14,10 +14,10 @@ import { compileMitosis, extractPropsInterfaceInfo, getUtilsSource } from '../di
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '../../..');
-const docsRequire = createRequire(join(ROOT, 'apps/docs/package.json'));
-const vpRequire = createRequire(docsRequire.resolve('vitepress/package.json'));
-const VUE_TSC_BIN = join(ROOT, 'apps/docs/node_modules/.bin/vue-tsc');
-const SVELTE_CHECK_BIN = join(ROOT, 'apps/docs/node_modules/.bin/svelte-check');
+const docsRequire = createRequire(join(ROOT, 'tools/toolchain/package.json'));
+const vue3Require = createRequire(join(ROOT, 'apps/docs-vue3/package.json'));
+const VUE_TSC_BIN = join(ROOT, 'tools/toolchain/node_modules/.bin/vue-tsc');
+const SVELTE_CHECK_BIN = join(ROOT, 'tools/toolchain/node_modules/.bin/svelte-check');
 const CONTROLLER_JS = pathToFileURL(resolve(__dirname, '../dist/utils-headless.js')).href;
 const readComp = (name) => readFileSync(join(ROOT, `src/components/${name}.lite.tsx`), 'utf8');
 const transpileTs = (code) =>
@@ -26,7 +26,7 @@ const transpileTs = (code) =>
 function typecheckVueWithPlainTsc(hostSfcCode, consumerCode) {
   const { descriptor } = parseVue3(hostSfcCode, { filename: 'DatePicker.vue' });
   const hostTs = compileScript(descriptor, { id: 'dp-f2' }).content;
-  const vueDts = resolve(dirname(vpRequire.resolve('vue')), 'dist/vue.d.ts');
+  const vueDts = resolve(dirname(vue3Require.resolve('vue')), 'dist/vue.d.ts');
   const opts = {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
@@ -55,8 +55,8 @@ function typecheckVueWithPlainTsc(hostSfcCode, consumerCode) {
 }
 
 function runVueTscConsumer(target, hostCode, viewCode, consumerTs, consumerVue) {
-  const dir = mkdtempSync(join(ROOT, `apps/docs/.tmp-vuetsc-${target}-`));
-  const vue3Dir = dirname(vpRequire.resolve('vue/package.json'));
+  const dir = mkdtempSync(join(ROOT, `tools/toolchain/.tmp-vuetsc-${target}-`));
+  const vue3Dir = dirname(vue3Require.resolve('vue/package.json'));
   try {
     writeFileSync(join(dir, 'DatePicker.vue'), hostCode);
     writeFileSync(
@@ -78,7 +78,7 @@ function runVueTscConsumer(target, hostCode, viewCode, consumerTs, consumerVue) 
 }
 
 function runSvelteCheckConsumer(hostCode, viewCode, consumerSvelte) {
-  const dir = mkdtempSync(join(ROOT, 'apps/docs/.tmp-sveltecheck-'));
+  const dir = mkdtempSync(join(ROOT, 'tools/toolchain/.tmp-sveltecheck-'));
   try {
     writeFileSync(join(dir, 'DatePicker.svelte'), hostCode);
     writeFileSync(join(dir, 'DatePickerView.svelte'), viewCode);
@@ -93,9 +93,9 @@ function runSvelteCheckConsumer(hostCode, viewCode, consumerSvelte) {
 }
 
 async function typecheckAngularConsumer(hostCode, viewCode, templateExpr) {
-  const ngc = await import(pathToFileURL(join(ROOT, 'apps/docs/node_modules/@angular/compiler-cli/bundles/index.js')).href);
-  const ngCore = join(ROOT, 'apps/docs/node_modules/@angular/core');
-  const ngCommon = join(ROOT, 'apps/docs/node_modules/@angular/common');
+  const ngc = await import(pathToFileURL(join(ROOT, 'tools/toolchain/node_modules/@angular/compiler-cli/bundles/index.js')).href);
+  const ngCore = join(ROOT, 'tools/toolchain/node_modules/@angular/core');
+  const ngCommon = join(ROOT, 'tools/toolchain/node_modules/@angular/common');
   const dir = join(ROOT, 'library/angular/dist');
   const consumerCode = `import { Component, NgModule } from "@angular/core";\nimport { DatePickerModule } from "./DatePicker";\n@Component({ standalone: false, selector: "kd-consumer", template: \`<kd-date-picker ${templateExpr}></kd-date-picker>\` })\nexport class ConsumerComp {}\n@NgModule({ declarations: [ConsumerComp], imports: [DatePickerModule] })\nexport class ConsumerModule {}`;
   const virtual = new Map([
@@ -198,8 +198,8 @@ describe('Task F2 — typed public props on controller hosts (R52)', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kd-f2-bool-'));
     try {
       const url = (f) => pathToFileURL(join(dir, f)).href;
-      const realVue3Url = pathToFileURL(vpRequire.resolve('vue')).href;
-      const realSsrUrl = pathToFileURL(vpRequire.resolve('@vue/server-renderer')).href;
+      const realVue3Url = pathToFileURL(vue3Require.resolve('vue')).href;
+      const realSsrUrl = pathToFileURL(createRequire(vue3Require.resolve('vue/package.json')).resolve('@vue/server-renderer')).href;
       globalThis.__kdRawOpenLog = [];
       writeFileSync(join(dir, 'utils.mjs'), `export * from '${CONTROLLER_JS}';\nimport { bindControllerProps as orig } from '${CONTROLLER_JS}';\nexport function bindControllerProps(raw, s, set, spec) { globalThis.__kdRawOpenLog.push(raw.open); return orig(raw, s, set, spec); }`);
       writeFileSync(join(dir, 'view.mjs'), `export default { name: 'kd-date-picker-view', render() { return null; } };`);

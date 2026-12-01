@@ -1,6 +1,6 @@
 # CLI & HTTP API Reference
 
-Komerce Design (`apps/api` — `@komerce-design/api`) provides both an **in-process Local CLI** (recommended, zero server required) and an OpenAPI 3.0.3 HTTP interface under `/v1/`.
+Komerce Design (`apps/api` — `@komerce-design/api`) provides the **in-process Local CLI** and a loopback HTTP receiver (`pnpm komerce listen` on `127.0.0.1:8080`) for the Figma Desktop plugin. Standalone remote server mode (`make run`) is deprecated.
 
 ## Local CLI Commands
 
@@ -15,13 +15,13 @@ pnpm komerce sync --replay latest
 # Force LLM authoring on specific components even when unchanged
 pnpm komerce sync --replay latest --components Button,Badge
 ```
-Computes an incremental diff against `src/*` and `var/extractions/latest.json`, authors universal `.lite.tsx` components into `src/*`, updates `apps/docs`, and compiles all 6 packages in `library/*`.
+Computes an incremental diff against `src/*` and `var/extractions/latest.json`, authors universal `.lite.tsx` components into `src/*`, and compiles all 6 packages in `library/*`.
 
 ### 2. Regenerate a Component Locally
 ```bash
 pnpm komerce regen Button "use semantic destructive token on hover"
 ```
-Reads `src/components/Button.lite.tsx` and the stored Figma component spec, re-authors the component with your feedback notes, updates `apps/docs/components/button.md`, and recompiles `library/*`.
+Reads `src/components/Button.lite.tsx` and the stored Figma component spec, re-authors the component with your feedback notes, and recompiles `library/*`.
 
 ### 3. Inspect Component Blueprint & Rules (`inspect`)
 ```bash
@@ -29,7 +29,7 @@ pnpm komerce inspect Button
 ```
 Reads `var/extractions/latest.json` and `src/knowledge.json` to output the deterministic Figma multi-variant blueprint (`canonicalProps`, `baseTailwindClasses`, `hierarchy`, `variantDiffs`, `stateStyles`), family files, and local knowledge rules.
 
-### 4. Synchronize Docs & Compile Multi-Framework Packages (`build`)
+### 4. Compile Multi-Framework Packages (`build`)
 ```bash
 # Sync and compile a single component family
 pnpm komerce build Button
@@ -37,7 +37,7 @@ pnpm komerce build Button
 # Sync and compile the entire workspace
 pnpm komerce build
 ```
-Updates AST-driven Markdown documentation in `apps/docs/components/*.md`, compiles all 6 workspace packages in `library/{tokens,react,vue3,svelte,vue2,angular}`, and refreshes the 5-framework VitePress preview bundles.
+Compiles all 6 workspace packages in `library/{tokens,react,vue3,svelte,vue2,angular}` and validates component metadata. To rebuild the 5-framework docs & preview apps, run `make docs-build`.
 
 ### 5. Start Local Loopback Listener (`listen`)
 ```bash
@@ -107,9 +107,9 @@ Submits an extracted Figma document payload for asynchronous component authoring
 ```
 
 **Publishers (`PublisherType`):**
-- `"local"`: Writes universal `.lite.tsx` sources, tokens, and docs to the local workspace (`src/*`, `apps/docs`) and compiles `library/*`.
+- `"local"`: Writes universal `.lite.tsx` sources and tokens to the local workspace (`src/*`) and compiles `library/*`.
 - `"download"`: Bundles artifacts into a downloadable ZIP (`/v1/jobs/{id}/download`).
-- `"pull_request"`: Commits universal sources to a remote GitHub Pull Request branch (requires `GITHUB_TOKEN` and `GITHUB_REPO`).
+- `"pull_request"`: Legacy publisher option (deprecated with remote server mode).
 
 ---
 

@@ -89,12 +89,12 @@ export async function emitReactPackage(rootDir, srcDir, distDir = srcDir) {
   const typesReact = await firstExisting(rootDir, [
     'node_modules/@types/react',
     'apps/example-react/node_modules/@types/react',
-    'apps/docs/node_modules/@types/react',
+    'tools/toolchain/node_modules/@types/react',
   ]);
   const typesReactDom = await firstExisting(rootDir, [
     'node_modules/@types/react-dom',
     'apps/example-react/node_modules/@types/react-dom',
-    'apps/docs/node_modules/@types/react-dom',
+    'tools/toolchain/node_modules/@types/react-dom',
   ]);
   const clsxDir = await firstExisting(rootDir, ['node_modules/clsx']);
   const twMergeDir = await firstExisting(rootDir, ['node_modules/tailwind-merge']);
@@ -518,9 +518,9 @@ function unwrapLayerProperties(css, targetLayer = null) {
 }
 
 export async function emitSelfContainedStyles(rootDir, libraryDir, targets) {
-  const docsPkg = await firstExisting(rootDir, ['apps/docs/package.json']);
+  const docsPkg = await firstExisting(rootDir, ['tools/toolchain/package.json']);
   if (!docsPkg) {
-    throw new Error('Cannot compile V0 styles.css: apps/docs/package.json not found.');
+    throw new Error('Cannot compile V0 styles.css: tools/toolchain/package.json not found.');
   }
   const docsRequire = createRequire(docsPkg);
   const twViteRequire = createRequire(docsRequire.resolve('@tailwindcss/vite'));
@@ -545,7 +545,6 @@ export async function emitSelfContainedStyles(rootDir, libraryDir, targets) {
     'src/icons',
     'src/examples',
     'packages/mitosis-compiler/src',
-    'apps/docs/.vitepress/theme/components',
     'apps/docs-vue2/src/App.vue',
     'apps/docs-vue2/src/scenarios',
     'apps/docs-angular/src/app',

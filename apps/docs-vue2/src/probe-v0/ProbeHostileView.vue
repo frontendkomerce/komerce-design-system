@@ -55,7 +55,6 @@ import {
   SidebarSection,
   Slider,
   Spinner,
-  Stat,
   Stepper,
   StepperConnector,
   StepperIndicator,
@@ -182,7 +181,6 @@ export default {
     KdSidebarSection: SidebarSection,
     KdSlider: Slider,
     KdSpinner: Spinner,
-    KdStat: Stat,
     KdStepper: Stepper,
     KdStepperConnector: StepperConnector,
     KdStepperIndicator: StepperIndicator,
@@ -359,9 +357,6 @@ export default {
         <KdCard data-probe-id="card-root">
           <div data-probe-component="CardHeader">
             <KdCardHeader data-probe-id="card-header" title="Ringkasan Pendapatan" subtitle="Bulan berjalan" />
-          </div>
-          <div data-probe-component="Stat">
-            <KdStat data-probe-id="stat-default" label="Total Pendapatan" value="Rp 148.500.000" size="md" />
           </div>
           <div data-probe-component="Divider">
             <KdDivider data-probe-id="divider-horizontal" orientation="horizontal" />

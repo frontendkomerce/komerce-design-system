@@ -491,11 +491,9 @@ test('V0 CSS contract guard: all class tokens in sources use kd: prefix, roots c
     assert.ok(resolvedSeries[k].startsWith('kd:'), `resolveSeriesColor().${k} must start with kd:, got "${resolvedSeries[k]}"`);
   }
 
-  // 4. tokens-motion.css and PreviewDefaults.ts guard
+  // 4. tokens-motion.css guard
   const motionCss = await fs.readFile(path.join(rootDir, 'scripts/tokens-motion.css'), 'utf-8');
   assert.doesNotMatch(motionCss, /(?<!kd\\:)\.group\\\/col/, 'scripts/tokens-motion.css must use .kd\\:group\\/col');
-  const previewDefaults = await fs.readFile(path.join(rootDir, 'apps/docs/.vitepress/theme/components/PreviewDefaults.ts'), 'utf-8');
-  assert.doesNotMatch(previewDefaults, /colorClass:\s*'(?!kd:)[^']+'/, 'PreviewDefaults.ts colorClass must use kd: prefix');
 
   // 5. Compiled CSS files in every framework package + tokens
   for (const pkg of [...TARGETS, 'tokens']) {

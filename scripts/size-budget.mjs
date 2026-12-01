@@ -16,7 +16,7 @@ const BASELINE = join(ROOT, 'scripts/size-budget.json');
 const TOLERANCE = 1.1;
 const SLACK_BYTES = 200;
 const compilerRequire = createRequire(join(ROOT, 'packages/mitosis-compiler/package.json'));
-const docsRequire = createRequire(join(ROOT, 'apps/docs/package.json'));
+const docsRequire = createRequire(join(ROOT, 'tools/toolchain/package.json'));
 
 const gz = (code) => gzipSync(Buffer.from(code)).length;
 const componentNames = () => readdirSync(join(ROOT, 'src/components')).filter((f) => f.endsWith('.lite.tsx')).map((f) => f.replace('.lite.tsx', ''));
@@ -27,7 +27,7 @@ async function loaders() {
   const vue3 = compilerRequire('@vue/compiler-sfc');
   const svelte = compilerRequire('svelte/compiler');
   const vue2 = docsRequire('vue2/compiler-sfc');
-  const { vue2SfcToModule } = await import(pathToFileURL(join(ROOT, 'apps/docs/scripts/framework-builds.mjs')).href);
+  const { vue2SfcToModule } = await import(pathToFileURL(join(ROOT, 'scripts/framework-builds.mjs')).href);
   const stripTs = (code) => ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, verbatimModuleSyntax: true } }).outputText;
   return {
     react: (file) => readFileSync(file, 'utf8'),

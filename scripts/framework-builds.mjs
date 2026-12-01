@@ -81,10 +81,12 @@ function diagnosticsByComponent(ngc, diagnostics, srcDir) {
 }
 
 async function writeAngularWorkspace(sources, utilsSource, workDir) {
+  const { getKdBindFieldSource } = await import('@komerce-design/mitosis-compiler');
   const srcDir = path.join(workDir, 'src');
   await fs.rm(workDir, { recursive: true, force: true });
   await fs.mkdir(srcDir, { recursive: true });
   await fs.writeFile(path.join(srcDir, 'utils.ts'), utilsSource, 'utf-8');
+  await fs.writeFile(path.join(srcDir, 'KdBindField.ts'), getKdBindFieldSource(), 'utf-8');
   for (const [name, code] of sources) await fs.writeFile(path.join(srcDir, `${name}.ts`), code, 'utf-8');
   const tsconfig = {
     compilerOptions: {
@@ -104,7 +106,7 @@ export async function buildAngularPreview(sources, { workDir, outDir, utilsSourc
   const ngc = await import('@angular/compiler-cli');
   const srcDir = await writeAngularWorkspace(sources, utilsSource, workDir);
   const config = ngc.readConfiguration(path.join(workDir, 'tsconfig.json'));
-  const rootFor = (names) => [path.join(srcDir, 'utils.ts'), ...names.map((n) => path.join(srcDir, `${n}.ts`))];
+  const rootFor = (names) => [path.join(srcDir, 'utils.ts'), path.join(srcDir, 'KdBindField.ts'), ...names.map((n) => path.join(srcDir, `${n}.ts`))];
 
   const check = ngc.performCompilation({ rootNames: rootFor([...sources.keys()]), options: { ...config.options, noEmit: true } });
   const errors = diagnosticsByComponent(ngc, check.diagnostics, srcDir);
@@ -124,6 +126,9 @@ export async function buildAngularPreview(sources, { workDir, outDir, utilsSourc
   for (const name of healthy.filter((n) => !errors[n])) {
     await fs.copyFile(path.join(workDir, 'dist', `${name}.js`), path.join(outDir, `${name}.js`));
     built.add(name);
+  }
+  if (built.size > 0) {
+    await fs.copyFile(path.join(workDir, 'dist', 'KdBindField.js'), path.join(outDir, 'KdBindField.js'));
   }
   return { built, errors };
 }

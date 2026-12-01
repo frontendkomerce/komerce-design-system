@@ -20,7 +20,7 @@ const APP_DISTS = Object.fromEntries(
 const tokensCssPath = path.resolve(__dirname, '../../library/tokens/dist/styles.css');
 const tokensRawCssPath = path.resolve(__dirname, '../../library/tokens/dist/tokens.css');
 const docsCssPath = path.resolve(__dirname, '../../packages/docs-content/styles/docs.css');
-const docsMarkdownRoot = path.resolve(__dirname, '../docs');
+const docsMarkdownRoot = path.resolve(__dirname, '../../packages/docs-content/guides');
 
 const GUIDE_NAV_GROUPS = [
   {

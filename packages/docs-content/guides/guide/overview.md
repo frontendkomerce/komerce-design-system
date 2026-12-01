@@ -26,7 +26,7 @@ The workflow consists of four stages:
      - **`@komerce-design/vue2`** (`library/vue2` — Options API `.vue`)
      - **`@komerce-design/angular`** (`library/angular` — `@Component` + `@NgModule` `.ts`)
 
-4. **Local Review & Targeted Regeneration (`apps/docs` & `pnpm komerce regen`)**:
-   - **Live Multi-Framework Preview (`make review`)**: Inspect all 5 frameworks side-by-side in isolated iframes at `http://localhost:5173`.
-   - **Instant CLI Revision**: Run `pnpm komerce regen <Component> "<notes>"` to re-author a single component in-place and recompile `library/*` + docs.
+4. **Local Review & Targeted Regeneration (`apps/docs-*` & `pnpm komerce regen`)**:
+   - **Live Multi-Framework Preview (`make docs-build && make docs-view` or `make review`)**: Inspect all 5 native framework docs apps side-by-side at `http://127.0.0.1:4326`.
+   - **Instant CLI Revision**: Run `pnpm komerce regen <Component> "<notes>"` to re-author a single component in-place and recompile `library/*`.
    - **VCS-Agnostic Git Push**: Commit `src/*` and push to **GitLab**, **GitHub**, or any Git remote.

@@ -1,4 +1,4 @@
-.PHONY: install test test-ts typecheck build check clean run dev listen sync regen compile review docs-build docs-view example-react preview-pr preview-build dev-sync audit
+.PHONY: install test test-ts typecheck build check clean listen sync regen compile review docs-build docs-view example-react dev dev-sync audit
 
 HAS_PNPM := $(shell command -v pnpm 2>/dev/null)
 NIX_BIN := $(shell command -v nix 2>/dev/null || echo /nix/var/nix/profiles/default/bin/nix)
@@ -19,13 +19,9 @@ regen:
 listen:
 	$(NIX_EXEC) node apps/api/dist/cli.js listen
 
-run:
-	$(NIX_EXEC) node apps/api/dist/cli.js
-
 dev: build listen
 
-review:
-	$(NIX_EXEC) pnpm --dir apps/docs dev
+review: docs-view
 
 docs-build:
 	$(NIX_EXEC) pnpm --dir packages/docs-content build
@@ -37,11 +33,9 @@ docs-view: docs-build
 example-react:
 	$(NIX_EXEC) pnpm --dir apps/example-react dev
 
-preview-pr:
-	$(NIX_EXEC) ./scripts/preview-pr.sh "$(BRANCH)" dev
+preview-pr: docs-view
 
-preview-build:
-	$(NIX_EXEC) ./scripts/preview-pr.sh "$(BRANCH)" build
+preview-build: docs-build
 
 dev-sync:
 	$(NIX_EXEC) ./scripts/dev-sync.sh $(ARGS)
@@ -63,8 +57,8 @@ check: build typecheck test
 # Accessibility gate (headless Chrome + axe-core over the built docs, 5 frameworks): fails on any
 # serious/critical violation except report-only color-contrast. ARGS="--components A,B" narrows it.
 audit:
-	$(NIX_EXEC) pnpm --dir apps/docs build
-	$(NIX_EXEC) node apps/docs/scripts/a11y-audit.mjs --enforce $(ARGS)
+	$(MAKE) docs-build
+	$(NIX_EXEC) node scripts/a11y-audit.mjs --enforce $(ARGS)
 
 clean:
 	rm -rf dist

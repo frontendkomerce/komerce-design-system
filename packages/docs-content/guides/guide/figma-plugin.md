@@ -33,4 +33,4 @@ Inside the plugin UI, select the components you want to sync and choose either w
    - Run `pnpm komerce sync ./<document>-figma.json` in your terminal to author `src/*` and compile `library/*` in-process.
 2. **Compute Local Sync Plan → Apply Sync to Workspace (1-Click Listener)**:
    - Start `pnpm komerce listen` in your terminal (`http://127.0.0.1:8080`, no `API_TOKEN` needed).
-   - Click **Compute Local Sync Plan** to preview `New`, `Changed`, and `Unchanged` components, then click **Apply Sync to Workspace** to stream progress and write directly to `src/*`, `library/*`, and `apps/docs`.
+   - Click **Compute Local Sync Plan** to preview `New`, `Changed`, and `Unchanged` components, then click **Apply Sync to Workspace** to stream progress and write directly to `src/*` and `library/*`.

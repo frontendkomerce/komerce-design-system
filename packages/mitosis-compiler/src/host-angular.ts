@@ -1,5 +1,5 @@
 import { extractPropsInterfaceInfo, type PropsInterfaceInfo } from './adapter-svelte.js';
-import { hasListItemRoot } from './angular-template.js';
+import { clearForwardedHostAttrs, hasListItemRoot } from './angular-template.js';
 import { controllerSpecName } from './controller-spec.js';
 import { buildAngularIconSlots } from './icon-slots.js';
 import { placeInternalJsDoc } from './react-internal.js';
@@ -63,7 +63,79 @@ function hostTemplate(tag: string, shape: AngularViewShape): string {
   return `<${tag}-view ${[...inputs, ...slots, ...outputs].join(' ')}><ng-content></ng-content>${named.join('')}</${tag}-view>`;
 }
 
+export function getKdBindFieldSource(): string {
+  return `import {
+  Directive, DoCheck, EventEmitter, Host, Inject, InjectionToken, Input, NgModule, OnChanges, OnDestroy, OnInit, Optional,
+} from '@angular/core';
+
+export const KD_FIELD_HOST = new InjectionToken<Record<string, any>>('KD_FIELD_HOST');
+
+const BIND_INPUT_KEYS = ['name', 'value', 'checked', 'required', 'maxLength', 'disabled', 'error', 'errorMessage', 'validating'] as const;
+const BIND_OUTPUT_KEYS = ['onValueChange', 'onCheckedChange', 'onBlur'] as const;
+
+@Directive({
+  standalone: false,
+  selector: '[kdBindField]',
+})
+export class KdBindFieldDirective implements OnInit, OnChanges, DoCheck, OnDestroy {
+  @Input('kdBindField') field?: Record<string, any> | null;
+  private prev: Record<string, any> = {};
+  private subs: Array<{ unsubscribe?: () => void }> = [];
+
+  constructor(@Optional() @Host() @Inject(KD_FIELD_HOST) private host?: Record<string, any>) {}
+
+  ngOnInit(): void {
+    if (!this.host) return;
+    for (const key of BIND_OUTPUT_KEYS) {
+      const emitter = this.host[key] as EventEmitter<any> | undefined;
+      if (emitter && typeof emitter.subscribe === 'function') {
+        this.subs.push(emitter.subscribe((val: any) => {
+          const fn = this.field?.[key];
+          if (typeof fn === 'function') fn(val);
+        }));
+      }
+    }
+    this.syncInputs();
+  }
+
+  ngOnChanges(): void {
+    this.syncInputs();
+  }
+
+  ngDoCheck(): void {
+    this.syncInputs();
+  }
+
+  ngOnDestroy(): void {
+    for (const s of this.subs) s.unsubscribe?.();
+    this.subs = [];
+  }
+
+  private syncInputs(): void {
+    if (!this.host || !this.field) return;
+    for (const key of BIND_INPUT_KEYS) {
+      const next = this.field[key];
+      if (next !== undefined && !Object.is(this.prev[key], next)) {
+        this.prev[key] = next;
+        this.host[key] = next;
+      }
+    }
+  }
+}
+
+@NgModule({
+  declarations: [KdBindFieldDirective],
+  exports: [KdBindFieldDirective],
+})
+export class KdBindFieldModule {}
+`;
+}
+
 export function buildAngularHost(componentName: string, viewCode: string, publicKeys?: string[], info?: PropsInterfaceInfo): string {
+  return clearForwardedHostAttrs(buildAngularHostSource(componentName, viewCode, publicKeys, info));
+}
+
+function buildAngularHostSource(componentName: string, viewCode: string, publicKeys?: string[], info?: PropsInterfaceInfo): string {
   const tag = `kd-${toKebab(componentName)}`;
   const shape = readAngularViewShape(viewCode);
   const publicSet = publicKeys ? new Set(publicKeys) : null;
@@ -84,6 +156,7 @@ export function buildAngularHost(componentName: string, viewCode: string, public
     ...(dirNames.length ? ['ContentChild', 'Directive', 'ElementRef'] : []),
     'DoCheck',
     'EventEmitter',
+    'forwardRef',
     'Input',
     'NgModule',
     'OnDestroy',
@@ -93,6 +166,7 @@ export function buildAngularHost(componentName: string, viewCode: string, public
   return `import { ${coreImports} } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ${componentName}ViewModule } from "./${componentName}View";
+import { KD_FIELD_HOST } from "./KdBindField";
 import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)}${typeImportSpec} } from "./utils";
 ${reexportLine}
 ${declBlock}
@@ -104,6 +178,7 @@ ${directives ? `${directives}\n` : ''}@Component({
   standalone: false,
   selector: "${selectorMatch ? selectorMatch[1] : tag}",
   host: { style: "display: contents"${hasListItemRoot(viewCode) ? ', role: "listitem"' : ''} },
+  providers: [{ provide: KD_FIELD_HOST, useExisting: forwardRef(() => ${componentName}) }],
   template: \`${hostTemplate(tag, shape)}\`,
 })
 export default class ${componentName} implements DoCheck, OnDestroy {

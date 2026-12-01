@@ -566,8 +566,8 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
     const viewJs = ts.transpileModule(viewCode, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText;
     const hostExp = {};
     const viewExp = {};
-    new Function('exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'bindControllerProps', 'createInstanceId', 'disposeController', 'datePickerController', hostJs)(
-      hostExp, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, bindControllerProps, createInstanceId, disposeController, datePickerController
+    new Function('exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'datePickerController', hostJs)(
+      hostExp, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, (fn) => fn, {}, bindControllerProps, createInstanceId, disposeController, datePickerController
     );
     let floatingCalls = 0;
     const attachFloatingSpy = () => { floatingCalls++; return () => {}; };

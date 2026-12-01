@@ -17,6 +17,7 @@ export * from './runtime-react.js';
 export * from './runtime-vue3.js';
 export * from './runtime-vue2.js';
 export * from './controller-host.js';
+export * from './host-angular.js';
 export * from './angular-outputs.js';
 export * from './angular-template.js';
 export * from './vue2-aria.js';

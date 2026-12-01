@@ -88,6 +88,7 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
     getReactRuntimeSource,
     getVue3RuntimeSource,
     getVue2RuntimeSource,
+    getKdBindFieldSource,
   } = await loadCompiler(rootDir);
   const entries = await collectLiteFiles(componentsDir, iconsDir);
   const utilsContent = getUtilsSource ? getUtilsSource() : await fs.readFile(utilsSrcFile, 'utf-8');
@@ -211,7 +212,40 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
     const slotSpec = slotDirs.length > 0 ? `, ${slotDirs.join(', ')}` : '';
     return `export { default as ${name}, ${name}Module${slotSpec}${typeSpec(name)} } from './${name}';`;
   }))).join('\n');
-  await fs.writeFile(path.join(libraryDir, 'angular/dist/index.ts'), `${angularExports}\nexport * from './utils';\n`, 'utf-8');
+
+  const allNames = entries.map((e) => e.name);
+  const groupDefs = [
+    ['KdCardModule', (n) => /^Card($|Header$|Footer$)/.test(n)],
+    ['KdDialogModule', (n) => /^Dialog/.test(n)],
+    ['KdTableModule', (n) => /^(Table|Pagination$)/.test(n)],
+    ['KdTabsModule', (n) => /^Tab/.test(n)],
+    ['KdChartModule', (n) => /^Chart/.test(n)],
+    ['KdMenuModule', (n) => /^Menu/.test(n)],
+    ['KdListModule', (n) => /^List/.test(n)],
+    ['KdSidebarModule', (n) => /^Sidebar/.test(n)],
+    ['KdTopbarModule', (n) => /^Topbar/.test(n)],
+    ['KdStepperModule', (n) => /^Stepper/.test(n)],
+    ['KdBreadcrumbModule', (n) => /^Breadcrumb/.test(n)],
+    ['KdToastModule', (n) => /^Toast/.test(n)],
+    ['KdFormModule', (n) => /^(Input|DatePicker$|TimePicker$|Checkbox$|RadioButton$|SwitchButton$|Slider$)/.test(n)],
+  ];
+  const kdBindFieldSource = getKdBindFieldSource();
+  await fs.writeFile(path.join(libraryDir, 'angular/dist/KdBindField.ts'), kdBindFieldSource, 'utf-8');
+
+  const kdModuleImports = allNames.map((n) => `import { ${n}Module } from './${n}';`).join('\n');
+  const kdGroupClasses = groupDefs
+    .map(([modName, pred]) => {
+      const mods = allNames.filter(pred).map((n) => `${n}Module`);
+      if (mods.length === 0) return '';
+      if (modName === 'KdFormModule') mods.push('KdBindFieldModule');
+      return `@NgModule({\n  imports: [${mods.join(', ')}],\n  exports: [${mods.join(', ')}],\n})\nexport class ${modName} {}\n`;
+    })
+    .filter(Boolean)
+    .join('\n');
+  const allModsList = [...allNames.map((n) => `${n}Module`), 'KdBindFieldModule'].join(', ');
+  const kdModulesSource = `import { NgModule } from '@angular/core';\nimport { KdBindFieldModule } from './KdBindField';\n${kdModuleImports}\n\n${kdGroupClasses}\n@NgModule({\n  imports: [${allModsList}],\n  exports: [${allModsList}],\n})\nexport class KomerceDesignModule {}\n`;
+  await fs.writeFile(path.join(libraryDir, 'angular/dist/KdModules.ts'), kdModulesSource, 'utf-8');
+  await fs.writeFile(path.join(libraryDir, 'angular/dist/index.ts'), `${angularExports}\nexport * from './KdBindField';\nexport * from './KdModules';\nexport * from './utils';\n`, 'utf-8');
 
   await emitTokensPackage(rootDir, tokensDistDir);
   await emitReactPackage(rootDir, reactStageDir, path.join(libraryDir, 'react/dist'));

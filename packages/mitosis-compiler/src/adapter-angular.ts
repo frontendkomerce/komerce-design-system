@@ -1,4 +1,4 @@
-import { hoistRepeatedProjections, neverReturnFalseFromEvents, promoteListItemHost } from './angular-template.js';
+import { clearForwardedHostAttrs, hoistRepeatedProjections, neverReturnFalseFromEvents, promoteListItemHost } from './angular-template.js';
 import { collectAngularIconSlots, countIconSlotsInConditions, wireAngularIconSlots } from './icon-slots.js';
 import ts from 'typescript';
 import { angularSelector } from './angular-selectors.js';
@@ -262,7 +262,7 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
   }
 
   return wireAngularIconSlots(
-    neverReturnFalseFromEvents(hoistRepeatedProjections(promoteListItemHost(wireAngularAlertDialogTrap(wireAngularClickOutside(code))))),
+    clearForwardedHostAttrs(neverReturnFalseFromEvents(hoistRepeatedProjections(promoteListItemHost(wireAngularAlertDialogTrap(wireAngularClickOutside(code)))))),
     iconSlots,
     /\bbindControllerProps\b/.test(source || code)
   );

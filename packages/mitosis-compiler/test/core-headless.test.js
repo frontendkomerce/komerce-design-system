@@ -394,9 +394,11 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
 
     const form = createFormController({
       initialValues: { deliveryDate: '' },
-      rules: { deliveryDate: { required: 'Tanggal pengiriman wajib dipilih.' } },
+      rules: { deliveryDate: { required: 'Tanggal pengiriman wajib dipilih.', maxLength: 10 } },
     });
     const emptyField = form.bindField('deliveryDate');
+    assert.strictEqual(emptyField.required, true);
+    assert.strictEqual(emptyField.maxLength, 10);
     const emptyFormState = getDatePickerState({ mode: 'single', ...emptyField });
     assert.strictEqual(emptyFormState.hasValue, false);
     assert.strictEqual(emptyFormState.hasError, false);

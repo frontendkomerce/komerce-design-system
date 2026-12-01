@@ -52,6 +52,25 @@ export function promoteListItemHost(code: string): string {
   return out.replace(/(@Component\(\{)/, `$1\n  host: { ${host} },`);
 }
 
+// Inputs whose static attribute would otherwise also stay on the component element (Angular keeps
+// static attributes on the host), duplicating ids, names, titles, roles or focus on top of the inner element.
+const FORWARDED_HOST_ATTRS = new Map([['id', 'id'], ['name', 'name'], ['title', 'title'], ['role', 'role'], ['tabIndex', 'tabindex'], ['hidden', 'hidden']]);
+
+export function clearForwardedHostAttrs(code: string): string {
+  const inputs = new Set([...code.matchAll(/@Input\(\)\s+(?:set\s+)?(\w+)/g)].map((m) => m[1]!));
+  const hostMatch = code.match(/host:\s*\{([^}]*)\}/);
+  const hostBody = hostMatch ? hostMatch[1]! : '';
+  const attrs = [...FORWARDED_HOST_ATTRS]
+    .filter(([input, attr]) => inputs.has(input) && !new RegExp(`(^|[\\s,'"\\[.])${attr}\\b`).test(hostBody))
+    .map(([, attr]) => `'[attr.${attr}]': 'null'`);
+  if (attrs.length === 0) return code;
+  if (hostMatch) {
+    const body = hostBody.trim();
+    return code.replace(hostMatch[0], `host: { ${body ? `${body}, ` : ''}${attrs.join(', ')} }`);
+  }
+  return code.replace(/(@Component\(\{)/, `$1\n  host: { ${attrs.join(', ')} },`);
+}
+
 const EVENT_BINDING_RE = /(\([\w.:-]+\)=")([^"]*)(")/g;
 const INNER_TPL_LITERAL_RE = /\\`((?:[^\\`]|\\(?!`))*?)\\`/g;
 

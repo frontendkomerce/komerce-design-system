@@ -206,20 +206,29 @@ export function createFormController<T extends Record<string, any>>(options: For
   };
   const handleBlur = (name: keyof T & string) => { ensureField(name).touched = true; void validateField(name, 'blur'); };
 
+  const getRuleProps = (rule?: FormFieldRule<any, T>) => {
+    const out: { required?: boolean; maxLength?: number } = {};
+    if (rule?.required) out.required = true;
+    if (rule?.maxLength !== undefined) {
+      out.maxLength = typeof rule.maxLength === 'number' ? rule.maxLength : rule.maxLength.value;
+    }
+    return out;
+  };
+
   return {
     getFieldState: <K extends keyof T & string>(name: K): FormFieldState<T[K]> => ({ ...ensureField(name) }),
     getValues, setValue, handleBlur, validateField,
     bindField: <K extends keyof T & string>(name: K) => {
       const st = ensureField(name);
-      return { name, value: st.value, errorMessage: st.errorMessage, error: st.error, validating: st.validating, onValueChange: (val: T[K]) => setValue(name, val), onBlur: () => handleBlur(name) };
+      return { name, value: st.value, errorMessage: st.errorMessage, error: st.error, validating: st.validating, ...getRuleProps(rules[name]), onValueChange: (val: T[K]) => setValue(name, val), onBlur: () => handleBlur(name) };
     },
     bindCheckboxField: <K extends keyof T & string>(name: K) => {
       const st = ensureField(name);
-      return { name, checked: Boolean(st.value), errorMessage: st.errorMessage, error: st.error, onCheckedChange: (checked: boolean) => setValue(name, checked as unknown as T[K], { shouldValidate: true }), onBlur: () => handleBlur(name) };
+      return { name, checked: Boolean(st.value), errorMessage: st.errorMessage, error: st.error, ...(rules[name]?.required ? { required: true } : {}), onCheckedChange: (checked: boolean) => setValue(name, checked as unknown as T[K], { shouldValidate: true }), onBlur: () => handleBlur(name) };
     },
     bindRadioField: <K extends keyof T & string>(name: K, optionValue: T[K]) => {
       const st = ensureField(name);
-      return { name, value: String(optionValue), checked: st.value === optionValue, errorMessage: st.errorMessage, error: st.error, onValueChange: () => setValue(name, optionValue, { shouldValidate: true }), onChange: () => setValue(name, optionValue, { shouldValidate: true }), onBlur: () => handleBlur(name) };
+      return { name, value: String(optionValue), checked: st.value === optionValue, errorMessage: st.errorMessage, error: st.error, ...(rules[name]?.required ? { required: true } : {}), onValueChange: () => setValue(name, optionValue, { shouldValidate: true }), onChange: () => setValue(name, optionValue, { shouldValidate: true }), onBlur: () => handleBlur(name) };
     },
     setFieldError: <K extends keyof T & string>(name: K, message: string) => {
       cancelAsync(name); Object.assign(ensureField(name), { errorMessage: message || '', error: Boolean(message), validating: false }); notifyField(name);

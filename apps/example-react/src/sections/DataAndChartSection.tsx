@@ -4,7 +4,7 @@ import {
   ChartGauge, ChartHorizontalBar, ChartLegend, ChartLegendItem, ChartLine,
   ChartPie, ChartRadar, ChartScatter, ChartWaterfall, Divider, List, ListItem,
   ListItemContent, ListItemDescription, ListItemTitle, ListItemTrailing,
-  Progressbar, Stat, SwitchButton, Tooltip,
+  Progressbar, SwitchButton, Tooltip,
   computeNiceTicks, createTooltipController, filterActiveSeries, getChartBarState, getChartLineState,
   getChartPieState, getSmoothBezierPath, muteSeriesValues, scaleBand,
   scaleLinear, toggleListItem,
@@ -56,11 +56,17 @@ function KpiMetricsRow() {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       <Card>
         <CardHeader title="Total GMV Pengiriman" />
-        <Stat value="Rp 1,48 Miliar" size="lg" />
+        <span className="kd:text-2xl kd:leading-7 kd:font-semibold kd:text-foreground-default">Rp 1,48 Miliar</span>
         <div className="flex flex-row items-center gap-3">
-          <Stat label="Minggu Ini" value="Rp 1,48M" reversed />
+          <div className="flex flex-col gap-0.5">
+            <span className="kd:text-xl kd:leading-6 kd:font-semibold kd:text-foreground-default">Rp 1,48M</span>
+            <span className="kd:text-xs kd:text-foreground-muted">Minggu Ini</span>
+          </div>
           <Divider orientation="vertical" className="h-9" />
-          <Stat label="Minggu Lalu" value="Rp 1,25M" reversed muted />
+          <div className="flex flex-col gap-0.5">
+            <span className="kd:text-xl kd:leading-6 kd:font-semibold kd:text-foreground-muted">Rp 1,25M</span>
+            <span className="kd:text-xs kd:text-foreground-muted">Minggu Lalu</span>
+          </div>
         </div>
         <CardFooter>
           <Badge variant="success">↑ +18.4%</Badge>
@@ -71,7 +77,7 @@ function KpiMetricsRow() {
         <CardHeader title="Distribusi Ekspedisi Teratas">
           <Badge variant="secondary">Real-time SLA</Badge>
         </CardHeader>
-        <Stat value="538.200 Paket" size="lg" />
+        <span className="kd:text-2xl kd:leading-7 kd:font-semibold kd:text-foreground-default">538.200 Paket</span>
         <ChartHorizontalBar
           stacked
           data={[{ label: 'SiCepat', value: 44 }, { label: 'JNE', value: 32 }, { label: 'J&T', value: 24 }]}
@@ -99,7 +105,7 @@ function KpiMetricsRow() {
         <CardHeader title="Pencapaian SLA Pengiriman">
           <Badge variant="success">↑ +2.1%</Badge>
         </CardHeader>
-        <Stat value="94,2%" size="lg" />
+        <span className="kd:text-2xl kd:leading-7 kd:font-semibold kd:text-foreground-default">94,2%</span>
         <div className="flex flex-col gap-3.5 mt-1">
           <Progressbar value={94} showLabel showPercentage={false} label={(pct) => `Target Kuartal Q4: ${pct}% Tercapai`} indicatorClassName="bg-chart-series-1" />
           <Progressbar value={88} showLabel label={(pct) => `Kapasitas Gudang Hub Utama (${pct}%)`} />

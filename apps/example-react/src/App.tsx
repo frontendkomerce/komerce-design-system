@@ -27,7 +27,7 @@ const SECTION_TABS: Array<{ id: SectionKey; label: string; subtitle: string; cou
   { id: 'overlays', label: 'Toast & Overlays', count: '6 Pos', subtitle: 'Demonstrasi penuh penempatan 6 titik layar, tumpukan 3D/expanded, promise toast, custom children, Dialog, dan Tooltip.' },
   { id: 'form', label: 'Headless Form', count: '13', subtitle: 'Validasi tersinkronisasi & async AbortSignal pada 13 kontrol input dengan re-render terisolasi per field.' },
   { id: 'table', label: 'Headless Table', count: '14', subtitle: 'Pencarian, multi-filter kriteria & predikat terbuka, tri-state sorting, bulk actions, dan virtualisasi 10.000 baris.' },
-  { id: 'charts', label: 'Charts & Metrics', count: '18', subtitle: 'Studio interaktif 12 mode visualisasi grafik, toggle seri legenda real-time, dan komposisi Card + Stat.' },
+  { id: 'charts', label: 'Charts & Metrics', count: '18', subtitle: 'Studio interaktif 12 mode visualisasi grafik, toggle seri legenda real-time, dan komposisi Card.' },
   { id: 'flows', label: 'Flows & Primitives', count: '28', subtitle: 'Eksplorasi FAB lintas 6 FloatingPlacement, Button, ToggleGroup, Stepper dua orientasi, BubbleChat, dan primitif ARIA/Tanggal.' },
 ];
 

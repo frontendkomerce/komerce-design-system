@@ -27,5 +27,6 @@
   "onFilesChange": "Callback dengan daftar berkas gambar yang dipilih.",
   "onPreviewChange": "Callback saat URL pratinjau gambar berubah.",
   "onRemove": "Callback saat gambar dihapus.",
-  "onBlur": "Callback saat kontrol kehilangan fokus."
+  "onBlur": "Callback saat kontrol kehilangan fokus.",
+  "defaultValue": "URL atau nama gambar awal saat komponen berjalan dalam mode tak terkontrol."
 }

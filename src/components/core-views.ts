@@ -10,7 +10,6 @@ import {
   getMonthGridEntries,
   getPaginationEntries,
   getYearGridEntries,
-  isTimeDisabled,
   MONTH_ABBR,
   MONTH_NAMES,
   parseDateInput,
@@ -101,7 +100,7 @@ export type OtpSnapshot = ReturnType<typeof getOtpState>;
 
 export function getDropdownState<T extends { label: string; value: string; disabled?: boolean }>(props: {
   options?: T[];
-  value?: string;
+  value?: string | unknown[];
   values?: string[];
   multiple?: boolean;
   maxSelected?: number;
@@ -268,13 +267,13 @@ export function getDatePickerState(props: DatePickerStateInput) {
 
   const rawValStr = typeof props.value === 'string' ? props.value.trim() : '';
   const numericVal = typeof props.value === 'number' ? props.value : 0;
-  const rangeParts = isRangeMode && rawValStr ? rawValStr.split(/\s*(?:–|—|\s+to\s+)\s*/) : [];
+  const rangeParts = isRangeMode && rawValStr ? rawValStr.split(/\s*(?:–|—)\s*|\s+to\s+/) : [];
   const baseY = props.year || today.year;
   const baseM = props.month || today.month;
   const parsedRangeStart = rangeParts[0] ? parseDateInput(rangeParts[0], baseY, baseM, props.today) : null;
   const parsedValDate =
     !isRangeMode && rawValStr !== ''
-      ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM, props.today)
+      ? parseDateInput(rawValStr.replace(/\s\d{1,2}:\d{2}(?::\d{2})?$/, '').trimEnd(), baseY, baseM, props.today)
       : null;
   const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
   const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
@@ -613,7 +612,7 @@ export interface TimePickerStateInput {
   id?: string;
   name?: string;
   mode?: TimePickerMode;
-  value?: string;
+  value?: string | unknown[];
   defaultValue?: string;
   editable?: boolean;
   inputText?: string;
@@ -666,7 +665,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const secondStep = Math.max(1, Math.min(60, props.secondStep || 1));
 
   const rawVal = (props.value !== undefined ? String(props.value) : (props.defaultValue !== undefined ? String(props.defaultValue) : '')).trim();
-  const rangeParts = isRangeMode && rawVal ? rawVal.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i) : [];
+  const rangeParts = isRangeMode && rawVal ? rawVal.split(/\s*(?:–|—|-)\s*|\s+(?:to|s\/d)\s+/i) : [];
   const parsed = !isRangeMode ? parseTimeInput(rawVal) : (rangeParts[0] ? parseTimeInput(rangeParts[0]) : null);
   const parsedEnd = isRangeMode && rangeParts[1] ? parseTimeInput(rangeParts[1]) : null;
   const hasStartValue = Boolean(parsed || (isRangeMode && props.selectedHour !== undefined && props.selectedHour >= 0));
@@ -730,6 +729,10 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const resolvedHint = hasErrorText ? props.errorMessage! : (customDisplay || (typeof props.hint === 'string' ? props.hint : ''));
   const showHintText = Boolean(props.showHint || hasErrorText || typeof props.hint === 'function');
 
+  const maxParsed = props.maxTime ? parseTimeInput(props.maxTime) : null;
+  const maxBoundSec = maxParsed ? toTimeSeconds(maxParsed.hour, maxParsed.minute, maxParsed.second) : Number.POSITIVE_INFINITY;
+  const disabledTimeFn = typeof props.disabledTime === 'function' ? props.disabledTime : null;
+
   const buildPanel = (
     key: 'start' | 'end',
     label: string,
@@ -742,14 +745,26 @@ export function getTimePickerState(props: TimePickerStateInput) {
     effMinStr?: string
   ): TimePickerPanel => {
     const minP = effMinStr ? parseTimeInput(effMinStr) : null;
-    const maxP = props.maxTime ? parseTimeInput(props.maxTime) : null;
-    const guardOpts = { minTime: effMinStr, maxTime: props.maxTime, disabledTime: props.disabledTime };
+    const minBoundSec = minP ? toTimeSeconds(minP.hour, minP.minute, minP.second) : -1;
+    const isPanelTimeDisabled = (h: number, m: number, s: number): boolean => {
+      const ch = Math.max(0, Math.min(23, h));
+      const cm = Math.max(0, Math.min(59, m));
+      const cs = Math.max(0, Math.min(59, s));
+      const curSec = toTimeSeconds(ch, cm, cs);
+      if (curSec < minBoundSec) return true;
+      if (curSec > maxBoundSec) return true;
+      if (disabledTimeFn) {
+        const iso = `${String(ch).padStart(2, '0')}:${String(cm).padStart(2, '0')}:${String(cs).padStart(2, '0')}`;
+        return Boolean(disabledTimeFn({ hour: ch, minute: cm, second: cs, iso }));
+      }
+      return false;
+    };
     const isHourDis = (h24: number): boolean => {
       if (minP && h24 < minP.hour) return true;
-      if (maxP && h24 > maxP.hour) return true;
-      if (typeof props.disabledTime === 'function') {
+      if (maxParsed && h24 > maxParsed.hour) return true;
+      if (disabledTimeFn) {
         for (let m = 0; m < 60; m += minuteStep) {
-          if (!isTimeDisabled({ hour: h24, minute: m, second: 0 }, guardOpts)) return false;
+          if (!isPanelTimeDisabled(h24, m, 0)) return false;
         }
         return true;
       }
@@ -787,7 +802,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
         selectValue: wrapVal(m),
         label: String(m).padStart(2, '0'),
         isSelected: pHasSel && pM === m,
-        disabled: isTimeDisabled({ hour: pH, minute: m, second: minCheckSec }, guardOpts),
+        disabled: isPanelTimeDisabled(pH, m, minCheckSec),
       });
     }
     const secs: TimePickerOption<number>[] = [];
@@ -798,13 +813,13 @@ export function getTimePickerState(props: TimePickerStateInput) {
           selectValue: wrapVal(s),
           label: String(s).padStart(2, '0'),
           isSelected: pHasSel && pS === s,
-          disabled: isTimeDisabled({ hour: pH, minute: pM, second: s }, guardOpts),
+          disabled: isPanelTimeDisabled(pH, pM, s),
         });
       }
     }
     const periods: TimePickerOption<'AM' | 'PM'>[] = [
       { value: 'AM', selectValue: wrapVal('AM' as const), label: 'AM', isSelected: pHasSel && pPeriod === 'AM', disabled: Boolean(minP && minP.hour >= 12) },
-      { value: 'PM', selectValue: wrapVal('PM' as const), label: 'PM', isSelected: pHasSel && pPeriod === 'PM', disabled: Boolean(maxP && maxP.hour < 12) },
+      { value: 'PM', selectValue: wrapVal('PM' as const), label: 'PM', isSelected: pHasSel && pPeriod === 'PM', disabled: Boolean(maxParsed && maxParsed.hour < 12) },
     ];
     return { key, label, isEnd, hourOptions: hrs, minuteOptions: mins, secondOptions: secs, periodOptions: periods };
   };
@@ -859,7 +874,7 @@ export type TimePickerSnapshot = ReturnType<typeof getTimePickerState>;
 
 export function getFileState<T extends { id: string; name: string; status: string } = { id: string; name: string; status: string }>(props: {
   fileName?: string;
-  value?: string;
+  value?: string | unknown[];
   placeholder?: string;
   fileCount?: string | ((count: number) => string);
   error?: boolean;

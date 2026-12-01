@@ -17,9 +17,14 @@ export function scaleBand(options: { domain: string[]; range: [number, number]; 
   const span = range[1] - range[0];
   const step = n > 0 ? span / (n - padding) : 0;
   const bandwidth = step * (1 - padding);
+  const indexMap = new Map<string, number>();
+  for (let i = 0; i < n; i++) {
+    const key = domain[i]!;
+    if (!indexMap.has(key)) indexMap.set(key, i);
+  }
   const fn = (key: string): number => {
-    const idx = domain.indexOf(key);
-    return idx >= 0 ? range[0] + idx * step : range[0];
+    const idx = indexMap.get(key);
+    return idx !== undefined ? range[0] + idx * step : range[0];
   };
   fn.bandwidth = bandwidth;
   fn.step = step;
@@ -235,16 +240,17 @@ export function buildSharedTooltipData(
   seriesColors?: string[],
   formatValue?: (val: number) => string,
   defaultColorClass = 'kd:bg-chart-series-1',
-  mutedSeries?: ReadonlyArray<number>
+  mutedSeries?: ReadonlyArray<number> | ReadonlySet<number>,
+  precomputedColors?: ReadonlyArray<ReturnType<typeof resolveSeriesColor>>
 ): SharedChartTooltip {
   const defaultFill = defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-');
   const defaultStroke = defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-');
-  const mutedSet = new Set(mutedSeries || []);
+  const mutedSet = mutedSeries instanceof Set ? mutedSeries : new Set(mutedSeries || []);
   return {
     label,
     items: values
       .map((v, sIdx) => {
-        const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+        const colors = precomputedColors?.[sIdx] ?? resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
         return {
           key: `${label}-tip-${sIdx}`,
           name: seriesNames?.[sIdx] || `Series ${sIdx + 1}`,
@@ -276,9 +282,11 @@ export function getChartBarState(
   const rawRows = data || [];
   let max = 0;
   let total = 0;
+  let maxSeriesCount = 1;
 
   for (const r of rawRows) {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    if (vals.length > maxSeriesCount) maxSeriesCount = vals.length;
     let rowSum = 0;
     for (const v of vals) {
       if (v > max) max = v;
@@ -293,13 +301,17 @@ export function getChartBarState(
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const defaultFill = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-') : 'kd:fill-chart-series-1';
   const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-') : 'kd:stroke-chart-series-1';
+  const resolvedColors = Array.from({ length: maxSeriesCount }, (_, sIdx) =>
+    resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill)
+  );
+  const emptyMuted = new Set<number>();
 
   const rows = rawRows.map((r, rIdx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const rowSum = vals.reduce((acc, v) => acc + (v > 0 ? v : 0), 0);
     const primaryVal = stacked ? rowSum : (vals[0] ?? 0);
     const bars = vals.map((v, sIdx) => {
-      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const colors = resolvedColors[sIdx] ?? resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
       const sName = seriesNames?.[sIdx];
       const pct = total > 0 ? Math.round((v / total) * 100) : 0;
       return {
@@ -329,7 +341,7 @@ export function getChartBarState(
       displayValue: fmtVal(primaryVal),
       showDataLabel: !(hideZeroDataLabels && primaryVal === 0),
       height: toPct(primaryVal),
-      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultColorClass),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultColorClass, emptyMuted, resolvedColors),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
@@ -413,6 +425,10 @@ export function getChartLineState(
   const colWidth = winCount > 1 ? Number((100 / (winCount - 1)).toFixed(2)) : 100;
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const toX = (idx: number) => (winCount > 1 ? Number((((idx - winStart) / (winCount - 1)) * 100).toFixed(2)) : 50);
+  const resolvedColors = Array.from({ length: maxSeriesCount }, (_, sIdx) =>
+    resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill)
+  );
+  const defaultTooltipBg = defaultFill.replace(/^(?:kd:)?fill-/, 'kd:bg-');
 
   const lines = Array.from({ length: maxSeriesCount }, (_, sIdx) => {
     const isMuted = mutedSet.has(sIdx);
@@ -424,7 +440,7 @@ export function getChartLineState(
       const y = isMuted ? 100 : 100 - Math.min(100, Math.max(0, (val / scaleMax) * 100));
       return { x, y, val };
     });
-    const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+    const colors = resolvedColors[sIdx]!;
     const linePoints = pts.map((p) => `${p.x},${p.y}`).join(' ');
     const linePath = getSmoothBezierPath(pts);
     const areaPath = getAreaPath(pts, 100);
@@ -456,11 +472,11 @@ export function getChartLineState(
     const primaryVal = vals[0] ?? 0;
     const y = 100 - Math.min(100, Math.max(0, (primaryVal / scaleMax) * 100));
     let minY = 100;
-    let topColorClass = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill).bgClass;
-    let topColorStyle = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill).bgStyle;
+    let topColorClass = resolvedColors[0]!.bgClass;
+    let topColorStyle = resolvedColors[0]!.bgStyle;
     const valuesList = vals.map((v, sIdx) => {
       const isMuted = mutedSet.has(sIdx);
-      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const colors = resolvedColors[sIdx] ?? resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
       const valY = isMuted ? 100 : 100 - Math.min(100, Math.max(0, (v / scaleMax) * 100));
       if (!isMuted && valY <= minY) {
         minY = valY;
@@ -508,7 +524,7 @@ export function getChartLineState(
       topColorClass,
       topColorStyle,
       colWidth,
-      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultFill.replace(/^(?:kd:)?fill-/, 'kd:bg-'), mutedSeries),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultTooltipBg, mutedSet, resolvedColors),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
@@ -594,8 +610,10 @@ export function getChartHorizontalBarState(
   const rawRows = data || [];
   let max = 0;
   let total = 0;
+  let maxSeriesCount = 1;
   for (const r of rawRows) {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    if (vals.length > maxSeriesCount) maxSeriesCount = vals.length;
     for (const v of vals) {
       if (v > max) max = v;
       total += v;
@@ -605,16 +623,21 @@ export function getChartHorizontalBarState(
   const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : `${v}${valueSuffix}`);
   const defaultFill = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-') : 'kd:fill-chart-series-1';
   const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-') : 'kd:stroke-chart-series-1';
+  const colorCount = Math.max(maxSeriesCount, rawRows.length);
+  const resolvedColors = Array.from({ length: colorCount }, (_, sIdx) =>
+    resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill)
+  );
+  const primaryColors = resolvedColors[0]!;
+  const emptyMuted = new Set<number>();
   const rows = rawRows.map((r, idx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const val = vals[0] ?? 0;
     const pct = scaleMax <= 0 || val <= 0 ? 0 : Math.min(100, Math.round((val / scaleMax) * 100));
     const sharePct = total <= 0 || val <= 0 ? 0 : Math.max(2, Math.round((val / total) * 100));
     const displayValue = fmtVal(val);
-    const primaryColors = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill);
     const bars = vals.map((v, sIdx) => {
       const bPct = scaleMax <= 0 || v <= 0 ? 0 : Math.min(100, Math.round((v / scaleMax) * 100));
-      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const colors = resolvedColors[sIdx]!;
       const sName = seriesNames?.[sIdx];
       const bDisplay = fmtVal(v);
       return {
@@ -645,9 +668,9 @@ export function getChartHorizontalBarState(
       shareWidth: `${sharePct}%`,
       colorClass: primaryColors.bgClass || SERIES_BG[idx % SERIES_BG.length]!,
       colorStyle: primaryColors.bgStyle,
-      seriesColorClass: resolveSeriesColor(seriesColors?.[idx], idx, defaultStroke, defaultFill).bgClass,
+      seriesColorClass: resolvedColors[idx]!.bgClass,
       bars,
-      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, fmtVal, defaultColorClass),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, fmtVal, defaultColorClass, emptyMuted, resolvedColors),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
@@ -785,6 +808,10 @@ export function getChartRadarState(
   });
 
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
+  const resolvedColors = Array.from({ length: maxSeriesCount }, (_, sIdx) =>
+    resolveSeriesColor(seriesColors?.[sIdx], sIdx)
+  );
+  const emptyMuted = new Set<number>();
   const hotspots = rows.map((r, i) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const primaryVal = vals[0] ?? 0;
@@ -792,7 +819,7 @@ export function getChartRadarState(
     const a = angleAt(i);
     const hx = cx + rMax * ratio * Math.cos(a);
     const hy = cy + rMax * ratio * Math.sin(a);
-    const shared = buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue);
+    const shared = buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, undefined, emptyMuted, resolvedColors);
     const defaultTip = sharedTooltip
       ? formatSharedTooltipText(shared)
       : vals.length > 1
@@ -815,7 +842,7 @@ export function getChartRadarState(
   });
 
   const series = Array.from({ length: maxSeriesCount }, (_, sIdx) => {
-    const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx);
+    const colors = resolvedColors[sIdx]!;
     const dots = rows.map((r, i) => {
       const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
       const val = vals[sIdx] ?? 0;

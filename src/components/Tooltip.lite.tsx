@@ -10,6 +10,7 @@ export interface TooltipProps {
   focusable?: boolean;
   showDot?: boolean;
   open?: boolean;
+  /** Initial open state when uncontrolled. */ defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   dismissed?: boolean;
   onDismissChange?: (dismissed: boolean) => void;

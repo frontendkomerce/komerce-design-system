@@ -5,19 +5,30 @@ import { DomainError } from '../domain/models.js';
 /** Figma document payloads are ~22 MB; anything far beyond that is rejected before buffering. */
 export const MAX_BODY_BYTES = 64 * 1024 * 1024;
 
-export const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-GitHub-Event, X-Hub-Signature-256',
-};
+export const CORS_ALLOW_METHODS = 'GET, POST, OPTIONS';
+export const CORS_ALLOW_HEADERS = 'Content-Type, Authorization, X-GitHub-Event, X-Hub-Signature-256';
+const ALLOWED_ORIGIN_RE = /^(?:https:\/\/www\.figma\.com|https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?|null)$/;
 
-export function writeJSON(res: http.ServerResponse, status: number, data: unknown): void {
-  res.writeHead(status, { 'Content-Type': 'application/json', ...CORS_HEADERS });
+export function corsHeadersFor(req?: http.IncomingMessage): Record<string, string> {
+  const origin = req?.headers.origin;
+  const base: Record<string, string> = {
+    'Access-Control-Allow-Methods': CORS_ALLOW_METHODS,
+    'Access-Control-Allow-Headers': CORS_ALLOW_HEADERS,
+    Vary: 'Origin',
+  };
+  if (typeof origin === 'string' && ALLOWED_ORIGIN_RE.test(origin)) {
+    base['Access-Control-Allow-Origin'] = origin;
+  }
+  return base;
+}
+
+export function writeJSON(res: http.ServerResponse, status: number, data: unknown, req?: http.IncomingMessage): void {
+  res.writeHead(status, { 'Content-Type': 'application/json', ...corsHeadersFor(req) });
   res.end(JSON.stringify(data));
 }
 
-export function writeError(res: http.ServerResponse, status: number, code: string, message: string): void {
-  writeJSON(res, status, { code, message });
+export function writeError(res: http.ServerResponse, status: number, code: string, message: string, req?: http.IncomingMessage): void {
+  writeJSON(res, status, { code, message }, req);
 }
 
 export async function readBodyBuffer(req: http.IncomingMessage, limit = MAX_BODY_BYTES): Promise<Buffer> {
@@ -76,6 +87,7 @@ export function verifyWebhookSignature(rawBody: Buffer, sigHeader: string, secre
 
 const ERROR_STATUS: Partial<Record<DomainError['code'], [number, string]>> = {
   INVALID_PAYLOAD: [400, 'INVALID_PAYLOAD'],
+  UNSAFE_ARTIFACT: [400, 'UNSAFE_ARTIFACT'],
   PAYLOAD_TOO_LARGE: [413, 'PAYLOAD_TOO_LARGE'],
   JOB_NOT_FOUND: [404, 'NOT_FOUND'],
   EXTRACTION_NOT_FOUND: [404, 'NOT_FOUND'],

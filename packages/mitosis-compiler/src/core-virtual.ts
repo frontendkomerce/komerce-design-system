@@ -9,6 +9,7 @@ export interface VirtualWindowOptions {
   totalItems: number;
   itemHeight?: number;
   itemHeights?: ReadonlyArray<number> | ((index: number) => number);
+  offsets?: ReadonlyArray<number>;
   containerHeight: number;
   scrollTop: number;
   overscan?: number;
@@ -39,12 +40,29 @@ function binarySearchStartOffset(offsets: ReadonlyArray<number>, targetOffset: n
   return Math.min(Math.max(0, low), Math.max(0, offsets.length - 2));
 }
 
+export function buildVirtualOffsets(
+  totalItems: number,
+  itemHeight = 48,
+  itemHeights?: ReadonlyArray<number> | ((index: number) => number)
+): number[] {
+  const offsets = new Array<number>(totalItems + 1);
+  offsets[0] = 0;
+  const isFn = typeof itemHeights === 'function';
+  const fallbackH = itemHeight > 0 ? itemHeight : 48;
+  for (let i = 0; i < totalItems; i++) {
+    const rawH = isFn ? (itemHeights as (idx: number) => number)(i) : (itemHeights as ReadonlyArray<number> | undefined)?.[i];
+    const h = rawH !== undefined && Number.isFinite(rawH) && rawH > 0 ? rawH : fallbackH;
+    offsets[i + 1] = offsets[i]! + h;
+  }
+  return offsets;
+}
+
 export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowResult {
-  const { totalItems, itemHeight = 48, itemHeights, containerHeight, scrollTop, overscan = 3 } = options;
+  const { totalItems, itemHeight = 48, itemHeights, offsets: precomputedOffsets, containerHeight, scrollTop, overscan = 3 } = options;
   const safeContainer = Math.max(0, Number.isFinite(containerHeight) ? containerHeight : 0);
   const safeOverscan = Math.max(0, Number.isFinite(overscan) ? Math.floor(overscan) : 3);
 
-  if (totalItems <= 0 || (!itemHeights && itemHeight <= 0)) {
+  if (totalItems <= 0 || (!itemHeights && !precomputedOffsets && itemHeight <= 0)) {
     return {
       startIndex: 0,
       endIndex: 0,
@@ -56,16 +74,11 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
     };
   }
 
-  if (itemHeights) {
-    const offsets = new Array<number>(totalItems + 1);
-    offsets[0] = 0;
-    const isFn = typeof itemHeights === 'function';
-    const fallbackH = itemHeight > 0 ? itemHeight : 48;
-    for (let i = 0; i < totalItems; i++) {
-      const rawH = isFn ? (itemHeights as (idx: number) => number)(i) : (itemHeights as ReadonlyArray<number>)[i];
-      const h = rawH !== undefined && Number.isFinite(rawH) && rawH > 0 ? rawH : fallbackH;
-      offsets[i + 1] = offsets[i]! + h;
-    }
+  if (precomputedOffsets || itemHeights) {
+    const offsets =
+      precomputedOffsets && precomputedOffsets.length === totalItems + 1
+        ? precomputedOffsets
+        : buildVirtualOffsets(totalItems, itemHeight, itemHeights);
     const totalHeight = offsets[totalItems]!;
     const maxScroll = Math.max(0, totalHeight - safeContainer);
     const clampedScrollTop = Math.min(Math.max(0, Number.isFinite(scrollTop) ? scrollTop : 0), maxScroll);
@@ -79,11 +92,11 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
 
     const startIndex = Math.max(0, rawStart - safeOverscan);
     const endIndex = Math.min(totalItems, rawEnd + safeOverscan);
-    const virtualItems: VirtualWindowItem[] = [];
+    const virtualItems: VirtualWindowItem[] = new Array<VirtualWindowItem>(Math.max(0, endIndex - startIndex));
     for (let index = startIndex; index < endIndex; index++) {
       const start = offsets[index]!;
       const end = offsets[index + 1]!;
-      virtualItems.push({ index, start, size: end - start, end });
+      virtualItems[index - startIndex] = { index, start, size: end - start, end };
     }
     const paddingTop = offsets[startIndex]!;
     const paddingBottom = Math.max(0, totalHeight - offsets[endIndex]!);
@@ -105,11 +118,13 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
   const visibleCount = safeContainer > 0 ? Math.ceil(safeContainer / itemHeight) : 1;
   const startIndex = Math.max(0, rawStart - safeOverscan);
   const endIndex = Math.min(totalItems, rawStart + visibleCount + safeOverscan);
-  const virtualItems = Array.from({ length: Math.max(0, endIndex - startIndex) }, (_, i) => {
+  const itemCount = Math.max(0, endIndex - startIndex);
+  const virtualItems: VirtualWindowItem[] = new Array<VirtualWindowItem>(itemCount);
+  for (let i = 0; i < itemCount; i++) {
     const index = startIndex + i;
     const start = index * itemHeight;
-    return { index, start, size: itemHeight, end: start + itemHeight };
-  });
+    virtualItems[i] = { index, start, size: itemHeight, end: start + itemHeight };
+  }
   return {
     startIndex,
     endIndex,

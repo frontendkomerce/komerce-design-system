@@ -5,6 +5,7 @@ export interface SliderProps {
   id?: string;
   name?: string;
   value?: number;
+  /** Initial value when uncontrolled. */ defaultValue?: number;
   min?: number;
   max?: number;
   step?: number;

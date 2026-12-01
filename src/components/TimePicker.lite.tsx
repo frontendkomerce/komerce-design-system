@@ -2,11 +2,11 @@ import { useDefaultProps, Show, For } from '@builder.io/mitosis';
 import { cn, ICON_PATHS, bindControllerProps, handleOverlayEscape, type TimePickerFormatArg, type TimePickerSnapshot } from './utils';
 
 export interface TimePickerProps {
-  id?: string; name?: string; mode?: 'single' | 'range'; value?: string; defaultValue?: string; editable?: boolean; inputText?: string;
+  id?: string; name?: string; mode?: 'single' | 'range'; value?: string; defaultValue?: string; editable?: boolean; /** @internal */ inputText?: string;
   format?: 'HH:mm' | 'HH:mm:ss'; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; stepMinute?: number;
   minTime?: string; maxTime?: string; disabledTime?: (time: { hour: number; minute: number; second: number; iso: string }) => boolean;
   label?: string; showLabel?: boolean; placeholder?: string; hint?: string | ((time: TimePickerFormatArg) => string); showHint?: boolean;
-  required?: boolean; disabled?: boolean; error?: boolean; errorMessage?: string; validating?: boolean; open?: boolean; className?: string;
+  required?: boolean; disabled?: boolean; error?: boolean; errorMessage?: string; validating?: boolean; open?: boolean; /** Initial open state when uncontrolled. */ defaultOpen?: boolean; className?: string;
   selectedHour?: number; selectedMinute?: number; selectedSecond?: number; selectedPeriod?: 'AM' | 'PM';
   /** @internal */ endHour?: number; /** @internal */ endMinute?: number; /** @internal */ endSecond?: number; /** @internal */ endPeriod?: 'AM' | 'PM'; /** @internal */ snapshot?: TimePickerSnapshot;
   onOpenChange?: (open: boolean) => void; onValueChange?: (value: string) => void; onBlur?: (event?: unknown) => void;
@@ -71,7 +71,7 @@ export default function TimePicker(props: TimePickerProps) {
         </div>
       </div>
       <Show when={props.snapshot.showHintText}><span id={props.id + '-hint'} class={cn('kd:px-0.5 kd:text-xs', props.snapshot.hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>{props.snapshot.resolvedHint}</span></Show>
-      <Show when={props.name}><input type="hidden" name={props.name} value={props.snapshot.formValue} /></Show>
+      <Show when={props.name}><input type="hidden" name={props.name} value={props.snapshot.formValue} disabled={props.disabled} /></Show>
     </div>
   );
 }

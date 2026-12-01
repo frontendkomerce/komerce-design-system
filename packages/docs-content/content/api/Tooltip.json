@@ -15,5 +15,6 @@
   "contentClassName": "Kelas utilitas CSS tambahan pada gelembung teks tooltip.",
   "dotClassName": "Kelas utilitas CSS tambahan pada indikator titik penunjuk tooltip.",
   "className": "Kelas utilitas CSS tambahan pada pembungkus pemicu tooltip.",
-  "children": "Elemen pemicu yang memunculkan tooltip saat di-hover atau difokuskan."
+  "children": "Elemen pemicu yang memunculkan tooltip saat di-hover atau difokuskan.",
+  "defaultOpen": "Status tampil awal tooltip saat komponen berjalan dalam mode tak terkontrol."
 }

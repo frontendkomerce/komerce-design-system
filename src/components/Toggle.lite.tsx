@@ -3,6 +3,7 @@ import { cn, cva, ICON_PATHS, bindControllerProps } from './utils';
 
 export interface ToggleProps {
   pressed?: boolean;
+  /** Initial pressed state when uncontrolled. */ defaultPressed?: boolean;
   disabled?: boolean;
   size?: 'small' | 'medium' | 'large';
   showText?: boolean;
@@ -52,9 +53,7 @@ export default function Toggle(props: ToggleProps) {
           <path d={ICON_PATHS.plus} stroke-linecap="round" />
         </svg>
       </Show>
-      <Show when={props.children}>
-        <span class="kd:truncate kd:font-medium">{props.children}</span>
-      </Show>
+      <span class="kd:truncate kd:font-medium kd:empty:hidden">{props.children}</span>
     </button>
   );
 }

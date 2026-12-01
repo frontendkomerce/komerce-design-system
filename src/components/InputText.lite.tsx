@@ -49,7 +49,7 @@ export default function InputText(props: InputTextProps) {
           onFocus={(event) => !props.disabled && props.onFocus && props.onFocus(event)}
         />
         <Show when={props.snapshot.isValidating}>
-          <svg aria-hidden="true" class={cn('kd:h-4 kd:w-4 kd:shrink-0 kd:animate-spin kd:text-foreground-muted', props.affixVariant === 'addon' && 'kd:mr-3')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d={ICON_PATHS.loader} stroke-linecap="round" /></svg>
+          <svg aria-hidden="true" class={cn('kd:h-4 kd:w-4 kd:shrink-0 kd:animate-spin kd:motion-reduce:animate-none kd:text-foreground-muted', props.affixVariant === 'addon' && 'kd:mr-3')} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d={ICON_PATHS.loader} stroke-linecap="round" /></svg>
         </Show>
         <Show when={!props.snapshot.isValidating && props.rightIcon}>
           <span class={cn('kd:inline-flex kd:shrink-0', props.affixVariant === 'addon' && 'kd:pr-3', props.snapshot.hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>{props.rightIcon}</span>

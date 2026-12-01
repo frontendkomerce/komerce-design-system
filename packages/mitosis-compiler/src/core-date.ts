@@ -276,6 +276,14 @@ export function buildCalendarPanel(
   const effMaxKey = opts.maxDateKey !== undefined ? opts.maxDateKey : (maxParsed ? toDateKey(maxParsed.year, maxParsed.month, maxParsed.day) : 0);
   const checkCellDisabled = (y: number, m: number, d: number): boolean =>
     isDateDisabled({ year: y, month: m, day: d }, { minDateKey: effMinKey, maxDateKey: effMaxKey, disabledDate: opts.disabledDate });
+  const currentDisabled: (boolean | undefined)[] = [];
+  const checkCurrentDayDisabled = (d: number): boolean => {
+    const cached = currentDisabled[d];
+    if (cached !== undefined) return cached;
+    const res = checkCellDisabled(cal.year, cal.month, d);
+    currentDisabled[d] = res;
+    return res;
+  };
 
   let selectedInMonthDay = 0;
   let todayInMonthDay = 0;
@@ -285,20 +293,20 @@ export function buildCalendarPanel(
     const isSel = opts.selectedKey === k || (rStart > 0 && k === rStart) || (rEnd > 0 && k === rEnd);
     if (isSel && !selectedInMonthDay) selectedInMonthDay = d;
     if (effTodayKey > 0 && k === effTodayKey && !todayInMonthDay) todayInMonthDay = d;
-    if (!firstEnabledDay && !checkCellDisabled(cal.year, cal.month, d)) firstEnabledDay = d;
+    if (!firstEnabledDay && !checkCurrentDayDisabled(d)) firstEnabledDay = d;
   }
   const candidateFocus =
     opts.focusedDay && opts.focusedDay > 0
       ? Math.min(cal.daysInMonth, Math.max(1, opts.focusedDay))
       : selectedInMonthDay || todayInMonthDay || firstEnabledDay || 1;
   const focusedDay =
-    !opts.focusedDay && checkCellDisabled(cal.year, cal.month, candidateFocus) && firstEnabledDay > 0
+    !opts.focusedDay && checkCurrentDayDisabled(candidateFocus) && firstEnabledDay > 0
       ? firstEnabledDay
       : candidateFocus;
 
   const makeCell = (prefix: string, y: number, m: number, d: number, isOutside: boolean): CalendarCell => {
     const k = toDateKey(y, m, d);
-    const disabled = checkCellDisabled(y, m, d);
+    const disabled = isOutside ? checkCellDisabled(y, m, d) : checkCurrentDayDisabled(d);
     const isRangeStart = rStart > 0 && k === rStart;
     const isRangeEnd = rEnd > 0 && k === rEnd;
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
@@ -520,13 +528,14 @@ export function isDateDisabled(
   if (!date || !date.year || !date.month || !date.day || date.day <= 0) return false;
   const k = toDateKey(date.year, date.month, date.day);
   if (k <= 0) return false;
-  const today = resolveToday(opts.today);
+  const needsToday = (opts.minDateKey === undefined && Boolean(opts.minDate)) || (opts.maxDateKey === undefined && Boolean(opts.maxDate));
+  const today = needsToday ? resolveToday(opts.today) : null;
   const minParsed =
-    opts.minDateKey === undefined && opts.minDate
+    opts.minDateKey === undefined && opts.minDate && today
       ? parseDateInput(opts.minDate, today.year, today.month, opts.today)
       : null;
   const maxParsed =
-    opts.maxDateKey === undefined && opts.maxDate
+    opts.maxDateKey === undefined && opts.maxDate && today
       ? parseDateInput(opts.maxDate, today.year, today.month, opts.today)
       : null;
   const minK =

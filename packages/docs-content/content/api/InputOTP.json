@@ -15,5 +15,6 @@
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus InputOTP.",
   "onValueChange": "Callback yang dipanggil dengan string kode OTP terbaru.",
   "onChange": "Callback perubahan kode OTP alternatif.",
-  "onBlur": "Callback saat fokus meninggalkan grup input OTP."
+  "onBlur": "Callback saat fokus meninggalkan grup input OTP.",
+  "defaultValue": "Nilai kode OTP awal saat komponen berjalan dalam mode tak terkontrol."
 }

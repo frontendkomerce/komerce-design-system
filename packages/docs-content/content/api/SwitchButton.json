@@ -17,5 +17,7 @@
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen pembungkus label.",
   "onCheckedChange": "Handler callback yang dipanggil dengan nilai boolean status terbaru saat switch diubah.",
   "onValueChange": "Handler alternatif yang kompatibel dengan form controller, dipanggil dengan nilai boolean status terbaru.",
-  "onBlur": "Handler callback yang dipanggil saat fokus meninggalkan tombol switch."
+  "onBlur": "Handler callback yang dipanggil saat fokus meninggalkan tombol switch.",
+  "defaultValue": "Nilai awal saat komponen berjalan dalam mode tak terkontrol.",
+  "defaultChecked": "Status aktif awal saat komponen berjalan dalam mode tak terkontrol."
 }

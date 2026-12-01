@@ -10,8 +10,8 @@ import {
   type SyncRequest,
 } from '../domain/models.js';
 import {
-  CORS_HEADERS,
   checkBearerAuth,
+  corsHeadersFor,
   readBodyBuffer,
   readJSONBody,
   readOptionalJSONBody,
@@ -46,7 +46,7 @@ async function handleJobRoutes(svc: Service, req: http.IncomingMessage, res: htt
       'Content-Type': 'application/zip',
       'Content-Disposition': 'attachment; filename="components.zip"',
       'Content-Length': String(zipBytes.byteLength),
-      'Access-Control-Allow-Origin': CORS_HEADERS['Access-Control-Allow-Origin'],
+      ...corsHeadersFor(req),
     });
     res.end(Buffer.from(zipBytes));
     return;
@@ -133,7 +133,7 @@ async function route(svc: Service, req: http.IncomingMessage, res: http.ServerRe
 export function createRouter(svc: Service, opts: RouterOptions = {}): http.RequestListener {
   return async (req, res) => {
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, CORS_HEADERS);
+      res.writeHead(204, corsHeadersFor(req));
       res.end();
       return;
     }

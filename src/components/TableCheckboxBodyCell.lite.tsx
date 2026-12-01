@@ -28,7 +28,8 @@ export default function TableCheckboxBodyCell(props: TableCheckboxBodyCellProps)
           checked={props.checked}
           disabled={props.disabled}
           aria-label={props.ariaLabel}
-          class="kd:peer kd:absolute kd:inset-0 kd:h-3.5 kd:w-3.5 kd:cursor-pointer kd:appearance-none kd:rounded-kd-sm kd:border kd:border-border-default kd:bg-background-default kd:checked:border-primary-default kd:checked:bg-primary-default kd:peer-focus-visible:ring-2 kd:peer-focus-visible:ring-focus-ring-primary kd:disabled:cursor-not-allowed kd:disabled:border-border-subtle kd:disabled:bg-background-muted"
+          class="kd:peer kd:absolute kd:inset-0 kd:h-3.5 kd:w-3.5 kd:cursor-pointer kd:appearance-none kd:rounded-kd-sm kd:border kd:border-border-default kd:bg-background-default kd:checked:border-primary-default kd:checked:bg-primary-default kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:cursor-not-allowed kd:disabled:border-border-subtle kd:disabled:bg-background-muted"
+          onClick={(event) => event.stopPropagation()}
           onChange={() => !props.disabled && props.onCheckedChange && props.onCheckedChange(!props.checked)}
         />
         <svg

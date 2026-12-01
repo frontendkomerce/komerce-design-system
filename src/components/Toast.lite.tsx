@@ -3,7 +3,7 @@ import { cn, cva, getToastIconPath, ICON_PATHS, bindControllerProps, mergeDragSt
 import type { SwipeDirection } from './utils';
 
 export interface ToastProps {
-  children?: any; id?: string; open?: boolean;
+  children?: any; id?: string; open?: boolean; /** Initial open state when uncontrolled. */ defaultOpen?: boolean;
   type?: 'default' | 'success' | 'error' | 'warning' | 'info';
   placement?: 'inline' | 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
   title?: string; description?: string; showDescription?: boolean;

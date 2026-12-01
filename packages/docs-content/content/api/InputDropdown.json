@@ -39,5 +39,7 @@
   "onOpenChange": "Callback saat status buka/tutup popup dropdown berubah.",
   "onBlur": "Callback saat kontrol dropdown kehilangan fokus.",
   "prefix": "Elemen atau teks awalan di dalam tombol pemicu dropdown sebelum teks terpilih.",
-  "suffix": "Elemen atau teks akhiran di dalam tombol pemicu dropdown sebelum ikon panah."
+  "suffix": "Elemen atau teks akhiran di dalam tombol pemicu dropdown sebelum ikon panah.",
+  "defaultOpen": "Status terbuka awal daftar opsi saat komponen berjalan dalam mode tak terkontrol.",
+  "defaultValue": "Nilai terpilih awal saat komponen berjalan dalam mode tak terkontrol."
 }

@@ -11,7 +11,6 @@
   "hasSubmenu": "Menandakan item menu memiliki submenu agar atribut aria-expanded dan toggle aktif.",
   "disabled": "Menonaktifkan interaksi klik, navigasi tautan, dan fokus pada item menu.",
   "showLabel": "Menampilkan atau menyembunyikan teks label (ikon terpusat saat false).",
-  "showLeadingIcon": "Mengontrol visibilitas ikon kiri pada mode ringkas.",
   "showTrailingIcon": "Menampilkan ikon panah di sisi kanan bila trailingIcon tidak diisi.",
   "leadingIcon": "Komponen atau slot ikon kustom di sisi kiri label.",
   "trailingIcon": "Komponen atau slot ikon kustom di sisi kanan label.",
@@ -21,5 +20,6 @@
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus MenuItem.",
   "children": "Konten submenu (mode ringkas) atau sub-komponen komposabel (MenuButton, MenuBadge, MenuSub).",
   "onClick": "Callback yang dipanggil saat item menu yang aktif diklik.",
-  "onExpandedChange": "Callback yang dipanggil saat status keterbukaan submenu berubah."
+  "onExpandedChange": "Callback yang dipanggil saat status keterbukaan submenu berubah.",
+  "ariaLabel": "Label aksesibilitas (aria-label) bila item menu dirender tanpa label terlihat (showLabel=false)."
 }

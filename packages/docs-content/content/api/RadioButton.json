@@ -17,5 +17,7 @@
   "children": "Konten atau teks label yang ditampilkan di samping lingkaran radio.",
   "onChange": "Handler callback yang dipanggil dengan nilai prop value saat opsi radio dipilih.",
   "onValueChange": "Handler alternatif yang kompatibel dengan form controller, dipanggil dengan nilai prop value saat terpilih.",
-  "onBlur": "Handler callback yang dipanggil saat fokus meninggalkan elemen input radio."
+  "onBlur": "Handler callback yang dipanggil saat fokus meninggalkan elemen input radio.",
+  "defaultChecked": "Status terpilih awal saat komponen berjalan dalam mode tak terkontrol.",
+  "defaultValue": "Nilai awal saat komponen berjalan dalam mode tak terkontrol."
 }

@@ -6,10 +6,10 @@ export interface DatePickerProps {
   mode?: 'single' | 'range' | 'month' | 'year';
   align?: 'left' | 'right';
   rightIcon?: any;
-  editable?: boolean; open?: boolean;
+  editable?: boolean; open?: boolean; /** Initial open state when uncontrolled. */ defaultOpen?: boolean;
   showLabel?: boolean; showHint?: boolean; required?: boolean; disabled?: boolean;
   error?: boolean; errorMessage?: string; validating?: boolean;
-  /** @internal */ viewMode?: string; value?: number | string; month?: number; year?: number; today?: string; /** @internal */ selectedMonth?: number; /** @internal */ selectedYear?: number; /** @internal */ startMonth?: number; /** @internal */ startYear?: number; /** @internal */ endValue?: number; /** @internal */ endMonth?: number; /** @internal */ endYear?: number; /** @internal */ hoverValue?: number; /** @internal */ hoverMonth?: number; /** @internal */ hoverYear?: number; /** @internal */ focusedDay?: number; minYear?: number; maxYear?: number;
+  /** @internal */ viewMode?: string; value?: number | string; /** Initial value when uncontrolled. */ defaultValue?: number | string; month?: number; year?: number; today?: string; /** @internal */ selectedMonth?: number; /** @internal */ selectedYear?: number; /** @internal */ startMonth?: number; /** @internal */ startYear?: number; /** @internal */ endValue?: number; /** @internal */ endMonth?: number; /** @internal */ endYear?: number; /** @internal */ hoverValue?: number; /** @internal */ hoverMonth?: number; /** @internal */ hoverYear?: number; /** @internal */ focusedDay?: number; minYear?: number; maxYear?: number;
   minDate?: string; maxDate?: string; disabledDate?: (date: { year: number; month: number; day: number; iso: string; weekday: number }) => boolean;
   yearGridTitle?: string; /** @internal */ inputText?: string; label?: string; placeholder?: string; hint?: string | ((date: DatePickerFormatArg) => string); displayValue?: string | ((date: DatePickerFormatArg) => string); className?: string; /** @internal */ snapshot?: DatePickerSnapshot;
   onValueChange?: (value: string) => void; onBlur?: (event?: unknown) => void;
@@ -74,7 +74,7 @@ export default function DatePicker(props: DatePickerProps) {
         </div>
       </div>
       <Show when={props.snapshot.showHintText}><span id={props.id + '-hint'} class={cn('kd:px-0.5 kd:text-xs', props.snapshot.hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>{props.snapshot.resolvedHint}</span></Show>
-      <Show when={props.name}><input type="hidden" name={props.name} value={props.snapshot.formValue} /></Show>
+      <Show when={props.name}><input type="hidden" name={props.name} value={props.snapshot.formValue} disabled={props.disabled} /></Show>
     </div>
   );
 }

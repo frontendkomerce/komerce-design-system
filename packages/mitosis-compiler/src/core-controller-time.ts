@@ -26,7 +26,7 @@ function currentParts({ resolved }: ControllerContext): TimeParts {
 
 function currentRangeParts({ resolved }: ControllerContext): { start: TimeParts; end: TimeParts } {
   const raw = typeof resolved.value === 'string' ? resolved.value.trim() : '';
-  const [sRaw, eRaw] = raw ? raw.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i) : ['', ''];
+  const [sRaw, eRaw] = raw ? raw.split(/\s*(?:–|—|-)\s*|\s+(?:to|s\/d)\s+/i) : ['', ''];
   const pS = sRaw ? parseTimeInput(sRaw) : null;
   const pE = eRaw ? parseTimeInput(eRaw) : null;
   const sH = resolved.selectedHour ?? (pS?.hour ?? 9);
@@ -107,7 +107,7 @@ function typeTime(ctx: ControllerContext, text: string): void {
   const fmt = ctx.resolved.format || 'HH:mm';
   const use12 = Boolean(ctx.resolved.use12Hours);
   if (isRange(ctx)) {
-    const parts = text.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i);
+    const parts = text.split(/\s*(?:–|—|-)\s*|\s+(?:to|s\/d)\s+/i);
     const s = parts[0] ? parseTimeInput(parts[0]) : null;
     const e = parts[1] ? parseTimeInput(parts[1]) : null;
     if (!s || !e || isTimeDisabled(s, ctx.resolved) || isTimeDisabled(e, ctx.resolved)) {

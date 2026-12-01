@@ -21,5 +21,6 @@
   "indicatorClassName": "Kelas utilitas CSS tambahan pada bilah pengisi aktif slider.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus Slider.",
   "onValueChange": "Callback yang dipanggil dengan angka terbaru saat slider digeser.",
-  "onBlur": "Callback saat kontrol slider kehilangan fokus."
+  "onBlur": "Callback saat kontrol slider kehilangan fokus.",
+  "defaultValue": "Nilai angka awal slider saat komponen berjalan dalam mode tak terkontrol."
 }

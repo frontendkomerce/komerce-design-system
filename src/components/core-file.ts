@@ -4,6 +4,19 @@ export interface ExtractedFileResult {
   previewUrl: string;
 }
 
+let lastPreviewUrl = '';
+
+function sanitizeFileName(name: string): string {
+  return name.replace(/[\x00-\x1f\x7f]/g, '').replace(/^.*[/\\]/, '').replace(/[/\\]/g, '');
+}
+
+function revokeLastPreviewUrl(): void {
+  if (lastPreviewUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+    URL.revokeObjectURL(lastPreviewUrl);
+  }
+  lastPreviewUrl = '';
+}
+
 export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
   const ev = event as {
     target?: { files?: ArrayLike<{ name?: string; type?: string }> };
@@ -12,7 +25,7 @@ export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
   const rawList = ev?.target?.files ?? ev?.dataTransfer?.files;
   const files = rawList ? Array.from(rawList) : [];
   const first = files[0] as { name?: string; type?: string } | undefined;
-  const firstFileName = first?.name ?? '';
+  const firstFileName = first?.name ? sanitizeFileName(first.name) : '';
   let previewUrl = '';
   if (
     first &&
@@ -21,7 +34,9 @@ export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
     typeof Blob !== 'undefined' &&
     first instanceof Blob
   ) {
+    revokeLastPreviewUrl();
     previewUrl = URL.createObjectURL(first);
+    lastPreviewUrl = previewUrl;
   }
   return { files, firstFileName, previewUrl };
 }
@@ -36,7 +51,8 @@ export function handleFileSelectEvent(
   event: unknown,
   onFileNameChange?: FileCallback<string>,
   onFilesChange?: FileCallback<unknown[]>,
-  onPreviewChange?: FileCallback<string>
+  onPreviewChange?: FileCallback<string>,
+  onValueChange?: FileCallback<string> | FileCallback<unknown[]>
 ): ExtractedFileResult {
   const ev = event as { preventDefault?: () => void };
   ev?.preventDefault?.();
@@ -49,6 +65,13 @@ export function handleFileSelectEvent(
   }
   if (res.previewUrl) {
     emitFileCallback(onPreviewChange, res.previewUrl);
+  }
+  if (onValueChange) {
+    if (onFileNameChange) {
+      if (res.firstFileName) emitFileCallback(onValueChange as FileCallback<string>, res.firstFileName);
+    } else if (res.files.length > 0) {
+      emitFileCallback(onValueChange as FileCallback<unknown[]>, res.files);
+    }
   }
   return res;
 }
@@ -74,6 +97,7 @@ export function clearFileInputEvent(
   if (input) {
     input.value = '';
   }
+  revokeLastPreviewUrl();
   emitFileCallback(onFileNameChange, '');
   emitFileCallback(onFilesChange, []);
   emitFileCallback(onPreviewChange, '');

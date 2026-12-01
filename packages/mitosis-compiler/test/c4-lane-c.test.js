@@ -32,7 +32,7 @@ describe('C4 review fixes (lane C)', () => {
     assert.match(sw, /<Show when=\{props\.name && props\.checked && !props\.disabled\}><input type="hidden" name=\{props\.name\} value=\{props\.value \|\| 'on'\} \/><\/Show>/);
     const otp = readComp('InputOTP');
     assert.match(otp, /aria-required=\{props\.required \|\| undefined\}/);
-    assert.match(otp, /<Show when=\{props\.name\}><input type="hidden" name=\{props\.name\} value=\{props\.value \|\| ''\} \/><\/Show>/);
+    assert.match(otp, /<Show when=\{props\.name\}><input type="hidden" name=\{props\.name\} value=\{props\.value \|\| ''\} disabled=\{props\.disabled\} \/><\/Show>/);
     for (const [name, source] of [['SwitchButton', sw], ['InputOTP', otp]]) {
       const res = await compileMitosis({ componentName: name, source, targets: ALL, checks: { lint: true, types: true, targets: true }, normalize: true });
       assert.equal(res.success, true, `${name}: ${JSON.stringify(res.errors)}`);
@@ -131,6 +131,18 @@ describe('C4 review fixes (lane C)', () => {
       '<template v-if="(leftIcon || $slots.leftIcon)">{{ leftIcon }}</template><template v-if="showLeftIcon && !(leftIcon || $slots.leftIcon)"><svg/></template>'
     );
     assert.equal(countIconSlotsInConditions('{#if !icon}x{/if}{icon}', 'svelte'), '{#if !(icon || $$slots.icon)}x{/if}{icon}');
+    assert.equal(
+      countIconSlotsInConditions('<template v-if="type === \'icon\'"><template v-if="!icon"><svg/></template>{{ icon }}</template>', 'vue2'),
+      '<template v-if="type === \'icon\'"><template v-if="!(icon || $scopedSlots.icon)"><svg/></template>{{ icon }}</template>'
+    );
+    assert.equal(
+      countIconSlotsInConditions('<template v-if="type === \'icon\'"><template v-if="!icon"><svg/></template>{{ icon }}</template>', 'vue3'),
+      '<template v-if="type === \'icon\'"><template v-if="!(icon || $slots.icon)"><svg/></template>{{ icon }}</template>'
+    );
+    assert.equal(
+      countIconSlotsInConditions('{#if type === "icon"}{#if !icon}<svg/>{/if}{icon}{/if}', 'svelte'),
+      '{#if type === "icon"}{#if !(icon || $$slots.icon)}<svg/>{/if}{icon}{/if}'
+    );
     const slotRef = { vue3: '$slots', vue2: '$scopedSlots', svelte: '$$slots' };
     for (const name of ['Button', 'InputText']) {
       const res = await compileMitosis({ componentName: name, source: readComp(name), targets: ['vue3', 'vue2', 'svelte'], checks: { lint: false, types: false, targets: false } });

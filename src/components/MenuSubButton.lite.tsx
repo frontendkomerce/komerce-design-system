@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, ICON_PATHS, getMenuButtonClass, getMenuSafeHref } from './utils';
+import { cn, ICON_PATHS, getMenuButtonClass, getMenuSafeHref, getMenuSafeRel } from './utils';
 
 export interface MenuSubButtonProps {
   label?: string;
@@ -33,7 +33,7 @@ export default function MenuSubButton(props: MenuSubButtonProps) {
           data-slot="menu-sub-button"
           href={getMenuSafeHref(props.href, props.disabled)}
           target={props.target || undefined}
-          rel={props.rel || undefined}
+          rel={getMenuSafeRel(props.target, props.rel)}
           aria-disabled={props.disabled || undefined}
           aria-current={props.active ? 'page' : undefined}
           aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}

@@ -732,6 +732,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Status tercentang terkontrol (true/false); kosongkan untuk mode tak terkontrol."
           },
           {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status tercentang awal saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "indeterminate",
             "type": "boolean",
             "default": "false",
@@ -802,6 +808,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "string",
             "default": "''",
             "description": "Nilai yang dikirimkan ke formulir saat checkbox tercentang."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "-",
+            "description": "Nilai awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "ariaLabel",
@@ -1961,6 +1973,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Menentukan apakah opsi radio sedang terpilih (mode terkontrol)."
           },
           {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status terpilih awal saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "disabled",
             "type": "boolean",
             "default": "false",
@@ -2025,6 +2043,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "string",
             "default": "''",
             "description": "Nilai string yang dikirimkan ke onChange/onValueChange dan formulir saat opsi ini dipilih."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "-",
+            "description": "Nilai awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "ariaLabel",
@@ -2305,6 +2329,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "boolean",
             "default": "true",
             "description": "Mengontrol keterbukaan notifikasi Toast."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status tampil awal toast saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "type",
@@ -2659,10 +2689,22 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Mengontrol keterbukaan daftar opsi dropdown secara terkontrol."
           },
           {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status terbuka awal daftar opsi saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "value",
             "type": "string",
             "default": "''",
             "description": "Nilai opsi yang sedang terpilih (mode single-select)."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "-",
+            "description": "Nilai terpilih awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "values",
@@ -3017,7 +3059,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
           {
             "name": "ariaLabel",
             "type": "string",
-            "default": "'PaginationView'",
+            "default": "'Pagination'",
             "description": "Label aksesibilitas untuk landmark navigasi pagination."
           },
           {
@@ -3126,10 +3168,22 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Nilai string yang dikirimkan oleh input tersembunyi saat switch dalam kondisi aktif (bawaan 'on')."
           },
           {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "-",
+            "description": "Nilai awal saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "checked",
             "type": "boolean",
             "default": "false",
             "description": "Menentukan status aktif atau nonaktif switch (mode terkontrol)."
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status aktif awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "disabled",
@@ -3347,6 +3401,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Status tampil tooltip secara terkontrol."
           },
           {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status tampil awal tooltip saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "onOpenChange",
             "type": "(open: boolean) => void",
             "default": "-",
@@ -3459,6 +3519,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "string",
             "default": "''",
             "description": "Nilai string digit OTP terkontrol."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "-",
+            "description": "Nilai kode OTP awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "length",
@@ -3646,7 +3712,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
           {
             "name": "ariaLabel",
             "type": "string",
-            "default": "'Loading'",
+            "default": "''",
             "description": "Label aksesibilitas (aria-label dan teks sr-only) bagi pembaca layar."
           },
           {
@@ -3799,7 +3865,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         "rows": [
           {
             "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\" | \"responsive\" | string",
+            "type": "\"horizontal\" | \"vertical\" | \"responsive\"",
             "default": "'horizontal'",
             "description": "Arah tata letak langkah ('horizontal', 'vertical', atau 'responsive')."
           },
@@ -3877,6 +3943,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "boolean",
             "default": "false",
             "description": "Menentukan apakah tombol Toggle sedang dalam kondisi aktif (tertekan) saat dikontrol dari luar."
+          },
+          {
+            "name": "defaultPressed",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status ditekan awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "disabled",
@@ -4183,7 +4255,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
           {
             "name": "expanded",
             "type": "boolean",
-            "default": "false",
+            "default": "-",
             "description": "Mengontrol keterbukaan area submenu secara terkontrol."
           },
           {
@@ -4209,12 +4281,6 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "boolean",
             "default": "true",
             "description": "Menampilkan atau menyembunyikan teks label (ikon terpusat saat false)."
-          },
-          {
-            "name": "showLeadingIcon",
-            "type": "boolean",
-            "default": "false",
-            "description": "Mengontrol visibilitas ikon kiri pada mode ringkas."
           },
           {
             "name": "showTrailingIcon",
@@ -4251,6 +4317,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "'inline' | 'dropdown'",
             "default": "'inline'",
             "description": "Tata letak submenu pada mode ringkas: 'inline' (vertikal) atau 'dropdown' (mengambang)."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Label aksesibilitas (aria-label) bila item menu dirender tanpa label terlihat (showLabel=false)."
           },
           {
             "name": "className",
@@ -4391,6 +4463,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Komponen atau slot ikon kustom di sisi kanan label."
           },
           {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "''",
+            "description": "Accessible label when showLabel is false."
+          },
+          {
             "name": "className",
             "type": "string",
             "default": "''",
@@ -4487,10 +4565,28 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         "component": "MenuSubItem",
         "rows": [
           {
+            "name": "expanded",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status terbuka terkontrol untuk sub-menu bersarang."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status terbuka awal sub-menu saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "className",
             "type": "string",
             "default": "''",
             "description": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus MenuSubItem."
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(expanded: boolean) => void",
+            "default": "-",
+            "description": "Callback yang dipanggil saat status terbuka sub-menu berubah."
           }
         ]
       },
@@ -4649,6 +4745,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "number",
             "default": "0",
             "description": "Nilai angka slider saat ini secara terkontrol."
+          },
+          {
+            "name": "defaultValue",
+            "type": "number",
+            "default": "-",
+            "description": "Nilai angka awal slider saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "min",
@@ -4983,6 +5085,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Mengontrol keterbukaan popup kalender secara terkontrol."
           },
           {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status terbuka awal kalender saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "showLabel",
             "type": "boolean",
             "default": "true",
@@ -5029,6 +5137,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "number | string",
             "default": "0",
             "description": "Nilai tanggal terpilih (string ISO atau rentang tanggal)."
+          },
+          {
+            "name": "defaultValue",
+            "type": "number | string",
+            "default": "-",
+            "description": "Nilai tanggal awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "month",
@@ -5215,7 +5329,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         "rows": [
           {
             "name": "markerType",
-            "type": "ListMarkerType | string",
+            "type": "ListMarkerType",
             "default": "'dot'",
             "description": "Gaya penanda daftar ('dot', 'disc', 'circle', 'square', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman', 'check', 'dash', atau 'none')."
           },
@@ -5233,13 +5347,13 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
           },
           {
             "name": "dotTone",
-            "type": "ListDotTone | string",
+            "type": "ListDotTone",
             "default": "'series-1'",
             "description": "Warna semantik penanda di sisi kiri ('series-1', 'series-2', 'series-3', 'primary', 'success', 'warning', 'destructive', 'muted', atau 'none')."
           },
           {
             "name": "size",
-            "type": "ListSize | string",
+            "type": "ListSize",
             "default": "'sm'",
             "description": "Ukuran kepadatan baris dan tipografi ('sm', 'md', atau 'lg')."
           },
@@ -5599,12 +5713,6 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Mengizinkan pengetikan waktu langsung pada kolom input."
           },
           {
-            "name": "inputText",
-            "type": "string",
-            "default": "''",
-            "description": "Teks input terkontrol saat mode editable aktif."
-          },
-          {
             "name": "format",
             "type": "'HH:mm' | 'HH:mm:ss'",
             "default": "'HH:mm'",
@@ -5725,6 +5833,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Mengontrol keterbukaan popup pemilih waktu."
           },
           {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "-",
+            "description": "Status terbuka awal pemilih waktu saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "className",
             "type": "string",
             "default": "''",
@@ -5734,25 +5848,25 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "name": "selectedHour",
             "type": "number",
             "default": "0",
-            "description": "Nilai jam terpilih secara terkontrol."
+            "description": "Nilai jam terpilih (terkontrol)."
           },
           {
             "name": "selectedMinute",
             "type": "number",
             "default": "0",
-            "description": "Nilai menit terpilih secara terkontrol."
+            "description": "Nilai menit terpilih (terkontrol)."
           },
           {
             "name": "selectedSecond",
             "type": "number",
             "default": "0",
-            "description": "Nilai detik terpilih secara terkontrol."
+            "description": "Nilai detik terpilih (terkontrol)."
           },
           {
             "name": "selectedPeriod",
             "type": "'AM' | 'PM'",
             "default": "'AM'",
-            "description": "Periode terpilih ('AM' atau 'PM') pada mode 12 jam."
+            "description": "Periode AM atau PM terpilih saat use12Hours aktif."
           },
           {
             "name": "onOpenChange",
@@ -5887,6 +6001,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "string",
             "default": "''",
             "description": "Nilai nama atau path berkas terkontrol."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "-",
+            "description": "Nama atau nilai file awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "fileName",
@@ -7844,6 +7964,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Nilai berkas terkontrol."
           },
           {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "-",
+            "description": "Nama atau nilai file awal saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "fileName",
             "type": "string",
             "default": "''",
@@ -8068,6 +8194,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Nilai gambar terkontrol."
           },
           {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "-",
+            "description": "URL atau nama gambar awal saat komponen berjalan dalam mode tak terkontrol."
+          },
+          {
             "name": "fileName",
             "type": "string",
             "default": "''",
@@ -8251,9 +8383,15 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
           },
           {
             "name": "value",
-            "type": "string",
-            "default": "''",
+            "type": "unknown[] | string",
+            "default": "-",
             "description": "Daftar berkas terpilih secara terkontrol."
+          },
+          {
+            "name": "defaultValue",
+            "type": "unknown[] | string",
+            "default": "-",
+            "description": "Daftar file awal saat komponen berjalan dalam mode tak terkontrol."
           },
           {
             "name": "label",

@@ -3,6 +3,7 @@ import { cn, handleOtpInputEvent, handleOtpKeyDownEvent, handleOtpPasteEvent, bi
 
 export interface InputOTPProps {
   value?: string;
+  /** Initial value when uncontrolled. */ defaultValue?: string;
   length?: number;
   id?: string;
   name?: string;
@@ -71,7 +72,7 @@ export default function InputOTP(props: InputOTPProps) {
           )}
         </For>
       </div>
-      <Show when={props.name}><input type="hidden" name={props.name} value={props.value || ''} /></Show>
+      <Show when={props.name}><input type="hidden" name={props.name} value={props.value || ''} disabled={props.disabled} /></Show>
       <Show when={(props.showHint || props.snapshot.hasError) && props.snapshot.helpText !== ''}>
         <span id={props.id + '-hint'} class={cn('kd:text-sm kd:font-normal', props.snapshot.hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>
           {props.snapshot.helpText}

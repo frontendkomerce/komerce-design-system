@@ -3,7 +3,7 @@ import { cn, getFileState, handleFileSelectEvent, clearFileInputEvent, handleFil
 
 export interface InputFileDropZoneProps {
   id?: string; name?: string; label?: string; primaryText?: string; supportingText?: string;
-  browseText?: string; replaceText?: string; removeText?: string; value?: string; fileName?: string; fileMetadata?: string;
+  browseText?: string; replaceText?: string; removeText?: string; value?: string; /** Initial value when uncontrolled. */ defaultValue?: string; fileName?: string; fileMetadata?: string;
   hint?: string | ((fileName: string) => string); error?: boolean; errorMessage?: string; validating?: boolean; accept?: string;
   icon?: any; isDragging?: boolean;
   disabled?: boolean; required?: boolean; showLabel?: boolean; showHint?: boolean; className?: string;
@@ -62,7 +62,7 @@ export default function InputFileDropZone(props: InputFileDropZoneProps) {
             <button type="button" disabled={props.disabled} class="kd:inline-flex kd:items-center kd:justify-center kd:gap-1.5 kd:rounded-kd-lg kd:bg-destructive-background kd:px-2 kd:py-0.5 kd:text-sm kd:font-medium kd:text-kd-primary-foreground kd:hover:bg-destructive-hover" onClick={(event) => !props.disabled && clearFileInputEvent(event, props.onFileNameChange, props.onFilesChange, props.onRemove)}>{props.removeText}</button>
           </span>
         </Show>
-        <input id={props.id} name={props.name} type="file" accept={props.accept} disabled={props.disabled} required={props.required} aria-invalid={getFileState(props).hasError} aria-describedby={(props.showHint || getFileState(props).hasError) && getFileState(props).helpText !== '' ? props.id + '-hint' : undefined} class="kd:sr-only" onChange={(event) => !props.disabled && handleFileSelectEvent(event, props.onFileNameChange, props.onFilesChange)} onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)} />
+        <input id={props.id} name={props.name} type="file" accept={props.accept} disabled={props.disabled} required={props.required} aria-invalid={getFileState(props).hasError} aria-describedby={(props.showHint || getFileState(props).hasError) && getFileState(props).helpText !== '' ? props.id + '-hint' : undefined} class="kd:sr-only" onChange={(event) => !props.disabled && handleFileSelectEvent(event, props.onFileNameChange, props.onFilesChange, undefined, props.onValueChange)} onBlur={(event) => !props.disabled && props.onBlur && props.onBlur(event)} />
       </label>
       <Show when={(props.showHint || getFileState(props).hasError) && getFileState(props).helpText !== ''}>
         <span id={props.id + '-hint'} class={cn('kd:text-sm', getFileState(props).hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>{getFileState(props).helpText}</span>

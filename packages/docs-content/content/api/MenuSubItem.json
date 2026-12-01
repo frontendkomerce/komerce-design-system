@@ -1,4 +1,7 @@
 {
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus MenuSubItem.",
-  "children": "Komponen MenuSubButton, MenuBadge, dan MenuSub bersarang di dalam item submenu."
+  "children": "Komponen MenuSubButton, MenuBadge, dan MenuSub bersarang di dalam item submenu.",
+  "expanded": "Status terbuka terkontrol untuk sub-menu bersarang.",
+  "defaultExpanded": "Status terbuka awal sub-menu saat komponen berjalan dalam mode tak terkontrol.",
+  "onExpandedChange": "Callback yang dipanggil saat status terbuka sub-menu berubah."
 }

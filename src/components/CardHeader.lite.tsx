@@ -28,9 +28,7 @@ export default function CardHeader(props: CardHeaderProps) {
           </Show>
         </div>
       </Show>
-      <Show when={props.children}>
-        <div class="kd:flex kd:shrink-0 kd:items-center kd:gap-2">{props.children}</div>
-      </Show>
+      <div class="kd:flex kd:shrink-0 kd:items-center kd:gap-2 kd:empty:hidden">{props.children}</div>
       <Show when={props.icon}>
         <span class="kd:flex kd:h-6 kd:w-6 kd:shrink-0 kd:items-center kd:justify-center kd:rounded-kd-md kd:bg-background-muted kd:p-1 kd:text-foreground-default" aria-hidden="true">
           {props.icon}

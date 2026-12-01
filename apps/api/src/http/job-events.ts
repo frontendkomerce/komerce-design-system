@@ -1,7 +1,7 @@
 import type * as http from 'node:http';
 import type { Service } from '../app/service.js';
 import type { JobEvent, JobStatus } from '../domain/models.js';
-import { CORS_HEADERS } from './http-utils.js';
+import { corsHeadersFor } from './http-utils.js';
 
 const HEARTBEAT_MS = 15_000;
 const TERMINAL: ReadonlySet<JobStatus> = new Set(['succeeded', 'partially_succeeded', 'failed']);
@@ -44,7 +44,7 @@ export async function streamJobEvents(
     'Cache-Control': 'no-cache',
     Connection: 'keep-alive',
     'X-Accel-Buffering': 'no',
-    'Access-Control-Allow-Origin': CORS_HEADERS['Access-Control-Allow-Origin'],
+    ...corsHeadersFor(req),
   });
   req.on('close', close);
   heartbeat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);

@@ -313,27 +313,6 @@ function formatInputPropValue(val: unknown): string {
 }
 
 function parsePreviewTextOrCallback(raw: unknown): unknown {
-  if (typeof raw !== 'string') return raw;
-  const trimmed = raw.trim();
-  if (/^(?:\([^)]*\)|[a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>/.test(trimmed)) {
-    try {
-      const compiled = new Function(`return (${trimmed});`)();
-      if (typeof compiled === 'function') {
-        const safeFn = (arg: unknown) => {
-          try {
-            const res = compiled(arg);
-            return res === undefined || res === null ? '' : String(res);
-          } catch {
-            return trimmed;
-          }
-        };
-        (safeFn as { __source?: string }).__source = trimmed;
-        return safeFn;
-      }
-    } catch {
-      // Keep raw string while arrow expression is incomplete
-    }
-  }
   return raw;
 }
 

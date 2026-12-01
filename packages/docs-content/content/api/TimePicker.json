@@ -5,7 +5,6 @@
   "value": "Nilai waktu terpilih terkontrol (mis. '14:30' atau '09:00 – 17:00' pada mode='range').",
   "defaultValue": "Nilai waktu awal untuk mode tak terkontrol.",
   "editable": "Mengizinkan pengetikan waktu langsung pada kolom input.",
-  "inputText": "Teks input terkontrol saat mode editable aktif.",
   "format": "Format tampilan waktu (mis. 'HH:mm' atau 'HH:mm:ss').",
   "use12Hours": "Menggunakan format 12 jam dengan pilihan AM/PM.",
   "hourStep": "Interval kenaikan pilihan jam.",
@@ -27,10 +26,6 @@
   "validating": "Menandakan validasi asinkron sedang berlangsung.",
   "open": "Mengontrol keterbukaan popup pemilih waktu.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus TimePicker.",
-  "selectedHour": "Nilai jam terpilih secara terkontrol.",
-  "selectedMinute": "Nilai menit terpilih secara terkontrol.",
-  "selectedSecond": "Nilai detik terpilih secara terkontrol.",
-  "selectedPeriod": "Periode terpilih ('AM' atau 'PM') pada mode 12 jam.",
   "onOpenChange": "Callback saat status buka/tutup popup waktu berubah.",
   "onValueChange": "Callback yang dipanggil dengan nilai string waktu terbaru.",
   "onBlur": "Callback saat kontrol TimePicker kehilangan fokus.",
@@ -38,5 +33,10 @@
   "onMinuteSelect": "Callback saat angka menit dipilih.",
   "onSecondSelect": "Callback saat angka detik dipilih.",
   "onPeriodSelect": "Callback saat periode AM/PM dipilih.",
-  "onInputChange": "Callback saat teks waktu pada mode editable diketik."
+  "onInputChange": "Callback saat teks waktu pada mode editable diketik.",
+  "defaultOpen": "Status terbuka awal pemilih waktu saat komponen berjalan dalam mode tak terkontrol.",
+  "selectedHour": "Nilai jam terpilih (terkontrol).",
+  "selectedMinute": "Nilai menit terpilih (terkontrol).",
+  "selectedSecond": "Nilai detik terpilih (terkontrol).",
+  "selectedPeriod": "Periode AM atau PM terpilih saat use12Hours aktif."
 }

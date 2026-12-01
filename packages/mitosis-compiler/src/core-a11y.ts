@@ -1,8 +1,9 @@
 import clsx, { type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
-const twMerge = extendTailwindMerge({
-  prefix: 'kd',
+const twMerge = /* @__PURE__ */ extendTailwindMerge({
+  experimentalParseClassName: ({ className, parseClassName }) =>
+    parseClassName(className.startsWith('kd:') ? className.slice(3) : className),
   extend: {
     classGroups: {
       rounded: [{ 'rounded-kd': ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] }],
@@ -657,4 +658,15 @@ export function observeDropdownChipOverflow(root: unknown): () => void {
     ro?.disconnect();
     mo?.disconnect();
   };
+}
+
+export function handleButtonKeyDown(
+  event: { key?: string; preventDefault?: () => void },
+  onClick?: (() => void) | { emit?: () => void },
+  enabled = true
+): void {
+  if (!enabled || (event.key !== 'Enter' && event.key !== ' ')) return;
+  if (event.key === ' ') event.preventDefault?.();
+  if (typeof onClick === 'function') onClick();
+  else if (onClick && typeof onClick.emit === 'function') onClick.emit();
 }

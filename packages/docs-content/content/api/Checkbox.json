@@ -18,5 +18,7 @@
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus checkbox.",
   "onCheckedChange": "Callback yang dipanggil dengan nilai boolean baru setiap status centang berubah.",
   "onValueChange": "Callback kompatibel bindField yang dipanggil dengan status boolean terbaru.",
-  "onBlur": "Handler yang dipanggil saat kontrol checkbox kehilangan fokus."
+  "onBlur": "Handler yang dipanggil saat kontrol checkbox kehilangan fokus.",
+  "defaultChecked": "Status tercentang awal saat komponen berjalan dalam mode tak terkontrol.",
+  "defaultValue": "Nilai awal saat komponen berjalan dalam mode tak terkontrol."
 }

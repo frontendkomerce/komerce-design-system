@@ -1,12 +1,12 @@
-import { Show, useDefaultProps } from '@builder.io/mitosis';
-import { cn } from './utils';
+import { useDefaultProps } from '@builder.io/mitosis';
+import { cn, handleButtonKeyDown } from './utils';
 import StepperIndicator from './StepperIndicator.lite';
 import StepperConnector from './StepperConnector.lite';
 
 export interface StepperItemProps {
   index?: number;
   status?: 'completed' | 'active' | 'upcoming';
-  orientation?: 'horizontal' | 'vertical' | 'responsive' | string;
+  orientation?: 'horizontal' | 'vertical' | 'responsive';
   isLast?: boolean;
   className?: string;
   children?: any;
@@ -38,7 +38,7 @@ export default function StepperItem(props: StepperItemProps) {
         role="button"
         tabIndex={0}
         onClick={() => props.onClick && props.onClick()}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && props.onClick && props.onClick()}
+        onKeyDown={(event) => handleButtonKeyDown(event, props.onClick)}
         class={cn(
           'kd:relative kd:z-10 kd:flex kd:cursor-pointer kd:items-center kd:gap-2 kd:rounded-kd-md kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary',
           props.orientation === 'vertical' && 'kd:flex-row',
@@ -47,19 +47,17 @@ export default function StepperItem(props: StepperItemProps) {
         )}
       >
         <StepperIndicator index={props.index} status={props.status} />
-        <Show when={props.children}>
-          <span
-            class={cn(
-              'kd:font-body kd:text-sm kd:font-medium kd:leading-5 kd:px-1',
-              props.orientation === 'vertical' && 'kd:text-left',
-              props.orientation === 'horizontal' && 'kd:text-center kd:whitespace-nowrap',
-              props.orientation === 'responsive' && 'kd:text-left kd:md:text-center kd:whitespace-nowrap',
-              props.status === 'upcoming' ? 'kd:text-foreground-muted' : 'kd:text-foreground-default'
-            )}
-          >
-            {props.children}
-          </span>
-        </Show>
+        <span
+          class={cn(
+            'kd:font-body kd:text-sm kd:font-medium kd:leading-5 kd:px-1 kd:empty:hidden',
+            props.orientation === 'vertical' && 'kd:text-left',
+            props.orientation === 'horizontal' && 'kd:text-center kd:whitespace-nowrap',
+            props.orientation === 'responsive' && 'kd:text-left kd:md:text-center kd:whitespace-nowrap',
+            props.status === 'upcoming' ? 'kd:text-foreground-muted' : 'kd:text-foreground-default'
+          )}
+        >
+          {props.children}
+        </span>
       </div>
       <StepperConnector
         status={props.status}

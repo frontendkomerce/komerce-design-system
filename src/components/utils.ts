@@ -1,8 +1,9 @@
 import clsx, { type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
-const twMerge = extendTailwindMerge({
-  prefix: 'kd',
+const twMerge = /* @__PURE__ */ extendTailwindMerge({
+  experimentalParseClassName: ({ className, parseClassName }) =>
+    parseClassName(className.startsWith('kd:') ? className.slice(3) : className),
   extend: {
     classGroups: {
       rounded: [{ 'rounded-kd': ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] }],
@@ -657,6 +658,17 @@ export function observeDropdownChipOverflow(root: unknown): () => void {
     ro?.disconnect();
     mo?.disconnect();
   };
+}
+
+export function handleButtonKeyDown(
+  event: { key?: string; preventDefault?: () => void },
+  onClick?: (() => void) | { emit?: () => void },
+  enabled = true
+): void {
+  if (!enabled || (event.key !== 'Enter' && event.key !== ' ')) return;
+  if (event.key === ' ') event.preventDefault?.();
+  if (typeof onClick === 'function') onClick();
+  else if (onClick && typeof onClick.emit === 'function') onClick.emit();
 }
 
 /**
@@ -2917,6 +2929,14 @@ export function buildCalendarPanel(
   const effMaxKey = opts.maxDateKey !== undefined ? opts.maxDateKey : (maxParsed ? toDateKey(maxParsed.year, maxParsed.month, maxParsed.day) : 0);
   const checkCellDisabled = (y: number, m: number, d: number): boolean =>
     isDateDisabled({ year: y, month: m, day: d }, { minDateKey: effMinKey, maxDateKey: effMaxKey, disabledDate: opts.disabledDate });
+  const currentDisabled: (boolean | undefined)[] = [];
+  const checkCurrentDayDisabled = (d: number): boolean => {
+    const cached = currentDisabled[d];
+    if (cached !== undefined) return cached;
+    const res = checkCellDisabled(cal.year, cal.month, d);
+    currentDisabled[d] = res;
+    return res;
+  };
 
   let selectedInMonthDay = 0;
   let todayInMonthDay = 0;
@@ -2926,20 +2946,20 @@ export function buildCalendarPanel(
     const isSel = opts.selectedKey === k || (rStart > 0 && k === rStart) || (rEnd > 0 && k === rEnd);
     if (isSel && !selectedInMonthDay) selectedInMonthDay = d;
     if (effTodayKey > 0 && k === effTodayKey && !todayInMonthDay) todayInMonthDay = d;
-    if (!firstEnabledDay && !checkCellDisabled(cal.year, cal.month, d)) firstEnabledDay = d;
+    if (!firstEnabledDay && !checkCurrentDayDisabled(d)) firstEnabledDay = d;
   }
   const candidateFocus =
     opts.focusedDay && opts.focusedDay > 0
       ? Math.min(cal.daysInMonth, Math.max(1, opts.focusedDay))
       : selectedInMonthDay || todayInMonthDay || firstEnabledDay || 1;
   const focusedDay =
-    !opts.focusedDay && checkCellDisabled(cal.year, cal.month, candidateFocus) && firstEnabledDay > 0
+    !opts.focusedDay && checkCurrentDayDisabled(candidateFocus) && firstEnabledDay > 0
       ? firstEnabledDay
       : candidateFocus;
 
   const makeCell = (prefix: string, y: number, m: number, d: number, isOutside: boolean): CalendarCell => {
     const k = toDateKey(y, m, d);
-    const disabled = checkCellDisabled(y, m, d);
+    const disabled = isOutside ? checkCellDisabled(y, m, d) : checkCurrentDayDisabled(d);
     const isRangeStart = rStart > 0 && k === rStart;
     const isRangeEnd = rEnd > 0 && k === rEnd;
     const isInRange = rStart > 0 && rEnd > 0 && k >= rStart && k <= rEnd;
@@ -3161,13 +3181,14 @@ export function isDateDisabled(
   if (!date || !date.year || !date.month || !date.day || date.day <= 0) return false;
   const k = toDateKey(date.year, date.month, date.day);
   if (k <= 0) return false;
-  const today = resolveToday(opts.today);
+  const needsToday = (opts.minDateKey === undefined && Boolean(opts.minDate)) || (opts.maxDateKey === undefined && Boolean(opts.maxDate));
+  const today = needsToday ? resolveToday(opts.today) : null;
   const minParsed =
-    opts.minDateKey === undefined && opts.minDate
+    opts.minDateKey === undefined && opts.minDate && today
       ? parseDateInput(opts.minDate, today.year, today.month, opts.today)
       : null;
   const maxParsed =
-    opts.maxDateKey === undefined && opts.maxDate
+    opts.maxDateKey === undefined && opts.maxDate && today
       ? parseDateInput(opts.maxDate, today.year, today.month, opts.today)
       : null;
   const minK =
@@ -3527,6 +3548,19 @@ export interface ExtractedFileResult {
   previewUrl: string;
 }
 
+let lastPreviewUrl = '';
+
+function sanitizeFileName(name: string): string {
+  return name.replace(/[\x00-\x1f\x7f]/g, '').replace(/^.*[/\\]/, '').replace(/[/\\]/g, '');
+}
+
+function revokeLastPreviewUrl(): void {
+  if (lastPreviewUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+    URL.revokeObjectURL(lastPreviewUrl);
+  }
+  lastPreviewUrl = '';
+}
+
 export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
   const ev = event as {
     target?: { files?: ArrayLike<{ name?: string; type?: string }> };
@@ -3535,7 +3569,7 @@ export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
   const rawList = ev?.target?.files ?? ev?.dataTransfer?.files;
   const files = rawList ? Array.from(rawList) : [];
   const first = files[0] as { name?: string; type?: string } | undefined;
-  const firstFileName = first?.name ?? '';
+  const firstFileName = first?.name ? sanitizeFileName(first.name) : '';
   let previewUrl = '';
   if (
     first &&
@@ -3544,7 +3578,9 @@ export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
     typeof Blob !== 'undefined' &&
     first instanceof Blob
   ) {
+    revokeLastPreviewUrl();
     previewUrl = URL.createObjectURL(first);
+    lastPreviewUrl = previewUrl;
   }
   return { files, firstFileName, previewUrl };
 }
@@ -3559,7 +3595,8 @@ export function handleFileSelectEvent(
   event: unknown,
   onFileNameChange?: FileCallback<string>,
   onFilesChange?: FileCallback<unknown[]>,
-  onPreviewChange?: FileCallback<string>
+  onPreviewChange?: FileCallback<string>,
+  onValueChange?: FileCallback<string> | FileCallback<unknown[]>
 ): ExtractedFileResult {
   const ev = event as { preventDefault?: () => void };
   ev?.preventDefault?.();
@@ -3572,6 +3609,13 @@ export function handleFileSelectEvent(
   }
   if (res.previewUrl) {
     emitFileCallback(onPreviewChange, res.previewUrl);
+  }
+  if (onValueChange) {
+    if (onFileNameChange) {
+      if (res.firstFileName) emitFileCallback(onValueChange as FileCallback<string>, res.firstFileName);
+    } else if (res.files.length > 0) {
+      emitFileCallback(onValueChange as FileCallback<unknown[]>, res.files);
+    }
   }
   return res;
 }
@@ -3597,6 +3641,7 @@ export function clearFileInputEvent(
   if (input) {
     input.value = '';
   }
+  revokeLastPreviewUrl();
   emitFileCallback(onFileNameChange, '');
   emitFileCallback(onFilesChange, []);
   emitFileCallback(onPreviewChange, '');
@@ -3679,15 +3724,19 @@ const NATURAL_COLLATOR =
     ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
     : null;
 
+const UNSAFE_TABLE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export function getTableCellValue<T>(row: T, keyPath: keyof T | string): unknown {
   if (row == null || !keyPath) return undefined;
   const k = String(keyPath);
-  const direct = (row as Record<string, unknown>)[k];
+  if (UNSAFE_TABLE_KEYS.has(k)) return undefined;
+  const direct = Object.prototype.hasOwnProperty.call(row, k) ? (row as Record<string, unknown>)[k] : undefined;
   if (direct !== undefined || !k.includes('.')) return direct;
   const parts = k.split('.');
   let cur: unknown = row;
   for (const part of parts) {
-    if (cur == null || typeof cur !== 'object') return undefined;
+    if (cur == null || typeof cur !== 'object' || UNSAFE_TABLE_KEYS.has(part)) return undefined;
+    if (!Object.prototype.hasOwnProperty.call(cur, part)) return undefined;
     cur = (cur as Record<string, unknown>)[part];
   }
   return cur;
@@ -3771,12 +3820,13 @@ export function computeTableRowSpans<T>(
   rows: ReadonlyArray<T>,
   keys: ReadonlyArray<keyof T | string>
 ): Record<string, number[]> {
-  const result: Record<string, number[]> = {};
+  const result: Record<string, number[]> = Object.create(null);
   const rowCount = Array.isArray(rows) ? rows.length : 0;
   if (!Array.isArray(keys) || keys.length === 0) return result;
 
   for (const rawKey of keys) {
     const k = String(rawKey);
+    if (UNSAFE_TABLE_KEYS.has(k)) continue;
     result[k] = new Array<number>(rowCount).fill(1);
   }
   if (rowCount <= 1) return result;
@@ -3900,7 +3950,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
   const initialList = options.rows ?? options.data;
   let sourceRows = Array.isArray(initialList) ? [...initialList] : [];
   let query = options.initialQuery ?? '';
-  let filters: Record<string, string> = { ...(options.initialFilters || {}) };
+  let filters: Record<string, string> = Object.assign(Object.create(null), options.initialFilters || {});
   let sortKey = options.initialSortKey ? String(options.initialSortKey) : '';
   let sortDirection: TableSortDirection = options.initialSortDirection ?? 'none';
   let page = options.initialPage ?? 1;
@@ -3952,10 +4002,27 @@ export function createTableController<T extends Record<string, any>>(options: Ta
   let isLoadingMore = false;
 
   const listeners = new Set<() => void>();
+  let rowsDirty = true;
   let dirty = true;
+  let cachedRowPipeline: {
+    allRows: T[];
+    filteredRows: T[];
+    sortedRows: T[];
+    flattenedVisible: T[];
+    visibleIds: string[];
+    rowMeta: Record<string, TableRowMeta>;
+    rowSpans: Record<string, number[]>;
+    paged: ReturnType<typeof paginateTableRows<T>>;
+    selectedIds: string[];
+    expandedIds: string[];
+    selectionState: ReturnType<typeof getSelectionState>;
+    virtualOffsets?: number[];
+    nonVirtualWindow?: VirtualWindowResult;
+  } | null = null;
   let cachedSnapshot: ReturnType<typeof buildSnapshot> | null = null;
 
-  const notify = () => {
+  const notify = (rowsChanged = true) => {
+    if (rowsChanged) rowsDirty = true;
     dirty = true;
     for (const fn of listeners) fn();
   };
@@ -3972,7 +4039,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
     });
   };
 
-  const buildSnapshot = () => {
+  const buildRowPipeline = () => {
     const step1 = filterByCriteria(sourceRows, filters);
     const step2 = options.filterFn ? step1.filter(options.filterFn) : step1;
     const filteredRows = filterTableRows(step2, query, options.searchKeys, options.getSubRows);
@@ -3993,7 +4060,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
         }
       : paginateTableRows(sortedRows, page, pageSize);
 
-    const rowMeta: Record<string, TableRowMeta> = {};
+    const rowMeta: Record<string, TableRowMeta> = Object.create(null);
     const flattenedVisible: T[] = [];
     const visibleIds: string[] = [];
 
@@ -4022,44 +4089,79 @@ export function createTableController<T extends Record<string, any>>(options: Ta
         ? computeTableRowSpans(flattenedVisible, options.rowSpanKeys)
         : {};
 
-    const virtualWindow: VirtualWindowResult = options.virtual?.enabled
-      ? getVirtualWindow({
-          totalItems: flattenedVisible.length,
-          itemHeight: options.virtual.itemHeight ?? 48,
-          itemHeights: options.virtual.itemHeights,
-          containerHeight,
-          scrollTop,
-          overscan: options.virtual.overscan ?? 3,
-        })
+    const defaultItemHeight = options.virtual?.itemHeight ?? 48;
+    const virtualOffsets =
+      options.virtual?.enabled && options.virtual.itemHeights
+        ? buildVirtualOffsets(flattenedVisible.length, defaultItemHeight, options.virtual.itemHeights)
+        : undefined;
+
+    const nonVirtualWindow: VirtualWindowResult | undefined = options.virtual?.enabled
+      ? undefined
       : {
           startIndex: 0,
           endIndex: flattenedVisible.length,
           virtualItems: flattenedVisible.map((_, index) => ({
             index,
-            start: index * (options.virtual?.itemHeight ?? 48),
-            size: options.virtual?.itemHeight ?? 48,
-            end: (index + 1) * (options.virtual?.itemHeight ?? 48),
+            start: index * defaultItemHeight,
+            size: defaultItemHeight,
+            end: (index + 1) * defaultItemHeight,
           })),
           paddingTop: 0,
           paddingBottom: 0,
-          totalHeight: flattenedVisible.length * (options.virtual?.itemHeight ?? 48),
+          totalHeight: flattenedVisible.length * defaultItemHeight,
           clampedScrollTop: 0,
         };
 
-    const virtualRows = options.virtual?.enabled
-      ? flattenedVisible.slice(virtualWindow.startIndex, virtualWindow.endIndex)
-      : flattenedVisible;
-
     return {
-      rows: flattenedVisible,
       allRows: sourceRows,
       filteredRows,
       sortedRows,
-      visibleRows: flattenedVisible,
-      virtualRows,
+      flattenedVisible,
       visibleIds,
       rowMeta,
       rowSpans,
+      paged,
+      selectedIds,
+      expandedIds,
+      selectionState,
+      virtualOffsets,
+      nonVirtualWindow,
+    };
+  };
+
+  const buildSnapshot = () => {
+    if (rowsDirty || !cachedRowPipeline) {
+      cachedRowPipeline = buildRowPipeline();
+      rowsDirty = false;
+    }
+    const pipe = cachedRowPipeline;
+
+    const virtualWindow: VirtualWindowResult = options.virtual?.enabled
+      ? getVirtualWindow({
+          totalItems: pipe.flattenedVisible.length,
+          itemHeight: options.virtual.itemHeight ?? 48,
+          itemHeights: options.virtual.itemHeights,
+          offsets: pipe.virtualOffsets,
+          containerHeight,
+          scrollTop,
+          overscan: options.virtual.overscan ?? 3,
+        })
+      : pipe.nonVirtualWindow!;
+
+    const virtualRows = options.virtual?.enabled
+      ? pipe.flattenedVisible.slice(virtualWindow.startIndex, virtualWindow.endIndex)
+      : pipe.flattenedVisible;
+
+    return {
+      rows: pipe.flattenedVisible,
+      allRows: pipe.allRows,
+      filteredRows: pipe.filteredRows,
+      sortedRows: pipe.sortedRows,
+      visibleRows: pipe.flattenedVisible,
+      virtualRows,
+      visibleIds: pipe.visibleIds,
+      rowMeta: pipe.rowMeta,
+      rowSpans: pipe.rowSpans,
       virtualWindow,
       scrollTop: virtualWindow.clampedScrollTop,
       containerHeight,
@@ -4069,17 +4171,17 @@ export function createTableController<T extends Record<string, any>>(options: Ta
       filters: { ...filters },
       sortKey,
       sortDirection,
-      page: paged.currentPage,
-      currentPage: paged.currentPage,
+      page: pipe.paged.currentPage,
+      currentPage: pipe.paged.currentPage,
       pageSize,
-      totalPages: paged.totalPages,
-      totalItems: paged.totalItems,
-      hasNext: paged.hasNext,
-      hasPrev: paged.hasPrev,
-      selectedIds,
-      expandedIds,
-      selectionState,
-      isEmpty: flattenedVisible.length === 0,
+      totalPages: pipe.paged.totalPages,
+      totalItems: pipe.paged.totalItems,
+      hasNext: pipe.paged.hasNext,
+      hasPrev: pipe.paged.hasPrev,
+      selectedIds: pipe.selectedIds,
+      expandedIds: pipe.expandedIds,
+      selectionState: pipe.selectionState,
+      isEmpty: pipe.flattenedVisible.length === 0,
     };
   };
 
@@ -4099,6 +4201,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
 
   const setFilter = (key: keyof T | string, value: string) => {
     const k = String(key);
+    if (UNSAFE_TABLE_KEYS.has(k)) return;
     if (!value || value === 'all') delete filters[k];
     else filters[k] = value;
     page = 1;
@@ -4107,7 +4210,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
   };
 
   const clearFilters = () => {
-    filters = {};
+    filters = Object.create(null);
     page = 1;
     scrollTop = 0;
     notify();
@@ -4230,35 +4333,35 @@ export function createTableController<T extends Record<string, any>>(options: Ta
     const safe = Math.max(0, Number.isFinite(nextScrollTop) ? nextScrollTop : 0);
     if (safe === scrollTop) return;
     scrollTop = safe;
-    notify();
+    notify(false);
   };
 
   const setContainerHeight = (nextHeight: number) => {
     const safe = Math.max(0, Number.isFinite(nextHeight) ? nextHeight : 0);
     if (safe === containerHeight) return;
     containerHeight = safe;
-    notify();
+    notify(false);
   };
 
   const setHasMore = (nextHasMore: boolean) => {
     hasMore = Boolean(nextHasMore);
-    notify();
+    notify(false);
   };
 
   const setLoadingMore = (loading: boolean) => {
     isLoadingMore = Boolean(loading);
-    notify();
+    notify(false);
   };
 
   const triggerLoadMore = () => {
     if (isLoadingMore || !hasMore) return;
     isLoadingMore = true;
-    notify();
+    notify(false);
     const res = options.infinite?.onLoadMore?.();
     if (res && typeof (res as Promise<void>).finally === 'function') {
       (res as Promise<void>).catch(() => {
         isLoadingMore = false;
-        notify();
+        notify(false);
       });
     }
   };
@@ -4412,9 +4515,14 @@ export function scaleBand(options: { domain: string[]; range: [number, number]; 
   const span = range[1] - range[0];
   const step = n > 0 ? span / (n - padding) : 0;
   const bandwidth = step * (1 - padding);
+  const indexMap = new Map<string, number>();
+  for (let i = 0; i < n; i++) {
+    const key = domain[i]!;
+    if (!indexMap.has(key)) indexMap.set(key, i);
+  }
   const fn = (key: string): number => {
-    const idx = domain.indexOf(key);
-    return idx >= 0 ? range[0] + idx * step : range[0];
+    const idx = indexMap.get(key);
+    return idx !== undefined ? range[0] + idx * step : range[0];
   };
   fn.bandwidth = bandwidth;
   fn.step = step;
@@ -4630,16 +4738,17 @@ export function buildSharedTooltipData(
   seriesColors?: string[],
   formatValue?: (val: number) => string,
   defaultColorClass = 'kd:bg-chart-series-1',
-  mutedSeries?: ReadonlyArray<number>
+  mutedSeries?: ReadonlyArray<number> | ReadonlySet<number>,
+  precomputedColors?: ReadonlyArray<ReturnType<typeof resolveSeriesColor>>
 ): SharedChartTooltip {
   const defaultFill = defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-');
   const defaultStroke = defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-');
-  const mutedSet = new Set(mutedSeries || []);
+  const mutedSet = mutedSeries instanceof Set ? mutedSeries : new Set(mutedSeries || []);
   return {
     label,
     items: values
       .map((v, sIdx) => {
-        const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+        const colors = precomputedColors?.[sIdx] ?? resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
         return {
           key: `${label}-tip-${sIdx}`,
           name: seriesNames?.[sIdx] || `Series ${sIdx + 1}`,
@@ -4671,9 +4780,11 @@ export function getChartBarState(
   const rawRows = data || [];
   let max = 0;
   let total = 0;
+  let maxSeriesCount = 1;
 
   for (const r of rawRows) {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    if (vals.length > maxSeriesCount) maxSeriesCount = vals.length;
     let rowSum = 0;
     for (const v of vals) {
       if (v > max) max = v;
@@ -4688,13 +4799,17 @@ export function getChartBarState(
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const defaultFill = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-') : 'kd:fill-chart-series-1';
   const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-') : 'kd:stroke-chart-series-1';
+  const resolvedColors = Array.from({ length: maxSeriesCount }, (_, sIdx) =>
+    resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill)
+  );
+  const emptyMuted = new Set<number>();
 
   const rows = rawRows.map((r, rIdx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const rowSum = vals.reduce((acc, v) => acc + (v > 0 ? v : 0), 0);
     const primaryVal = stacked ? rowSum : (vals[0] ?? 0);
     const bars = vals.map((v, sIdx) => {
-      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const colors = resolvedColors[sIdx] ?? resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
       const sName = seriesNames?.[sIdx];
       const pct = total > 0 ? Math.round((v / total) * 100) : 0;
       return {
@@ -4724,7 +4839,7 @@ export function getChartBarState(
       displayValue: fmtVal(primaryVal),
       showDataLabel: !(hideZeroDataLabels && primaryVal === 0),
       height: toPct(primaryVal),
-      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultColorClass),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultColorClass, emptyMuted, resolvedColors),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
@@ -4808,6 +4923,10 @@ export function getChartLineState(
   const colWidth = winCount > 1 ? Number((100 / (winCount - 1)).toFixed(2)) : 100;
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
   const toX = (idx: number) => (winCount > 1 ? Number((((idx - winStart) / (winCount - 1)) * 100).toFixed(2)) : 50);
+  const resolvedColors = Array.from({ length: maxSeriesCount }, (_, sIdx) =>
+    resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill)
+  );
+  const defaultTooltipBg = defaultFill.replace(/^(?:kd:)?fill-/, 'kd:bg-');
 
   const lines = Array.from({ length: maxSeriesCount }, (_, sIdx) => {
     const isMuted = mutedSet.has(sIdx);
@@ -4819,7 +4938,7 @@ export function getChartLineState(
       const y = isMuted ? 100 : 100 - Math.min(100, Math.max(0, (val / scaleMax) * 100));
       return { x, y, val };
     });
-    const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+    const colors = resolvedColors[sIdx]!;
     const linePoints = pts.map((p) => `${p.x},${p.y}`).join(' ');
     const linePath = getSmoothBezierPath(pts);
     const areaPath = getAreaPath(pts, 100);
@@ -4851,11 +4970,11 @@ export function getChartLineState(
     const primaryVal = vals[0] ?? 0;
     const y = 100 - Math.min(100, Math.max(0, (primaryVal / scaleMax) * 100));
     let minY = 100;
-    let topColorClass = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill).bgClass;
-    let topColorStyle = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill).bgStyle;
+    let topColorClass = resolvedColors[0]!.bgClass;
+    let topColorStyle = resolvedColors[0]!.bgStyle;
     const valuesList = vals.map((v, sIdx) => {
       const isMuted = mutedSet.has(sIdx);
-      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const colors = resolvedColors[sIdx] ?? resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
       const valY = isMuted ? 100 : 100 - Math.min(100, Math.max(0, (v / scaleMax) * 100));
       if (!isMuted && valY <= minY) {
         minY = valY;
@@ -4903,7 +5022,7 @@ export function getChartLineState(
       topColorClass,
       topColorStyle,
       colWidth,
-      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultFill.replace(/^(?:kd:)?fill-/, 'kd:bg-'), mutedSeries),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, defaultTooltipBg, mutedSet, resolvedColors),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
@@ -4989,8 +5108,10 @@ export function getChartHorizontalBarState(
   const rawRows = data || [];
   let max = 0;
   let total = 0;
+  let maxSeriesCount = 1;
   for (const r of rawRows) {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
+    if (vals.length > maxSeriesCount) maxSeriesCount = vals.length;
     for (const v of vals) {
       if (v > max) max = v;
       total += v;
@@ -5000,16 +5121,21 @@ export function getChartHorizontalBarState(
   const fmtVal = (v: number) => (typeof formatValue === 'function' ? formatValue(v) : `${v}${valueSuffix}`);
   const defaultFill = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:fill-') : 'kd:fill-chart-series-1';
   const defaultStroke = defaultColorClass ? defaultColorClass.replace(/^(?:kd:)?bg-/, 'kd:stroke-') : 'kd:stroke-chart-series-1';
+  const colorCount = Math.max(maxSeriesCount, rawRows.length);
+  const resolvedColors = Array.from({ length: colorCount }, (_, sIdx) =>
+    resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill)
+  );
+  const primaryColors = resolvedColors[0]!;
+  const emptyMuted = new Set<number>();
   const rows = rawRows.map((r, idx) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const val = vals[0] ?? 0;
     const pct = scaleMax <= 0 || val <= 0 ? 0 : Math.min(100, Math.round((val / scaleMax) * 100));
     const sharePct = total <= 0 || val <= 0 ? 0 : Math.max(2, Math.round((val / total) * 100));
     const displayValue = fmtVal(val);
-    const primaryColors = resolveSeriesColor(seriesColors?.[0], 0, defaultStroke, defaultFill);
     const bars = vals.map((v, sIdx) => {
       const bPct = scaleMax <= 0 || v <= 0 ? 0 : Math.min(100, Math.round((v / scaleMax) * 100));
-      const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx, defaultStroke, defaultFill);
+      const colors = resolvedColors[sIdx]!;
       const sName = seriesNames?.[sIdx];
       const bDisplay = fmtVal(v);
       return {
@@ -5040,9 +5166,9 @@ export function getChartHorizontalBarState(
       shareWidth: `${sharePct}%`,
       colorClass: primaryColors.bgClass || SERIES_BG[idx % SERIES_BG.length]!,
       colorStyle: primaryColors.bgStyle,
-      seriesColorClass: resolveSeriesColor(seriesColors?.[idx], idx, defaultStroke, defaultFill).bgClass,
+      seriesColorClass: resolvedColors[idx]!.bgClass,
       bars,
-      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, fmtVal, defaultColorClass),
+      sharedTooltip: buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, fmtVal, defaultColorClass, emptyMuted, resolvedColors),
       tooltipText: resolveChartTooltip(
         r.tooltip,
         formatTooltip,
@@ -5180,6 +5306,10 @@ export function getChartRadarState(
   });
 
   const fmtVal = (v: number) => formatChartValue(v, formatValue);
+  const resolvedColors = Array.from({ length: maxSeriesCount }, (_, sIdx) =>
+    resolveSeriesColor(seriesColors?.[sIdx], sIdx)
+  );
+  const emptyMuted = new Set<number>();
   const hotspots = rows.map((r, i) => {
     const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
     const primaryVal = vals[0] ?? 0;
@@ -5187,7 +5317,7 @@ export function getChartRadarState(
     const a = angleAt(i);
     const hx = cx + rMax * ratio * Math.cos(a);
     const hy = cy + rMax * ratio * Math.sin(a);
-    const shared = buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue);
+    const shared = buildSharedTooltipData(r.label, vals, seriesNames, seriesColors, formatValue, undefined, emptyMuted, resolvedColors);
     const defaultTip = sharedTooltip
       ? formatSharedTooltipText(shared)
       : vals.length > 1
@@ -5210,7 +5340,7 @@ export function getChartRadarState(
   });
 
   const series = Array.from({ length: maxSeriesCount }, (_, sIdx) => {
-    const colors = resolveSeriesColor(seriesColors?.[sIdx], sIdx);
+    const colors = resolvedColors[sIdx]!;
     const dots = rows.map((r, i) => {
       const vals = r.values && r.values.length > 0 ? r.values : [r.value ?? 0];
       const val = vals[sIdx] ?? 0;
@@ -5401,6 +5531,7 @@ export interface VirtualWindowOptions {
   totalItems: number;
   itemHeight?: number;
   itemHeights?: ReadonlyArray<number> | ((index: number) => number);
+  offsets?: ReadonlyArray<number>;
   containerHeight: number;
   scrollTop: number;
   overscan?: number;
@@ -5431,12 +5562,29 @@ function binarySearchStartOffset(offsets: ReadonlyArray<number>, targetOffset: n
   return Math.min(Math.max(0, low), Math.max(0, offsets.length - 2));
 }
 
+export function buildVirtualOffsets(
+  totalItems: number,
+  itemHeight = 48,
+  itemHeights?: ReadonlyArray<number> | ((index: number) => number)
+): number[] {
+  const offsets = new Array<number>(totalItems + 1);
+  offsets[0] = 0;
+  const isFn = typeof itemHeights === 'function';
+  const fallbackH = itemHeight > 0 ? itemHeight : 48;
+  for (let i = 0; i < totalItems; i++) {
+    const rawH = isFn ? (itemHeights as (idx: number) => number)(i) : (itemHeights as ReadonlyArray<number> | undefined)?.[i];
+    const h = rawH !== undefined && Number.isFinite(rawH) && rawH > 0 ? rawH : fallbackH;
+    offsets[i + 1] = offsets[i]! + h;
+  }
+  return offsets;
+}
+
 export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowResult {
-  const { totalItems, itemHeight = 48, itemHeights, containerHeight, scrollTop, overscan = 3 } = options;
+  const { totalItems, itemHeight = 48, itemHeights, offsets: precomputedOffsets, containerHeight, scrollTop, overscan = 3 } = options;
   const safeContainer = Math.max(0, Number.isFinite(containerHeight) ? containerHeight : 0);
   const safeOverscan = Math.max(0, Number.isFinite(overscan) ? Math.floor(overscan) : 3);
 
-  if (totalItems <= 0 || (!itemHeights && itemHeight <= 0)) {
+  if (totalItems <= 0 || (!itemHeights && !precomputedOffsets && itemHeight <= 0)) {
     return {
       startIndex: 0,
       endIndex: 0,
@@ -5448,16 +5596,11 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
     };
   }
 
-  if (itemHeights) {
-    const offsets = new Array<number>(totalItems + 1);
-    offsets[0] = 0;
-    const isFn = typeof itemHeights === 'function';
-    const fallbackH = itemHeight > 0 ? itemHeight : 48;
-    for (let i = 0; i < totalItems; i++) {
-      const rawH = isFn ? (itemHeights as (idx: number) => number)(i) : (itemHeights as ReadonlyArray<number>)[i];
-      const h = rawH !== undefined && Number.isFinite(rawH) && rawH > 0 ? rawH : fallbackH;
-      offsets[i + 1] = offsets[i]! + h;
-    }
+  if (precomputedOffsets || itemHeights) {
+    const offsets =
+      precomputedOffsets && precomputedOffsets.length === totalItems + 1
+        ? precomputedOffsets
+        : buildVirtualOffsets(totalItems, itemHeight, itemHeights);
     const totalHeight = offsets[totalItems]!;
     const maxScroll = Math.max(0, totalHeight - safeContainer);
     const clampedScrollTop = Math.min(Math.max(0, Number.isFinite(scrollTop) ? scrollTop : 0), maxScroll);
@@ -5471,11 +5614,11 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
 
     const startIndex = Math.max(0, rawStart - safeOverscan);
     const endIndex = Math.min(totalItems, rawEnd + safeOverscan);
-    const virtualItems: VirtualWindowItem[] = [];
+    const virtualItems: VirtualWindowItem[] = new Array<VirtualWindowItem>(Math.max(0, endIndex - startIndex));
     for (let index = startIndex; index < endIndex; index++) {
       const start = offsets[index]!;
       const end = offsets[index + 1]!;
-      virtualItems.push({ index, start, size: end - start, end });
+      virtualItems[index - startIndex] = { index, start, size: end - start, end };
     }
     const paddingTop = offsets[startIndex]!;
     const paddingBottom = Math.max(0, totalHeight - offsets[endIndex]!);
@@ -5497,11 +5640,13 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
   const visibleCount = safeContainer > 0 ? Math.ceil(safeContainer / itemHeight) : 1;
   const startIndex = Math.max(0, rawStart - safeOverscan);
   const endIndex = Math.min(totalItems, rawStart + visibleCount + safeOverscan);
-  const virtualItems = Array.from({ length: Math.max(0, endIndex - startIndex) }, (_, i) => {
+  const itemCount = Math.max(0, endIndex - startIndex);
+  const virtualItems: VirtualWindowItem[] = new Array<VirtualWindowItem>(itemCount);
+  for (let i = 0; i < itemCount; i++) {
     const index = startIndex + i;
     const start = index * itemHeight;
-    return { index, start, size: itemHeight, end: start + itemHeight };
-  });
+    virtualItems[i] = { index, start, size: itemHeight, end: start + itemHeight };
+  }
   return {
     startIndex,
     endIndex,
@@ -6055,7 +6200,7 @@ export type OtpSnapshot = ReturnType<typeof getOtpState>;
 
 export function getDropdownState<T extends { label: string; value: string; disabled?: boolean }>(props: {
   options?: T[];
-  value?: string;
+  value?: string | unknown[];
   values?: string[];
   multiple?: boolean;
   maxSelected?: number;
@@ -6222,13 +6367,13 @@ export function getDatePickerState(props: DatePickerStateInput) {
 
   const rawValStr = typeof props.value === 'string' ? props.value.trim() : '';
   const numericVal = typeof props.value === 'number' ? props.value : 0;
-  const rangeParts = isRangeMode && rawValStr ? rawValStr.split(/\s*(?:–|—|\s+to\s+)\s*/) : [];
+  const rangeParts = isRangeMode && rawValStr ? rawValStr.split(/\s*(?:–|—)\s*|\s+to\s+/) : [];
   const baseY = props.year || today.year;
   const baseM = props.month || today.month;
   const parsedRangeStart = rangeParts[0] ? parseDateInput(rangeParts[0], baseY, baseM, props.today) : null;
   const parsedValDate =
     !isRangeMode && rawValStr !== ''
-      ? parseDateInput(rawValStr.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?$/, ''), baseY, baseM, props.today)
+      ? parseDateInput(rawValStr.replace(/\s\d{1,2}:\d{2}(?::\d{2})?$/, '').trimEnd(), baseY, baseM, props.today)
       : null;
   const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
   const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
@@ -6567,7 +6712,7 @@ export interface TimePickerStateInput {
   id?: string;
   name?: string;
   mode?: TimePickerMode;
-  value?: string;
+  value?: string | unknown[];
   defaultValue?: string;
   editable?: boolean;
   inputText?: string;
@@ -6620,7 +6765,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const secondStep = Math.max(1, Math.min(60, props.secondStep || 1));
 
   const rawVal = (props.value !== undefined ? String(props.value) : (props.defaultValue !== undefined ? String(props.defaultValue) : '')).trim();
-  const rangeParts = isRangeMode && rawVal ? rawVal.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i) : [];
+  const rangeParts = isRangeMode && rawVal ? rawVal.split(/\s*(?:–|—|-)\s*|\s+(?:to|s\/d)\s+/i) : [];
   const parsed = !isRangeMode ? parseTimeInput(rawVal) : (rangeParts[0] ? parseTimeInput(rangeParts[0]) : null);
   const parsedEnd = isRangeMode && rangeParts[1] ? parseTimeInput(rangeParts[1]) : null;
   const hasStartValue = Boolean(parsed || (isRangeMode && props.selectedHour !== undefined && props.selectedHour >= 0));
@@ -6684,6 +6829,10 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const resolvedHint = hasErrorText ? props.errorMessage! : (customDisplay || (typeof props.hint === 'string' ? props.hint : ''));
   const showHintText = Boolean(props.showHint || hasErrorText || typeof props.hint === 'function');
 
+  const maxParsed = props.maxTime ? parseTimeInput(props.maxTime) : null;
+  const maxBoundSec = maxParsed ? toTimeSeconds(maxParsed.hour, maxParsed.minute, maxParsed.second) : Number.POSITIVE_INFINITY;
+  const disabledTimeFn = typeof props.disabledTime === 'function' ? props.disabledTime : null;
+
   const buildPanel = (
     key: 'start' | 'end',
     label: string,
@@ -6696,14 +6845,26 @@ export function getTimePickerState(props: TimePickerStateInput) {
     effMinStr?: string
   ): TimePickerPanel => {
     const minP = effMinStr ? parseTimeInput(effMinStr) : null;
-    const maxP = props.maxTime ? parseTimeInput(props.maxTime) : null;
-    const guardOpts = { minTime: effMinStr, maxTime: props.maxTime, disabledTime: props.disabledTime };
+    const minBoundSec = minP ? toTimeSeconds(minP.hour, minP.minute, minP.second) : -1;
+    const isPanelTimeDisabled = (h: number, m: number, s: number): boolean => {
+      const ch = Math.max(0, Math.min(23, h));
+      const cm = Math.max(0, Math.min(59, m));
+      const cs = Math.max(0, Math.min(59, s));
+      const curSec = toTimeSeconds(ch, cm, cs);
+      if (curSec < minBoundSec) return true;
+      if (curSec > maxBoundSec) return true;
+      if (disabledTimeFn) {
+        const iso = `${String(ch).padStart(2, '0')}:${String(cm).padStart(2, '0')}:${String(cs).padStart(2, '0')}`;
+        return Boolean(disabledTimeFn({ hour: ch, minute: cm, second: cs, iso }));
+      }
+      return false;
+    };
     const isHourDis = (h24: number): boolean => {
       if (minP && h24 < minP.hour) return true;
-      if (maxP && h24 > maxP.hour) return true;
-      if (typeof props.disabledTime === 'function') {
+      if (maxParsed && h24 > maxParsed.hour) return true;
+      if (disabledTimeFn) {
         for (let m = 0; m < 60; m += minuteStep) {
-          if (!isTimeDisabled({ hour: h24, minute: m, second: 0 }, guardOpts)) return false;
+          if (!isPanelTimeDisabled(h24, m, 0)) return false;
         }
         return true;
       }
@@ -6741,7 +6902,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
         selectValue: wrapVal(m),
         label: String(m).padStart(2, '0'),
         isSelected: pHasSel && pM === m,
-        disabled: isTimeDisabled({ hour: pH, minute: m, second: minCheckSec }, guardOpts),
+        disabled: isPanelTimeDisabled(pH, m, minCheckSec),
       });
     }
     const secs: TimePickerOption<number>[] = [];
@@ -6752,13 +6913,13 @@ export function getTimePickerState(props: TimePickerStateInput) {
           selectValue: wrapVal(s),
           label: String(s).padStart(2, '0'),
           isSelected: pHasSel && pS === s,
-          disabled: isTimeDisabled({ hour: pH, minute: pM, second: s }, guardOpts),
+          disabled: isPanelTimeDisabled(pH, pM, s),
         });
       }
     }
     const periods: TimePickerOption<'AM' | 'PM'>[] = [
       { value: 'AM', selectValue: wrapVal('AM' as const), label: 'AM', isSelected: pHasSel && pPeriod === 'AM', disabled: Boolean(minP && minP.hour >= 12) },
-      { value: 'PM', selectValue: wrapVal('PM' as const), label: 'PM', isSelected: pHasSel && pPeriod === 'PM', disabled: Boolean(maxP && maxP.hour < 12) },
+      { value: 'PM', selectValue: wrapVal('PM' as const), label: 'PM', isSelected: pHasSel && pPeriod === 'PM', disabled: Boolean(maxParsed && maxParsed.hour < 12) },
     ];
     return { key, label, isEnd, hourOptions: hrs, minuteOptions: mins, secondOptions: secs, periodOptions: periods };
   };
@@ -6813,7 +6974,7 @@ export type TimePickerSnapshot = ReturnType<typeof getTimePickerState>;
 
 export function getFileState<T extends { id: string; name: string; status: string } = { id: string; name: string; status: string }>(props: {
   fileName?: string;
-  value?: string;
+  value?: string | unknown[];
   placeholder?: string;
   fileCount?: string | ((count: number) => string);
   error?: boolean;
@@ -7110,6 +7271,11 @@ export function getMenuSubClass(layout: 'inline' | 'dropdown' = 'inline', classN
 export function getMenuSafeHref(href?: string, disabled?: boolean): string {
   if (disabled || !href) return '';
   return sanitizeHref(href);
+}
+
+export function getMenuSafeRel(target?: string, rel?: string): string | undefined {
+  if (rel) return rel;
+  return target === '_blank' ? 'noopener noreferrer' : undefined;
 }
 
 export interface TableColItem { id: string; label: string; align?: 'left' | 'center' | 'right'; }
@@ -7924,7 +8090,7 @@ function typeDate(ctx: ControllerContext, text: string): void {
   const baseY = ctx.resolved.year || today.year;
   const baseM = ctx.resolved.month || today.month;
   if (pickerMode(ctx) === 'range') {
-    const parts = text.split(/\s*(?:–|—|\s+to\s+|\s+s\/d\s+)\s*/i);
+    const parts = text.split(/\s*(?:–|—)\s*|\s+(?:to|s\/d)\s+/i);
     const s = parts[0] ? parseDateInput(parts[0], baseY, baseM, ctx.resolved.today) : null;
     const e = parts[1] ? parseDateInput(parts[1], baseY, baseM, ctx.resolved.today) : null;
     if (!s || !e || isDateDisabled(s, ctx.resolved) || isDateDisabled(e, ctx.resolved)) { ctx.update({ inputText: text }); return; }
@@ -8004,7 +8170,7 @@ function currentParts({ resolved }: ControllerContext): TimeParts {
 
 function currentRangeParts({ resolved }: ControllerContext): { start: TimeParts; end: TimeParts } {
   const raw = typeof resolved.value === 'string' ? resolved.value.trim() : '';
-  const [sRaw, eRaw] = raw ? raw.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i) : ['', ''];
+  const [sRaw, eRaw] = raw ? raw.split(/\s*(?:–|—|-)\s*|\s+(?:to|s\/d)\s+/i) : ['', ''];
   const pS = sRaw ? parseTimeInput(sRaw) : null;
   const pE = eRaw ? parseTimeInput(eRaw) : null;
   const sH = resolved.selectedHour ?? (pS?.hour ?? 9);
@@ -8085,7 +8251,7 @@ function typeTime(ctx: ControllerContext, text: string): void {
   const fmt = ctx.resolved.format || 'HH:mm';
   const use12 = Boolean(ctx.resolved.use12Hours);
   if (isRange(ctx)) {
-    const parts = text.split(/\s*(?:–|—|-|\s+to\s+|\s+s\/d\s+)\s*/i);
+    const parts = text.split(/\s*(?:–|—|-)\s*|\s+(?:to|s\/d)\s+/i);
     const s = parts[0] ? parseTimeInput(parts[0]) : null;
     const e = parts[1] ? parseTimeInput(parts[1]) : null;
     if (!s || !e || isTimeDisabled(s, ctx.resolved) || isTimeDisabled(e, ctx.resolved)) {

@@ -9,5 +9,6 @@
   "children": "Konten atau teks label yang ditampilkan di dalam tombol Toggle.",
   "ariaLabel": "Label aksesibilitas (aria-label) untuk pembaca layar, wajib diisi bila tombol hanya berisi ikon.",
   "onPressedChange": "Handler callback yang dipanggil dengan nilai boolean terbaru saat status pressed berubah.",
-  "onClick": "Handler callback klik cadangan yang dipanggil saat onPressedChange tidak diberikan."
+  "onClick": "Handler callback klik cadangan yang dipanggil saat onPressedChange tidak diberikan.",
+  "defaultPressed": "Status ditekan awal saat komponen berjalan dalam mode tak terkontrol."
 }

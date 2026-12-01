@@ -20,5 +20,6 @@
   "onFileNameChange": "Callback dengan nama berkas terbaru saat file dipilih.",
   "onFilesChange": "Callback dengan daftar objek File yang dipilih pengguna.",
   "onRemove": "Callback saat berkas terpilih dihapus oleh pengguna.",
-  "onBlur": "Callback saat kontrol kehilangan fokus."
+  "onBlur": "Callback saat kontrol kehilangan fokus.",
+  "defaultValue": "Nama atau nilai file awal saat komponen berjalan dalam mode tak terkontrol."
 }

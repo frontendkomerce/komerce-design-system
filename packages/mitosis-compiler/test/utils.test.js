@@ -52,6 +52,14 @@ describe('1. cn (class names merging)', () => {
     assert.strictEqual(cn('kd:rounded-kd-lg', 'kd:rounded-full'), 'kd:rounded-full');
   });
 
+  it('resolves conflicts between kd:-prefixed internal classes and unprefixed consumer classes', () => {
+    assert.strictEqual(cn('kd:px-4 kd:bg-primary-default', 'px-6 bg-red-500'), 'px-6 bg-red-500');
+    assert.strictEqual(cn('kd:border kd:border-border-default', 'border-2 border-red-500'), 'border-2 border-red-500');
+    assert.strictEqual(cn('kd:rounded-kd-lg', 'rounded-full'), 'rounded-full');
+    assert.strictEqual(cn('kd:hover:bg-primary-hover', 'hover:bg-red-500'), 'hover:bg-red-500');
+    assert.strictEqual(cn('kd:text-sm kd:text-foreground-default', 'text-red-500'), 'kd:text-sm text-red-500');
+  });
+
   it('ignores falsy, null, and undefined values', () => {
     assert.strictEqual(cn('kd:base', false, null, undefined, '', 'kd:extra'), 'kd:base kd:extra');
   });

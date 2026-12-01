@@ -2,7 +2,7 @@ import { useDefaultProps, Show, For } from '@builder.io/mitosis';
 import { cn, handleListboxClick, handleOverlayEscape, ICON_PATHS, bindControllerProps, type DropdownSnapshot } from './utils';
 
 export interface InputDropdownProps {
-  open?: boolean; value?: string; values?: string[]; defaultValues?: string[]; multiple?: boolean; maxSelected?: number; maxSelectedHint?: string; maxVisibleChips?: number;
+  open?: boolean; /** Initial open state when uncontrolled. */ defaultOpen?: boolean; value?: string; /** Initial value when uncontrolled. */ defaultValue?: string; values?: string[]; defaultValues?: string[]; multiple?: boolean; maxSelected?: number; maxSelectedHint?: string; maxVisibleChips?: number;
   closeOnSelect?: boolean; displayValue?: string | ((value: string) => string);
   displayValues?: Array<{ value: string; label: string }> | ((values: string[]) => Array<{ value: string; label: string }>);
   searchQuery?: string; searchPlaceholder?: string; id?: string; name?: string;
@@ -24,8 +24,8 @@ export default function InputDropdown(props: InputDropdownProps) {
   return (
     <div data-kd id={props.id} class={cn('kd:flex kd:w-full kd:flex-col kd:items-start kd:justify-start kd:gap-3', props.className)}>
       <Show when={props.name}>
-        <Show when={!props.multiple}><input type="hidden" name={props.name} value={props.value} /></Show>
-        <Show when={props.multiple}><For each={props.snapshot.selectedChips}>{(chip) => <input key={chip.value} type="hidden" name={props.name} value={chip.value} />}</For></Show>
+        <Show when={!props.multiple}><input type="hidden" name={props.name} value={props.value} disabled={props.disabled} /></Show>
+        <Show when={props.multiple}><For each={props.snapshot.selectedChips}>{(chip) => <input key={chip.value} type="hidden" name={props.name} value={chip.value} disabled={props.disabled} />}</For></Show>
       </Show>
       <Show when={props.showLabel && props.label !== ''}><span class="kd:flex kd:flex-row kd:items-center kd:justify-start kd:gap-2 kd:text-sm kd:font-medium kd:text-foreground-default">{props.label}<Show when={props.required}><span aria-hidden="true" class="kd:text-destructive-default">*</span></Show></span></Show>
       <div class="kd:relative kd:w-full">

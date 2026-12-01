@@ -32,5 +32,7 @@
   "onBlur": "Callback saat fokus meninggalkan kontrol DatePicker.",
   "onSelect": "Callback tambahan saat tanggal dipilih dari kalender.",
   "onOpenChange": "Callback saat status buka/tutup popup kalender berubah.",
-  "onInputChange": "Callback saat teks pada mode editable diubah."
+  "onInputChange": "Callback saat teks pada mode editable diubah.",
+  "defaultOpen": "Status terbuka awal kalender saat komponen berjalan dalam mode tak terkontrol.",
+  "defaultValue": "Nilai tanggal awal saat komponen berjalan dalam mode tak terkontrol."
 }

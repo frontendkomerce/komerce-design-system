@@ -57,10 +57,7 @@ export function buildAngularIconSlots(componentName: string, slots: string[]): A
 export function countIconSlotsInConditions(code: string, target: SlotTarget): string {
   const names = new Set([...code.matchAll(PLACEHOLDER[target])].map((m) => m[1]!));
   if (names.size === 0) return code;
-  const bound =
-    target === 'angular'
-      ? `(?<![\\w$.'"])(${[...names].join('|')})(?![\\w$(.:'"])`
-      : `(?<![\\w$.])(${[...names].join('|')})(?![\\w$(.:])`;
+  const bound = `(?<![\\w$.'"])(${[...names].join('|')})(?![\\w$(.:'"])`;
   const ident = new RegExp(bound, 'g');
   return code.replace(CONDITION[target], (_m, open: string, expr: string, close: string) =>
     `${open}${expr.replace(ident, (n) => `(${n} || ${SLOT_REF[target](n)})`)}${close}`

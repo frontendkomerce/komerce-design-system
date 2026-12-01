@@ -1,9 +1,12 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn } from './utils';
+import { cn, bindControllerProps } from './utils';
 
 export interface MenuSubItemProps {
+  /** Controlled expanded state for nested submenu. */ expanded?: boolean;
+  /** Initial expanded state when uncontrolled. */ defaultExpanded?: boolean;
   className?: string;
   children?: any;
+  /** Callback fired when expanded state changes. */ onExpandedChange?: (expanded: boolean) => void;
 }
 
 export default function MenuSubItem(props: MenuSubItemProps) {

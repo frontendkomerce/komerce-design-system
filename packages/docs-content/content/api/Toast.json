@@ -24,5 +24,6 @@
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen Toast.",
   "onAction": "Callback saat tombol aksi di dalam Toast diklik.",
   "onClose": "Callback saat Toast ditutup oleh pengguna atau timer.",
-  "onOpenChange": "Callback saat status keterbukaan Toast berubah."
+  "onOpenChange": "Callback saat status keterbukaan Toast berubah.",
+  "defaultOpen": "Status tampil awal toast saat komponen berjalan dalam mode tak terkontrol."
 }

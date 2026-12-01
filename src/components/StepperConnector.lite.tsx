@@ -3,7 +3,7 @@ import { cn } from './utils';
 
 export interface StepperConnectorProps {
   status?: 'completed' | 'active' | 'upcoming';
-  orientation?: 'horizontal' | 'vertical' | 'responsive' | string;
+  orientation?: 'horizontal' | 'vertical' | 'responsive';
   isLast?: boolean;
   className?: string;
 }

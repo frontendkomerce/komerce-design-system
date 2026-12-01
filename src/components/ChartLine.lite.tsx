@@ -1,5 +1,5 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, formatChartValue, resolveChartYScale, getChartLineState, getChartLineAxisPoints, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, bindControllerProps, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
+import { cn, formatChartValue, resolveChartYScale, getChartLineState, getChartLineAxisPoints, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
 import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
@@ -55,7 +55,7 @@ export default function ChartLine(props: ChartLineProps) {
                 class={cn('kd:group kd:absolute kd:z-10 kd:-translate-x-1/2 kd:-translate-y-1/2 kd:transition-all kd:motion-reduce:transition-none kd:duration-500 kd:ease-out', dot.muted ? 'kd:pointer-events-none kd:scale-75 kd:opacity-0' : 'kd:scale-100 kd:opacity-100')}
                 style={{ left: `${dot.x}%`, top: `${dot.y}%` }}
               >
-                <Show when={props.showDataLabels && dot.showDataLabel}><span class={cn('kd:pointer-events-none kd:absolute kd:left-1/2 kd:-translate-x-1/2 kd:whitespace-nowrap kd:transition-transform kd:motion-reduce:transition-none kd:duration-200', props.dataLabelBadge ? cn('kd:top-1/2 kd:-translate-y-1/2 kd:rounded kd:border kd:border-white kd:px-1.5 kd:py-0.5 kd:text-xs kd:leading-tight kd:font-semibold kd:text-kd-primary-foreground kd:shadow-xs', dot.colorClass) : 'kd:bottom-full kd:mb-1 kd:text-xs kd:font-medium kd:text-foreground-default')} style={props.dataLabelBadge && dot.bgStyle ? { backgroundColor: dot.bgStyle } : undefined}>{dot.displayValue}</span></Show>
+                <Show when={props.showDataLabels && dot.showDataLabel}><span class={cn('kd:pointer-events-none kd:absolute kd:left-1/2 kd:-translate-x-1/2 kd:whitespace-nowrap kd:transition-transform kd:motion-reduce:transition-none kd:duration-200', props.dataLabelBadge ? cn('kd:top-1/2 kd:-translate-y-1/2 kd:rounded kd:border kd:border-background-default kd:px-1.5 kd:py-0.5 kd:text-xs kd:leading-tight kd:font-semibold kd:text-kd-primary-foreground kd:shadow-xs', dot.colorClass) : 'kd:bottom-full kd:mb-1 kd:text-xs kd:font-medium kd:text-foreground-default')} style={props.dataLabelBadge && dot.bgStyle ? { backgroundColor: dot.bgStyle } : undefined}>{dot.displayValue}</span></Show>
                 <div class="kd:flex kd:h-5 kd:w-5 kd:items-center kd:justify-center"><Show when={props.showDots && !props.dataLabelBadge}><span class={cn('kd:h-2 kd:w-2 kd:origin-center kd:rounded-full kd:transition-transform kd:motion-reduce:transition-none kd:duration-150 kd:group-hover:scale-150', dot.colorClass)} style={dot.bgStyle ? { backgroundColor: dot.bgStyle } : undefined} /></Show></div>
               </div>
             )}

@@ -40,7 +40,7 @@ export default function Stat(props: StatProps) {
       <Show when={props.reversed && Boolean(props.label)}>
         <span class="kd:max-w-full kd:truncate kd:text-xs kd:font-normal kd:text-foreground-muted">{props.label}</span>
       </Show>
-      <Show when={props.children}>{props.children}</Show>
+      {props.children}
     </div>
   );
 }

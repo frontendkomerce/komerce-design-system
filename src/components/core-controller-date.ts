@@ -228,7 +228,7 @@ function typeDate(ctx: ControllerContext, text: string): void {
   const baseY = ctx.resolved.year || today.year;
   const baseM = ctx.resolved.month || today.month;
   if (pickerMode(ctx) === 'range') {
-    const parts = text.split(/\s*(?:–|—|\s+to\s+|\s+s\/d\s+)\s*/i);
+    const parts = text.split(/\s*(?:–|—)\s*|\s+(?:to|s\/d)\s+/i);
     const s = parts[0] ? parseDateInput(parts[0], baseY, baseM, ctx.resolved.today) : null;
     const e = parts[1] ? parseDateInput(parts[1], baseY, baseM, ctx.resolved.today) : null;
     if (!s || !e || isDateDisabled(s, ctx.resolved) || isDateDisabled(e, ctx.resolved)) { ctx.update({ inputText: text }); return; }

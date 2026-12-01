@@ -36,7 +36,7 @@ export default function TableCellValue(props: TableCellValueProps) {
           aria-hidden="true"
         />
       </Show>
-      <Show when={props.children}>{props.children}</Show>
+      {props.children}
       <Show when={props.secondaryText !== ''}>
         <span class="kd:text-xs kd:font-normal kd:text-foreground-muted">{props.secondaryText}</span>
       </Show>

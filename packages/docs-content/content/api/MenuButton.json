@@ -15,5 +15,6 @@
   "trailingIcon": "Komponen atau slot ikon kustom di sisi kanan label.",
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada elemen MenuButton.",
   "children": "Teks atau konten label tombol menu.",
-  "onClick": "Callback yang dipanggil saat tombol diklik."
+  "onClick": "Callback yang dipanggil saat tombol diklik.",
+  "ariaLabel": "Label aksesibilitas (aria-label) bila tombol menu dirender tanpa label terlihat (showLabel=false)."
 }

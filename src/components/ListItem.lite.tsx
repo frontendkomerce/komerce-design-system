@@ -2,11 +2,11 @@ import { useDefaultProps, Show } from '@builder.io/mitosis';
 import { cn, getListItemState, type ListMarkerType, type ListDotTone, type ListSize } from './utils';
 
 export interface ListItemProps {
-  markerType?: ListMarkerType | string;
+  markerType?: ListMarkerType;
   marker?: any;
   index?: number;
-  dotTone?: ListDotTone | string;
-  size?: ListSize | string;
+  dotTone?: ListDotTone;
+  size?: ListSize;
   className?: string;
   children?: any;
 }

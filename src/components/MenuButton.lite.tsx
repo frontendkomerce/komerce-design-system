@@ -1,5 +1,5 @@
 import { useDefaultProps, Show } from '@builder.io/mitosis';
-import { cn, ICON_PATHS, getMenuButtonClass, getMenuSafeHref } from './utils';
+import { cn, ICON_PATHS, getMenuButtonClass, getMenuSafeHref, getMenuSafeRel } from './utils';
 
 export interface MenuButtonProps {
   label?: string;
@@ -16,6 +16,7 @@ export interface MenuButtonProps {
   showTrailingIcon?: boolean;
   leadingIcon?: any;
   trailingIcon?: any;
+  /** Accessible label when showLabel is false. */ ariaLabel?: string;
   className?: string;
   children?: any;
   onClick?: () => void;
@@ -25,7 +26,7 @@ export default function MenuButton(props: MenuButtonProps) {
   useDefaultProps({
     label: '', href: '', target: '', rel: '', variant: 'muted', size: 'md',
     active: false, expanded: false, hasSubmenu: false, disabled: false,
-    showLabel: true, showTrailingIcon: false, className: '',
+    showLabel: true, showTrailingIcon: false, ariaLabel: '', className: '',
   });
 
   return (
@@ -35,8 +36,9 @@ export default function MenuButton(props: MenuButtonProps) {
           data-slot="menu-button"
           href={getMenuSafeHref(props.href, props.disabled)}
           target={props.target || undefined}
-          rel={props.rel || undefined}
+          rel={getMenuSafeRel(props.target, props.rel)}
           aria-disabled={props.disabled || undefined}
+          aria-label={props.ariaLabel || (!props.showLabel && props.label ? props.label : undefined)}
           aria-current={props.active ? 'page' : undefined}
           aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
           class={getMenuButtonClass({ variant: props.variant, size: props.size, active: props.active, disabled: props.disabled, showLabel: props.showLabel, className: props.className })}
@@ -58,6 +60,7 @@ export default function MenuButton(props: MenuButtonProps) {
           type="button"
           disabled={props.disabled}
           aria-disabled={props.disabled || undefined}
+          aria-label={props.ariaLabel || (!props.showLabel && props.label ? props.label : undefined)}
           aria-current={props.active ? 'page' : undefined}
           aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
           class={getMenuButtonClass({ variant: props.variant, size: props.size, active: props.active, disabled: props.disabled, showLabel: props.showLabel, className: props.className })}

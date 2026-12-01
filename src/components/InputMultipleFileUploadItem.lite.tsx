@@ -42,7 +42,7 @@ export default function InputMultipleFileUploadItem(props: InputMultipleFileUplo
           </svg>
         </Show>
         <Show when={props.status === 'uploading'}>
-          <svg aria-hidden="true" class="kd:h-6 kd:w-6 kd:animate-spin kd:text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg aria-hidden="true" class="kd:h-6 kd:w-6 kd:animate-spin kd:motion-reduce:animate-none kd:text-primary-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round" />
           </svg>
         </Show>

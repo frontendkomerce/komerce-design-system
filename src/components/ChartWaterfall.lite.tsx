@@ -1,5 +1,5 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { cn, getChartWaterfallState, sliceChartWindow, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, bindControllerProps, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
+import { cn, formatChartValue, getChartWaterfallState, sliceChartWindow, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
 import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartWaterfallPoint { label: string; value: number; isTotal?: boolean; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
@@ -23,7 +23,7 @@ export default function ChartWaterfall(props: ChartWaterfallProps) {
       <div class="kd:flex kd:w-full kd:flex-row kd:items-end kd:justify-start kd:gap-2">
         <Show when={props.yTicks && props.yTicks.length > 0}>
           <div class="kd:flex kd:h-40 kd:w-7 kd:flex-col kd:items-end kd:justify-between">
-            <For each={props.yTicks}>{(tick: number) => <span key={tick} class="kd:text-right kd:text-xs kd:font-normal kd:text-foreground-muted">{tick}</span>}</For>
+            <For each={props.yTicks}>{(tick: number) => <span key={tick} class="kd:text-right kd:text-xs kd:font-normal kd:text-foreground-muted">{formatChartValue(tick, props.formatValue)}</span>}</For>
           </div>
         </Show>
         <ChartDataTable caption={props.ariaLabel} data={props.data} />

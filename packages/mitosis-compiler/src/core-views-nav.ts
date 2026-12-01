@@ -267,3 +267,8 @@ export function getMenuSafeHref(href?: string, disabled?: boolean): string {
   if (disabled || !href) return '';
   return sanitizeHref(href);
 }
+
+export function getMenuSafeRel(target?: string, rel?: string): string | undefined {
+  if (rel) return rel;
+  return target === '_blank' ? 'noopener noreferrer' : undefined;
+}

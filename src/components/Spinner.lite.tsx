@@ -20,7 +20,7 @@ export default function Spinner(props: SpinnerProps) {
     color: '',
     track: false,
     strokeWidth: 2,
-    ariaLabel: 'Loading',
+    ariaLabel: '',
     className: '',
     spinnerClassName: '',
   });
@@ -50,7 +50,7 @@ export default function Spinner(props: SpinnerProps) {
       <svg
         aria-hidden="true"
         class={cn(
-          'kd:animate-spin kd:shrink-0',
+          'kd:animate-spin kd:motion-reduce:animate-none kd:shrink-0',
           cva(props.size, { '12': 'kd:h-3 kd:w-3', '16': 'kd:h-4 kd:w-4', '24': 'kd:h-6 kd:w-6', '32': 'kd:h-8 kd:w-8' }, '24'),
           props.spinnerClassName
         )}
@@ -66,10 +66,7 @@ export default function Spinner(props: SpinnerProps) {
         </Show>
         <path d="M21 12a9 9 0 1 1-6.219-8.56" />
       </svg>
-      <Show when={props.children}>
-        <span class="kd:text-sm kd:font-medium">{props.children}</span>
-      </Show>
-      <span class="kd:sr-only">{props.ariaLabel}</span>
+      <span class="kd:text-sm kd:font-medium kd:empty:hidden">{props.children}</span>
     </span>
   );
 }

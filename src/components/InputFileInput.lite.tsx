@@ -2,7 +2,7 @@ import { useDefaultProps, Show } from '@builder.io/mitosis';
 import { cn, handleFileSelectEvent, clearFileInputEvent, ICON_PATHS, bindControllerProps, type FileSnapshot } from './utils';
 
 export interface InputFileInputProps {
-  id?: string; name?: string; label?: string; buttonText?: string; placeholder?: string; value?: string; fileName?: string;
+  id?: string; name?: string; label?: string; buttonText?: string; placeholder?: string; value?: string; /** Initial value when uncontrolled. */ defaultValue?: string; fileName?: string;
   hint?: string | ((fileName: string) => string); error?: boolean; errorMessage?: string; validating?: boolean; accept?: string;
   disabled?: boolean; required?: boolean; showLabel?: boolean; showHint?: boolean; className?: string; /** @internal */ snapshot?: FileSnapshot;
   onValueChange?: (value: string) => void;

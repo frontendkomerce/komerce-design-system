@@ -6,7 +6,7 @@ import { cn } from '../components/utils';
 export default function StepperExample() {
   const state = useStore({
     activeStep: 1,
-    orientation: 'responsive' as 'horizontal' | 'vertical' | 'responsive' | string,
+    orientation: 'responsive' as 'horizontal' | 'vertical' | 'responsive',
     steps: ['Cart', 'Shipping', 'Payment', 'Review', 'Step 5', 'Step 6'],
   });
 

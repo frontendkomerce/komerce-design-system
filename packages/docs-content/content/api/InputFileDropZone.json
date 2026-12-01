@@ -27,5 +27,6 @@
   "onFilesChange": "Callback dengan daftar File yang diunggah atau dilepas.",
   "onDragStateChange": "Callback saat status drag-over berubah.",
   "onRemove": "Callback saat berkas terpilih dihapus.",
-  "onBlur": "Callback saat kontrol kehilangan fokus."
+  "onBlur": "Callback saat kontrol kehilangan fokus.",
+  "defaultValue": "Nama atau nilai file awal saat komponen berjalan dalam mode tak terkontrol."
 }

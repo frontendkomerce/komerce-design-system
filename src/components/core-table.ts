@@ -1,20 +1,24 @@
 import { filterByCriteria, retainValidIds } from './core-collection.js';
-import { getVirtualWindow, isNearScrollBottom, type ScrollBottomMetrics, type VirtualWindowResult } from './core-virtual.js';
+import { buildVirtualOffsets, getVirtualWindow, isNearScrollBottom, type ScrollBottomMetrics, type VirtualWindowResult } from './core-virtual.js';
 
 const NATURAL_COLLATOR =
   typeof Intl !== 'undefined' && typeof Intl.Collator === 'function'
     ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
     : null;
 
+const UNSAFE_TABLE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export function getTableCellValue<T>(row: T, keyPath: keyof T | string): unknown {
   if (row == null || !keyPath) return undefined;
   const k = String(keyPath);
-  const direct = (row as Record<string, unknown>)[k];
+  if (UNSAFE_TABLE_KEYS.has(k)) return undefined;
+  const direct = Object.prototype.hasOwnProperty.call(row, k) ? (row as Record<string, unknown>)[k] : undefined;
   if (direct !== undefined || !k.includes('.')) return direct;
   const parts = k.split('.');
   let cur: unknown = row;
   for (const part of parts) {
-    if (cur == null || typeof cur !== 'object') return undefined;
+    if (cur == null || typeof cur !== 'object' || UNSAFE_TABLE_KEYS.has(part)) return undefined;
+    if (!Object.prototype.hasOwnProperty.call(cur, part)) return undefined;
     cur = (cur as Record<string, unknown>)[part];
   }
   return cur;
@@ -98,12 +102,13 @@ export function computeTableRowSpans<T>(
   rows: ReadonlyArray<T>,
   keys: ReadonlyArray<keyof T | string>
 ): Record<string, number[]> {
-  const result: Record<string, number[]> = {};
+  const result: Record<string, number[]> = Object.create(null);
   const rowCount = Array.isArray(rows) ? rows.length : 0;
   if (!Array.isArray(keys) || keys.length === 0) return result;
 
   for (const rawKey of keys) {
     const k = String(rawKey);
+    if (UNSAFE_TABLE_KEYS.has(k)) continue;
     result[k] = new Array<number>(rowCount).fill(1);
   }
   if (rowCount <= 1) return result;
@@ -227,7 +232,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
   const initialList = options.rows ?? options.data;
   let sourceRows = Array.isArray(initialList) ? [...initialList] : [];
   let query = options.initialQuery ?? '';
-  let filters: Record<string, string> = { ...(options.initialFilters || {}) };
+  let filters: Record<string, string> = Object.assign(Object.create(null), options.initialFilters || {});
   let sortKey = options.initialSortKey ? String(options.initialSortKey) : '';
   let sortDirection: TableSortDirection = options.initialSortDirection ?? 'none';
   let page = options.initialPage ?? 1;
@@ -279,10 +284,27 @@ export function createTableController<T extends Record<string, any>>(options: Ta
   let isLoadingMore = false;
 
   const listeners = new Set<() => void>();
+  let rowsDirty = true;
   let dirty = true;
+  let cachedRowPipeline: {
+    allRows: T[];
+    filteredRows: T[];
+    sortedRows: T[];
+    flattenedVisible: T[];
+    visibleIds: string[];
+    rowMeta: Record<string, TableRowMeta>;
+    rowSpans: Record<string, number[]>;
+    paged: ReturnType<typeof paginateTableRows<T>>;
+    selectedIds: string[];
+    expandedIds: string[];
+    selectionState: ReturnType<typeof getSelectionState>;
+    virtualOffsets?: number[];
+    nonVirtualWindow?: VirtualWindowResult;
+  } | null = null;
   let cachedSnapshot: ReturnType<typeof buildSnapshot> | null = null;
 
-  const notify = () => {
+  const notify = (rowsChanged = true) => {
+    if (rowsChanged) rowsDirty = true;
     dirty = true;
     for (const fn of listeners) fn();
   };
@@ -299,7 +321,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
     });
   };
 
-  const buildSnapshot = () => {
+  const buildRowPipeline = () => {
     const step1 = filterByCriteria(sourceRows, filters);
     const step2 = options.filterFn ? step1.filter(options.filterFn) : step1;
     const filteredRows = filterTableRows(step2, query, options.searchKeys, options.getSubRows);
@@ -320,7 +342,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
         }
       : paginateTableRows(sortedRows, page, pageSize);
 
-    const rowMeta: Record<string, TableRowMeta> = {};
+    const rowMeta: Record<string, TableRowMeta> = Object.create(null);
     const flattenedVisible: T[] = [];
     const visibleIds: string[] = [];
 
@@ -349,44 +371,79 @@ export function createTableController<T extends Record<string, any>>(options: Ta
         ? computeTableRowSpans(flattenedVisible, options.rowSpanKeys)
         : {};
 
-    const virtualWindow: VirtualWindowResult = options.virtual?.enabled
-      ? getVirtualWindow({
-          totalItems: flattenedVisible.length,
-          itemHeight: options.virtual.itemHeight ?? 48,
-          itemHeights: options.virtual.itemHeights,
-          containerHeight,
-          scrollTop,
-          overscan: options.virtual.overscan ?? 3,
-        })
+    const defaultItemHeight = options.virtual?.itemHeight ?? 48;
+    const virtualOffsets =
+      options.virtual?.enabled && options.virtual.itemHeights
+        ? buildVirtualOffsets(flattenedVisible.length, defaultItemHeight, options.virtual.itemHeights)
+        : undefined;
+
+    const nonVirtualWindow: VirtualWindowResult | undefined = options.virtual?.enabled
+      ? undefined
       : {
           startIndex: 0,
           endIndex: flattenedVisible.length,
           virtualItems: flattenedVisible.map((_, index) => ({
             index,
-            start: index * (options.virtual?.itemHeight ?? 48),
-            size: options.virtual?.itemHeight ?? 48,
-            end: (index + 1) * (options.virtual?.itemHeight ?? 48),
+            start: index * defaultItemHeight,
+            size: defaultItemHeight,
+            end: (index + 1) * defaultItemHeight,
           })),
           paddingTop: 0,
           paddingBottom: 0,
-          totalHeight: flattenedVisible.length * (options.virtual?.itemHeight ?? 48),
+          totalHeight: flattenedVisible.length * defaultItemHeight,
           clampedScrollTop: 0,
         };
 
-    const virtualRows = options.virtual?.enabled
-      ? flattenedVisible.slice(virtualWindow.startIndex, virtualWindow.endIndex)
-      : flattenedVisible;
-
     return {
-      rows: flattenedVisible,
       allRows: sourceRows,
       filteredRows,
       sortedRows,
-      visibleRows: flattenedVisible,
-      virtualRows,
+      flattenedVisible,
       visibleIds,
       rowMeta,
       rowSpans,
+      paged,
+      selectedIds,
+      expandedIds,
+      selectionState,
+      virtualOffsets,
+      nonVirtualWindow,
+    };
+  };
+
+  const buildSnapshot = () => {
+    if (rowsDirty || !cachedRowPipeline) {
+      cachedRowPipeline = buildRowPipeline();
+      rowsDirty = false;
+    }
+    const pipe = cachedRowPipeline;
+
+    const virtualWindow: VirtualWindowResult = options.virtual?.enabled
+      ? getVirtualWindow({
+          totalItems: pipe.flattenedVisible.length,
+          itemHeight: options.virtual.itemHeight ?? 48,
+          itemHeights: options.virtual.itemHeights,
+          offsets: pipe.virtualOffsets,
+          containerHeight,
+          scrollTop,
+          overscan: options.virtual.overscan ?? 3,
+        })
+      : pipe.nonVirtualWindow!;
+
+    const virtualRows = options.virtual?.enabled
+      ? pipe.flattenedVisible.slice(virtualWindow.startIndex, virtualWindow.endIndex)
+      : pipe.flattenedVisible;
+
+    return {
+      rows: pipe.flattenedVisible,
+      allRows: pipe.allRows,
+      filteredRows: pipe.filteredRows,
+      sortedRows: pipe.sortedRows,
+      visibleRows: pipe.flattenedVisible,
+      virtualRows,
+      visibleIds: pipe.visibleIds,
+      rowMeta: pipe.rowMeta,
+      rowSpans: pipe.rowSpans,
       virtualWindow,
       scrollTop: virtualWindow.clampedScrollTop,
       containerHeight,
@@ -396,17 +453,17 @@ export function createTableController<T extends Record<string, any>>(options: Ta
       filters: { ...filters },
       sortKey,
       sortDirection,
-      page: paged.currentPage,
-      currentPage: paged.currentPage,
+      page: pipe.paged.currentPage,
+      currentPage: pipe.paged.currentPage,
       pageSize,
-      totalPages: paged.totalPages,
-      totalItems: paged.totalItems,
-      hasNext: paged.hasNext,
-      hasPrev: paged.hasPrev,
-      selectedIds,
-      expandedIds,
-      selectionState,
-      isEmpty: flattenedVisible.length === 0,
+      totalPages: pipe.paged.totalPages,
+      totalItems: pipe.paged.totalItems,
+      hasNext: pipe.paged.hasNext,
+      hasPrev: pipe.paged.hasPrev,
+      selectedIds: pipe.selectedIds,
+      expandedIds: pipe.expandedIds,
+      selectionState: pipe.selectionState,
+      isEmpty: pipe.flattenedVisible.length === 0,
     };
   };
 
@@ -426,6 +483,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
 
   const setFilter = (key: keyof T | string, value: string) => {
     const k = String(key);
+    if (UNSAFE_TABLE_KEYS.has(k)) return;
     if (!value || value === 'all') delete filters[k];
     else filters[k] = value;
     page = 1;
@@ -434,7 +492,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
   };
 
   const clearFilters = () => {
-    filters = {};
+    filters = Object.create(null);
     page = 1;
     scrollTop = 0;
     notify();
@@ -557,35 +615,35 @@ export function createTableController<T extends Record<string, any>>(options: Ta
     const safe = Math.max(0, Number.isFinite(nextScrollTop) ? nextScrollTop : 0);
     if (safe === scrollTop) return;
     scrollTop = safe;
-    notify();
+    notify(false);
   };
 
   const setContainerHeight = (nextHeight: number) => {
     const safe = Math.max(0, Number.isFinite(nextHeight) ? nextHeight : 0);
     if (safe === containerHeight) return;
     containerHeight = safe;
-    notify();
+    notify(false);
   };
 
   const setHasMore = (nextHasMore: boolean) => {
     hasMore = Boolean(nextHasMore);
-    notify();
+    notify(false);
   };
 
   const setLoadingMore = (loading: boolean) => {
     isLoadingMore = Boolean(loading);
-    notify();
+    notify(false);
   };
 
   const triggerLoadMore = () => {
     if (isLoadingMore || !hasMore) return;
     isLoadingMore = true;
-    notify();
+    notify(false);
     const res = options.infinite?.onLoadMore?.();
     if (res && typeof (res as Promise<void>).finally === 'function') {
       (res as Promise<void>).catch(() => {
         isLoadingMore = false;
-        notify();
+        notify(false);
       });
     }
   };

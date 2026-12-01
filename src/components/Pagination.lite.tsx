@@ -1,5 +1,5 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, getPaginationState, ICON_PATHS, bindControllerProps } from './utils';
+import { cn, getPaginationState, ICON_PATHS } from './utils';
 
 export interface PaginationEntry { key: string; label: string; ariaLabel?: string; page: number; isCurrent: boolean; isEllipsis: boolean; }
 

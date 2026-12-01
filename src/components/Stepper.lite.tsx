@@ -2,7 +2,7 @@ import { useDefaultProps } from '@builder.io/mitosis';
 import { cn } from './utils';
 
 export interface StepperProps {
-  orientation?: 'horizontal' | 'vertical' | 'responsive' | string;
+  orientation?: 'horizontal' | 'vertical' | 'responsive';
   ariaLabel?: string;
   className?: string;
   children?: any;

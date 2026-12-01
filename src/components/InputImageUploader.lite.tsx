@@ -3,7 +3,7 @@ import { cn, getFileState, handleFileSelectEvent, clearFileInputEvent, ICON_PATH
 
 export interface InputImageUploaderProps {
   id?: string; name?: string; label?: string; primaryText?: string; supportingText?: string;
-  chooseText?: string; replaceText?: string; removeText?: string; value?: string; fileName?: string;
+  chooseText?: string; replaceText?: string; removeText?: string; value?: string; /** Initial value when uncontrolled. */ defaultValue?: string; fileName?: string;
   fileMetadata?: string; imageSrc?: string; icon?: any;
   hint?: string | ((fileName: string) => string); error?: boolean; errorMessage?: string;
   validating?: boolean; accept?: string; disabled?: boolean; required?: boolean;

@@ -19,5 +19,6 @@
   "className": "Kelas utilitas CSS tambahan dengan prefix kd: pada pembungkus komponen.",
   "onValueChange": "Callback dengan daftar berkas terbaru saat berubah.",
   "onFilesChange": "Callback dengan array objek File yang dipilih.",
-  "onBlur": "Callback saat kontrol kehilangan fokus."
+  "onBlur": "Callback saat kontrol kehilangan fokus.",
+  "defaultValue": "Daftar file awal saat komponen berjalan dalam mode tak terkontrol."
 }

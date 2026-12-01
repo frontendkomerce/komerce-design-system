@@ -1,5 +1,5 @@
 import { useDefaultProps } from '@builder.io/mitosis';
-import { cn, resolveSeriesColor } from './utils';
+import { cn, resolveSeriesColor, handleButtonKeyDown } from './utils';
 
 export interface ChartLegendItemProps {
   color?: string;
@@ -29,7 +29,7 @@ export default function ChartLegendItem(props: ChartLegendItemProps) {
       aria-pressed={props.interactive ? props.active : undefined}
       aria-disabled={props.interactive && props.disabled ? true : undefined}
       onClick={() => props.interactive && !props.disabled && props.onClick && props.onClick()}
-      onKeyDown={(event) => props.interactive && !props.disabled && (event.key === 'Enter' || event.key === ' ') && props.onClick && props.onClick()}
+      onKeyDown={(event) => handleButtonKeyDown(event, props.onClick, props.interactive && !props.disabled)}
       class={cn(
         'kd:flex kd:flex-row kd:items-center kd:justify-start kd:gap-2',
         props.interactive && 'kd:rounded-kd-md kd:px-1.5 kd:py-0.5 kd:select-none kd:transition-all kd:motion-reduce:transition-none kd:duration-150 kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary',

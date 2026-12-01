@@ -14,7 +14,7 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 **DILARANG**
 - `useStore`, hook React, `document.*`/`window.*`, `const` lokal di body komponen, prop shadowing, JSX sebagai nilai prop.
 - Hack per target di `.lite.tsx` (percabangan framework, `as any`, id konkret).
-- Mengedit file hasil generate (§7): `library/*`, `apps/docs/.vitepress/theme/preview/*`, `apps/docs/components/*.md`, `src/components/utils.ts`.
+- Mengedit file hasil generate (§7): `library/*`, `apps/docs-{react,vue3,vue2,svelte,angular}/dist`, `src/components/utils.ts`.
 - Warna arbitrer (`bg-[#2563eb]`); pakai token semantik.
 
 ## 1. Peta: ubah di mana
@@ -27,17 +27,17 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 | Perbedaan satu framework (event, atribut, slot, lifecycle) | `adapter-{react,vue3,vue2,svelte,angular}.ts`, `host-*.ts`, `angular-template.ts`, `vue2-aria.ts`, `icon-slots.ts`, `focus-trap-wiring.ts`, `click-outside*.ts` |
 | Binding reaktif headless (form/table/overlay) | `runtime-{react,vue3,vue2}.ts`, `runtime-vue-shared.ts` |
 | Aturan yang harus bertahan saat `komerce sync` | `src/knowledge.json` → `components["<Name>"].rules` |
-| Nilai demo preview docs | `apps/docs/.vitepress/theme/components/PreviewDefaults.ts` (leaf), `src/examples/<Name>Example.lite.tsx` (compound) |
-| Panduan docs tulisan tangan | `apps/docs/guide/*.md`, `apps/docs/core/*.md` |
+| Nilai demo preview docs | `packages/docs-content/demos/*` (data & showcase), `src/examples/<Name>Example.lite.tsx` (compound) |
+| Panduan docs tulisan tangan | `packages/docs-content/guides/guide/*.md`, `packages/docs-content/guides/core/*.md` |
 
 **Tier 1 `core-*.ts`**: salinan di `packages/mitosis-compiler/src/` dan `src/components/` wajib **identik byte-per-byte** (salin setelah edit). Modul core baru didaftarkan di `CORE_MODULE_FILES` (`utils-source.ts`) serta `utils-headless.ts`/`utils-chart.ts`.
 
 ## 2. Alur edit komponen secara interaktif
 
 1. **Inspeksi**: `pnpm komerce inspect <Component>` membaca `var/extractions/latest.json` + `src/knowledge.json` dan menampilkan `familyFiles`, `knowledgeRules`/`globalRules`, dan `blueprint` (props kanonik, `baseTailwindClasses`, `hierarchy`, `variantDiffs.childOrder`, `stateStyles`). Ikuti 100% bentuk visual, urutan child, spacing, radius, dan warna semantik dari blueprint; jangan menebak.
-2. **Edit bedah** (`.lite.tsx`): pertahankan helper `./utils` dan ARIA yang sudah ada. Untuk compound (`Table`, `Tabs`, `ToggleGroup`, `Stepper`, `Breadcrumb`, `Chart`, `MainMenu`) perbarui juga sub-komponen dan `src/examples/<Name>Example.lite.tsx`. Preview harus mendemonstrasikan interaksi nyata (hover, click, toggle, tab aktif, step, seleksi baris).
+2. **Edit bedah** (`.lite.tsx`): pertahankan helper `./utils` dan ARIA yang sudah ada. Untuk compound (`Table`, `Tabs`, `ToggleGroup`, `Stepper`, `Breadcrumb`, `Chart`, `Menu`) perbarui juga sub-komponen (`MenuItem`, dll.) dan `src/examples/<Name>Example.lite.tsx`. Preview harus mendemonstrasikan interaksi nyata (hover, click, toggle, tab aktif, step, seleksi baris).
 3. **Simpan aturan** ringkas ke `src/knowledge.json` agar tidak ter-reset oleh `pnpm komerce sync`.
-4. **Sinkronkan**: `pnpm komerce build [<Component>]` (tanpa LLM) membangkitkan ulang tabel docs `apps/docs/components/*.md`, `library/*`, dan preview 5 framework.
+4. **Sinkronkan**: `pnpm komerce build [<Component>]` (tanpa LLM) mengompilasi `library/*` dan memvalidasi kontrak/metadata komponen.
 5. **Regenerasi oleh LLM** (opsional): `pnpm komerce regen <Component> "<catatan>"`; dengan agy: `LLM_PROVIDER=agy AGY_MODEL=gemini-4-argon-high`. Catatan run ikut tersimpan sebagai rule di `knowledge.json` — hapus bila bukan aturan permanen.
 
 ## 3. Aturan authoring `.lite.tsx`
@@ -75,7 +75,7 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 
 - Jangan beri default `ariaLabel` non-kosong pada komponen yang merender `children` (Checkbox, RadioButton, SwitchButton, Toggle): `ariaLabel: ''` + `aria-label={props.ariaLabel || undefined}`. Teks yang terlihat harus termasuk dalam nama aksesibel.
 - `aria-checked="mixed"` tidak boleh di checkbox native; pakai `<button role="checkbox">`.
-- Roving focus `handleGroupKeyDown` untuk `role="tablist"`/`role="group"`; `Escape` menutup overlay (AlertDialog, Toast, Tooltip, InputDropdown, DatePicker) dan fokus kembali ke trigger.
+- Roving focus `handleGroupKeyDown` untuk `role="tablist"`/`role="group"`; `Escape` menutup overlay (Dialog, Toast, Tooltip, InputDropdown, DatePicker) dan fokus kembali ke trigger.
 - Tooltip `focusable` default `false` (trigger interaktif memegang fokus); set `true` hanya untuk trigger non-interaktif.
 - Verifikasi keyboard dengan input **asli** (CDP `Input.dispatchKeyEvent`, Enter dengan `text: "\r"`); `dispatchEvent` sintetis tidak menangkap bug `preventDefault` atau render ulang di tengah propagasi.
 
@@ -84,8 +84,7 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 | File | Dibangkitkan oleh |
 |---|---|
 | `library/{tokens,react,vue3,svelte,vue2,angular}` | `make compile` |
-| `apps/docs/.vitepress/theme/preview/*` | `pnpm komerce build` / build docs |
-| `apps/docs/components/*.md` | `pnpm komerce build` (seluruh file ditimpa; nilai preview taruh di `PreviewDefaults.ts`) |
+| `apps/docs-{react,vue3,vue2,svelte,angular}/dist` | `make docs-build` |
 | `src/components/utils.ts` | salinan fallback dari `getUtilsSource()` (gabungan modul core) |
 | `scripts/size-budget.json` | `node scripts/size-budget.mjs --update`, hanya dengan alasan tertulis di commit |
 
@@ -94,14 +93,14 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 | Perintah | Isi |
 |---|---|
 | `make check` | build, typecheck, seluruh test, size budget |
-| `make audit` | axe-core di headless Chrome untuk 5 target; gagal pada temuan serious/critical (`color-contrast` report-only). `ARGS="--components A,B"` untuk mempersempit |
-| `pnpm --dir apps/docs build` | wajib setelah mengubah `apps/docs` |
+| `make audit` | `make docs-build` + axe-core (`scripts/a11y-audit.mjs`) di headless Chrome untuk 5 target; gagal pada temuan serious/critical (`color-contrast` report-only). `ARGS="--components A,B"` untuk mempersempit |
+| `make docs-build` | wajib setelah mengubah `packages/docs-content` atau `apps/docs-*` |
 
 Laporan selesai mencantumkan: test gagal di kode lama → lulus, hasil `make check` dan `make audit`, dan untuk perubahan interaksi, verifikasi di browser pada 5 target.
 
-## 9. Standar dokumentasi (`apps/docs`)
+## 9. Standar dokumentasi (`packages/docs-content` & `apps/docs-*`)
 
 1. **Audit dulu**: benchmark pola library modern (shadcn/ui, Ark UI, Mantine) dan verifikasi setiap simbol/signature dari `packages/mitosis-compiler/src/core-*.ts`; jangan menulis API fiktif.
-2. **Consumer-first**: beranda dan `guide/getting-started.md` menjawab instalasi `@komerce-design/*`, `@komerce-design/tokens`, Tailwind v4, dan dark mode; detail pipeline (`overview`, `architecture`, `figma-plugin`, `api-reference`) di grup *Pipeline & Contributor Guide*.
-3. **Headless berdampingan dengan komponennya** di sidebar `apps/docs/.vitepress/config.mts` (Form Validation di *Forms & Inputs*, Data Table & Chart Engine di *Data Display & Charts*, Overlay/Date/A11y di *Feedback, Overlays & Primitives*), dengan model 3 level: komponen siap pakai → komponen + `bind*` → UI kustom penuh dari state headless.
-4. **Contoh sesuai level**: halaman `apps/docs/core/headless-*.md` memanggil engine/controller sungguhan dan merender UI kustom di 5 framework (bukan `<ChartBar />` biasa), memuat tabel "Kapan pakai komponen vs headless", dan cross-link dua arah.
+2. **Consumer-first**: `guides/guide/getting-started.md` menjawab instalasi `@komerce-design/*`, `@komerce-design/tokens`, Tailwind v4, dan dark mode; detail pipeline (`overview`, `architecture`, `figma-plugin`, `api-reference`) berada di grup *Pipeline & Arsitektur* pada `apps/docs-serve/server.mjs`.
+3. **Headless berdampingan dengan komponennya** dengan model 3 level: komponen siap pakai → komponen + `bind*` → UI kustom penuh dari state headless.
+4. **Contoh sesuai level**: halaman `packages/docs-content/guides/core/headless-*.md` memanggil engine/controller sungguhan dan merender UI kustom di 5 framework (bukan `<ChartBar />` biasa), memuat tabel "Kapan pakai komponen vs headless", dan cross-link dua arah.

@@ -19,10 +19,10 @@ Komerce Design turns Figma design tokens and component specs into a reviewable, 
           │      AST normalize → lint → typecheck → compile to 5 targets → render check,
           │      with a stateful repair loop on errors
           ▼
-[ Local Working Tree (`src/*`, `library/*`, `apps/docs`) ]
+[ Local Working Tree (`src/*`, `library/*`, `apps/docs-*`) ]
           ├─► 6. Writes universal `.lite.tsx` & tokens to `src/*`
           ├─► 7. Compiles standalone packages into `library/{tokens,react,vue3,svelte,vue2,angular}`
-          ├─► 8. Live multi-framework review at `make review` (`http://localhost:5173`)
+          ├─► 8. Live 5-framework docs & preview at `make docs-view` / `make review` (`http://127.0.0.1:4326`)
           └─► 9. Targeted revisions via `pnpm komerce regen <Component> "<notes>"`
 ```
 
@@ -32,8 +32,11 @@ Komerce Design turns Figma design tokens and component specs into a reviewable, 
 | --- | --- |
 | `src/` | **Single Source of Truth**: universal Mitosis components (`src/components/*.lite.tsx`), icons (`src/icons/*.lite.tsx`), composition examples (`src/examples/*.lite.tsx`), and tokens (`src/tokens/*`) |
 | `library/` | **Generated Multi-Framework Packages**: `@komerce-design/tokens`, `@komerce-design/react`, `@komerce-design/vue3`, `@komerce-design/svelte`, `@komerce-design/vue2`, and `@komerce-design/angular` |
-| `apps/api` | Local CLI (`pnpm komerce sync`, `regen`, `inspect`, `build`, `listen`) and optional HTTP API server |
-| `apps/docs` | VitePress docs with an isolated 5-framework live preview and catalog |
+| `apps/api` | Local CLI (`pnpm komerce sync`, `regen`, `inspect`, `build`, `listen`) and Figma loopback receiver (remote server mode deprecated) |
+| `apps/docs-{react,vue3,vue2,svelte,angular}` | Native 5-framework docs & live preview apps |
+| `apps/docs-serve` | Unified static server & guide shell (`http://127.0.0.1:4326`) for all 5 framework docs apps |
+| `packages/docs-content` | Component API extractor (`check:api`), shared demos/props metadata, and Markdown guides (`guides/{guide,core}/*.md`) |
+| `tools/toolchain` | Shared compiler, AST, and a11y audit toolchain dependencies |
 | `packages/contracts` | OpenAPI schema (`openapi.yaml`) and generated TypeScript types |
 | `packages/figma-plugin` | Figma extractor plugin (TypeScript + esbuild) with offline JSON export and local sync |
 | `packages/mitosis-author` | Blueprint pre-compiler and LLM authoring agent (`agy` or OpenAI-compatible) |
@@ -100,18 +103,18 @@ You can run Komerce Design completely offline via a JSON file, or with a 1-click
 **What happens during sync:**
 - Token changes are written to `src/tokens/{tokens.json,tokens.css,theme.css,tokens.ts}`.
 - New/changed components are authored into `src/components/*.lite.tsx` (or `src/icons/*.lite.tsx`) and verified across all 5 target frameworks.
-- Standalone packages in `library/{tokens,react,vue3,svelte,vue2,angular}/dist` and docs in `apps/docs` are automatically recompiled.
+- Standalone packages in `library/{tokens,react,vue3,svelte,vue2,angular}/dist` are automatically recompiled.
 
 ### Step 4: Live Multi-Framework Review & Instant Iteration
 
-Start the local VitePress preview server:
+Build and start the unified 5-framework docs & preview server:
 
 ```bash
-make review
-# Opens http://localhost:5173
+make docs-build && make docs-view
+# Or: make review (starts http://127.0.0.1:4326)
 ```
 
-1. Browse `/showcase` or `/components/` to test interactive states (`default`, `filled`, `focus`, `error`, `disabled`, dark mode) across **Vue 3, React, Svelte, Vue 2, and Angular** in isolated iframes.
+1. Browse component pages and guides across **React, Vue 3, Svelte, Vue 2, and Angular** side-by-side (`http://127.0.0.1:4326`).
 2. Inspect the universal source changes in your editor:
    ```bash
    git diff src/
@@ -122,12 +125,12 @@ make review
      1. Inspects the Figma blueprint and rules via `pnpm komerce inspect <Component>`,
      2. Edits `src/components/*.lite.tsx` (plus sub-components and `src/examples/<Name>Example.lite.tsx`),
      3. Saves the behavioral/design rule into `src/knowledge.json` so future `pnpm komerce sync` runs never revert your changes, and
-     4. Runs `pnpm komerce build <Component>` to sync AST markdown docs (`apps/docs/components/*.md`), `library/*`, and the 5-framework live preview.
+     4. Runs `pnpm komerce build <Component>` to recompile `library/*` and update component metadata.
    - **Option 2 — One-Shot CLI Regeneration (`komerce regen`):**
      ```bash
      pnpm komerce regen Button "use the semantic destructive token on hover and tighten horizontal padding to px-3"
      ```
-     Applies **Base-First surgical edits** to the component family, records the rule in `src/knowledge.json`, and recompiles `library/*` and `apps/docs`.
+     Applies **Base-First surgical edits** to the component family, records the rule in `src/knowledge.json`, and recompiles `library/*`.
 
 ### Step 5: Consume `library/*` Packages & Push to GitLab / GitHub
 
@@ -152,7 +155,7 @@ Once your review is complete, commit and push to **GitLab**, **GitHub**, or any 
 
 ```bash
 git checkout -b feat/update-design-system
-git add src/ apps/docs/
+git add src/ library/
 git commit -m "feat(ds): sync button and tokens from figma"
 git push origin feat/update-design-system
 ```
@@ -163,16 +166,17 @@ git push origin feat/update-design-system
 
 | Command | Description |
 | --- | --- |
-| `pnpm komerce sync <file.json>` | Run in-process sync from a Figma extraction JSON file into `src/*`, `library/*`, and `apps/docs` |
+| `pnpm komerce sync <file.json>` | Run in-process sync from a Figma extraction JSON file into `src/*` and `library/*` |
 | `pnpm komerce sync --replay [latest\|<jobId>]` | Replay a stored extraction from `var/extractions/` (`--components A,B` to force specific components) |
 | `pnpm komerce inspect <Component>` | Inspect a component's Figma blueprint, family files, and `src/knowledge.json` rules |
-| `pnpm komerce build [Component...]` | Sync manual `src/*` edits to AST docs (`apps/docs/components/*.md`), `library/*`, and 5-framework preview |
+| `pnpm komerce build [Component...]` | Sync manual `src/*` edits and compile `library/*` |
 | `pnpm komerce regen <Component> "<notes>"` | Re-author a single component in-place with feedback notes and recompile `library/*` |
 | `pnpm komerce listen` | Start loopback HTTP receiver on `127.0.0.1:8080` for 1-click Figma plugin sync |
 | `make compile` | Compile `src/{components,icons}/*.lite.tsx` and `src/tokens/*` into `library/*` |
-| `make review` | Start VitePress live multi-framework preview server (`http://localhost:5173`) |
+| `make docs-build` | Build `packages/docs-content` and all 5 framework docs apps (`apps/docs-*`) |
+| `make docs-view` / `make review` | Start unified 5-framework docs & preview server (`http://127.0.0.1:4326`) |
 | `make check` | Build all packages, compile `library/*`, typecheck, and run all test suites |
-| `make audit` | Accessibility gate: axe-core in headless Chrome over the built docs for all 5 frameworks; fails on serious/critical findings (`color-contrast` is report-only). `make audit ARGS="--components Button,Tabs"` narrows it |
+| `make audit` | Accessibility gate: axe-core in headless Chrome over the built docs for all 5 frameworks (`scripts/a11y-audit.mjs`); fails on serious/critical findings (`color-contrast` is report-only). `make audit ARGS="--components Button,Tabs"` narrows it |
 
 ## Environment Variables (`.env`)
 
@@ -183,7 +187,6 @@ git push origin feat/update-design-system
 | `LLM_TIMEOUT` | Per-component authoring timeout, e.g. `180s` or `5m` (default `10m`) |
 | `LLM_BASE_URL`, `LLM_API_KEY` | Required only when `LLM_PROVIDER=openai` |
 | `KOMERCE_DEV_MOCK_LLM` | Set to `true` for fast deterministic mock authoring (zero token cost) |
-| `API_TOKEN`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_WEBHOOK_SECRET` | Optional — only needed if running `make run` as a remote HTTP server with GitHub PR publishing |
 
 ## License
 

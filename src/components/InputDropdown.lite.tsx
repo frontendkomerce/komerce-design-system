@@ -1,5 +1,5 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, handleListboxClick, ICON_PATHS, bindControllerProps, type DropdownSnapshot } from './utils';
+import { cn, handleDropdownKeyDown, handleListboxClick, ICON_PATHS, bindControllerProps, type DropdownSnapshot } from './utils';
 
 export interface InputDropdownProps {
   open?: boolean; /** Initial open state when uncontrolled. */ defaultOpen?: boolean; value?: string; /** Initial value when uncontrolled. */ defaultValue?: string; values?: string[]; defaultValues?: string[]; multiple?: boolean; maxSelected?: number; maxSelectedHint?: string; maxVisibleChips?: number;
@@ -22,7 +22,7 @@ export default function InputDropdown(props: InputDropdownProps) {
   });
 
   return (
-    <div data-kd id={props.id} class={cn('kd:flex kd:w-full kd:flex-col kd:items-start kd:justify-start kd:gap-3', props.className)}>
+    <div data-kd id={props.id} class={cn('kd:flex kd:w-full kd:flex-col kd:items-start kd:justify-start kd:gap-3', props.className)} onKeyDown={(event) => handleDropdownKeyDown(event, event.currentTarget, Boolean(props.open), props.onOpenChange)}>
       <Show when={props.name}>
         <Show when={!props.multiple}><input type="hidden" name={props.name} value={props.value} disabled={props.disabled} /></Show>
         <Show when={props.multiple}><For each={props.snapshot.selectedChips}>{(chip) => <input key={chip.value} type="hidden" name={props.name} value={chip.value} disabled={props.disabled} />}</For></Show>

@@ -12,6 +12,7 @@ import {
   dialogController,
   toastController,
   disposeController,
+  syncControllerEffects,
 } from '../dist/index.js';
 import { adaptVue2Output } from '../dist/adapter-vue2.js';
 
@@ -194,8 +195,9 @@ export default function BarHost(props: BarHostProps) {
     let state = {};
     const set = (fn) => { state = fn(state); };
     const closed = [];
-    const bind = () => bindControllerProps({ duration: 40, onClose: () => closed.push('close') }, state, set, toastController);
-    bind();
+    const raw1 = { duration: 40, onClose: () => closed.push('close') };
+    const res1 = bindControllerProps(raw1, state, set, toastController);
+    syncControllerEffects(null, raw1, res1, state, set, toastController);
     await wait(80);
     assert.deepStrictEqual(closed, ['close'], 'expires after duration');
     assert.strictEqual(state.open, false);
@@ -203,13 +205,20 @@ export default function BarHost(props: BarHostProps) {
     let hovered = {};
     const setHovered = (fn) => { hovered = fn(hovered); };
     const hoverClosed = [];
-    bindControllerProps({ duration: 40, onClose: () => hoverClosed.push(1) }, hovered, setHovered, toastController).onToastEnter();
+    const raw2 = { duration: 40, onClose: () => hoverClosed.push(1) };
+    const res2 = bindControllerProps(raw2, hovered, setHovered, toastController);
+    syncControllerEffects(null, raw2, res2, hovered, setHovered, toastController);
+    res2.onToastEnter();
     await wait(80);
     assert.deepStrictEqual(hoverClosed, [], 'hover pauses the timer');
+    disposeController(hovered, toastController);
 
     let disposed = {};
+    const setDisposed = (fn) => { disposed = fn(disposed); };
     const disposedClosed = [];
-    bindControllerProps({ duration: 40, onClose: () => disposedClosed.push(1) }, disposed, (fn) => { disposed = fn(disposed); }, toastController);
+    const raw3 = { duration: 40, onClose: () => disposedClosed.push(1) };
+    const res3 = bindControllerProps(raw3, disposed, setDisposed, toastController);
+    syncControllerEffects(null, raw3, res3, disposed, setDisposed, toastController);
     disposeController(disposed, toastController);
     await wait(80);
     assert.deepStrictEqual(disposedClosed, [], 'dispose stops the timer');

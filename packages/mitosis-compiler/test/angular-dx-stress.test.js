@@ -93,10 +93,10 @@ describe('Angular stress-test bug & DX regressions', () => {
   it('BUG-3: InputDropdownItem shows visible keyboard focus, no duplicate keydown, and handleDropdownKeyDown skips hidden options', async () => {
     const dropdownSource = await fs.readFile(path.join(rootDir, 'src/components/InputDropdown.lite.tsx'), 'utf-8');
     const itemSource = await fs.readFile(path.join(rootDir, 'src/components/InputDropdownItem.lite.tsx'), 'utf-8');
-    assert.doesNotMatch(
+    assert.match(
       dropdownSource,
       /handleDropdownKeyDown/,
-      'InputDropdown.lite.tsx must not duplicate handleDropdownKeyDown (click-outside adapter already injects it)'
+      'InputDropdown.lite.tsx must handle keyboard navigation directly on its root element'
     );
     assert.match(
       itemSource,

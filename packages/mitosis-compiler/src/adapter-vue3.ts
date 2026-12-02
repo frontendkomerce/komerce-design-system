@@ -1,7 +1,7 @@
 import { countIconSlotsInConditions } from './icon-slots.js';
 import ts from 'typescript';
 import { fixVue3ComputedRefs } from './vue3-computed.js';
-import { appendNamedImport, wireVue3ClickOutside } from './click-outside.js';
+import { appendNamedImport } from './ast-helpers.js';
 
 export function extractDefaultPropsFromSource(source?: string): Map<string, string> {
   const defaults = new Map<string, string>();
@@ -54,41 +54,11 @@ function injectVue3UseId(code: string): string {
   return `${templatePart}${out.slice(scriptIdx)}`;
 }
 
-function wireVue3Dialog(code: string): string {
+function wireVue3DialogPortal(code: string): string {
   if (!/\bexport\s+interface\s+DialogProps\b/.test(code)) return code;
-  let out = appendNamedImport(code, 'vue', ['ref', 'watch', 'onBeforeUnmount'], /(<script\s+setup[^>]*>\s*\n)/);
-  out = appendNamedImport(out, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
-
-  const hookBlock = `const __dialogRef = ref<HTMLElement | null>(null);
-let __cleanupFocusTrap: (() => void) | null = null;
-watch(
-  [() => props.open, __dialogRef],
-  ([isOpen, el]) => {
-    if (__cleanupFocusTrap) {
-      __cleanupFocusTrap();
-      __cleanupFocusTrap = null;
-    }
-    if (isOpen && el) {
-      syncDialogAria(el, props.id);
-      const stopLayer = props.inline ? () => {} : openModalLayer(el.closest('[data-modal-layer]') as HTMLElement | null, { portal: false, lockScroll: props.lockScroll !== false });
-      const stopTrap = createFocusTrap(el);
-      __cleanupFocusTrap = () => {
-        stopLayer();
-        stopTrap();
-      };
-    }
-  },
-  { flush: 'post' }
-);
-onBeforeUnmount(() => {
-  if (__cleanupFocusTrap) {
-    __cleanupFocusTrap();
-    __cleanupFocusTrap = null;
-  }
-});
-`;
-  out = out.replace(/(<\/script>)/, `${hookBlock}$1`);
-  out = out.replace(/(<div\b[^>]*?)(\s+aria-modal="true")/, '$1 ref="__dialogRef"$2');
+  let out = appendNamedImport(code, 'vue', ['ref'], /(<script\s+setup[^>]*>\s*\n)/);
+  out = out.replace(/(<\/script>)/, `const __kdEl = ref<HTMLElement | null>(null);\ndefineExpose({ __kdEl });\n$1`);
+  out = out.replace(/(<div\b[^>]*?)(\s+data-modal-layer)/, '$1 ref="__kdEl"$2');
   out = out.replace(
     /(<template v-if="open">\s*\n)/,
     '$1    <Teleport to="body" :disabled="inline">\n'
@@ -188,8 +158,7 @@ export function adaptVue3Output(rawCode: string, source?: string): string {
   }
 
   code = injectVue3UseId(code);
-  code = wireVue3Dialog(code);
-  code = wireVue3ClickOutside(code);
+  code = wireVue3DialogPortal(code);
 
   return code;
 }

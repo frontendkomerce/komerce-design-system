@@ -48,17 +48,25 @@ function finishDrag(bag: ToastBagWithCtx, e: PointerLike | undefined, cancelled:
 export const toastDragField: ControllerSpec = {
   keys: ['isDragging', 'dragX', 'dragY', 'dismissedDir'],
   resolve: (ctx) => {
-    const bag = bagOf(ctx.state);
-    bag.__ctx = ctx;
+    bagOf(ctx.state).__ctx = ctx;
+  },
+  effects: (ctx) => {
     const duration = ctx.resolved.duration || 0;
-    if (ctx.resolved.open === false) {
-      if (ctx.state.__toastArmed) stopBagTimer(bag);
-      ctx.state.__toastArmed = false;
-      return;
-    }
-    if (ctx.state.__toastArmed || duration <= 0) return;
-    ctx.state.__toastArmed = true;
-    armBagTimer(bag, duration, ctx.resolved.open ?? true, () => closeToast(bag));
+    const isOpen = ctx.resolved.open !== false;
+    return [
+      {
+        key: 'toast-timer',
+        active: isOpen && duration > 0,
+        needsEl: false,
+        deps: [isOpen, duration],
+        run: () => {
+          const bag = bagOf(ctx.state);
+          bag.__ctx = ctx;
+          armBagTimer(bag, duration, isOpen, () => closeToast(bag));
+          return () => stopBagTimer(bag);
+        },
+      },
+    ];
   },
   dispose: (state) => {
     const bag = state.__toastBag as ToastBagWithCtx | undefined;
@@ -143,35 +151,6 @@ function ensureToasterHost(ctx: ControllerContext) {
     });
   }
   ctx.state.__toasterPlacement = ctx.raw.placement;
-  if (!ctx.state.__toasterHotkeyBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const curCtx = ctx.state.__toasterCtx as ControllerContext | undefined;
-      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
-      if (!curCtx || !host || curCtx.raw.hotkey === false) return;
-      if (!matchesToasterHotkey(e, typeof curCtx.raw.hotkey === 'string' ? curCtx.raw.hotkey : undefined)) return;
-      const regs = host.getRegions();
-      if (regs.length === 0) return;
-      e.preventDefault();
-      const doc = typeof document !== 'undefined' ? document : null;
-      ctx.state.__toasterPrevFocus = doc?.activeElement || null;
-      host.setFocused(regs[0]!.placement, true);
-      const firstItem = doc?.querySelector?.('[data-toaster-region] [data-toast-item]') || doc?.querySelector?.('[data-toaster-region]');
-      focusElementSafely(firstItem);
-    };
-    const onOutsidePointerDown = (e: Event) => {
-      const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
-      if (!host) return;
-      const target = e.target as { closest?: (sel: string) => Element | null } | null;
-      if (target && typeof target.closest === 'function' && target.closest('[data-toaster-region]')) return;
-      host.collapseAll();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('pointerdown', onOutsidePointerDown, true);
-    ctx.state.__toasterHotkeyBound = () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('pointerdown', onOutsidePointerDown, true);
-    };
-  }
   return ctx.state.__toasterHost as ReturnType<typeof createToastHostController>;
 }
 
@@ -182,9 +161,44 @@ export const toasterController: ControllerSpec = {
     const host = ensureToasterHost(ctx);
     ctx.resolved.regions = host.getRegions() as FloatingRegion<OverlayToastEntry>[];
   },
+  effects: (ctx) => [
+    {
+      key: 'toaster-window-listeners',
+      active: typeof window !== 'undefined' && typeof window.addEventListener === 'function',
+      needsEl: false,
+      deps: [],
+      run: () => {
+        const onKeyDown = (e: KeyboardEvent) => {
+          const curCtx = ctx.state.__toasterCtx as ControllerContext | undefined;
+          const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+          if (!curCtx || !host || curCtx.raw.hotkey === false) return;
+          if (!matchesToasterHotkey(e, typeof curCtx.raw.hotkey === 'string' ? curCtx.raw.hotkey : undefined)) return;
+          const regs = host.getRegions();
+          if (regs.length === 0) return;
+          e.preventDefault();
+          const doc = typeof document !== 'undefined' ? document : null;
+          ctx.state.__toasterPrevFocus = doc?.activeElement || null;
+          host.setFocused(regs[0]!.placement, true);
+          const firstItem = doc?.querySelector?.('[data-toaster-region] [data-toast-item]') || doc?.querySelector?.('[data-toaster-region]');
+          focusElementSafely(firstItem);
+        };
+        const onOutsidePointerDown = (e: Event) => {
+          const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+          if (!host) return;
+          const target = e.target as { closest?: (sel: string) => Element | null } | null;
+          if (target && typeof target.closest === 'function' && target.closest('[data-toaster-region]')) return;
+          host.collapseAll();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('pointerdown', onOutsidePointerDown, true);
+        return () => {
+          window.removeEventListener('keydown', onKeyDown);
+          window.removeEventListener('pointerdown', onOutsidePointerDown, true);
+        };
+      },
+    },
+  ],
   dispose: (state) => {
-    state.__toasterHotkeyBound?.();
-    state.__toasterHotkeyBound = undefined;
     state.__toasterUnsub?.();
     state.__toasterUnsub = undefined;
     state.__toasterHost?.destroy();

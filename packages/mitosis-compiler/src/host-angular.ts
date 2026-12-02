@@ -151,10 +151,12 @@ function buildAngularHostSource(componentName: string, viewCode: string, publicK
   const outputDecls = publicOutputs.map((k) => `  @Output() ${k} = new EventEmitter<any>();`).join('\n');
   const { dirNames, directives, members } = buildAngularIconSlots(componentName, shape.iconSlots);
   const coreImports = [
+    'AfterViewChecked',
     'ChangeDetectorRef',
     'Component',
-    ...(dirNames.length ? ['ContentChild', 'Directive', 'ElementRef'] : []),
+    ...(dirNames.length ? ['ContentChild', 'Directive'] : []),
     'DoCheck',
+    'ElementRef',
     'EventEmitter',
     'forwardRef',
     'Input',
@@ -167,7 +169,7 @@ function buildAngularHostSource(componentName: string, viewCode: string, publicK
 import { CommonModule } from "@angular/common";
 import { ${componentName}ViewModule } from "./${componentName}View";
 import { KD_FIELD_HOST } from "./KdBindField";
-import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)}${typeImportSpec} } from "./utils";
+import { bindControllerProps, createInstanceId, disposeController, syncControllerEffects, ${controllerSpecName(componentName)}${typeImportSpec} } from "./utils";
 ${reexportLine}
 ${declBlock}
 
@@ -181,14 +183,23 @@ ${directives ? `${directives}\n` : ''}@Component({
   providers: [{ provide: KD_FIELD_HOST, useExisting: forwardRef(() => ${componentName}) }],
   template: \`${hostTemplate(tag, shape)}\`,
 })
-export default class ${componentName} implements DoCheck, OnDestroy {
+export default class ${componentName} implements DoCheck, AfterViewChecked, OnDestroy {
 ${inputDecls}
 ${outputDecls}${members ? `\n${members}` : ''}
   r: Record<string, any> = {};
   private ctrlState: Record<string, any> = {};
+  private lastRaw: Record<string, any> = {};
   private autoId = createInstanceId("${tag}");
+  private setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
+    this.ctrlState = updater(this.ctrlState);
+    this.cdr.markForCheck();
+  };
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef, private elRef: ElementRef) {}
+
+  ngAfterViewChecked(): void {
+    syncControllerEffects(this.elRef?.nativeElement ?? null, this.lastRaw, this.r, this.ctrlState, this.setCtrlState, ${controllerSpecName(componentName)});
+  }
 
   ngOnDestroy(): void {
     disposeController(this.ctrlState, ${controllerSpecName(componentName)});
@@ -200,10 +211,8 @@ ${outputDecls}${members ? `\n${members}` : ''}
     for (const key of INPUTS) if (self[key] !== undefined) raw[key] = self[key];
     if (INPUTS.includes("id") && !raw.id) raw.id = this.autoId;
     for (const key of OUTPUTS) raw[key] = (value: unknown) => (self[key] as EventEmitter<any>).emit(value);
-    this.r = bindControllerProps(raw, this.ctrlState, (updater) => {
-      this.ctrlState = updater(this.ctrlState);
-      this.cdr.markForCheck();
-    }, ${controllerSpecName(componentName)});
+    this.lastRaw = raw;
+    this.r = bindControllerProps(raw, this.ctrlState, this.setCtrlState, ${controllerSpecName(componentName)});
   }
 }
 

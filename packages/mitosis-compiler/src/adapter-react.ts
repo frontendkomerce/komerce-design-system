@@ -9,7 +9,7 @@
  * 7. Wires `bindControllerProps` with `React.useState` when `bindControllerProps` is imported.
  */
 
-import { appendNamedImport, wireReactClickOutside } from './click-outside.js';
+import { appendNamedImport } from './ast-helpers.js';
 import { controllerSpecName } from './controller-spec.js';
 
 interface LeafForwardRefSpec {
@@ -173,32 +173,49 @@ function applyReactForwardRefAndRest(code: string): string {
   return out;
 }
 
-function wireReactDialog(code: string): string {
+function wireReactDialogPortal(code: string): string {
   if (!/\bfunction\s+Dialog\b/.test(code)) return code;
-  let out = appendNamedImport(code, './utils', ['createFocusTrap', 'openModalLayer', 'syncDialogAria']);
+  let out = code;
   if (!/\bcreatePortal\b/.test(out)) {
     out = out.replace(
       /(import\s+\*\s+as\s+React\s+from\s+["']react["'];)/,
       '$1\nimport { createPortal } from "react-dom";'
     );
   }
-
   out = out.replace(
     /(\n\s*return\s*\()/,
-    `\n  const __dialogRef = React.useRef<HTMLDivElement>(null);\n  React.useEffect(() => {\n    if (!props.open || !__dialogRef.current) return;\n    syncDialogAria(__dialogRef.current, props.id);\n    const __stopLayer = props.inline ? () => {} : openModalLayer(__dialogRef.current.closest('[data-modal-layer]') as HTMLElement | null, { portal: false, lockScroll: props.lockScroll !== false });\n    const __stopTrap = createFocusTrap(__dialogRef.current);\n    return () => {\n      __stopLayer();\n      __stopTrap();\n    };\n  }, [props.open, props.inline, props.lockScroll, props.id]);\n  const __renderOverlay = (node: React.ReactNode) =>\n    !props.inline && typeof document !== "undefined" ? createPortal(node, document.body) : node;$1`
+    `\n  const __renderOverlay = (node: React.ReactNode) =>\n    !props.inline && typeof document !== "undefined" ? createPortal(node, document.body) : node;$1`
   );
-
-  out = out.replace(
-    /(<div\b[^>]*?)(\s+aria-modal="true")/,
-    '$1 ref={__dialogRef}$2'
-  );
-
   out = out.replace(
     /\{props\.open\s*\?\s*\(/,
     '{props.open ? __renderOverlay('
   );
-
   return out;
+}
+
+function attachReactControllerRootRef(code: string): string {
+  if (!/\b__kdElRef\b/.test(code)) return code;
+  const retIdx = code.indexOf('return (');
+  if (retIdx === -1) return code;
+  const head = code.slice(0, retIdx);
+  const body = code.slice(retIdx);
+  const tagRe = /<([a-z][a-z0-9-]*)(\b[^>]*?)(\/?>)/;
+  const m = body.match(tagRe);
+  if (!m || m.index === undefined) return code;
+  const full = m[0];
+  const tag = m[1]!;
+  const attrs = m[2] ?? '';
+  const close = m[3]!;
+  const refAttrRe = /\bref=\{([^}]+)\}/;
+  let nextTag: string;
+  if (refAttrRe.test(attrs)) {
+    const existing = attrs.match(refAttrRe)![1]!.trim();
+    const merged = `ref={(__node: any) => { __kdElRef.current = __node; const __prev: any = ${existing}; if (typeof __prev === 'function') __prev(__node); else if (__prev) __prev.current = __node; }}`;
+    nextTag = `<${tag}${attrs.replace(refAttrRe, merged)}${close}`;
+  } else {
+    nextTag = `<${tag} ref={__kdElRef as any}${attrs}${close}`;
+  }
+  return head + body.slice(0, m.index) + nextTag + body.slice(m.index + full.length);
 }
 
 export function adaptReactOutput(code: string): string {
@@ -228,7 +245,7 @@ export function adaptReactOutput(code: string): string {
       out.match(/export\s+default\s+([A-Z][A-Za-z0-9_]*)\s*;/);
     if (compNameMatch) {
       const spec = controllerSpecName(compNameMatch[1]!);
-      out = appendNamedImport(out, './utils', [spec, 'disposeController']);
+      out = appendNamedImport(out, './utils', [spec, 'disposeController', 'syncControllerEffects']);
       const defaultBlockRe = /(\n(\s*)props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/;
       if (defaultBlockRe.test(out)) {
         out = out
@@ -238,7 +255,7 @@ export function adaptReactOutput(code: string): string {
           )
           .replace(
             defaultBlockRe,
-            `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2let props = bindControllerProps(__rawProps, __ctrlState, __setCtrlState, ${spec});\n$2React.useEffect(() => () => disposeController(__ctrlState, ${spec}), []);$1`
+            `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2const __ctrlStateRef = React.useRef(__ctrlState);\n$2__ctrlStateRef.current = __ctrlState;\n$2const __kdElRef = React.useRef<HTMLElement | null>(null);\n$2let props = bindControllerProps(__rawProps, __ctrlState, __setCtrlState, ${spec});\n$2React.useEffect(() => { syncControllerEffects(__kdElRef.current, __rawProps, props, __ctrlStateRef.current, __setCtrlState, ${spec}); });\n$2React.useEffect(() => () => disposeController(__ctrlStateRef.current, ${spec}), []);$1`
           );
       }
     }
@@ -248,9 +265,9 @@ export function adaptReactOutput(code: string): string {
   out = annotateUntypedStoreFunctions(out);
 
   out = injectReactUseId(out);
-  out = wireReactDialog(out);
-  out = wireReactClickOutside(out);
+  out = wireReactDialogPortal(out);
   out = applyReactForwardRefAndRest(out);
+  out = attachReactControllerRootRef(out);
 
   // Attach imported sibling sub-components for React compound component pattern (e.g. Table.HeaderRow, Tabs.Item)
   const defaultExportMatch = out.match(/export\s+default\s+([A-Z][A-Za-z0-9_]*)\s*;/);

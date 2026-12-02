@@ -123,7 +123,7 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
     }
   });
 
-  it('wires Dialog with Portal/Teleport, syncDialogAria and createFocusTrap in React & Vue 3', async () => {
+  it('wires Dialog with thin Portal/Teleport and controller effects in React & Vue 3', async () => {
     const res = await compileMitosis({
       componentName: 'Dialog',
       source: readComp('Dialog'),
@@ -131,20 +131,19 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
       normalize: true,
     });
     const reactCode = res.artifacts.find((a) => a.target === 'react').code;
-    const vue3Code = res.artifacts.find((a) => a.target === 'vue3').code;
+    const vue3View = res.artifacts.find((a) => a.target === 'vue3' && a.fileName === 'DialogView.vue').code;
+    const vue3Host = res.artifacts.find((a) => a.target === 'vue3' && a.fileName === 'Dialog.vue').code;
 
     assert.ok(reactCode.includes('import { createPortal } from "react-dom";'));
-    assert.ok(reactCode.includes('createFocusTrap(__dialogRef.current)'));
-    assert.ok(reactCode.includes('syncDialogAria(__dialogRef.current, props.id)'));
-    assert.match(reactCode, /ref=\{__dialogRef\}\s+aria-modal="true"/);
+    assert.ok(reactCode.includes('syncControllerEffects(__kdElRef.current'));
+    assert.ok(reactCode.includes('ref={__kdElRef'));
 
-    assert.ok(vue3Code.includes('<Teleport to="body" :disabled="inline">'));
-    assert.ok(vue3Code.includes('createFocusTrap(el)'));
-    assert.ok(vue3Code.includes('syncDialogAria(el, props.id)'));
-    assert.match(vue3Code, /ref="__dialogRef"\s+aria-modal="true"/);
+    assert.ok(vue3View.includes('<Teleport to="body" :disabled="inline">'));
+    assert.ok(vue3View.includes('defineExpose({ __kdEl })'));
+    assert.ok(vue3Host.includes('syncControllerEffects('));
   });
 
-  it('wires InputDropdown with registerClickOutside and handleDropdownKeyDown in React & Vue 3', async () => {
+  it('wires InputDropdown with controller effects and handleDropdownKeyDown in React & Vue 3', async () => {
     const res = await compileMitosis({
       componentName: 'InputDropdown',
       source: readComp('InputDropdown'),
@@ -152,18 +151,18 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
       normalize: true,
     });
     const reactCode = res.artifacts.find((a) => a.target === 'react').code;
-    const vue3Code = res.artifacts.find((a) => a.target === 'vue3').code;
+    const vue3View = res.artifacts.find((a) => a.target === 'vue3' && a.fileName === 'InputDropdownView.vue').code;
+    const vue3Host = res.artifacts.find((a) => a.target === 'vue3' && a.fileName === 'InputDropdown.vue').code;
 
-    assert.ok(reactCode.includes('registerClickOutside(__rootRef.current'));
-    assert.ok(reactCode.includes('handleDropdownKeyDown(event as any, __rootRef.current'));
-    assert.ok(reactCode.includes('ref={__rootRef}'));
+    assert.ok(reactCode.includes('syncControllerEffects(__kdElRef.current'));
+    assert.ok(reactCode.includes('handleDropdownKeyDown('));
+    assert.ok(reactCode.includes('ref={__kdElRef'));
 
-    assert.ok(vue3Code.includes('registerClickOutside(el'));
-    assert.ok(vue3Code.includes('handleDropdownKeyDown(event, __rootRef.value'));
-    assert.ok(vue3Code.includes('ref="__rootRef" @keydown="__onDropdownKeyDown"'));
+    assert.ok(vue3Host.includes('syncControllerEffects('));
+    assert.ok(vue3View.includes('handleDropdownKeyDown('));
   });
 
-  it('wires click-outside lifecycle across all 5 targets for InputDropdown, DatePicker, and TimePicker', async () => {
+  it('wires controller effect lifecycle across all 5 targets for InputDropdown, DatePicker, and TimePicker', async () => {
     const sources = Object.fromEntries(
       ['InputDropdown', 'DatePicker', 'TimePicker'].map((n) => [n, readComp(n)])
     );
@@ -179,29 +178,26 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
       assert.strictEqual(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
 
       const reactCode = res.artifacts.find((a) => a.target === 'react').code;
-      assert.ok(reactCode.includes('registerClickOutside(__rootRef.current'), `${name} React missing registerClickOutside`);
-      assert.ok(reactCode.includes('ref={__rootRef}'), `${name} React missing ref={__rootRef}`);
-      assert.ok(reactCode.includes('__onOpenChangeRef.current?.(false)'), `${name} React missing onOpenChange(false)`);
+      assert.ok(reactCode.includes('syncControllerEffects(__kdElRef.current'), `${name} React missing syncControllerEffects`);
+      assert.ok(reactCode.includes('disposeController(__ctrlStateRef.current'), `${name} React missing disposeController`);
 
-      const vue3Code = res.artifacts.find((a) => a.target === 'vue3').code;
-      assert.ok(vue3Code.includes('registerClickOutside(el'), `${name} Vue 3 missing registerClickOutside`);
-      assert.ok(vue3Code.includes('onBeforeUnmount(__teardownClickOutside)'), `${name} Vue 3 missing onBeforeUnmount`);
-      assert.ok(vue3Code.includes('ref="__rootRef"'), `${name} Vue 3 missing ref="__rootRef"`);
+      const vue3Host = res.artifacts.find((a) => a.target === 'vue3' && !/View\./.test(a.fileName)).code;
+      assert.ok(vue3Host.includes('syncControllerEffects('), `${name} Vue 3 missing syncControllerEffects`);
+      assert.ok(vue3Host.includes('onBeforeUnmount(() => disposeController('), `${name} Vue 3 missing onBeforeUnmount`);
 
-      const vue2Code = res.artifacts.find((a) => a.target === 'vue2').code;
-      assert.ok(vue2Code.includes('registerClickOutside(el'), `${name} Vue 2 missing registerClickOutside`);
-      assert.ok(vue2Code.includes('beforeDestroy()'), `${name} Vue 2 missing beforeDestroy`);
-      assert.ok(vue2Code.includes('ref="__rootRef"'), `${name} Vue 2 missing ref="__rootRef"`);
+      const vue2Host = res.artifacts.find((a) => a.target === 'vue2' && !/View\./.test(a.fileName)).code;
+      assert.ok(vue2Host.includes('syncControllerEffects(this.$el'), `${name} Vue 2 missing syncControllerEffects`);
+      assert.ok(vue2Host.includes('beforeDestroy(this: any)'), `${name} Vue 2 missing beforeDestroy`);
 
-      const svelteCode = res.artifacts.find((a) => a.target === 'svelte').code;
-      assert.ok(svelteCode.includes('registerClickOutside(el'), `${name} Svelte missing registerClickOutside`);
-      assert.ok(svelteCode.includes('onDestroy(__teardownClickOutside)'), `${name} Svelte missing onDestroy`);
-      assert.ok(svelteCode.includes('bind:this={__rootRef}'), `${name} Svelte missing bind:this={__rootRef}`);
+      const svelteHost = res.artifacts.find((a) => a.target === 'svelte' && !/View\./.test(a.fileName)).code;
+      const svelteView = res.artifacts.find((a) => a.target === 'svelte' && /View\./.test(a.fileName)).code;
+      assert.ok(svelteHost.includes('syncControllerEffects(rootEl'), `${name} Svelte missing syncControllerEffects`);
+      assert.ok(svelteHost.includes('onDestroy(() => disposeController('), `${name} Svelte missing onDestroy`);
+      assert.ok(svelteView.includes('use:__kdElAction'), `${name} Svelte View missing use:__kdElAction`);
 
-      const angularCode = res.artifacts.find((a) => a.target === 'angular').code;
-      assert.ok(angularCode.includes('implements AfterViewInit, OnChanges, OnDestroy'), `${name} Angular missing lifecycle interfaces`);
-      assert.ok(angularCode.includes('registerClickOutside(this.__elRef.nativeElement'), `${name} Angular missing registerClickOutside`);
-      assert.ok(angularCode.includes('this.onOpenChange.emit(false)'), `${name} Angular missing onOpenChange.emit(false)`);
+      const angularHost = res.artifacts.find((a) => a.target === 'angular' && !/View\./.test(a.fileName)).code;
+      assert.ok(angularHost.includes('implements DoCheck, AfterViewChecked, OnDestroy'), `${name} Angular missing lifecycle interfaces`);
+      assert.ok(angularHost.includes('syncControllerEffects(this.elRef?.nativeElement'), `${name} Angular missing syncControllerEffects`);
     }
   });
 });
@@ -315,6 +311,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
 
   it('Vue 2 DatePicker click-outside registers only while open and cleans up on close, disable, and beforeDestroy', async () => {
     const ts = (await import('typescript')).default;
+    const lib = await import('../dist/index.js');
     const res = await compileMitosis({
       componentName: 'DatePicker',
       source: readComp('DatePicker'),
@@ -322,15 +319,14 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       normalize: true,
     });
     assert.strictEqual(res.success, true);
-    const sfc = res.artifacts[0].code;
-    const scriptBody = sfc.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]
-      .replace(/import\s+[\s\S]*?from\s+["']\.\/utils["'];/, '');
+    const hostSfc = res.artifacts.find((a) => a.fileName === 'DatePicker.vue').code;
+    const scriptBody = hostSfc.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]
+      .replace(/import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*/g, '')
+      .replace(/export\s+type\s+\{[^}]*\};\s*/g, '');
     const js = ts.transpileModule(scriptBody, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
     const exportsObj = {};
-    const floating = { active: 0 };
-    const attachFloatingSpy = () => { floating.active += 1; return () => { floating.active -= 1; }; };
-    new Function('exports', 'cn', 'cva', 'getDatePickerState', 'ICON_PATHS', 'bindControllerProps', 'registerClickOutside', 'attachFloating', js)(
-      exportsObj, () => '', () => '', () => ({}), {}, () => ({}), registerClickOutside, attachFloatingSpy
+    new Function('exports', 'View', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'datePickerController', js)(
+      exportsObj, {}, lib.bindControllerProps, lib.createInstanceId, lib.disposeController, lib.syncControllerEffects, lib.datePickerController
     );
     const options = exportsObj.default;
 
@@ -347,25 +343,28 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     };
     try {
       const rootEl = createMockElement();
+      rootEl.nodeType = 1;
+      rootEl.querySelector = () => null;
       const insideEl = createMockElement();
       const outsideEl = createMockElement();
       rootEl.children.push(insideEl);
       const events = [];
       const ctx = {
-        open: false,
-        disabled: false,
-        onOpenChange: (v) => events.push(v),
-        $refs: { __rootRef: rootEl },
-        ...options.methods,
+        $props: { open: false, disabled: false },
+        $attrs: {},
+        $listeners: { 'open-change': (v) => events.push(v) },
+        $el: rootEl,
+        kdCtrlTick: 0,
       };
+      options.created.call(ctx);
+      Object.defineProperty(ctx, 'kdResolved', { get() { return options.computed.kdResolved.call(ctx); } });
 
       options.mounted.call(ctx);
       assert.strictEqual(docListeners.get('mousedown')?.size ?? 0, 0, 'closed mount must not register');
 
-      ctx.open = true;
-      options.watch.open.call(ctx);
+      ctx.$props.open = true;
+      options.updated.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 1, 'opening must register once');
-      assert.strictEqual(floating.active, 1, 'opening must position the calendar');
 
       for (const fn of docListeners.get('mousedown')) fn({ target: insideEl });
       assert.deepStrictEqual(events, [], 'inside click must not dismiss');
@@ -373,21 +372,19 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       for (const fn of docListeners.get('mousedown')) fn({ target: outsideEl });
       assert.deepStrictEqual(events, [false], 'outside click must emit onOpenChange(false)');
 
-      ctx.open = false;
-      options.watch.open.call(ctx);
+      ctx.$props.open = false;
+      options.updated.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 0, 'closing must unregister');
-      assert.strictEqual(floating.active, 0, 'closing must stop positioning');
 
-      ctx.open = true;
-      options.watch.open.call(ctx);
+      ctx.$props.open = true;
+      options.updated.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 1);
-      ctx.disabled = true;
-      options.watch.disabled.call(ctx);
+      ctx.$props.disabled = true;
+      options.updated.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 0, 'disabling while open must unregister');
-      assert.strictEqual(floating.active, 0);
 
-      ctx.disabled = false;
-      options.watch.open.call(ctx);
+      ctx.$props.disabled = false;
+      options.updated.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 1);
       options.beforeDestroy.call(ctx);
       assert.strictEqual(docListeners.get('mousedown').size, 0, 'beforeDestroy while open must unregister');
@@ -396,8 +393,9 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     }
   });
 
-  it('Angular TimePicker click-outside registers after view init while open and cleans up on close and ngOnDestroy', async () => {
+  it('Angular TimePicker click-outside registers after view checked while open and cleans up on close and ngOnDestroy', async () => {
     const ts = (await import('typescript')).default;
+    const lib = await import('../dist/index.js');
     const res = await compileMitosis({
       componentName: 'TimePicker',
       source: readComp('TimePicker'),
@@ -405,8 +403,9 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       normalize: true,
     });
     assert.strictEqual(res.success, true);
-    const ngCode = res.artifacts[0].code
+    const ngCode = res.artifacts.find((a) => a.fileName === 'TimePicker.ts').code
       .replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];\s*/g, '')
+      .replace(/export\s+type\s+\{[^}]*\};\s*/g, '')
       .replace(/@NgModule\([\s\S]*$/, '');
     const js = ts.transpileModule(ngCode, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true },
@@ -418,12 +417,10 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     }
     const noopDec = () => () => {};
     const exportsObj = {};
-    const ngFloating = { active: 0 };
-    const ngAttachFloating = () => { ngFloating.active += 1; return () => { ngFloating.active -= 1; }; };
     new Function(
-      'exports', 'Component', 'Input', 'Output', 'Optional', 'EventEmitter', 'cn', 'getTimePickerState', 'ICON_PATHS', 'bindControllerProps', 'handleOverlayEscape', 'registerClickOutside', 'attachFloating',
+      'exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'timePickerController',
       js
-    )(exportsObj, noopDec, noopDec, noopDec, noopDec, MockEmitter, () => '', () => ({}), {}, () => ({}), handleOverlayEscape, registerClickOutside, ngAttachFloating);
+    )(exportsObj, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, (f) => f, {}, lib.bindControllerProps, lib.createInstanceId, lib.disposeController, lib.syncControllerEffects, lib.timePickerController);
     const TimePickerCls = exportsObj.default;
 
     const prevDoc = globalThis.document;
@@ -439,30 +436,32 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     };
     try {
       const rootEl = createMockElement();
+      rootEl.nodeType = 1;
+      rootEl.querySelector = () => null;
       const outsideEl = createMockElement();
-      const inst = new TimePickerCls({ nativeElement: rootEl });
+      const inst = new TimePickerCls({ markForCheck() {} }, { nativeElement: rootEl });
 
       inst.open = true;
-      inst.ngOnChanges();
-      assert.strictEqual(docListeners.get('mousedown')?.size ?? 0, 0, 'ngOnChanges before view init must not register');
+      inst.ngDoCheck();
+      assert.strictEqual(docListeners.get('mousedown')?.size ?? 0, 0, 'ngDoCheck before view check must not register');
 
-      inst.ngAfterViewInit();
-      assert.strictEqual(docListeners.get('mousedown').size, 1, 'ngAfterViewInit while open must register');
-      assert.strictEqual(ngFloating.active, 1, 'opening must position the panel');
+      inst.ngAfterViewChecked();
+      assert.strictEqual(docListeners.get('mousedown').size, 1, 'ngAfterViewChecked while open must register');
 
       for (const fn of docListeners.get('mousedown')) fn({ target: outsideEl });
       assert.deepStrictEqual(inst.onOpenChange.emitted, [false]);
 
       inst.open = false;
-      inst.ngOnChanges();
-      assert.strictEqual(docListeners.get('mousedown').size, 0, 'closing via ngOnChanges must unregister');
+      inst.ngDoCheck();
+      inst.ngAfterViewChecked();
+      assert.strictEqual(docListeners.get('mousedown').size, 0, 'closing must unregister');
 
       inst.open = true;
-      inst.ngOnChanges();
+      inst.ngDoCheck();
+      inst.ngAfterViewChecked();
       assert.strictEqual(docListeners.get('mousedown').size, 1);
       inst.ngOnDestroy();
       assert.strictEqual(docListeners.get('mousedown').size, 0, 'ngOnDestroy while open must unregister');
-      assert.strictEqual(ngFloating.active, 0, 'destroy must stop positioning');
     } finally {
       globalThis.document = prevDoc;
     }
@@ -478,19 +477,27 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       normalize: true,
     });
     assert.strictEqual(res.success, true);
-    const svelteCode = res.artifacts[0].code;
-    const pre = await svelte.preprocess(svelteCode, {
-      script: ({ content }) => ({
-        code: ts.transpileModule(content, {
-          compilerOptions: { target: ts.ScriptTarget.ESNext, verbatimModuleSyntax: false, preserveValueImports: true },
-        }).outputText,
-      }),
-    });
-    const ssrCompiled = svelte.compile(pre.code, { generate: 'ssr' });
-    assert.ok(ssrCompiled.js.code.length > 0);
-    const domCompiled = svelte.compile(pre.code, { generate: 'dom' });
-    assert.ok(domCompiled.js.code.includes('registerClickOutside'));
-    assert.ok(domCompiled.js.code.includes('onDestroy'));
+    const viewCode = res.artifacts.find((a) => a.fileName === 'InputDropdownView.svelte').code;
+    const hostCode = res.artifacts.find((a) => a.fileName === 'InputDropdown.svelte').code;
+    const compileSvelte = async (code) => {
+      const pre = await svelte.preprocess(code, {
+        script: ({ content }) => ({
+          code: ts.transpileModule(content, {
+            compilerOptions: { target: ts.ScriptTarget.ESNext, verbatimModuleSyntax: false, preserveValueImports: true },
+          }).outputText,
+        }),
+      });
+      return {
+        ssr: svelte.compile(pre.code, { generate: 'ssr' }),
+        dom: svelte.compile(pre.code, { generate: 'dom' }),
+      };
+    };
+    const viewOut = await compileSvelte(viewCode);
+    const hostOut = await compileSvelte(hostCode);
+    assert.ok(viewOut.ssr.js.code.length > 0 && hostOut.ssr.js.code.length > 0);
+    assert.ok(viewOut.dom.js.code.includes('__kdElAction'));
+    assert.ok(hostOut.dom.js.code.includes('syncControllerEffects'));
+    assert.ok(hostOut.dom.js.code.includes('onDestroy'));
   });
 
   it('React InputDropdown, DatePicker, and TimePicker render cleanly in SSR with document undefined', async () => {

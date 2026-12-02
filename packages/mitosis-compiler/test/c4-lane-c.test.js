@@ -12,6 +12,7 @@ import {
   getDatePickerState,
   handleGroupKeyDown,
   placeInternalJsDoc,
+  syncControllerEffects,
   toastController,
 } from '../dist/index.js';
 
@@ -22,7 +23,11 @@ const ALL = ['react', 'vue3', 'svelte', 'vue2', 'angular'];
 function controller(spec) {
   let state = {};
   const set = (fn) => { state = fn(state); };
-  return (raw) => bindControllerProps(raw, state, set, spec);
+  return (raw) => {
+    const out = bindControllerProps(raw, state, set, spec);
+    syncControllerEffects(null, raw, out, state, set, spec);
+    return out;
+  };
 }
 
 describe('C4 review fixes (lane C)', () => {

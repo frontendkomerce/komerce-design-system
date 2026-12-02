@@ -1,9 +1,7 @@
 import { countIconSlotsInConditions } from './icon-slots.js';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
-import { findObjectLiteralRange } from './click-outside.js';
-import { wireVue2ClickOutside } from './click-outside-class.js';
-import { wireVue2AlertDialogTrap } from './focus-trap-wiring.js';
+import { findObjectLiteralRange } from './ast-helpers.js';
 import { wrapVue2AriaBindings } from './vue2-aria.js';
 
 function formatDefaultValue(valText: string): string {
@@ -280,5 +278,5 @@ export function adaptVue2Output(rawCode: string, source?: string): string {
     }
   }
 
-  return wrapVue2AriaBindings(wireVue2AlertDialogTrap(wireVue2ClickOutside(rewriteVue2LifecycleHooks(normalizeVue2ComponentName(code)))));
+  return wrapVue2AriaBindings(rewriteVue2LifecycleHooks(normalizeVue2ComponentName(code)));
 }

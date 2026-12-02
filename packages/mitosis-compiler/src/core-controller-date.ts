@@ -1,6 +1,6 @@
 import { formatHumanDate, isDateDisabled, MONTH_ABBR, MONTH_NAMES, parseDateInput, resolveToday, shiftYearMonth, toDateKey, type DatePickerViewMode } from './core-date.js';
 import { getDatePickerState } from './core-views.js';
-import { composeControllers, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
+import { composeControllers, floatingOutsideEffect, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
 
 type DateSel = { year: number; month: number; day: number };
 
@@ -255,6 +255,9 @@ export const dateField: ControllerSpec = {
     ctx.resolved.snapshot = getDatePickerState(ctx.resolved);
     ctx.resolved.focusedDay = ctx.resolved.snapshot.focusedDay;
   },
+  effects: ({ resolved }) => [
+    floatingOutsideEffect(resolved, [resolved.editable, resolved.mode, resolved.align]),
+  ],
   handlers: (ctx) => ({
     onSelect: (val: number | DateSel) => {
       if (typeof val === 'number') {

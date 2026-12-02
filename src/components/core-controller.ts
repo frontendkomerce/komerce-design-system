@@ -1,3 +1,6 @@
+import { createFocusTrap, registerClickOutside } from './core-a11y.js';
+import { attachFloating, detachFloating, setFloatingTriggerState } from './core-floating-dom.js';
+import { openModalLayer, syncDialogAria } from './core-modal.js';
 import { getInputState, getOtpState, getSliderState } from './core-views.js';
 
 /**
@@ -16,9 +19,20 @@ export interface ControllerContext {
   update: (patch: ControllerState) => void;
 }
 
+export interface ControllerEffectEntry {
+  key: string;
+  active: boolean;
+  deps: readonly unknown[];
+  /** Default true: only runs when `el` is a live Element (`nodeType === 1`). */
+  needsEl?: boolean;
+  run: (el: HTMLElement | null) => void | (() => void);
+}
+
 export interface ControllerSpec {
   keys: readonly string[];
   resolve?: (ctx: ControllerContext) => void;
+  /** Declarative side-effects managed by host lifecycle (runs after commit, cleans up on dep change/unmount). */
+  effects?: (ctx: ControllerContext) => ControllerEffectEntry[];
   /** Releases timers/listeners held in state; hosts and the React adapter call it on unmount. */
   dispose?: (state: ControllerState) => void;
   handlers: (ctx: ControllerContext) => Record<string, (...args: any[]) => void>;
@@ -42,9 +56,11 @@ export function createInstanceId(prefix = 'kd'): string {
 }
 
 export function composeControllers(...specs: ControllerSpec[]): ControllerSpec {
+  const hasEffects = specs.some((s) => Boolean(s.effects));
   return {
     keys: [...new Set(specs.flatMap((s) => s.keys))],
     resolve: (ctx) => specs.forEach((s) => s.resolve?.(ctx)),
+    effects: hasEffects ? (ctx) => specs.flatMap((s) => (s.effects ? s.effects(ctx) : [])) : undefined,
     dispose: (state) => specs.forEach((s) => s.dispose?.(state)),
     handlers: (ctx) => Object.assign({}, ...specs.map((s) => s.handlers(ctx))),
   };
@@ -90,6 +106,12 @@ function warnControlledSwitch(rawProps: Record<string, any>, state: ControllerSt
   }
 }
 
+interface ActiveEffectRecord {
+  el: HTMLElement | null;
+  deps: readonly unknown[];
+  cleanup?: () => void;
+}
+
 interface ControllerCache {
   handlers: Record<string, (...args: any[]) => void>;
   latest: Record<string, (...args: any[]) => void>;
@@ -99,6 +121,9 @@ interface ControllerCache {
   prevState: ControllerState | null;
   prevStateSnap: Record<string, any> | null;
   prevResolved: Record<string, any> | null;
+  effects: Map<string, ActiveEffectRecord>;
+  disposed: boolean;
+  modalEl: HTMLElement | null;
 }
 
 function sameStateSnap(a: Record<string, any>, b: Record<string, any> | null): boolean {
@@ -120,10 +145,34 @@ function sameRawInputs(raw: Record<string, any>, prevRaw: Record<string, any> | 
 function getControllerCache(state: ControllerState): ControllerCache {
   let cache = (state as { __cache?: ControllerCache }).__cache;
   if (!cache) {
-    cache = { handlers: {}, latest: {}, passthrough: new Set(), prevRaw: null, prevState: null, prevStateSnap: null, prevResolved: null };
+    cache = {
+      handlers: {},
+      latest: {},
+      passthrough: new Set(),
+      prevRaw: null,
+      prevState: null,
+      prevStateSnap: null,
+      prevResolved: null,
+      effects: new Map(),
+      disposed: false,
+      modalEl: null,
+    };
     Object.defineProperty(state, '__cache', { value: cache, configurable: true });
   }
   return cache;
+}
+
+function sameDeps(a: readonly unknown[], b: readonly unknown[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (!Object.is(a[i], b[i])) return false;
+  }
+  return true;
+}
+
+function safeCallCleanup(fn?: () => void): void {
+  if (typeof fn !== 'function') return;
+  try { fn(); } catch { /* isolate teardown so remaining effects still clean up */ }
 }
 
 /** Specs may precompute a per-render view model under the `snapshot` key (filled in `resolve`); the view can rely on it being present. */
@@ -187,11 +236,102 @@ export function bindControllerProps<P extends Record<string, any>>(
   return out as unknown as ResolvedControllerProps<P>;
 }
 
+export function syncControllerEffects(
+  el: unknown,
+  raw: Record<string, any>,
+  resolved: Record<string, any>,
+  state: ControllerState,
+  setState: ControllerSetState,
+  spec: ControllerSpec
+): void {
+  if (!spec.effects) return;
+  const cache = getControllerCache(state);
+  cache.disposed = false;
+  const domEl = el && typeof el === 'object' && (el as { nodeType?: number }).nodeType === 1 ? (el as HTMLElement) : null;
+  const ctx: ControllerContext = {
+    raw,
+    resolved,
+    state,
+    update: (patch) =>
+      setState((prev) => {
+        const next = { ...prev, ...patch };
+        Object.defineProperty(next, '__cache', { value: cache, configurable: true });
+        return next;
+      }),
+  };
+  const entries = spec.effects(ctx);
+  const seen = new Set<string>(entries.map((e) => e.key));
+  for (const [key, rec] of [...cache.effects.entries()].reverse()) {
+    if (!seen.has(key)) {
+      safeCallCleanup(rec.cleanup);
+      cache.effects.delete(key);
+    }
+  }
+  const toRun: Array<{ entry: ControllerEffectEntry; targetEl: HTMLElement | null }> = [];
+  for (const entry of entries) {
+    const needsEl = entry.needsEl !== false;
+    const shouldRun = Boolean(entry.active) && (!needsEl || domEl !== null);
+    const prev = cache.effects.get(entry.key);
+    if (!shouldRun) {
+      if (prev) {
+        safeCallCleanup(prev.cleanup);
+        cache.effects.delete(entry.key);
+      }
+      continue;
+    }
+    const targetEl = needsEl ? domEl : null;
+    if (prev && prev.el === targetEl && sameDeps(prev.deps, entry.deps)) continue;
+    if (prev) {
+      safeCallCleanup(prev.cleanup);
+      cache.effects.delete(entry.key);
+    }
+    toRun.push({ entry, targetEl });
+  }
+  for (const { entry, targetEl } of toRun) {
+    const cleanup = entry.run(domEl);
+    cache.effects.set(entry.key, {
+      el: targetEl,
+      deps: [...entry.deps],
+      cleanup: typeof cleanup === 'function' ? cleanup : undefined,
+    });
+  }
+}
+
 export function disposeController(state: ControllerState, spec: ControllerSpec): void {
-  state.__unsubStore?.();
+  const cache = (state as { __cache?: ControllerCache }).__cache;
+  if (cache) {
+    if (cache.disposed) return;
+    cache.disposed = true;
+    for (const rec of [...cache.effects.values()].reverse()) safeCallCleanup(rec.cleanup);
+    cache.effects.clear();
+  }
+  safeCallCleanup(state.__unsubStore);
   state.__unsubStore = undefined;
   state.__boundStore = undefined;
-  spec.dispose?.(state);
+  if (spec.dispose) {
+    try { spec.dispose(state); } catch { /* isolate teardown */ }
+  }
+}
+
+export function floatingOutsideEffect(
+  resolved: Record<string, any>,
+  extraDeps: readonly unknown[] = []
+): ControllerEffectEntry {
+  const active = Boolean(resolved.open) && !resolved.disabled;
+  return {
+    key: 'floating-outside',
+    active,
+    deps: [active, ...extraDeps],
+    run: (el) => {
+      if (!el) return;
+      const stopFloating = attachFloating(el);
+      const stopOutside = registerClickOutside(el, () => resolved.onOpenChange?.(false));
+      return () => {
+        stopOutside();
+        stopFloating();
+      };
+    },
+  };
 }
 
 export const valueField: ControllerSpec = {
@@ -262,16 +402,104 @@ export const checkboxController = /* @__PURE__ */ composeControllers(valueField,
 export const switchButtonController = /* @__PURE__ */ composeControllers(valueField, checkedField);
 export const toggleController = /* @__PURE__ */ composeControllers(valueField, pressedField);
 export const toggleGroupController = /* @__PURE__ */ composeControllers(valueField, pressedField);
+function resolveTooltipAnchor(el: HTMLElement): HTMLElement {
+  return (el.matches?.('[data-floating-anchor]') ? el : el.querySelector?.('[data-floating-anchor]') as HTMLElement | null) ?? el;
+}
+
+function resolveDialogModalEl(el: HTMLElement | null, state: ControllerState): HTMLElement | null {
+  const cache = getControllerCache(state);
+  const found = el
+    ? ((el.matches?.('[aria-modal="true"]') ? el : el.querySelector?.('[aria-modal="true"]')) as HTMLElement | null)
+    : null;
+  if (found) {
+    cache.modalEl = found;
+    return found;
+  }
+  if (cache.modalEl && cache.modalEl.isConnected !== false) return cache.modalEl;
+  cache.modalEl = null;
+  return null;
+}
+
 /** Escape hides a hover/focus tooltip until the pointer leaves or focus moves (WAI-ARIA tooltip pattern). */
 export const tooltipDismissField: ControllerSpec = {
   keys: ['dismissed'],
   handlers: ({ raw, update }) => ({
     onDismissChange: (dismissed: boolean) => { update({ dismissed }); raw.onDismissChange?.(dismissed); },
   }),
+  effects: ({ resolved }) => {
+    const isOpen = resolved.open === true && !resolved.dismissed;
+    return [
+      {
+        key: 'tooltip-lifecycle',
+        active: true,
+        deps: [],
+        run: (el) => {
+          if (!el) return;
+          const anchorEl = resolveTooltipAnchor(el);
+          return () => detachFloating(anchorEl);
+        },
+      },
+      {
+        key: 'tooltip-floating',
+        active: true,
+        deps: [isOpen, resolved.trigger, resolved.position, resolved.align, resolved.anchor, resolved.focusable],
+        run: (el) => {
+          if (!el) return;
+          setFloatingTriggerState(
+            resolveTooltipAnchor(el),
+            { open: isOpen, anchor: resolved.anchor, forceUpdate: isOpen },
+            { floatingSelector: '[role="tooltip"][data-floating]' }
+          );
+        },
+      },
+      {
+        key: 'tooltip-outside',
+        active: isOpen && resolved.trigger === 'click',
+        deps: [isOpen, resolved.trigger],
+        run: (el) => {
+          if (!el) return;
+          return registerClickOutside(resolveTooltipAnchor(el), () => resolved.onOpenChange?.(false));
+        },
+      },
+    ];
+  },
 };
 
 export const dialogDismissField: ControllerSpec = {
   keys: ['open'],
+  effects: ({ resolved, state }) => {
+    const isOpen = Boolean(resolved.open);
+    return [
+      {
+        key: 'dialog-modal-trap',
+        active: isOpen,
+        deps: [isOpen, Boolean(resolved.inline), resolved.lockScroll !== false, resolved.role],
+        run: (el) => {
+          const modalEl = resolveDialogModalEl(el, state);
+          if (!modalEl) return;
+          const layer = (modalEl.closest?.('[data-modal-layer]') as HTMLElement | null) ?? modalEl;
+          const stopLayer = resolved.inline
+            ? () => {}
+            : openModalLayer(layer, { portal: true, lockScroll: resolved.lockScroll !== false });
+          const stopTrap = createFocusTrap(modalEl);
+          return () => {
+            stopTrap();
+            stopLayer();
+            getControllerCache(state).modalEl = null;
+          };
+        },
+      },
+      {
+        key: 'dialog-aria',
+        active: isOpen,
+        deps: [isOpen, resolved.id],
+        run: (el) => {
+          const modalEl = resolveDialogModalEl(el, state);
+          if (modalEl) syncDialogAria(modalEl, resolved.id);
+        },
+      },
+    ];
+  },
   handlers: ({ raw, update }) => ({
     onCancel: () => {
       if (raw.preventClose) return;

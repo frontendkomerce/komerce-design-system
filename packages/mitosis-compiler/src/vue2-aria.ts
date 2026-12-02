@@ -1,4 +1,4 @@
-import { appendNamedImport } from './click-outside.js';
+import { appendNamedImport } from './ast-helpers.js';
 
 /**
  * Vue 2 removes an attribute bound to `false`, so `aria-expanded={false}` disappears instead of

@@ -45,7 +45,9 @@ const compileVue2 = () => compileTarget('vue2');
 const VUE3_STUB = `export const defineComponent = (o) => o;
 export const shallowRef = (value) => ({ value });
 export const h = (type, props, slots) => ({ type, props, slots });
-export const onBeforeUnmount = () => {};`;
+export const onBeforeUnmount = () => {};
+export const onMounted = () => {};
+export const onUpdated = () => {};`;
 
 const transpileTs = (code) =>
   ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -330,39 +332,33 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
 
   it('wires dropdown keyboard navigation on the InputDropdown root', async () => {
     const v = await views('InputDropdown');
-    assert.match(v.vue2, /ref="__rootRef" @keydown="__onDropdownKeyDown"/);
-    assert.match(v.vue2, /handleDropdownKeyDown\(event as any, \(this as any\)\.\$refs\?\.__rootRef/);
-    assert.match(v.svelte, /on:keydown=\{\(event\) => handleDropdownKeyDown\(event, __rootRef, Boolean\(open\), onOpenChange\)\}/);
-    assert.match(v.angular, /\(keydown\)="__onDropdownKeyDown\(\$event\)"/);
-    assert.match(v.angular, /this\.onOpenChange\.emit\(open\)/);
+    assert.match(v.vue2, /@keydown="[^"]*handleDropdownKeyDown/);
+    assert.match(v.svelte, /on:keydown=\{[^}]*handleDropdownKeyDown/);
+    assert.match(v.angular, /\(keydown\)="[^"]*handleDropdownKeyDown/);
   });
 
-  it('traps focus inside the open Dialog', async () => {
-    const v = await views('Dialog');
-    assert.match(v.vue2, /ref="__dialogRef"\s+aria-modal="true"/);
-    assert.match(v.vue2, /createFocusTrap\(el\)/);
-    assert.match(v.svelte, /bind:this=\{__dialogRef\}\s+aria-modal="true"/);
-    assert.match(v.svelte, /afterUpdate\(/);
-    assert.match(v.angular, /implements [^{]*AfterViewChecked, OnDestroy/);
-    assert.match(v.angular, /querySelector<HTMLElement>\('\[aria-modal="true"\]'\)/);
-  });
-
-  it('opens a modal layer (portal on vue2/svelte/angular, inert + scroll lock everywhere) for non-inline Dialog', async () => {
+  it('traps focus and opens modal layer for Dialog via controller effects on every target', async () => {
     const res = await compileMitosis({ componentName: 'Dialog', source: await read('Dialog'), targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'], checks: { lint: false, types: false } });
-    const code = Object.fromEntries(res.artifacts.filter((a) => a.fileName.startsWith('Dialog') && (a.target === 'react' || /View\./.test(a.fileName))).map((a) => [a.target, a.code]));
-    assert.match(code.react, /props\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: false, lockScroll: props\.lockScroll !== false \}\)/);
-    assert.match(code.vue3, /props\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: false, lockScroll: props\.lockScroll !== false \}\)/);
-    assert.match(code.vue2, /\(this as any\)\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true, lockScroll: \(this as any\)\.lockScroll !== false \}\)/);
-    assert.match(code.svelte, /inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true, lockScroll: lockScroll !== false \}\)/);
-    assert.match(code.angular, /this\.inline \? \(\) => \{\} : openModalLayer\([\s\S]*?\{ portal: true, lockScroll: this\.lockScroll !== false \}\)/);
-    for (const t of ['vue2', 'svelte', 'angular']) assert.match(code[t], /data-modal-layer/, `${t} view keeps the layer marker`);
+    for (const art of res.artifacts.filter((a) => a.target === 'react' || !/View\./.test(a.fileName))) {
+      assert.match(art.code, /syncControllerEffects\(/, `Dialog ${art.target} host must run controller effects`);
+    }
+    for (const art of res.artifacts.filter((a) => a.target === 'react' || /View\./.test(a.fileName))) {
+      assert.match(art.code, /data-modal-layer/, `Dialog ${art.target} keeps the layer marker`);
+      assert.match(art.code, /aria-modal="true"/, `Dialog ${art.target} keeps aria-modal`);
+    }
+    const react = res.artifacts.find((a) => a.target === 'react').code;
+    const vue3View = res.artifacts.find((a) => a.target === 'vue3' && /View\./.test(a.fileName)).code;
+    assert.match(react, /createPortal\(/);
+    assert.match(vue3View, /<Teleport to="body" :disabled="inline">/);
   });
 
-  it('positions dropdown, date and time popups with attachFloating on every target', async () => {
+  it('positions dropdown, date and time popups via controller effects on every target', async () => {
     for (const name of ['InputDropdown', 'DatePicker', 'TimePicker']) {
       const res = await compileMitosis({ componentName: name, source: await read(name), targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'], checks: { lint: false, types: false } });
+      for (const art of res.artifacts.filter((a) => a.target === 'react' || !/View\./.test(a.fileName))) {
+        assert.match(art.code, /syncControllerEffects\(/, `${name} ${art.target} host must run controller effects`);
+      }
       for (const art of res.artifacts.filter((a) => a.target === 'react' || /View\./.test(a.fileName))) {
-        assert.match(art.code, /attachFloating\(/, `${name} ${art.target} must attach floating positioning`);
         assert.match(art.code, /data-floating/, `${name} ${art.target} keeps the floating markers`);
       }
     }
@@ -420,14 +416,15 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
     vm.$destroy();
   });
 
-  it('R37: Angular and Vue 2 non-inline Dialog keeps portal and focus trap across repeated checks and preserves initial focus when portaling', async () => {
-    const v = await views('Dialog');
+  it('R37: Angular non-inline Dialog host keeps portal and focus trap across repeated checks and preserves initial focus when portaling', async () => {
+    const res = await compileMitosis({ componentName: 'Dialog', source: await read('Dialog'), targets: ['angular'], checks: { lint: false, types: false } });
+    const hostCode = res.artifacts.find((a) => a.fileName === 'Dialog.ts').code
+      .replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];\s*/g, '')
+      .replace(/export\s+type\s+\{[^}]*\};\s*/g, '')
+      .replace(/@NgModule\([\s\S]*$/, '');
     const noopDec = () => () => {};
     class MockEmitter { emit() {} }
-    const ngCode = v.angular
-      .replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];\s*/g, '')
-      .replace(/@NgModule\([\s\S]*$/, '');
-    const ngJs = ts.transpileModule(ngCode, {
+    const ngJs = ts.transpileModule(hostCode, {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true },
     }).outputText;
 
@@ -442,8 +439,10 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
         getAttribute: () => null,
       };
       const dialogEl = {
+        nodeType: 1,
         isConnected: true,
         ownerDocument: doc,
+        matches: (sel) => sel === '[aria-modal="true"]',
         closest: (sel) => (sel === '[data-modal-layer]' ? layerEl : null),
         querySelectorAll: () => [closeBtn],
         querySelector: () => null,
@@ -455,11 +454,13 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
         removeEventListener() {},
       };
       const layerEl = {
+        nodeType: 1,
         ownerDocument: doc,
         parentNode: null,
         contains: (n) => n === dialogEl || n === closeBtn,
       };
       const hostEl = {
+        nodeType: 1,
         children: [layerEl],
         insertBefore(node) {
           node.parentNode = this;
@@ -476,7 +477,6 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
           if (node.parentNode && node.parentNode.children) {
             node.parentNode.children = node.parentNode.children.filter((c) => c !== node);
           }
-          // Browser DOM move blurs any focused descendant when reparenting to body
           if (node.contains && node.contains(doc.activeElement)) {
             doc.activeElement = doc.body;
           }
@@ -491,48 +491,57 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
     const prevDoc = globalThis.document;
     globalThis.document = dom.doc;
     try {
+      const lib = await import('../dist/index.js');
       let trapCalls = 0;
       let layerCalls = 0;
       let trapTearDowns = 0;
       let layerTearDowns = 0;
-      const { createFocusTrap: realCreateFocusTrap } = await import('../dist/index.js');
-      const spyCreateFocusTrap = (el) => {
-        trapCalls++;
-        const stop = realCreateFocusTrap(el);
-        return () => { trapTearDowns++; stop(); };
-      };
-      const spyOpenModalLayer = (layer, opts) => {
-        layerCalls++;
-        if (opts?.portal && layer && layer.parentNode === dom.hostEl) {
-          dom.doc.body.appendChild(layer);
-        }
-        return () => {
-          layerTearDowns++;
-          if (layer && layer.parentNode === dom.doc.body) {
-            dom.hostEl.insertBefore(layer);
-          }
-        };
+      const wrappedDialogSpec = {
+        ...lib.dialogController,
+        effects: (ctx) => lib.dialogController.effects(ctx).map((entry) => {
+          if (entry.key !== 'dialog-modal-trap') return entry;
+          return {
+            ...entry,
+            run: (el) => {
+              const modalEl = el?.querySelector?.('[aria-modal="true"]') ?? dom.dialogEl;
+              layerCalls++;
+              if (!ctx.resolved.inline && dom.layerEl.parentNode === dom.hostEl) {
+                dom.doc.body.appendChild(dom.layerEl);
+              }
+              trapCalls++;
+              const stopTrap = lib.createFocusTrap(modalEl);
+              return () => {
+                trapTearDowns++;
+                stopTrap();
+                layerTearDowns++;
+                if (dom.layerEl.parentNode === dom.doc.body) {
+                  dom.hostEl.insertBefore(dom.layerEl);
+                }
+              };
+            },
+          };
+        }),
       };
 
       const exportsObj = {};
       new Function(
-        'exports', 'Component', 'Directive', 'ContentChild', 'Input', 'Output', 'EventEmitter', 'ElementRef', 'inject',
-        'cn', 'createDialogState', 'getDialogSizeClass', 'markDialogSurfacePointerDown', 'handleDialogBackdropClick', 'handleDialogKeyDown', 'handleDialogSurfaceClick', 'bindControllerProps', 'createFocusTrap', 'openModalLayer', 'syncDialogAria',
+        'exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST',
+        'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'dialogController',
         ngJs
       )(
-        exportsObj, noopDec, noopDec, noopDec, noopDec, noopDec, MockEmitter, class {}, () => ({ nativeElement: dom.hostEl }),
-        () => '', () => ({ titleId: 't', descriptionId: 'd' }), () => 'max-w-lg', () => {}, () => {}, () => {}, () => {}, (p) => p, spyCreateFocusTrap, spyOpenModalLayer, () => {}
+        exportsObj, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, (f) => f, {},
+        lib.bindControllerProps, lib.createInstanceId, lib.disposeController, lib.syncControllerEffects, wrappedDialogSpec
       );
-      const DialogViewCls = exportsObj.default;
-      const inst = new DialogViewCls();
+      const DialogHostCls = exportsObj.default;
+      const inst = new DialogHostCls({ markForCheck() {} }, { nativeElement: dom.hostEl });
       inst.open = true;
       inst.inline = false;
 
       // Simulate 4 consecutive Angular change detection view checks while open
-      inst.ngAfterViewChecked();
-      inst.ngAfterViewChecked();
-      inst.ngAfterViewChecked();
-      inst.ngAfterViewChecked();
+      for (let i = 0; i < 4; i++) {
+        inst.ngDoCheck();
+        inst.ngAfterViewChecked();
+      }
 
       assert.equal(layerCalls, 1, 'openModalLayer must be called once per open across repeated ngAfterViewChecked');
       assert.equal(trapCalls, 1, 'createFocusTrap must be called once per open across repeated ngAfterViewChecked');
@@ -540,70 +549,74 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
       assert.equal(trapTearDowns, 0, 'focus trap must not tear down while still open');
       assert.equal(dom.doc.activeElement, dom.closeBtn, 'initial focus inside dialog must not be lost after portaling to body');
 
+      // Changing id while open must not tear down or re-create modal layer / focus trap (EC-13)
+      inst.id = 'dialog-renamed';
+      inst.ngDoCheck();
+      inst.ngAfterViewChecked();
+      assert.equal(layerCalls, 1);
+      assert.equal(trapCalls, 1);
+
       // Closing releases trap and layer once and restores focus to trigger
       inst.open = false;
+      inst.ngDoCheck();
       inst.ngAfterViewChecked();
       assert.equal(layerTearDowns, 1);
       assert.equal(trapTearDowns, 1);
       assert.equal(dom.doc.activeElement, dom.triggerBtn);
+      inst.ngOnDestroy();
     } finally {
       globalThis.document = prevDoc;
     }
   });
 
   it('Review #3: Angular controller host keeps stable r, snapshot, and handler references across ngDoCheck when inputs do not change and avoids resetting floating positioning', async () => {
-    const { bindControllerProps, createInstanceId, disposeController, datePickerController, registerClickOutside } = await import('../dist/index.js');
+    const { bindControllerProps, createInstanceId, disposeController, syncControllerEffects, datePickerController } = await import('../dist/index.js');
     const res = await compileMitosis({ componentName: 'DatePicker', source: await read('DatePicker'), targets: ['angular'], normalize: true, checks: { lint: false, types: false } });
     const hostCode = res.artifacts.find((a) => a.fileName === 'DatePicker.ts').code
-      .replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];\s*/g, '')
-      .replace(/@NgModule\([\s\S]*$/, '');
-    const viewCode = res.artifacts.find((a) => a.fileName === 'DatePickerView.ts').code
       .replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];\s*/g, '')
       .replace(/@NgModule\([\s\S]*$/, '');
     const noopDec = () => () => {};
     class MockEmitter { emit() {} }
     const hostJs = ts.transpileModule(hostCode, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText;
-    const viewJs = ts.transpileModule(viewCode, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText;
     const hostExp = {};
-    const viewExp = {};
-    new Function('exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'datePickerController', hostJs)(
-      hostExp, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, (fn) => fn, {}, bindControllerProps, createInstanceId, disposeController, datePickerController
+    let effectRuns = 0;
+    const wrappedSpec = {
+      ...datePickerController,
+      effects: (ctx) => datePickerController.effects(ctx).map((entry) => ({
+        ...entry,
+        run: () => { effectRuns++; return () => {}; },
+      })),
+    };
+    new Function('exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'datePickerController', hostJs)(
+      hostExp, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, (fn) => fn, {}, bindControllerProps, createInstanceId, disposeController, syncControllerEffects, wrappedSpec
     );
-    let floatingCalls = 0;
-    const attachFloatingSpy = () => { floatingCalls++; return () => {}; };
-    // Scope = every library export (so new helpers need no test edit) + Angular decorator stubs.
-    const lib = await import('../dist/index.js');
-    const scope = { ...lib, attachFloating: attachFloatingSpy, Component: noopDec, Directive: noopDec, ContentChild: noopDec, ElementRef: class {}, Input: noopDec, Output: noopDec, Optional: noopDec, EventEmitter: MockEmitter };
-    const names = Object.keys(scope).filter((k) => /^[A-Za-z_$][\w$]*$/.test(k));
-    new Function('exports', ...names, viewJs)(viewExp, ...names.map((k) => scope[k]));
     const Host = hostExp.default;
-    const View = viewExp.default;
-    const host = new Host({ markForCheck() {} });
-    const view = new View({ nativeElement: { addEventListener() {}, removeEventListener() {} } });
+    const host = new Host({ markForCheck() {} }, { nativeElement: { nodeType: 1 } });
     host.open = true;
 
     host.ngDoCheck();
+    host.ngAfterViewChecked();
     const firstR = host.r;
     const firstSnapshot = host.r.snapshot;
     const firstOnSelect = host.r.onSelect;
-    view.open = host.r.open;
-    view.disabled = host.r.disabled;
-    view.ngAfterViewInit();
-    assert.equal(floatingCalls, 1);
+    assert.equal(effectRuns, 1);
 
     for (let i = 0; i < 5; i++) {
       host.ngDoCheck();
+      host.ngAfterViewChecked();
       assert.strictEqual(host.r, firstR, 'host.r reference must remain stable when inputs do not change');
       assert.strictEqual(host.r.snapshot, firstSnapshot, 'host.r.snapshot must remain stable when inputs do not change');
       assert.strictEqual(host.r.onSelect, firstOnSelect, 'handler reference must remain stable across checks');
     }
+    assert.equal(effectRuns, 1, 'repeated ngAfterViewChecked while open must not re-run floating effect');
 
-    // Even when internal state updates while open (e.g. hover date), handler reference is stable and ngOnChanges does not reset floating
+    // Even when internal state updates while open (e.g. hover date), handler reference is stable and floating does not reset
     host.r.onHoverDate({ year: 2026, month: 11, day: 18 });
     host.ngDoCheck();
+    host.ngAfterViewChecked();
     assert.strictEqual(host.r.onSelect, firstOnSelect, 'handler reference must stay stable across state updates');
-    view.ngOnChanges();
-    assert.equal(floatingCalls, 1, 'ngOnChanges while open must not tear down and re-attach floating positioning');
+    assert.equal(effectRuns, 1, 'internal hover state update while open must not tear down and re-attach floating positioning');
+    host.ngOnDestroy();
   });
 
   it('R41: two DatePickers without id get distinct panel.labelId values in React and Vue 3', async () => {

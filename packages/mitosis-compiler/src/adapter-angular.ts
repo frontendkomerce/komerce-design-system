@@ -4,9 +4,7 @@ import ts from 'typescript';
 import { angularSelector } from './angular-selectors.js';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 import { extractPropsInterfaceInfo } from './adapter-svelte.js';
-import { appendNamedImport, findObjectLiteralRange } from './click-outside.js';
-import { wireAngularClickOutside } from './click-outside-class.js';
-import { wireAngularAlertDialogTrap } from './focus-trap-wiring.js';
+import { appendNamedImport, findObjectLiteralRange } from './ast-helpers.js';
 import { restoreSiblingOutputs } from './angular-outputs.js';
 
 /** Property names of an object literal body; Mitosis may print every key on one line. */
@@ -262,7 +260,7 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
   }
 
   return wireAngularIconSlots(
-    clearForwardedHostAttrs(neverReturnFalseFromEvents(hoistRepeatedProjections(promoteListItemHost(wireAngularAlertDialogTrap(wireAngularClickOutside(code)))))),
+    clearForwardedHostAttrs(neverReturnFalseFromEvents(hoistRepeatedProjections(promoteListItemHost(code)))),
     iconSlots,
     /\bbindControllerProps\b/.test(source || code)
   );

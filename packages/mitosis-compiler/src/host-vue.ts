@@ -32,7 +32,7 @@ export function buildVue2Host(componentName: string, propNames: string[], info?:
   return `<script lang="ts">
 import type { DefineComponent, PropType } from 'vue';
 import View from './${componentName}View.vue';
-import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from './utils';
+import { bindControllerProps, createInstanceId, disposeController, syncControllerEffects, ${controllerSpecName(componentName)} } from './utils';
 ${utilsTypeImportLine}${reexportLine}
 ${declBlock}
 
@@ -43,12 +43,23 @@ export default {
   data() {
     return { kdCtrlTick: 0 };
   },
+  mounted(this: any) {
+    syncControllerEffects(this.$el, this.kdRaw || {}, this.kdResolved, this.kdCtrlState, this.kdSetState, ${controllerSpecName(componentName)});
+  },
+  updated(this: any) {
+    syncControllerEffects(this.$el, this.kdRaw || {}, this.kdResolved, this.kdCtrlState, this.kdSetState, ${controllerSpecName(componentName)});
+  },
   beforeDestroy(this: any) {
     disposeController(this.kdCtrlState, ${controllerSpecName(componentName)});
   },
   created(this: any) {
     this.kdCtrlState = {};
+    this.kdRaw = {};
     this.kdAutoId = createInstanceId('${tag}');
+    this.kdSetState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
+      this.kdCtrlState = updater(this.kdCtrlState);
+      this.kdCtrlTick += 1;
+    };
   },
   computed: {
     kdResolved(this: any) {
@@ -68,10 +79,8 @@ export default {
         const prev = raw[key];
         raw[key] = typeof prev === 'function' ? (...args: any[]) => { prev(...args); fn(...args); } : fn;
       }
-${propNames.includes('id') ? '      if (!raw.id) raw.id = this.kdAutoId;\n' : ''}      return bindControllerProps(raw, this.kdCtrlState, (updater: (prev: Record<string, any>) => Record<string, any>) => {
-        this.kdCtrlState = updater(this.kdCtrlState);
-        this.kdCtrlTick += 1;
-      }, ${controllerSpecName(componentName)});
+${propNames.includes('id') ? '      if (!raw.id) raw.id = this.kdAutoId;\n' : ''}      this.kdRaw = raw;
+      return bindControllerProps(raw, this.kdCtrlState, this.kdSetState, ${controllerSpecName(componentName)});
     },
   },
   render(this: any, h: any) {
@@ -88,9 +97,9 @@ export function buildVue3Host(componentName: string, propNames: string[], info?:
   const hasId = propNames.includes('id');
   const { typeImportSpec, reexportLine, declBlock, propsObject } = buildVueTypedPropsBlock(componentName, propNames, info);
   return `<script lang="ts">
-import { defineComponent, h, onBeforeUnmount, shallowRef, type PropType } from 'vue';
+import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, shallowRef, type PropType } from 'vue';
 import View from './${componentName}View.vue';
-import { bindControllerProps, ${hasId ? 'createInstanceId, ' : ''}disposeController, ${controllerSpecName(componentName)}${typeImportSpec} } from './utils';
+import { bindControllerProps, ${hasId ? 'createInstanceId, ' : ''}disposeController, syncControllerEffects, ${controllerSpecName(componentName)}${typeImportSpec} } from './utils';
 ${reexportLine}
 ${declBlock}
 
@@ -100,11 +109,21 @@ export default defineComponent({
   props: ${propsObject},
   setup(props, { attrs, slots }) {
     let ctrlState: Record<string, any> = {};
+    let lastRaw: Record<string, any> = {};
+    let lastResolved: Record<string, any> = {};
+    const viewRef = shallowRef<any>(null);
 ${hasId ? `    const autoId = createInstanceId('${tag}');\n` : ''}    const tick = shallowRef(0);
     const setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
       ctrlState = updater(ctrlState);
       tick.value += 1;
     };
+    const syncEffects = () => {
+      const v = viewRef.value;
+      const el = v?.__kdEl?.value ?? v?.__kdEl ?? v?.$el ?? null;
+      syncControllerEffects(el, lastRaw, lastResolved, ctrlState, setCtrlState, ${controllerSpecName(componentName)});
+    };
+    onMounted(syncEffects);
+    onUpdated(syncEffects);
     onBeforeUnmount(() => disposeController(ctrlState, ${controllerSpecName(componentName)}));
     return () => {
       void tick.value;
@@ -114,7 +133,9 @@ ${hasId ? `    const autoId = createInstanceId('${tag}');\n` : ''}    const tick
       for (const key of Object.keys(props)) {
         if ((props as Record<string, any>)[key] !== undefined) raw[key] = (props as Record<string, any>)[key];
       }
-${hasId ? "      if (!raw.id || String(raw.id).trim() === '') raw.id = (attrs.id as string) || autoId;\n" : ''}      return h(View as any, { ...attrs, ...bindControllerProps(raw, ctrlState, setCtrlState, ${controllerSpecName(componentName)}) }, slots);
+${hasId ? "      if (!raw.id || String(raw.id).trim() === '') raw.id = (attrs.id as string) || autoId;\n" : ''}      lastRaw = raw;
+      lastResolved = bindControllerProps(raw, ctrlState, setCtrlState, ${controllerSpecName(componentName)});
+      return h(View as any, { ...attrs, ...lastResolved, ref: viewRef }, slots);
     };
   },
 });

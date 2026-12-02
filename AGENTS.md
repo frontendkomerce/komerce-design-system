@@ -4,6 +4,11 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 
 ## 0. Ringkas (baca dulu)
 
+**PRINSIP**
+- **Platform-First, Simple by Default**: dahulukan HTML, CSS, dan istilah/kontrak API standar (Web Platform maupun konvensi matang lintas ekosistem yang bisa diintegrasikan) sebelum membuat abstraksi baru; default presentational layer selalu sederhana & ringan, kompleksitas hadir *opt-in* lewat komposisi dengan core.
+- **Orthogonal Primitives, Not Patches**: kustomisasi lahir dari sedikit primitif yang saling lepas, bukan menumpuk flag, prop khusus, atau tambalan AST di compiler.
+- **Auditable by Construction**: logika inti harus pure, transisi & side-effect eksplisit di satu tempat, dan terpisah bersih dari styling maupun *quirk* framework.
+
 **WAJIB**
 - Inspeksi Figma dulu: `pnpm komerce inspect <Component>` sebelum mengubah tampilan (§2).
 - Edit sumber saja: `src/{components,icons,examples}/*.lite.tsx`, `src/knowledge.json`, Tier 1 `core-*.ts`, adapter compiler (peta §1).
@@ -24,7 +29,7 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 | Markup, kelas, ARIA statis, props komponen | `src/components/<Name>.lite.tsx` (≤80 baris non-kosong) |
 | State interaksi (open, value, view mode, drag, timer, fokus) | `packages/mitosis-compiler/src/core-controller-*.ts` — spec `<camelName>Controller`, mis. `datePickerController` |
 | Logika murni (tanggal, tabel, chart, a11y keyboard, floating, modal, URL) | `packages/mitosis-compiler/src/core-*.ts` |
-| Perbedaan satu framework (event, atribut, slot, lifecycle) | `adapter-{react,vue3,vue2,svelte,angular}.ts`, `host-*.ts`, `angular-template.ts`, `vue2-aria.ts`, `icon-slots.ts`, `focus-trap-wiring.ts`, `click-outside*.ts` |
+| Perbedaan satu framework (event, atribut, slot, lifecycle) | `adapter-{react,vue3,vue2,svelte,angular}.ts`, `host-*.ts`, `angular-template.ts`, `vue2-aria.ts`, `icon-slots.ts`, `ast-helpers.ts` |
 | Binding reaktif headless (form/table/overlay) | `runtime-{react,vue3,vue2}.ts`, `runtime-vue-shared.ts` |
 | Aturan yang harus bertahan saat `komerce sync` | `src/knowledge.json` → `components["<Name>"].rules` |
 | Nilai demo preview docs | `packages/docs-content/demos/*` (data & showcase), `src/examples/<Name>Example.lite.tsx` (compound) |
@@ -43,7 +48,7 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 ## 3. Aturan authoring `.lite.tsx`
 
 - Hanya `useDefaultProps`, `<Show>`, `<For>` dari `@builder.io/mitosis`. `useStore` hanya boleh di `src/examples/<Name>Example.lite.tsx`.
-- **CSS-first**: hover, focus(-visible/-within), active, disabled, `group-*`/`peer-*`, dan transisi memakai varian Tailwind, bukan state JS atau `onMouseEnter`/`onMouseLeave` yang hanya mengubah tampilan.
+- **CSS-first & simple defaults**: hover, focus(-visible/-within), active, disabled, `group-*`/`peer-*`, `data-*`/`aria-*`, dan transisi memakai varian Tailwind, bukan state JS atau `onMouseEnter`/`onMouseLeave` yang hanya mengubah tampilan. Default presentational layer tetap sederhana; perilaku kompleks dikombinasikan *opt-in* lewat core/komposisi.
 - **Variant `State` Figma** dipetakan: Hover/Focus/Pressed → CSS; Disabled/Error → prop boolean; Filled/Empty → turunan value; Open/Closed, On/Off, Active, Expanded → state controller dengan prop terkontrol opsional; nilai gabungan (`Active-Hover`) dipecah.
 - Gunakan `cva(key, map, fallback)` dan `cn(...)` dari `./utils`, bukan duplikasi subtree JSX.
 - `onInput` (bukan `onChange`) untuk `<input type="text|email|password|search|tel|url|number">` dan `<textarea>`.
@@ -60,13 +65,14 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 - Saat controller menutup/mengubah sesuatu, ia memanggil callback yang sesuai (`onOpenChange(false)`, `onValueChange(v)`), sehingga consumer yang mengontrol tetap sinkron.
 - React mengikat controller langsung; target lain dikompilasi menjadi `<Name>View` + host publik (`controller-host.ts`, `host-{vue,svelte,angular}.ts`) yang memegang state, auto id, dispose saat unmount, dan meneruskan slot/listener (`@value-change` di Vue 2 dipetakan ke `onValueChange`).
 - `bindControllerProps` menyimpan cache per instance: handler bereferensi stabil dan memanggil closure terbaru; jalur cepat hanya boleh memperbarui callback passthrough, **tidak pernah** handler controller.
+- **Auditable core**: jaga transisi state dan cleanup side-effect tetap eksplisit di satu modul domain; jangan menambah AST-patching baru di compiler untuk side-effect DOM.
 - Form native: komponen pilihan (DatePicker, TimePicker, InputDropdown, Checkbox, SwitchButton, InputOTP) mengirim nilai lewat `<input type="hidden" name>`.
 
 ## 5. Komponen terbuka & integrasi headless
 
 - **Jangan mengunci** teks, label, hint, placeholder, ikon, atau perilaku. `label`, `hint`, `placeholder`, `errorMessage`, `heading`, `description`, `actionText`, `cancelLabel`, `confirmLabel`, `icon`, `leftIcon`, `rightIcon`, `leadingIcon`, `trailingIcon`, `children` wajib bisa diganti consumer lewat props/slot. Default teks di `./utils` hanya fallback netral.
 - **Teks dinamis** bertipe `string | ((value) => string)`, bukan DSL placeholder (`hint="Jadwal: {date}"` dilarang). Berlaku antara lain untuk `hint`/`displayValue` DatePicker, `hint` Input*, `displayValue` InputDropdown, `fileCount` InputMultipleFileUpload, `label`/`hint`/`formatValue` Slider, `label` Progressbar, `targetLabel` MetricCardProgress, `formatTooltip`/`formatValue` Chart*.
-- **Props ortogonal**, bukan preset use-case (`mode: 'single' | 'range' | 'month' | 'year'`, `editable`, `showTime`; bukan `type="date-of-birth-picker"`).
+- **Platform-first & props ortogonal**, bukan preset use-case atau kamus baru (`mode: 'single' | 'range' | 'month' | 'year'`, `editable`, `showTime`; bukan `type="date-of-birth-picker"`). Adopsi nama/kontrak standar HTML, DOM, Web API (`AbortSignal`, `Intl`), atau konvensi matang ekosistem yang bisa diintegrasikan sebelum membuat istilah prop/API baru.
 - **Form** (`createFormController`): InputText, InputTextArea, InputDropdown, InputOTP, InputFileInput, InputFileDropZone, InputImageUploader, InputMultipleFileUpload, DatePicker, Checkbox, RadioButton, SwitchButton, Slider wajib plug-and-play dengan `{...form.bindField('name')}` (`id`, `name`, `value`, `required`, `disabled`, `error`, `errorMessage`, `validating`, `onValueChange`, `onBlur`). Vue 2 memakai `useForm` dari `@komerce-design/vue2/dist/runtime` (tanpa mixin).
 - **Table** (`createTableController`): TableHeaderCell, TableCheckboxHeaderCell, TableBodyRow, TableCheckboxBodyCell, Pagination kompatibel dengan `bindHeaderSort`, `bindHeaderCheckbox`, `bindRow`, `bindRowCheckbox`, `bindPagination`, `bindSearch`.
 - **Chart** (9 komponen `Chart*`): dukung `formatTooltip(ctx)`, `formatValue(value)`, dan `tooltip` per titik.

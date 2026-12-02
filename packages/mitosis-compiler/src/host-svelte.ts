@@ -7,14 +7,24 @@ export function collectNamedSlots(viewCode: string): string[] {
 }
 
 export function renameSvelteView(code: string, namedSlots: string[]): string {
-  if (namedSlots.length === 0) return code;
-  const slotExports = namedSlots
-    .filter((s) => /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(s))
-    .map((s) => `  export let __hasSlot_${s}: boolean | undefined = undefined;`)
-    .join('\n');
-  let out = code.replace(/(interface\s+\$\$Slots\s*\{[\s\S]*?\})/, `$1\n${slotExports}`);
-  for (const s of namedSlots) {
-    out = out.split(`$$slots.${s}`).join(`(__hasSlot_${s} !== false && $$slots.${s})`);
+  let out = code;
+  if (namedSlots.length > 0) {
+    const slotExports = namedSlots
+      .filter((s) => /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(s))
+      .map((s) => `  export let __hasSlot_${s}: boolean | undefined = undefined;`)
+      .join('\n');
+    out = out.replace(/(interface\s+\$\$Slots\s*\{[\s\S]*?\})/, `$1\n${slotExports}`);
+    for (const s of namedSlots) {
+      out = out.split(`$$slots.${s}`).join(`(__hasSlot_${s} !== false && $$slots.${s})`);
+    }
+  }
+  const scriptCloseIdx = out.indexOf('</script>');
+  if (scriptCloseIdx !== -1 && !out.includes('__kdElAction')) {
+    const helper = `\n  export let __onKdEl: ((el: HTMLElement | null) => void) | undefined = undefined;\n  function __kdElAction(node: HTMLElement) {\n    __onKdEl?.(node);\n    return { destroy() { __onKdEl?.(null); } };\n  }\n`;
+    const head = out.slice(0, scriptCloseIdx) + helper + '</script>';
+    const tpl = out.slice(scriptCloseIdx + '</script>'.length);
+    const wiredTpl = tpl.replace(/<([a-z][a-z0-9-]*)(\b[^>]*?)(\/?>)/, '<$1 use:__kdElAction$2$3');
+    out = head + wiredTpl;
   }
   return out;
 }
@@ -42,8 +52,8 @@ ${moduleImport}${indentedDecl}
 
 <script lang="ts">
   import View from './${componentName}View.svelte';
-  import { onDestroy } from 'svelte';
-  import { bindControllerProps, createInstanceId, disposeController, ${controllerSpecName(componentName)} } from './utils';
+  import { afterUpdate, onDestroy, onMount } from 'svelte';
+  import { bindControllerProps, createInstanceId, disposeController, syncControllerEffects, ${controllerSpecName(componentName)} } from './utils';
 
   type $$Props = ${ifaceName};
   interface $$Slots {
@@ -51,6 +61,7 @@ ${slotLines}
   }
 
   let ctrlState: Record<string, any> = {};
+  let rootEl: HTMLElement | null = null;
   const autoId = createInstanceId('kd-${componentName.toLowerCase()}');
   const setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
     ctrlState = updater(ctrlState);
@@ -60,13 +71,19 @@ ${slotLines}
     return ${hasId ? '!props.id ? { ...props, id: autoId } : props' : 'props'};
   }
   $: resolved = bindControllerProps(raw, ctrlState, setCtrlState, ${controllerSpecName(componentName)});
+  const handleKdEl = (el: HTMLElement | null) => {
+    rootEl = el;
+    syncControllerEffects(rootEl, raw, resolved, ctrlState, setCtrlState, ${controllerSpecName(componentName)});
+  };
+  onMount(() => syncControllerEffects(rootEl, raw, resolved, ctrlState, setCtrlState, ${controllerSpecName(componentName)}));
+  afterUpdate(() => syncControllerEffects(rootEl, raw, resolved, ctrlState, setCtrlState, ${controllerSpecName(componentName)}));
   onDestroy(() => disposeController(ctrlState, ${controllerSpecName(componentName)}));
 </script>
 
 {#if $$slots.default}
-  <View {...resolved}${slotPresenceProps}><slot />${forwards}</View>
+  <View {...resolved} __onKdEl={handleKdEl}${slotPresenceProps}><slot />${forwards}</View>
 {:else}
-  <View {...resolved}${slotPresenceProps}>${forwards}</View>
+  <View {...resolved} __onKdEl={handleKdEl}${slotPresenceProps}>${forwards}</View>
 {/if}
 `;
 }

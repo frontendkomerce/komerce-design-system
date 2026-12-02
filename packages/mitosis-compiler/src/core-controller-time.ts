@@ -1,6 +1,6 @@
 import { formatTimeDisplay, isTimeDisabled, parseTimeInput, toTimeSeconds } from './core-date.js';
 import { getTimePickerState } from './core-views.js';
-import { composeControllers, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
+import { composeControllers, floatingOutsideEffect, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
 
 type TimeParts = { hour: number; minute: number; second: number };
 
@@ -146,6 +146,9 @@ export const timeField: ControllerSpec = {
     }
     resolved.snapshot = getTimePickerState(resolved);
   },
+  effects: ({ resolved }) => [
+    floatingOutsideEffect(resolved, [resolved.editable, resolved.mode, resolved.align]),
+  ],
   handlers: (ctx) => ({
     onHourSelect: (arg: number | { value: number; end?: boolean }) => {
       const { value: hour, isEnd } = unwrapSelect(arg);

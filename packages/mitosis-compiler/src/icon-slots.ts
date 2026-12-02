@@ -1,4 +1,4 @@
-import { appendNamedImport } from './click-outside.js';
+import { appendNamedImport } from './ast-helpers.js';
 
 /**
  * Icon props (`leftIcon`, `icon`, …) render either the passed component or a named slot. The

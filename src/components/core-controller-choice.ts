@@ -1,5 +1,6 @@
+import { observeDropdownChipOverflow } from './core-a11y.js';
 import { getDropdownState } from './core-views.js';
-import { composeControllers, isDomEventLike, openField, valueField, checkedField, type ControllerSpec } from './core-controller.js';
+import { composeControllers, floatingOutsideEffect, isDomEventLike, openField, valueField, checkedField, type ControllerSpec } from './core-controller.js';
 
 /** Selection, paging and sorting specs shared by dropdowns, radios, tables and charts. */
 export const radioField: ControllerSpec = {
@@ -68,6 +69,15 @@ export const searchSelectField: ControllerSpec = {
     if (resolved.multiple && !Array.isArray(resolved.values)) resolved.values = [];
     resolved.snapshot = getDropdownState(resolved);
   },
+  effects: ({ resolved }) => [
+    floatingOutsideEffect(resolved),
+    {
+      key: 'chip-overflow',
+      active: true,
+      deps: [],
+      run: (el) => (el ? observeDropdownChipOverflow(el) : undefined),
+    },
+  ],
   handlers: ({ raw, resolved, update }) => ({
     onOpenChange: (open: boolean) => {
       update({ open, ...(!open ? { searchQuery: '', searchValue: '' } : {}) });

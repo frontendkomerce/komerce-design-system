@@ -7,8 +7,12 @@ import {
   resolveVueFormController,
   resolveVueOverlayController,
   resolveVueTableController,
+  type FieldPath,
+  type FieldValue,
+  type FormBindFieldOptions,
   type FormControllerOptions,
   type FormFieldState,
+  type FormStateSnapshot,
   type OverlayControllerOptions,
   type OverlayDialogState,
   type OverlayToastEntry,
@@ -29,7 +33,8 @@ export type Vue2FormFields<T extends Record<string, any> = Record<string, any>> 
 
 export interface Vue2FormState<T extends Record<string, any> = Record<string, any>> {
   values: T;
-  fields: Vue2FormFields<T>;
+  fields: Record<string, FormFieldState<any>>;
+  formState: FormStateSnapshot;
 }
 
 export type Vue2UseFormReturn<T extends Record<string, any> = Record<string, any>> = ReturnType<
@@ -37,7 +42,8 @@ export type Vue2UseFormReturn<T extends Record<string, any> = Record<string, any
 > & {
   state: Vue2FormState<T>;
   values: T;
-  fields: Vue2FormFields<T>;
+  fields: Record<string, FormFieldState<any>>;
+  formState: FormStateSnapshot;
   dispose: () => void;
 };
 
@@ -57,13 +63,14 @@ function createOnceDispose(run: () => void, onScopeDispose?: (fn: () => void) =>
   return dispose;
 }
 
-function touchFormFieldState<T extends Record<string, any>, K extends keyof T & string>(
+function touchFormFieldState<T extends Record<string, any>>(
   values: T,
-  fields: Vue2FormFields<T>,
-  name: K
+  fields: Record<string, FormFieldState<any>>,
+  name: string
 ): void {
   if (!isSafeVueFieldKey(name)) return;
-  void values[name];
+  const topKey = name.split('.')[0]!;
+  if (isSafeVueFieldKey(topKey)) void (values as Record<string, any>)[topKey];
   const field = Object.prototype.hasOwnProperty.call(fields, name) ? fields[name] : undefined;
   if (field) {
     void field.value;
@@ -83,24 +90,34 @@ export function createVue2Runtime(bindings: Vue2RuntimeBindings) {
     const { owned, controller } = resolveVueFormController(optionsOrController);
     const rawInitialValues = controller.getValues();
     const initialValues = {} as T;
-    const initialFields = {} as Vue2FormFields<T>;
+    const initialFields: Record<string, FormFieldState<any>> = {};
     for (const key of Object.keys(rawInitialValues) as (keyof T & string)[]) {
       if (!isSafeVueFieldKey(key)) continue;
       initialValues[key] = rawInitialValues[key];
-      initialFields[key] = { ...controller.getFieldState(key) };
+      initialFields[key] = { ...controller.getFieldState(key as FieldPath<T>) };
     }
-    const state = observable<Vue2FormState<T>>({ values: initialValues, fields: initialFields });
-    const { values, fields } = state;
+    const state = observable<Vue2FormState<T>>({
+      values: initialValues,
+      fields: initialFields,
+      formState: { ...controller.getFormState() },
+    });
+    const { values, fields, formState } = state;
 
     const unsubscribe = controller.subscribe(() => {
       const nextValues = controller.getValues();
       for (const key of Object.keys(nextValues) as (keyof T & string)[]) {
         if (!isSafeVueFieldKey(key)) continue;
         values[key] = nextValues[key];
-        const nextField = controller.getFieldState(key);
-        if (Object.prototype.hasOwnProperty.call(fields, key) && fields[key]) Object.assign(fields[key], nextField);
+        const nextField = controller.getFieldState(key as FieldPath<T>);
+        if (Object.prototype.hasOwnProperty.call(fields, key) && fields[key]) Object.assign(fields[key]!, nextField);
         else fields[key] = observable({ ...nextField });
       }
+      for (const key of Object.keys(fields)) {
+        if (!key.includes('.')) continue;
+        const nextField = controller.getFieldState(key as FieldPath<T>);
+        if (fields[key]) Object.assign(fields[key]!, nextField);
+      }
+      Object.assign(formState, controller.getFormState());
     });
 
     const dispose = createOnceDispose(() => {
@@ -113,27 +130,34 @@ export function createVue2Runtime(bindings: Vue2RuntimeBindings) {
       if (owned) controller.dispose();
     }, onScopeDispose);
 
+    const bindField = ((name: FieldPath<T>, opts?: FormBindFieldOptions<any>) => {
+      if (isSafeVueFieldKey(name) && !Object.prototype.hasOwnProperty.call(fields, name)) {
+        fields[name] = observable({ ...controller.getFieldState(name) });
+      }
+      touchFormFieldState(values, fields, name);
+      return controller.bindField(name, opts as any);
+    }) as Vue2FormController<T>['bindField'];
+
     return {
       ...bindVueFormControllerMethods(controller),
       state,
       values,
       fields,
-      bindField: (name) => (touchFormFieldState(values, fields, name), controller.bindField(name)),
-      bindCheckboxField: (name) => (touchFormFieldState(values, fields, name), controller.bindCheckboxField(name)),
-      bindRadioField: (name, opt) => (touchFormFieldState(values, fields, name), controller.bindRadioField(name, opt)),
+      formState,
+      bindField,
       dispose,
     };
   }
 
   function useFormField<
     T extends Record<string, any>,
-    K extends keyof T & string = keyof T & string
-  >(formOrBinding: Vue2FormController<T> | { controller: Vue2FormController<T> }, name: K) {
+    P extends FieldPath<T> = FieldPath<T>
+  >(formOrBinding: Vue2FormController<T> | { controller: Vue2FormController<T> }, name: P) {
     const form =
       'controller' in formOrBinding && formOrBinding.controller
         ? formOrBinding.controller
         : (formOrBinding as Vue2FormController<T>);
-    const state = observable<FormFieldState<T[K]>>({ ...form.getFieldState(name) });
+    const state = observable<FormFieldState<FieldValue<T, P>>>({ ...form.getFieldState(name) });
     const unsubscribe = form.subscribeField(name, (nextState) => {
       Object.assign(state, nextState);
     });
@@ -152,13 +176,15 @@ export function createVue2Runtime(bindings: Vue2RuntimeBindings) {
     return {
       ...bindVueFormFieldMethods(form, name),
       state,
-      get value(): T[K] { return state.value; },
+      get value(): FieldValue<T, P> { return state.value; },
       get errorMessage(): string { return state.errorMessage; },
       get error(): boolean { return state.error; },
       get validating(): boolean { return state.validating; },
       get touched(): boolean { return state.touched; },
       get dirty(): boolean { return state.dirty; },
-      bind: () => (void state.value, void state.error, void state.errorMessage, void state.validating, form.bindField(name)),
+      bind: (opts?: FormBindFieldOptions<FieldValue<T, P>>) => (
+        void state.value, void state.error, void state.errorMessage, void state.validating, form.bindField(name, opts as any)
+      ),
       dispose,
     };
   }

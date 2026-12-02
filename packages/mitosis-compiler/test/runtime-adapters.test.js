@@ -79,8 +79,8 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
         const ok = useFormField(form.controller, 'ok');
         return React.createElement('div', {
           'data-email': email.bind.value,
-          'data-role-checked': String(role.bindRadio('admin').checked),
-          'data-ok': String(ok.bindCheckbox().checked),
+          'data-role-checked': String(role.bindField({ type: 'radio', value: 'admin' }).checked),
+          'data-ok': String(ok.bindField({ type: 'checkbox' }).checked),
         });
       }
 
@@ -167,7 +167,7 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
 
       assert.strictEqual(form.values.value.username, 'merchant');
       assert.strictEqual(usernameField.state.value.value, 'merchant');
-      assert.strictEqual(agreeField.bindCheckbox().checked, false);
+      assert.strictEqual(agreeField.bind({ type: 'checkbox' }).checked, false);
 
       usernameField.setValue('komerce_pro');
       assert.strictEqual(form.values.value.username, 'komerce_pro');
@@ -178,7 +178,7 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
       assert.strictEqual(usernameField.state.value.error, true);
       assert.strictEqual(usernameField.state.value.errorMessage, 'Taken');
 
-      agreeField.bindCheckbox().onCheckedChange(true);
+      agreeField.bind({ type: 'checkbox' }).onCheckedChange(true);
       assert.strictEqual(agreeField.state.value.value, true);
 
       assert.strictEqual(scope.cleanupCount(), 3);
@@ -272,7 +272,7 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
       assert.strictEqual(form.values.username, 'merchant');
       assert.strictEqual(form.fields.username.value, 'merchant');
       assert.strictEqual(usernameField.state.value, 'merchant');
-      assert.strictEqual(agreeField.bindCheckbox().checked, false);
+      assert.strictEqual(agreeField.bind({ type: 'checkbox' }).checked, false);
 
       usernameField.setValue('komerce_pro');
       assert.strictEqual(form.values.username, 'komerce_pro');
@@ -286,7 +286,7 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
       assert.strictEqual(form.fields.username.error, true);
       assert.strictEqual(form.fields.username.errorMessage, 'Taken');
 
-      agreeField.bindCheckbox().onCheckedChange(true);
+      agreeField.bind({ type: 'checkbox' }).onCheckedChange(true);
       assert.strictEqual(agreeField.state.value, true);
       assert.strictEqual(form.values.agree, true);
 
@@ -367,7 +367,7 @@ describe('Tier 2 Runtime Framework Adapters (React & Vue 3)', () => {
       assert.strictEqual(renderSnapshots[1].email, 'partner@komerce.id');
       assert.strictEqual(renderSnapshots[1].boundValue, 'partner@komerce.id');
 
-      vm.$form.setFieldError('email', 'Invalid email');
+      vm.$form.setErrors({ email: 'Invalid email' });
       await Vue2.nextTick();
 
       assert.strictEqual(vm.$form.fields.email.error, true);

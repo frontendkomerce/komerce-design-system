@@ -7,8 +7,11 @@ import {
   resolveVueFormController,
   resolveVueOverlayController,
   resolveVueTableController,
+  type FieldPath,
+  type FieldValue,
   type FormControllerOptions,
   type FormFieldState,
+  type FormStateSnapshot,
   type OverlayControllerOptions,
   type OverlayDialogState,
   type OverlayToastEntry,
@@ -54,8 +57,10 @@ export function createVue3Runtime(bindings: Vue3RuntimeBindings) {
       return out;
     };
     const values = shallowRef<T>(sanitizeValues(controller.getValues()));
+    const formState = shallowRef<FormStateSnapshot>(controller.getFormState());
     const unsubscribe = controller.subscribe(() => {
       values.value = sanitizeValues(controller.getValues());
+      formState.value = controller.getFormState();
     });
 
     onScopeDispose(() => {
@@ -66,14 +71,15 @@ export function createVue3Runtime(bindings: Vue3RuntimeBindings) {
     return {
       ...bindVueFormControllerMethods(controller),
       values,
+      formState,
     };
   }
 
   function useFormField<
     T extends Record<string, any>,
-    K extends keyof T & string = keyof T & string
-  >(form: Vue3FormController<T>, name: K) {
-    const state = shallowRef<FormFieldState<T[K]>>(form.getFieldState(name));
+    P extends FieldPath<T> = FieldPath<T>
+  >(form: Vue3FormController<T>, name: P) {
+    const state = shallowRef<FormFieldState<FieldValue<T, P>>>(form.getFieldState(name));
     const unsubscribe = form.subscribeField(name, (nextState) => {
       state.value = nextState;
     });

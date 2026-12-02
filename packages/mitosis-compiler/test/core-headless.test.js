@@ -60,6 +60,7 @@ import {
   getProgressState,
   getSliderState,
   createFormController,
+  fromRules,
   createTableController,
   sortTableRows,
   computeTableRowSpans,
@@ -1051,6 +1052,244 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     form.dispose();
   });
 
+  it('createFormController supports conditional validationMode (onChange, onBlur, onSubmit, and per-field override)', async () => {
+    // 1. Form-level onChange (Punish Early, Reward Early) + async sync-gate
+    let asyncCalls = 0;
+    const earlyForm = createFormController({
+      initialValues: { password: '', username: '' },
+      validationMode: 'onChange',
+      rules: {
+        password: { required: 'Required', minLength: { value: 6, message: 'Min 6 chars' } },
+        username: {
+          required: 'Required',
+          minLength: { value: 3, message: 'Min 3 chars' },
+          debounceMs: 10,
+          asyncValidate: async (val) => {
+            asyncCalls++;
+            return val === 'admin' ? 'Reserved' : null;
+          },
+        },
+      },
+    });
+    earlyForm.setValue('password', '123');
+    assert.strictEqual(earlyForm.getFieldState('password').error, true);
+    assert.strictEqual(earlyForm.getFieldState('password').errorMessage, 'Min 6 chars');
+    earlyForm.setValue('password', '123456');
+    assert.strictEqual(earlyForm.getFieldState('password').error, false);
+    earlyForm.setValue('password', '');
+    assert.strictEqual(earlyForm.getFieldState('password').error, true);
+    assert.strictEqual(earlyForm.getFieldState('password').errorMessage, 'Required');
+
+    // Sync gate blocks asyncValidate when minLength fails on onChange
+    earlyForm.setValue('username', 'ab');
+    await new Promise((r) => setTimeout(r, 25));
+    assert.strictEqual(asyncCalls, 0);
+    assert.strictEqual(earlyForm.getFieldState('username').errorMessage, 'Min 3 chars');
+    earlyForm.setValue('username', 'admin');
+    await new Promise((r) => setTimeout(r, 25));
+    assert.strictEqual(asyncCalls, 1);
+    assert.strictEqual(earlyForm.getFieldState('username').errorMessage, 'Reserved');
+    earlyForm.dispose();
+
+    // 2. Form-level onTouched with per-field onChange override
+    const mixedForm = createFormController({
+      initialValues: { email: '', coupon: '' },
+      rules: {
+        email: { required: 'Email required', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email' } },
+        coupon: { validationMode: 'onChange', minLength: { value: 4, message: 'Min 4 chars' } },
+      },
+    });
+    mixedForm.setValue('email', 'bad');
+    mixedForm.setValue('coupon', 'AB');
+    assert.strictEqual(mixedForm.getFieldState('email').error, false);
+    assert.strictEqual(mixedForm.getFieldState('coupon').error, true);
+    assert.strictEqual(mixedForm.getFieldState('coupon').errorMessage, 'Min 4 chars');
+    mixedForm.dispose();
+
+    // 3. Form-level onBlur (checkbox/radio also wait for blur)
+    const blurForm = createFormController({
+      initialValues: { agree: true, plan: 'pro' },
+      validationMode: 'onBlur',
+      rules: {
+        agree: { required: 'Must agree' },
+        plan: { required: 'Pick plan' },
+      },
+    });
+    blurForm.bindField('agree', { type: 'checkbox' }).onCheckedChange(false);
+    assert.strictEqual(blurForm.getFieldState('agree').error, false);
+    blurForm.handleBlur('agree');
+    assert.strictEqual(blurForm.getFieldState('agree').error, true);
+    // Reward early when in error
+    blurForm.bindField('agree', { type: 'checkbox' }).onCheckedChange(true);
+    assert.strictEqual(blurForm.getFieldState('agree').error, false);
+    blurForm.dispose();
+
+    // 4. Form-level onSubmit (blur does not punish; submit validates; fixing clears error)
+    const submitForm = createFormController({
+      initialValues: { name: '', agree: false },
+      validationMode: 'onSubmit',
+      rules: {
+        name: { required: 'Name required' },
+        agree: { required: 'Agree required' },
+      },
+    });
+    submitForm.setValue('name', '');
+    submitForm.handleBlur('name');
+    submitForm.bindField('agree', { type: 'checkbox' }).onCheckedChange(false);
+    assert.strictEqual(submitForm.getFieldState('name').touched, true);
+    assert.strictEqual(submitForm.getFieldState('name').error, false);
+    assert.strictEqual(submitForm.getFieldState('agree').error, false);
+
+    const submitOk = await submitForm.handleSubmit(() => {});
+    assert.strictEqual(submitOk, false);
+    assert.strictEqual(submitForm.getFieldState('name').error, true);
+    assert.strictEqual(submitForm.getFieldState('agree').error, true);
+
+    // Reward early after failed submit
+    submitForm.setValue('name', 'Budi');
+    assert.strictEqual(submitForm.getFieldState('name').error, false);
+    submitForm.dispose();
+  });
+
+  it('createFormController supports nested/dynamic paths, composable fromRules + validate, subset validation, batch setErrors, anti double-submit, and dispose cleanup', async () => {
+    // 1. Nested object + dynamic array with stable ID + composable fromRules + conditional/cross-field/form-level validate
+    const initial = {
+      type: 'company',
+      npwp: '',
+      email: '',
+      shipping: { city: 'Bandung', zip: 40111 },
+      items: [{ id: 'row-1', name: '', qty: 1 }],
+    };
+    const form = createFormController({
+      initialValues: initial,
+      validate: [
+        fromRules({
+          email: { required: 'Email required', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email' } },
+          'shipping.city': { required: 'City required' },
+        }),
+        (v) => {
+          const errs = {};
+          if (v.type === 'company' && !v.npwp.trim()) errs['npwp'] = 'NPWP required';
+          v.items.forEach((it) => {
+            if (!it.name.trim()) errs[`items.${it.id}.name`] = 'Item name required';
+          });
+          if (v.items.length === 0) errs[''] = 'At least 1 item required';
+          return errs;
+        },
+      ],
+    });
+
+    // Nested read/write without mutating original initialValues
+    assert.strictEqual(form.getFieldState('shipping.city').value, 'Bandung');
+    form.setValue('shipping.city', 'Jakarta');
+    assert.strictEqual(form.getValues().shipping.city, 'Jakarta');
+    assert.strictEqual(initial.shipping.city, 'Bandung');
+    assert.strictEqual(form.getFormState().dirty, true);
+
+    // Subset validation (Step 0 only) does NOT mark Step 1 fields as errored
+    const step0 = await form.validate(['email', 'npwp']);
+    assert.strictEqual(step0.valid, false);
+    assert.strictEqual(step0.errors.email, 'Email required');
+    assert.strictEqual(step0.errors.npwp, 'NPWP required');
+    assert.strictEqual(step0.errors['items.row-1.name'], undefined);
+
+    // Conditional field: switching type -> 'personal' clears npwp error on re-validate
+    form.setValue('email', 'ops@komerce.id');
+    form.setValue('type', 'personal');
+    const step0Retry = await form.validate(['email', 'npwp']);
+    assert.strictEqual(step0Retry.valid, true);
+    assert.strictEqual(form.getFieldState('npwp').error, false);
+
+    // Predicate validation for dynamic array group
+    const itemsCheck = await form.validate((p) => p.startsWith('items.'));
+    assert.strictEqual(itemsCheck.valid, false);
+    assert.strictEqual(itemsCheck.errors['items.row-1.name'], 'Item name required');
+
+    // Dynamic array mutation via stable ID & row removal prunes stale child paths
+    form.setValue('items.row-1.name', 'Kardus Besar');
+    assert.strictEqual(form.getValues().items[0].name, 'Kardus Besar');
+    const itemsOk = await form.validate((p) => p.startsWith('items.'));
+    assert.strictEqual(itemsOk.valid, true);
+    form.setValue('items', []);
+    const emptyItems = await form.validate();
+    assert.strictEqual(emptyItems.valid, false);
+    assert.strictEqual(emptyItems.errors[''], 'At least 1 item required');
+    assert.strictEqual(form.getFormState().formError, 'At least 1 item required');
+
+    // Batch setErrors (HTTP 422) + merge + clear all with setErrors({}) + unsafe key guard
+    form.setErrors({ email: 'Already registered', '': 'Server rejected', '__proto__.polluted': 'bad' });
+    assert.strictEqual(form.getFieldState('email').errorMessage, 'Already registered');
+    assert.strictEqual(form.getFormState().formError, 'Server rejected');
+    assert.strictEqual(({}).polluted, undefined);
+    form.setErrors({ npwp: 'Invalid NPWP' }, { merge: true });
+    assert.strictEqual(form.getFieldState('email').errorMessage, 'Already registered');
+    assert.strictEqual(form.getFieldState('npwp').errorMessage, 'Invalid NPWP');
+    form.setErrors({});
+    assert.strictEqual(form.getFieldState('email').error, false);
+    assert.strictEqual(form.getFieldState('npwp').error, false);
+    assert.strictEqual(form.getFormState().formError, '');
+
+    // Prototype pollution guard on setValue
+    form.setValue('__proto__.polluted', 'yes');
+    form.setValue('shipping.constructor.prototype.polluted', 'yes');
+    assert.strictEqual(({}).polluted, undefined);
+
+    // Reset restores nested initialValues & clears formError
+    form.reset();
+    assert.strictEqual(form.getValues().shipping.city, 'Bandung');
+    assert.strictEqual(form.getFormState().dirty, false);
+
+    // Anti double-submit guard + submitting flag + try/finally recovery
+    form.setValue('type', 'personal');
+    form.setValue('email', 'ops@komerce.id');
+    form.setValue('items.row-1.name', 'Box');
+    let submitCalls = 0;
+    let releaseSubmit;
+    const p1 = form.handleSubmit(async () => {
+      submitCalls++;
+      await new Promise((r) => { releaseSubmit = r; });
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.strictEqual(form.getFormState().submitting, true);
+    const p2 = await form.handleSubmit(() => { submitCalls++; });
+    assert.strictEqual(p2, false);
+    assert.strictEqual(submitCalls, 1);
+    releaseSubmit();
+    assert.strictEqual(await p1, true);
+    assert.strictEqual(form.getFormState().submitting, false);
+
+    // Form-level async validate with AbortSignal + network failure fallback
+    const aborted = [];
+    let shouldFail = false;
+    const asyncForm = createFormController({
+      initialValues: { code: 'A' },
+      validate: async (v, { signal }) => {
+        await new Promise((r) => setTimeout(r, 20));
+        if (signal.aborted) { aborted.push(v.code); return {}; }
+        if (shouldFail) throw new Error('Network down');
+        return v.code === 'BAD' ? { code: 'Invalid promo' } : {};
+      },
+    });
+    const run1 = asyncForm.validate('code');
+    asyncForm.setValue('code', 'BAD');
+    const run2 = asyncForm.validate('code');
+    await Promise.all([run1, run2]);
+    assert.ok(aborted.includes('A'));
+    assert.strictEqual(asyncForm.getFieldState('code').errorMessage, 'Invalid promo');
+    shouldFail = true;
+    const failedRun = await asyncForm.validate();
+    assert.strictEqual(failedRun.valid, false);
+    assert.strictEqual(asyncForm.getFormState().formError, 'Network down');
+
+    // dispose() clears fieldListeners as well as formListeners
+    let leakedUpdates = 0;
+    asyncForm.subscribeField('code', () => { leakedUpdates++; });
+    asyncForm.dispose();
+    asyncForm.setValue('code', 'AFTER');
+    assert.strictEqual(leakedUpdates, 0);
+    form.dispose();
+  });
+
   it('createOverlayController isolates toast & dialog channels, satisfies 5-framework store contracts, and handles dirty-state bounds', async () => {
     const overlay = createOverlayController({
       maxToasts: 3,
@@ -1233,17 +1472,17 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
       initialValues: { agree: false, pay: 'cod', coupon: 'PROMO' },
       rules: { agree: { required: 'Wajib setuju' } },
     });
-    const cb = fm.bindCheckboxField('agree');
+    const cb = fm.bindField('agree', { type: 'checkbox' });
     assert.strictEqual(cb.checked, false);
-    void fm.validateField('agree', 'submit');
+    void fm.validate('agree');
     assert.strictEqual(fm.getFieldState('agree').errorMessage, 'Wajib setuju');
     cb.onCheckedChange(true);
     assert.strictEqual(fm.getFieldState('agree').error, false);
-    fm.bindRadioField('pay', 'transfer').onValueChange();
+    fm.bindField('pay', { type: 'radio', value: 'transfer' }).onValueChange();
     assert.strictEqual(fm.getValues().pay, 'transfer');
-    fm.setFieldError('coupon', 'Server 422: Kuota habis');
+    fm.setErrors({ coupon: 'Server 422: Kuota habis' });
     assert.strictEqual(fm.getFieldState('coupon').error, true);
-    fm.clearFieldErrors();
+    fm.setErrors({});
     assert.strictEqual(fm.getFieldState('coupon').error, false);
     fm.dispose();
 
@@ -1519,9 +1758,9 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     const form = createFormController({ initialValues: { safe: 'ok' } });
     for (const bad of ['__proto__', 'constructor', 'prototype']) {
       form.setValue(bad, 'polluted');
-      form.setFieldError(bad, 'bad');
+      form.setErrors({ [bad]: 'bad' });
       form.handleBlur(bad);
-      void form.validateField(bad, 'submit');
+      void form.validate(bad);
     }
     assert.strictEqual(({}).value, undefined, 'Object.prototype.value must not be polluted');
     assert.strictEqual(({}).error, undefined, 'Object.prototype.error must not be polluted');

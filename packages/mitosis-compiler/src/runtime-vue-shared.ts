@@ -1,7 +1,11 @@
 import {
   createFormController,
+  type FieldPath,
+  type FieldValue,
+  type FormBindFieldOptions,
   type FormControllerOptions,
   type FormFieldState,
+  type FormStateSnapshot,
 } from './core-form.js';
 import {
   createTableController,
@@ -15,8 +19,12 @@ import {
 } from './core-overlay.js';
 
 export type {
+  FieldPath,
+  FieldValue,
+  FormBindFieldOptions,
   FormControllerOptions,
   FormFieldState,
+  FormStateSnapshot,
   TableControllerOptions,
   OverlayControllerOptions,
   OverlayDialogState,
@@ -93,14 +101,12 @@ export function bindVueFormControllerMethods<T extends Record<string, any>>(
     controller,
     getValues: controller.getValues,
     getFieldState: controller.getFieldState,
+    getFormState: controller.getFormState,
     setValue: controller.setValue,
     handleBlur: controller.handleBlur,
-    validateField: controller.validateField,
-    setFieldError: controller.setFieldError,
-    clearFieldErrors: controller.clearFieldErrors,
+    validate: controller.validate,
+    setErrors: controller.setErrors,
     bindField: controller.bindField,
-    bindCheckboxField: controller.bindCheckboxField,
-    bindRadioField: controller.bindRadioField,
     handleSubmit: controller.handleSubmit,
     reset: controller.reset,
     dispose: controller.dispose,
@@ -109,17 +115,15 @@ export function bindVueFormControllerMethods<T extends Record<string, any>>(
 
 export function bindVueFormFieldMethods<
   T extends Record<string, any>,
-  K extends keyof T & string = keyof T & string
->(form: SharedVueFormController<T>, name: K) {
+  P extends FieldPath<T> = FieldPath<T>
+>(form: SharedVueFormController<T>, name: P) {
   return {
     name,
-    bind: () => form.bindField(name),
-    bindCheckbox: () => form.bindCheckboxField(name),
-    bindRadio: (optionValue: T[K]) => form.bindRadioField(name, optionValue),
-    setValue: (value: T[K], opts?: { shouldValidate?: boolean }) => form.setValue(name, value, opts),
-    setError: (message: string) => form.setFieldError(name, message),
+    bind: (opts?: FormBindFieldOptions<FieldValue<T, P>>) => form.bindField(name, opts as any),
+    setValue: (value: FieldValue<T, P>, opts?: { shouldValidate?: boolean }) => form.setValue(name, value, opts),
+    setError: (message: string) => form.setErrors({ [name]: message } as any, { merge: true }),
     onBlur: () => form.handleBlur(name),
-    validate: (trigger?: 'change' | 'blur' | 'submit') => form.validateField(name, trigger),
+    validate: (opts?: { touch?: boolean }) => form.validate(name, opts),
   };
 }
 

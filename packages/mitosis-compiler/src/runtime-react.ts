@@ -1,8 +1,12 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   createFormController,
+  type FieldPath,
+  type FieldValue,
+  type FormBindFieldOptions,
   type FormControllerOptions,
   type FormFieldState,
+  type FormStateSnapshot,
 } from './core-form.js';
 import {
   createTableController,
@@ -68,34 +72,33 @@ export function useForm<T extends Record<string, any>>(
     };
   }, [controller]);
 
-  const snapshotRef = useRef<{ controller: FormController<T>; values: T } | null>(null);
+  const snapshotRef = useRef<{ controller: FormController<T>; values: T; formState: FormStateSnapshot } | null>(null);
   if (!snapshotRef.current || snapshotRef.current.controller !== controller) {
-    snapshotRef.current = { controller, values: controller.getValues() };
+    snapshotRef.current = { controller, values: controller.getValues(), formState: controller.getFormState() };
   }
 
-  const values = useSyncExternalStore(
+  const snap = useSyncExternalStore(
     (onStoreChange) =>
       controller.subscribe(() => {
-        snapshotRef.current = { controller, values: controller.getValues() };
+        snapshotRef.current = { controller, values: controller.getValues(), formState: controller.getFormState() };
         onStoreChange();
       }),
-    () => snapshotRef.current!.values,
-    () => snapshotRef.current!.values
+    () => snapshotRef.current!,
+    () => snapshotRef.current!
   );
 
   return {
     controller,
-    values,
+    values: snap.values,
+    formState: snap.formState,
     getValues: controller.getValues,
     getFieldState: controller.getFieldState,
+    getFormState: controller.getFormState,
     setValue: controller.setValue,
     handleBlur: controller.handleBlur,
-    validateField: controller.validateField,
-    setFieldError: controller.setFieldError,
-    clearFieldErrors: controller.clearFieldErrors,
+    validate: controller.validate,
+    setErrors: controller.setErrors,
     bindField: controller.bindField,
-    bindCheckboxField: controller.bindCheckboxField,
-    bindRadioField: controller.bindRadioField,
     handleSubmit: controller.handleSubmit,
     reset: controller.reset,
     dispose: controller.dispose,
@@ -104,12 +107,12 @@ export function useForm<T extends Record<string, any>>(
 
 export function useFormField<
   T extends Record<string, any>,
-  K extends keyof T & string = keyof T & string
->(form: FormController<T>, name: K) {
+  P extends FieldPath<T> = FieldPath<T>
+>(form: FormController<T>, name: P) {
   const snapshotRef = useRef<{
     form: FormController<T>;
-    name: K;
-    state: FormFieldState<T[K]>;
+    name: P;
+    state: FormFieldState<FieldValue<T, P>>;
   } | null>(null);
 
   if (!snapshotRef.current || snapshotRef.current.form !== form || snapshotRef.current.name !== name) {
@@ -131,12 +134,11 @@ export function useFormField<
     state,
     name,
     bind: form.bindField(name),
-    bindCheckbox: () => form.bindCheckboxField(name),
-    bindRadio: (optionValue: T[K]) => form.bindRadioField(name, optionValue),
-    setValue: (value: T[K], opts?: { shouldValidate?: boolean }) => form.setValue(name, value, opts),
-    setError: (message: string) => form.setFieldError(name, message),
+    bindField: (opts?: FormBindFieldOptions<FieldValue<T, P>>) => form.bindField(name, opts as any),
+    setValue: (value: FieldValue<T, P>, opts?: { shouldValidate?: boolean }) => form.setValue(name, value, opts),
+    setError: (message: string) => form.setErrors({ [name]: message } as any, { merge: true }),
     onBlur: () => form.handleBlur(name),
-    validate: (trigger?: 'change' | 'blur' | 'submit') => form.validateField(name, trigger),
+    validate: (opts?: { touch?: boolean }) => form.validate(name, opts),
   };
 }
 

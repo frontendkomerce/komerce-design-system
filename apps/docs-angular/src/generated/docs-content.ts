@@ -2478,6 +2478,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "(open: boolean) => void",
             "default": "-",
             "description": "Callback saat status keterbukaan Toast berubah."
+          },
+          {
+            "name": "onDragStateChange",
+            "type": "(dragging: boolean) => void",
+            "default": "-",
+            "description": "Callback saat status drag/swipe Toast mulai (`true`) atau berakhir (`false`)."
           }
         ]
       },

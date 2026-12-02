@@ -76,42 +76,6 @@ export const DEFAULT_SWIPE_DIRECTIONS: readonly SwipeDirection[] = ['left', 'rig
 export const DEFAULT_SWIPE_THRESHOLD = 56;
 export const SWIPE_FLICK_VELOCITY = 0.11;
 
-const lastSwipeDirections = new Map<string, SwipeDirection>();
-let activeToastDragCount = 0;
-const toastDragListeners = new Set<(dragging: boolean) => void>();
-
-export function notifyToastDragState(active: boolean): void {
-  const prev = activeToastDragCount > 0;
-  activeToastDragCount = Math.max(0, activeToastDragCount + (active ? 1 : -1));
-  const next = activeToastDragCount > 0;
-  if (prev !== next) toastDragListeners.forEach((fn) => fn(next));
-}
-
-export function subscribeToastDragState(listener: (dragging: boolean) => void): () => void {
-  toastDragListeners.add(listener);
-  return () => { toastDragListeners.delete(listener); };
-}
-
-export function isToastDragActive(): boolean {
-  return activeToastDragCount > 0;
-}
-
-export function recordToastSwipeDirection(id?: string, direction?: SwipeDirection | null): void {
-  if (!id || !direction) return;
-  if (lastSwipeDirections.size >= 32) {
-    const first = lastSwipeDirections.keys().next().value;
-    if (first) lastSwipeDirections.delete(first);
-  }
-  lastSwipeDirections.set(id, direction);
-}
-
-export function consumeToastSwipeDirection(id?: string): SwipeDirection | null {
-  if (!id) return null;
-  const dir = lastSwipeDirections.get(id) ?? null;
-  lastSwipeDirections.delete(id);
-  return dir;
-}
-
 export interface SwipeDisplacement {
   offsetX: number;
   offsetY: number;
@@ -279,7 +243,7 @@ function detachWindowDragListeners(bag: DragTimerBag): void {
   }
 }
 
-export function stopBagDrag(bag: DragTimerBag): void {
+export function stopBagDrag(bag: DragTimerBag): boolean {
   const wasDragging = bag.isDragging;
   detachWindowDragListeners(bag);
   bag.isDragging = false;
@@ -287,7 +251,7 @@ export function stopBagDrag(bag: DragTimerBag): void {
   bag.deltaY = 0;
   bag.pointerId = null;
   bag.hasMoved = false;
-  if (wasDragging) notifyToastDragState(false);
+  return wasDragging;
 }
 
 export function stopBagTimer(bag: DragTimerBag): void {
@@ -340,7 +304,6 @@ export function startBagDrag(
   bag.hasMoved = false;
   bag.lastSwipeDirection = null;
   setPointerCaptureSafe(e.currentTarget, bag.pointerId ?? undefined, true);
-  notifyToastDragState(true);
   const targetEl = e.currentTarget as { ownerDocument?: { defaultView?: Window | null } } | null | undefined;
   const win = targetEl?.ownerDocument?.defaultView || (typeof window !== 'undefined' ? window : null);
   if (win && typeof win.addEventListener === 'function' && onForcedEnd) {
@@ -400,7 +363,6 @@ export function endBagDrag(
   bag.deltaY = 0;
   bag.pointerId = null;
   bag.hasMoved = false;
-  notifyToastDragState(false);
   return hit;
 }
 

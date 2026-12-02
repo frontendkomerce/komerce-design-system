@@ -25,5 +25,6 @@
   "onAction": "Callback saat tombol aksi di dalam Toast diklik.",
   "onClose": "Callback saat Toast ditutup oleh pengguna atau timer.",
   "onOpenChange": "Callback saat status keterbukaan Toast berubah.",
+  "onDragStateChange": "Callback saat status drag/swipe Toast mulai (`true`) atau berakhir (`false`).",
   "defaultOpen": "Status tampil awal toast saat komponen berjalan dalam mode tak terkontrol."
 }

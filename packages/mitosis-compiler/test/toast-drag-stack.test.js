@@ -177,8 +177,8 @@ describe('Toast drag physics, anti-stuck, and floating region stack fixes', () =
     tp = toaster.bind({ controller: isolated });
     assert.strictEqual(tp.regions[0].expanded, true);
 
-    // Start dragging Card 2
-    let cp = cardCtrl.bind({ id: 'lock-2', placement: 'inline', draggable: true });
+    // Start dragging Card 2 (wired explicitly from Toast -> Toaster, zero global side-channel)
+    let cp = cardCtrl.bind({ id: 'lock-2', placement: 'inline', draggable: true, onDragStateChange: (d) => tp.onToastDragChange(d) });
     cp.onDragStart({ button: 0, buttons: 1, pointerType: 'mouse', clientX: 200, clientY: 120, pointerId: 1 });
 
     // Mouse leaves region mid-drag -> expanded MUST remain locked true!
@@ -187,7 +187,7 @@ describe('Toast drag physics, anti-stuck, and floating region stack fixes', () =
     assert.strictEqual(tp.regions[0].expanded, true, 'expanded list must stay locked while dragging a toast');
 
     // End drag (cancel/snap-back) -> now region collapses cleanly
-    cp = cardCtrl.bind({ id: 'lock-2', placement: 'inline', draggable: true });
+    cp = cardCtrl.bind({ id: 'lock-2', placement: 'inline', draggable: true, onDragStateChange: (d) => tp.onToastDragChange(d) });
     cp.onDragEnd({ pointerId: 1 });
     tp = toaster.bind({ controller: isolated });
     assert.strictEqual(tp.regions[0].expanded, false, 'expanded list unlocks once drag ends');
@@ -195,6 +195,46 @@ describe('Toast drag physics, anti-stuck, and floating region stack fixes', () =
     cardCtrl.dispose();
     toaster.dispose();
     isolated.dispose();
+  });
+
+  it('isolates drag lock across multiple Toaster instances and releases lock if Toast disposes mid-drag (EC-1, EC-2)', () => {
+    const overlayA = createOverlayController({ defaultPlacement: 'top-right', defaultDuration: 0 });
+    const overlayB = createOverlayController({ defaultPlacement: 'bottom-left', defaultDuration: 0 });
+    const toasterA = makeController(toasterController);
+    const toasterB = makeController(toasterController);
+    const cardA = makeController(toastController);
+    overlayA.info('A1', { id: 'a-1' });
+    overlayA.info('A2', { id: 'a-2' });
+    overlayB.info('B1', { id: 'b-1' });
+    overlayB.info('B2', { id: 'b-2' });
+
+    let tpA = toasterA.bind({ controller: overlayA });
+    let tpB = toasterB.bind({ controller: overlayB });
+    tpA.onRegionEnter('top-right');
+    tpB.onRegionEnter('bottom-left');
+    tpA = toasterA.bind({ controller: overlayA });
+    tpB = toasterB.bind({ controller: overlayB });
+
+    const cpA = cardA.bind({ id: 'a-1', placement: 'inline', draggable: true, onDragStateChange: (d) => tpA.onToastDragChange(d) });
+    cpA.onDragStart({ button: 0, buttons: 1, pointerType: 'mouse', clientX: 100, clientY: 100, pointerId: 7 });
+
+    // Both pointers leave: Toaster A stays locked, Toaster B collapses independently
+    tpA.onRegionLeave('top-right');
+    tpB.onRegionLeave('bottom-left');
+    tpA = toasterA.bind({ controller: overlayA });
+    tpB = toasterB.bind({ controller: overlayB });
+    assert.strictEqual(tpA.regions[0].expanded, true, 'Toaster A stays locked while its toast is dragged');
+    assert.strictEqual(tpB.regions[0].expanded, false, 'Toaster B must not be affected by drag in Toaster A');
+
+    // Dispose Toast mid-drag releases lock on Toaster A cleanly (EC-1)
+    cardA.dispose();
+    tpA = toasterA.bind({ controller: overlayA });
+    assert.strictEqual(tpA.regions[0].expanded, false, 'disposing Toast mid-drag unlocks Toaster A');
+
+    toasterA.dispose();
+    toasterB.dispose();
+    overlayA.dispose();
+    overlayB.dispose();
   });
 
   it('starts collapsed when new toasts are triggered after previous toasts were cleared while hovered/focused', () => {

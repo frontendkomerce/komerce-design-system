@@ -5,6 +5,8 @@ import * as floatingDom from './core-floating-dom.js';
 import * as modal from './core-modal.js';
 import * as collection from './core-collection.js';
 import * as overlay from './core-overlay.js';
+import * as tooltip from './core-tooltip.js';
+import * as toaster from './core-toaster.js';
 import * as date from './core-date.js';
 import * as form from './core-form.js';
 import * as file from './core-file.js';
@@ -15,6 +17,8 @@ import * as chartSeries from './core-chart-series.js';
 import * as chartTable from './core-chart-table.js';
 import * as icons from './core-icons.js';
 import * as views from './core-views.js';
+import * as viewsDate from './core-views-date.js';
+import * as viewsTime from './core-views-time.js';
 import * as viewsNav from './core-views-nav.js';
 import * as viewsData from './core-views-data.js';
 import * as controller from './core-controller.js';
@@ -35,6 +39,8 @@ const merged = {
   ...modal,
   ...collection,
   ...overlay,
+  ...tooltip,
+  ...toaster,
   ...date,
   ...form,
   ...file,
@@ -45,6 +51,8 @@ const merged = {
   ...chartTable,
   ...icons,
   ...views,
+  ...viewsDate,
+  ...viewsTime,
   ...viewsNav,
   ...viewsData,
   ...controller,

@@ -15,8 +15,9 @@ export interface ToasterProps {
   /** @internal */ onRegionFocus?: (placement: string) => void;
   /** @internal */ onRegionBlur?: (event: unknown) => void;
   /** @internal */ onRegionKeyDown?: (event: unknown) => void;
-  /** @internal */ onToastDismiss?: (id: string) => void;
+  /** @internal */ onToastDismiss?: (payload: string | { id: string; direction?: SwipeDirection | null }) => void;
   /** @internal */ onToastAction?: (id: string) => void;
+  /** @internal */ onToastDragChange?: (dragging: boolean) => void;
   /** @internal */ onDismissAll?: () => void;
 }
 
@@ -60,8 +61,9 @@ export default function Toaster(props: ToasterProps) {
                       showClose={!!(props.closeButton || card.entry.showClose)}
                       timestamp={card.entry.timestamp} showTimestamp={card.entry.showTimestamp}
                       duration={0} draggable={props.draggable} swipeThreshold={props.swipeThreshold} swipeDirections={props.swipeDirections}
-                      onClose={() => props.onToastDismiss && props.onToastDismiss(card.entry.id)}
+                      onClose={(direction) => props.onToastDismiss && props.onToastDismiss({ id: card.entry.id, direction })}
                       onAction={() => props.onToastAction && props.onToastAction(card.entry.id)}
+                      onDragStateChange={(dragging) => props.onToastDragChange && props.onToastDragChange(dragging)}
                     />
                   </div>
                 )}

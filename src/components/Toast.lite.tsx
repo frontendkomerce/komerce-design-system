@@ -11,7 +11,7 @@ export interface ToastProps {
   timestamp?: string; showTimestamp?: boolean; duration?: number; pauseOnHover?: boolean;
   draggable?: boolean; swipeThreshold?: number; swipeDirections?: SwipeDirection[]; icon?: any;
   inlineStyle?: Record<string, string>; className?: string;
-  onAction?: (event?: unknown) => void; onClose?: (direction?: SwipeDirection) => void; onOpenChange?: (open: boolean) => void;
+  onAction?: (event?: unknown) => void; onClose?: (direction?: SwipeDirection) => void; onOpenChange?: (open: boolean) => void; onDragStateChange?: (dragging: boolean) => void;
   /** @internal */ isDragging?: boolean;
   /** @internal */ dragX?: number;
   /** @internal */ dragY?: number;

@@ -1,5 +1,5 @@
 import { formatTimeDisplay, isTimeDisabled, parseTimeInput, toTimeSeconds } from './core-date.js';
-import { getTimePickerState } from './core-views.js';
+import { getTimePickerState } from './core-views-time.js';
 import { composeControllers, floatingOutsideEffect, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
 
 type TimeParts = { hour: number; minute: number; second: number };

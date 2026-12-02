@@ -1,0 +1,424 @@
+import {
+  buildCalendarPanel,
+  createDatePickerFormatArg,
+  formatDateDisplay,
+  formatHumanDate,
+  getCalendarDays,
+  getMonthGridEntries,
+  getYearGridEntries,
+  MONTH_ABBR,
+  MONTH_NAMES,
+  parseDateInput,
+  resolveToday,
+  shiftYearMonth,
+  toDateKey,
+  WEEKDAY_LABELS,
+  type DatePickerFormatArg,
+  type DatePickerMode,
+  type DatePickerViewMode,
+  type DisabledDateContext,
+} from './core-date.js';
+
+const DEFAULT_LABEL_BY_MODE: Record<DatePickerMode, string> = {
+  single: 'Date',
+  range: 'Date range',
+  month: 'Month',
+  year: 'Year',
+};
+
+export interface DatePickerStateInput {
+  id?: string;
+  name?: string;
+  mode?: DatePickerMode;
+  editable?: boolean;
+  state?: 'closed' | 'open' | 'default' | 'focus' | 'filled' | 'error' | 'disabled';
+  open?: boolean;
+  viewMode?: string;
+  year?: number;
+  month?: number;
+  today?: string;
+  value?: number | string;
+  selectedYear?: number;
+  selectedMonth?: number;
+  startYear?: number;
+  startMonth?: number;
+  endYear?: number;
+  endMonth?: number;
+  endValue?: number;
+  hoverYear?: number;
+  hoverMonth?: number;
+  hoverValue?: number;
+  focusedDay?: number;
+  /** Range mode: 0 = first panel holds focus, 1 = second panel. */
+  focusedPanel?: number;
+  minYear?: number;
+  maxYear?: number;
+  minDate?: string;
+  maxDate?: string;
+  disabledDate?: (date: DisabledDateContext) => boolean;
+  yearGridTitle?: string;
+  inputText?: string;
+  displayValue?: string | ((date: DatePickerFormatArg) => string);
+  placeholder?: string;
+  label?: string;
+  hint?: string | ((date: DatePickerFormatArg) => string);
+  error?: boolean;
+  errorMessage?: string;
+  validating?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  showHint?: boolean;
+  hintText?: boolean;
+  showLabel?: boolean;
+}
+
+export function getDatePickerState(props: DatePickerStateInput) {
+  const mode: DatePickerMode =
+    props.mode === 'range' || props.mode === 'month' || props.mode === 'year'
+      ? props.mode
+      : 'single';
+  const isDisabled = Boolean(props.disabled || props.state === 'disabled');
+  const hasErrorText = Boolean(props.errorMessage && props.errorMessage.trim() !== '');
+  const hasError = Boolean(!isDisabled && (props.error || props.state === 'error' || hasErrorText));
+  const isValidating = Boolean(props.validating);
+  const isOpen = Boolean(!isDisabled && (props.open || props.state === 'open'));
+  const today = resolveToday(props.today);
+  const todayKey = toDateKey(today.year, today.month, today.day);
+
+  const viewMode: DatePickerViewMode =
+    props.viewMode === 'days' || props.viewMode === 'months' || props.viewMode === 'years'
+      ? props.viewMode
+      : mode === 'year'
+        ? 'years'
+        : mode === 'month'
+          ? 'months'
+          : 'days';
+
+  const isRangeMode = mode === 'range';
+  const isInputMode = Boolean(props.editable);
+  const isBottomTriggerMode = false;
+
+  const rawValStr = typeof props.value === 'string' ? props.value.trim() : '';
+  const numericVal = typeof props.value === 'number' ? props.value : 0;
+  const rangeParts = isRangeMode && rawValStr ? rawValStr.split(/\s*(?:–|—)\s*|\s+to\s+/) : [];
+  const baseY = props.year || today.year;
+  const baseM = props.month || today.month;
+  const parsedRangeStart = rangeParts[0] ? parseDateInput(rangeParts[0], baseY, baseM, props.today) : null;
+  const parsedValDate =
+    !isRangeMode && rawValStr !== ''
+      ? parseDateInput(rawValStr.replace(/\s\d{1,2}:\d{2}(?::\d{2})?$/, '').trimEnd(), baseY, baseM, props.today)
+      : null;
+  const minDateParsed = props.minDate ? parseDateInput(props.minDate, today.year, today.month, props.today) : null;
+  const maxDateParsed = props.maxDate ? parseDateInput(props.maxDate, today.year, today.month, props.today) : null;
+  const minDateKey = minDateParsed ? toDateKey(minDateParsed.year, minDateParsed.month, minDateParsed.day) : 0;
+  const maxDateKey = maxDateParsed ? toDateKey(maxDateParsed.year, maxDateParsed.month, maxDateParsed.day) : 0;
+
+  let initY = props.year || parsedValDate?.year || parsedRangeStart?.year || today.year;
+  let initM = props.month || parsedValDate?.month || parsedRangeStart?.month || today.month;
+  if (isRangeMode && !props.year && !props.month && maxDateParsed) {
+    const rawNext = shiftYearMonth(initY, initM, 1);
+    if (toDateKey(rawNext.year, rawNext.month, 1) > toDateKey(maxDateParsed.year, maxDateParsed.month, 1)) {
+      const prevMax = shiftYearMonth(maxDateParsed.year, maxDateParsed.month, -1);
+      if (!minDateKey || toDateKey(prevMax.year, prevMax.month, 31) >= minDateKey) {
+        initY = prevMax.year;
+        initM = prevMax.month;
+      }
+    }
+  }
+  const cal = getCalendarDays(initY, initM);
+  const nextYM = shiftYearMonth(cal.year, cal.month, 1);
+  const parsedRangeEnd = rangeParts[1] ? parseDateInput(rangeParts[1], nextYM.year, nextYM.month, props.today) : null;
+
+  const defaultSelectedDay = isRangeMode ? (typeof props.value === 'string' && rawValStr === '' ? 0 : 25) : 1;
+  const activeDay =
+    numericVal > 0
+      ? numericVal
+      : parsedRangeStart
+        ? parsedRangeStart.day
+        : parsedValDate
+          ? parsedValDate.day
+          : defaultSelectedDay;
+  const selY =
+    props.selectedYear && props.selectedYear > 1900
+      ? props.selectedYear
+      : parsedValDate
+        ? parsedValDate.year
+        : cal.year;
+  const selM =
+    props.selectedMonth && props.selectedMonth >= 1 && props.selectedMonth <= 12
+      ? props.selectedMonth
+      : parsedValDate
+        ? parsedValDate.month
+        : cal.month;
+  const parsedFromInput =
+    props.inputText && props.inputText.trim() !== '' && numericVal <= 0 && !parsedValDate
+      ? parseDateInput(props.inputText, cal.year, cal.month, props.today)
+      : null;
+  const effSelY = parsedFromInput ? parsedFromInput.year : selY;
+  const effSelM = parsedFromInput ? parsedFromInput.month : selM;
+  const effDay = numericVal > 0 ? numericVal : parsedValDate ? parsedValDate.day : parsedFromInput ? parsedFromInput.day : activeDay;
+  const startY = props.startYear && props.startYear > 1900 ? props.startYear : parsedRangeStart ? parsedRangeStart.year : selY;
+  const startM = props.startMonth && props.startMonth >= 1 && props.startMonth <= 12 ? props.startMonth : parsedRangeStart ? parsedRangeStart.month : selM;
+  const endY = props.endYear && props.endYear > 1900 ? props.endYear : parsedRangeEnd ? parsedRangeEnd.year : nextYM.year;
+  const endM = props.endMonth && props.endMonth >= 1 && props.endMonth <= 12 ? props.endMonth : parsedRangeEnd ? parsedRangeEnd.month : nextYM.month;
+  const endD =
+    props.endValue !== undefined && props.endValue >= 0
+      ? (typeof props.value === 'string' && rawValStr === '' && !props.selectedYear ? 0 : props.endValue)
+      : parsedRangeEnd
+        ? parsedRangeEnd.day
+        : 9;
+  const isHoveringEnd = isRangeMode && endD === 0 && Boolean(props.hoverValue && props.hoverValue > 0);
+  const effEndY = isHoveringEnd ? (props.hoverYear && props.hoverYear > 1900 ? props.hoverYear : cal.year) : endY;
+  const effEndM = isHoveringEnd ? (props.hoverMonth && props.hoverMonth >= 1 && props.hoverMonth <= 12 ? props.hoverMonth : cal.month) : endM;
+  const effEndD = isHoveringEnd ? props.hoverValue! : endD;
+
+  const rangeStartKey = isRangeMode && activeDay > 0 ? toDateKey(startY, startM, activeDay) : 0;
+  const rangeEndKey = isRangeMode && effEndD > 0 ? toDateKey(effEndY, effEndM, effEndD) : 0;
+  const hasSingleSelection = numericVal > 0 || Boolean(parsedValDate) || Boolean(parsedFromInput);
+  const selectedKey = !isRangeMode && hasSingleSelection ? toDateKey(effSelY, effSelM, effDay) : 0;
+
+  const pad2 = (value: number) => String(value).padStart(2, '0');
+  const rawMonthMatch = rawValStr.match(/^(\d{4})-(\d{1,2})$/);
+  const rawYearMatch = rawValStr.match(/^(\d{4})$/);
+  const pickedYear =
+    rawMonthMatch ? parseInt(rawMonthMatch[1]!, 10)
+      : rawYearMatch ? parseInt(rawYearMatch[1]!, 10)
+        : props.selectedYear && props.selectedYear > 1900 ? props.selectedYear
+          : props.year && props.year > 1900 ? props.year
+            : today.year;
+  const pickedMonth =
+    rawMonthMatch ? Math.min(12, Math.max(1, parseInt(rawMonthMatch[2]!, 10)))
+      : props.selectedMonth && props.selectedMonth >= 1 && props.selectedMonth <= 12 ? props.selectedMonth
+        : props.month && props.month >= 1 && props.month <= 12 ? props.month
+          : today.month;
+  const hasMonthSelection = Boolean(rawMonthMatch || (props.selectedMonth && props.selectedMonth >= 1 && props.selectedMonth <= 12));
+  const hasYearSelection = Boolean(rawYearMatch || (props.selectedYear && props.selectedYear > 1900));
+  const hasRangeStartSelection = isRangeMode && (Boolean(parsedRangeStart) || numericVal > 0);
+  const hasRangeEndSelection = isRangeMode && (Boolean(parsedRangeEnd) || (numericVal > 0 && Boolean(props.endValue && props.endValue > 0)));
+  const formValue = isRangeMode
+    ? hasRangeStartSelection && hasRangeEndSelection
+      ? `${startY}-${pad2(startM)}-${pad2(activeDay)}/${endY}-${pad2(endM)}-${pad2(endD)}`
+      : ''
+    : mode === 'month'
+      ? hasMonthSelection ? `${pickedYear}-${pad2(pickedMonth)}` : ''
+      : mode === 'year'
+        ? hasYearSelection ? String(pickedYear) : ''
+        : hasSingleSelection ? `${effSelY}-${pad2(effSelM)}-${pad2(effDay)}` : '';
+
+  const firstPanel = buildCalendarPanel(cal.year, cal.month, {
+    selectedKey,
+    rangeStartKey,
+    rangeEndKey,
+    todayKey,
+    focusedDay: props.focusedPanel === 1 ? undefined : props.focusedDay,
+    tabbable: !isRangeMode || props.focusedPanel !== 1,
+    idPrefix: props.id,
+    showPrev: true,
+    showNext: !isRangeMode,
+    minDateKey,
+    maxDateKey,
+    disabledDate: props.disabledDate,
+  });
+  const panels = isRangeMode
+    ? [
+        firstPanel,
+        buildCalendarPanel(nextYM.year, nextYM.month, {
+          selectedKey: 0,
+          rangeStartKey,
+          rangeEndKey,
+          todayKey,
+          focusedDay: props.focusedPanel === 1 ? props.focusedDay : undefined,
+          tabbable: props.focusedPanel === 1,
+          idPrefix: props.id,
+          showPrev: false,
+          showNext: true,
+          minDateKey,
+          maxDateKey,
+          disabledDate: props.disabledDate,
+        }),
+      ]
+    : [firstPanel];
+
+  const legacyCells = [
+    ...cal.leadingBlanks.map((i) => ({ key: `b-${i}`, day: 0, isBlank: true, isSelected: false })),
+    ...cal.days.map((day) => ({ key: `d-${day}`, day, isBlank: false, isSelected: hasSingleSelection && day === effDay })),
+  ];
+
+  const selectedYearForGrid = selY;
+  const effDate = { year: effSelY, month: effSelM, day: effDay || today.day };
+  const dateStr = formatHumanDate(effDate.year, effDate.month, effDate.day);
+  const startDateStr = formatHumanDate(isRangeMode ? startY : selY, isRangeMode ? startM : selM, activeDay || 1);
+  const endDateStr = endD > 0 ? formatHumanDate(endY, endM, endD) : '';
+  const rangeStr = endDateStr ? `${startDateStr} – ${endDateStr}` : `${startDateStr} – ...`;
+  const monthStr = `${MONTH_NAMES[selM - 1]} ${selY}`;
+  const yearStr = String(selectedYearForGrid);
+  const formatArg = createDatePickerFormatArg({
+    year: mode === 'year' ? selectedYearForGrid : effDate.year,
+    month: effDate.month,
+    day: effDate.day,
+    iso: formatDateDisplay(effDate.year, effDate.month, hasSingleSelection ? effDay : effDate.day),
+    formatted: mode === 'year' ? yearStr : mode === 'month' ? monthStr : isRangeMode ? rangeStr : dateStr,
+    time: '00:00:00',
+    startDate: isRangeMode && activeDay > 0 ? new Date(startY, startM - 1, activeDay) : (hasSingleSelection ? new Date(effDate.year, effDate.month - 1, effDate.day) : null),
+    endDate: isRangeMode && endD > 0 ? new Date(endY, endM - 1, endD) : null,
+    range: rangeStr,
+    mode,
+    hasValue: isRangeMode ? activeDay > 0 : (mode === 'year' || mode === 'month' || hasSingleSelection),
+  });
+  const customDisplay =
+    typeof props.displayValue === 'function'
+      ? (formatArg.hasValue ? props.displayValue(formatArg) : '')
+      : (props.displayValue || '');
+  const formattedSingle = formatDateDisplay(effSelY, effSelM, hasSingleSelection ? effDay : 0, customDisplay);
+  let displayText = formattedSingle;
+  let hasValue = formattedSingle !== '';
+
+  if (isRangeMode) {
+    if (activeDay <= 0 && (!customDisplay || customDisplay.trim() === '')) {
+      displayText = props.placeholder && props.placeholder.trim() !== '' ? props.placeholder : 'Select date range';
+      hasValue = false;
+    } else {
+      const defaultRangeText =
+        endD > 0
+          ? `${MONTH_ABBR[startM - 1]} ${String(activeDay).padStart(2, '0')}, ${startY} – ${MONTH_ABBR[endM - 1]} ${String(endD).padStart(2, '0')}, ${endY}`
+          : `${MONTH_ABBR[startM - 1]} ${String(activeDay).padStart(2, '0')}, ${startY} – ...`;
+      displayText = customDisplay && customDisplay.trim() !== '' ? customDisplay : defaultRangeText;
+      hasValue = true;
+    }
+  } else if (mode === 'year') {
+    displayText = customDisplay && customDisplay.trim() !== '' ? customDisplay : String(selectedYearForGrid);
+    hasValue = true;
+  } else if (mode === 'month') {
+    displayText = customDisplay || `${MONTH_NAMES[selM - 1]} ${selY}`;
+    hasValue = true;
+  } else if (formattedSingle === '') {
+    displayText = props.placeholder && props.placeholder.trim() !== ''
+      ? props.placeholder
+      : 'Select a date';
+    hasValue = false;
+  }
+
+  const inputText =
+    props.inputText === '' && (numericVal === -1 || (typeof props.value === 'string' && rawValStr === ''))
+      ? ''
+      : props.inputText !== undefined && props.inputText !== ''
+        ? props.inputText
+        : customDisplay || (hasSingleSelection ? formatHumanDate(effSelY, effSelM, effDay) : '');
+
+  const resolvedLabel =
+    props.label && props.label.trim() !== ''
+      ? props.label
+      : DEFAULT_LABEL_BY_MODE[mode];
+  const hasLabel = Boolean(props.showLabel !== false && resolvedLabel !== '');
+  const defaultHint =
+    isRangeMode
+      ? endDateStr
+        ? `Selected range: ${rangeStr}.`
+        : `Start date: ${startDateStr} — select an end date.`
+      : mode === 'year'
+        ? `Selected year: ${yearStr}.`
+        : mode === 'month'
+          ? `Selected month: ${monthStr}.`
+          : hasSingleSelection
+            ? `Selected date: ${dateStr}.`
+            : 'Select a date from the calendar.';
+  const rawHint =
+    typeof props.hint === 'function'
+      ? props.hint(formatArg)
+      : props.hint && props.hint.trim() !== ''
+        ? props.hint
+        : defaultHint;
+  const resolvedHint = hasErrorText ? props.errorMessage! : rawHint;
+  const showHintText = Boolean(
+    hasErrorText ||
+    props.showHint ||
+    props.hintText ||
+    typeof props.hint === 'function' ||
+    (typeof props.hint === 'string' && props.hint.trim() !== '')
+  );
+
+  const isGridMode = viewMode === 'years' || viewMode === 'months';
+  const gridTitle =
+    viewMode === 'years'
+      ? (props.yearGridTitle && props.yearGridTitle.trim() !== '' ? props.yearGridTitle : 'Select Year')
+      : `${MONTH_NAMES[cal.month - 1]} ${cal.year}`;
+  const rawMinYear = props.minYear && props.minYear > 0 ? props.minYear : 1904;
+  const effMinYear = minDateParsed ? Math.max(rawMinYear, minDateParsed.year) : rawMinYear;
+  const rawMaxYear = props.maxYear && props.maxYear > 0 ? props.maxYear : 0;
+  const effMaxYear = maxDateParsed ? (rawMaxYear > 0 ? Math.min(rawMaxYear, maxDateParsed.year) : maxDateParsed.year) : rawMaxYear;
+  const yearGridBase = cal.year;
+  const rawYearEntries = getYearGridEntries(selectedYearForGrid, yearGridBase);
+  const gridEntries =
+    viewMode === 'years'
+      ? rawYearEntries.map((y) => ({
+          key: y.key,
+          value: y.year,
+          label: y.label,
+          isSelected: y.isSelected,
+          disabled: y.year < effMinYear || (effMaxYear > 0 && y.year > effMaxYear),
+        }))
+      : getMonthGridEntries(selM).map((m) => ({
+          key: m.key,
+          value: m.month,
+          label: m.label,
+          isSelected: m.isSelected,
+          disabled:
+            (minDateKey > 0 && toDateKey(cal.year, m.month, 31) < minDateKey) ||
+            (maxDateKey > 0 && toDateKey(cal.year, m.month, 1) > maxDateKey),
+        }));
+  const firstGridYear = rawYearEntries[0]?.year ?? 1904;
+  const lastGridYear = rawYearEntries[rawYearEntries.length - 1]?.year ?? 2029;
+  const canStepPrev =
+    viewMode === 'years'
+      ? firstGridYear > effMinYear
+      : viewMode === 'months'
+        ? cal.year > effMinYear
+        : minDateParsed
+          ? toDateKey(cal.year, cal.month, 1) > toDateKey(minDateParsed.year, minDateParsed.month, 1)
+          : cal.year > effMinYear || (cal.year === effMinYear && cal.month > 1);
+  const lastVisibleYM = isRangeMode ? nextYM : { year: cal.year, month: cal.month };
+  const canStepNext =
+    viewMode === 'years'
+      ? (effMaxYear <= 0 ? true : lastGridYear < effMaxYear)
+      : viewMode === 'months'
+        ? (effMaxYear <= 0 ? true : cal.year < effMaxYear)
+        : maxDateParsed
+          ? toDateKey(lastVisibleYM.year, lastVisibleYM.month, 1) < toDateKey(maxDateParsed.year, maxDateParsed.month, 1)
+          : (effMaxYear <= 0 ? true : lastVisibleYM.year < effMaxYear || (lastVisibleYM.year === effMaxYear && lastVisibleYM.month < 12));
+
+  return {
+    mode,
+    isOpen,
+    hasError,
+    isDisabled,
+    isValidating,
+    viewMode,
+    isGridMode,
+    gridTitle,
+    gridEntries,
+    canStepPrev,
+    canStepNext,
+    isRangeMode,
+    isInputMode,
+    isBottomTriggerMode,
+    weekdays: WEEKDAY_LABELS,
+    monthLabel: cal.monthLabel,
+    monthShortLabel: cal.monthShortLabel,
+    yearLabel: String(cal.year),
+    focusedDay: (panels[props.focusedPanel === 1 ? 1 : 0] || firstPanel).focusedDay,
+    cells: legacyCells,
+    panels,
+    monthEntries: getMonthGridEntries(selM),
+    yearEntries: rawYearEntries,
+    hasValue,
+    formValue,
+    displayText,
+    inputText,
+    resolvedLabel,
+    hasLabel,
+    resolvedHint,
+    showHintText,
+  };
+}
+
+export type DatePickerSnapshot = ReturnType<typeof getDatePickerState>;

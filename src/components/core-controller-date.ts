@@ -1,5 +1,5 @@
 import { formatHumanDate, isDateDisabled, MONTH_ABBR, MONTH_NAMES, parseDateInput, resolveToday, shiftYearMonth, toDateKey, type DatePickerViewMode } from './core-date.js';
-import { getDatePickerState } from './core-views.js';
+import { getDatePickerState } from './core-views-date.js';
 import { composeControllers, floatingOutsideEffect, openField, type ControllerContext, type ControllerSpec } from './core-controller.js';
 
 type DateSel = { year: number; month: number; day: number };

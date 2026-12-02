@@ -1,10 +1,11 @@
 import { focusElementSafely, getNextRovingIndex } from './core-a11y.js';
 import {
   armBagTimer, createDragTimerBag, endBagDrag, getBagDeltaX, getBagDeltaY,
-  moveBagDrag, pauseBagTimer, recordToastSwipeDirection, resumeBagTimer, startBagDrag, stopBagDrag, stopBagTimer,
+  moveBagDrag, pauseBagTimer, resumeBagTimer, startBagDrag, stopBagDrag, stopBagTimer,
   type DragTimerBag, type FloatingPlacement, type FloatingRegion, type SwipeDirection,
 } from './core-floating.js';
-import { createToastHostController, getDefaultOverlayController, type createOverlayController, type OverlayToastEntry } from './core-overlay.js';
+import { type createOverlayController, type OverlayToastEntry } from './core-overlay.js';
+import { createToastHostController, getDefaultOverlayController } from './core-toaster.js';
 import { composeControllers, dismissField, openField, type ControllerContext, type ControllerSpec, type ControllerState } from './core-controller.js';
 
 /** Auto-dismiss timer (paused on hover) and swipe-to-dismiss for Toast; state lives in the controller, not the view. */
@@ -24,8 +25,7 @@ function closeToast(bag: ToastBagWithCtx, direction?: SwipeDirection | null): vo
   const ctx = bag.__ctx;
   if (!ctx) return;
   stopBagTimer(bag);
-  stopBagDrag(bag);
-  recordToastSwipeDirection(ctx.resolved.id, direction);
+  if (stopBagDrag(bag)) ctx.raw.onDragStateChange?.(false);
   ctx.update({ open: false, isDragging: false, dragX: 0, dragY: 0, dismissedDir: direction ?? null });
   ctx.raw.onClose?.(direction ?? undefined);
   ctx.raw.onOpenChange?.(false);
@@ -35,6 +35,7 @@ function finishDrag(bag: ToastBagWithCtx, e: PointerLike | undefined, cancelled:
   const ctx = bag.__ctx;
   if (!bag.isDragging || !ctx) return;
   const hit = endBagDrag(bag, e, ctx.resolved.placement, ctx.resolved.swipeThreshold, cancelled, ctx.resolved.swipeDirections);
+  ctx.raw.onDragStateChange?.(false);
   if (hit) {
     closeToast(bag, bag.lastSwipeDirection);
     return;
@@ -71,8 +72,9 @@ export const toastDragField: ControllerSpec = {
   dispose: (state) => {
     const bag = state.__toastBag as ToastBagWithCtx | undefined;
     if (bag) {
+      const ctx = bag.__ctx;
       stopBagTimer(bag);
-      stopBagDrag(bag);
+      if (stopBagDrag(bag)) ctx?.raw.onDragStateChange?.(false);
       bag.__ctx = undefined;
     }
   },
@@ -84,6 +86,7 @@ export const toastDragField: ControllerSpec = {
       onToastLeave: () => { if (ctx.resolved.pauseOnHover !== false) resumeBagTimer(bag, ctx.resolved.open, () => closeToast(bag)); },
       onDragStart: (e: PointerLike) => {
         if (startBagDrag(bag, e, ctx.resolved.draggable, forcedEnd)) {
+          ctx.raw.onDragStateChange?.(true);
           ctx.update({ isDragging: true, dragX: 0, dragY: 0, dismissedDir: null });
         }
       },
@@ -245,6 +248,9 @@ export const toasterController: ControllerSpec = {
     },
     onToastAction: (id: string) => {
       (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.triggerAction(id);
+    },
+    onToastDragChange: (dragging: boolean) => {
+      (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setDragging(dragging);
     },
     onDismissAll: () => {
       (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.dismissAll();

@@ -141,6 +141,69 @@ function normalizeBooleanAttributes(code: string): string {
   );
 }
 
+function rewriteOutputRefsInEventExpr(expr: string, outputSet: Set<string>, used: Set<string>): string {
+  let out = '';
+  let i = 0;
+  while (i < expr.length) {
+    const ch = expr[i]!;
+    if (ch === "'" || ch === '`') {
+      const quote = ch;
+      out += ch;
+      i += 1;
+      while (i < expr.length) {
+        const c = expr[i]!;
+        out += c;
+        i += 1;
+        if (c === '\\' && i < expr.length) { out += expr[i]!; i += 1; continue; }
+        if (c === quote) break;
+      }
+      continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      const start = i;
+      while (i < expr.length && /[A-Za-z0-9_$]/.test(expr[i]!)) i += 1;
+      const ident = expr.slice(start, i);
+      if (outputSet.has(ident)) {
+        const prevChar = expr.slice(0, start).trimEnd().slice(-1);
+        const rest = expr.slice(i);
+        const isPropAccess = prevChar === '.';
+        const isObjKey = /^\s*:/.test(rest);
+        const isDirectEmit = /^\s*\.\s*emit\b/.test(rest);
+        const isEmitGuard = new RegExp(`^\\s*(?:&&|\\?)\\s*(?:this\\.)?${ident}\\.emit\\b`).test(rest);
+        if (!isPropAccess && !isObjKey && !isDirectEmit && !isEmitGuard) {
+          used.add(ident);
+          out += `__emit_${ident}`;
+          continue;
+        }
+      }
+      out += ident;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+function wrapAngularOutputCallbacks(code: string, outputSet: Set<string>): string {
+  if (outputSet.size === 0) return code;
+  const used = new Set<string>();
+  const rewritten = code.replace(/template:\s*`([\s\S]*?)`/, (full, tpl: string) =>
+    full.replace(
+      tpl,
+      tpl.replace(/(\([\w.:-]+\)=")([^"]*)(")/g, (_m, open: string, expr: string, close: string) =>
+        `${open}${rewriteOutputRefsInEventExpr(expr, outputSet, used)}${close}`
+      )
+    )
+  );
+  if (used.size === 0) return rewritten;
+  const members = [...used]
+    .sort()
+    .map((name) => `  protected readonly __emit_${name} = (value?: any) => this.${name}.emit(value);`)
+    .join('\n');
+  return rewritten.replace(/(export\s+default\s+class\s+[A-Za-z0-9_]+[^{]*\{\n)/, `$1${members}\n`);
+}
+
 /** Templates only see component members, so JS globals used there are exposed as readonly members. */
 function templateGlobalMembers(code: string): string {
   const tpl = code.match(/template:\s*`([\s\S]*?)`/)?.[1] || '';
@@ -204,6 +267,7 @@ export function adaptAngularOutput(rawCode: string, source?: string): string {
             .replace(/(?:this\.)?\b(on[A-Z]\w*)\?\.\(/g, (m, name: string) => (outputSet.has(name) ? `this.${name}.emit(` : m))
         )
       );
+    code = wrapAngularOutputCallbacks(code, outputSet);
   }
 
   if (sourceDefaults.size > 0) {

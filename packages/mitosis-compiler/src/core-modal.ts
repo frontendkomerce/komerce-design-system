@@ -14,7 +14,7 @@ const modalStacks = new WeakMap<Document, HTMLElement[]>();
 const surfaceDragOrigins = new WeakSet<object>();
 
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
-export type DialogEmitterOrFn<T = void> = ((value: T) => void) | { emit?: (value: T) => void };
+export type DialogEmitterOrFn<T = void> = (value: T) => void;
 
 export interface DialogDismissOptions {
   preventClose?: boolean;
@@ -159,10 +159,6 @@ export function syncDialogAria(surface: HTMLElement | null | undefined, baseId?:
 function emitDialogCallback<T>(cb: DialogEmitterOrFn<T> | undefined, value: T): boolean {
   if (typeof cb === 'function') {
     cb(value);
-    return true;
-  }
-  if (cb && typeof cb.emit === 'function') {
-    cb.emit(value);
     return true;
   }
   return false;

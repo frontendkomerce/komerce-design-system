@@ -41,10 +41,9 @@ export function extractFilesFromEvent(event: unknown): ExtractedFileResult {
   return { files, firstFileName, previewUrl };
 }
 
-type FileCallback<T = void> = ([T] extends [void] ? () => void : (val: T) => void) | { emit?: (val?: T) => void };
+type FileCallback<T = void> = [T] extends [void] ? () => void : (val: T) => void;
 function emitFileCallback<T>(cb: FileCallback<T> | undefined, val?: T): void {
   if (typeof cb === 'function') (cb as (v?: T) => void)(val);
-  else if (cb && typeof cb.emit === 'function') cb.emit(val);
 }
 
 export function handleFileSelectEvent(

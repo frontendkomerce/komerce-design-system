@@ -137,13 +137,10 @@ export function handleTooltipFocus(
 export function handleTooltipLeave(
   event: { currentTarget?: unknown } | null | undefined,
   dismissed?: boolean,
-  onDismissChange?: ((dismissed: boolean) => void) | { emit?: (dismissed: boolean) => void }
+  onDismissChange?: (dismissed: boolean) => void
 ): void {
   if (event?.currentTarget) setFloatingTriggerState(event.currentTarget, { hovered: false });
-  if (dismissed) {
-    if (typeof onDismissChange === 'function') onDismissChange(false);
-    else if (onDismissChange && typeof onDismissChange.emit === 'function') onDismissChange.emit(false);
-  }
+  if (dismissed && typeof onDismissChange === 'function') onDismissChange(false);
 }
 
 export function handleTooltipBlur(
@@ -151,7 +148,7 @@ export function handleTooltipBlur(
   id?: string,
   focusable?: boolean,
   dismissed?: boolean,
-  onDismissChange?: ((dismissed: boolean) => void) | { emit?: (dismissed: boolean) => void }
+  onDismissChange?: (dismissed: boolean) => void
 ): true {
   if (event?.currentTarget) setFloatingTriggerState(event.currentTarget, { focused: false });
   const tooltipId = resolveTooltipId(event?.currentTarget, id);
@@ -168,10 +165,7 @@ export function handleTooltipBlur(
       target.removeAttribute?.('aria-describedby');
     }
   }
-  if (dismissed) {
-    if (typeof onDismissChange === 'function') onDismissChange(false);
-    else if (onDismissChange && typeof onDismissChange.emit === 'function') onDismissChange.emit(false);
-  }
+  if (dismissed && typeof onDismissChange === 'function') onDismissChange(false);
   return true;
 }
 

@@ -17,10 +17,9 @@ export function applyOtpPasteString(pasted = '', length = 6): string {
   return String(pasted ?? '').replace(/\s/g, '').slice(0, Math.max(1, length || 6));
 }
 
-type EmitOrFn<T> = ((val: T) => void) | { emit?: (val: T) => void };
+type EmitOrFn<T> = (val: T) => void;
 function callOrEmit<T>(cb: EmitOrFn<T> | undefined, val: T): void {
   if (typeof cb === 'function') cb(val);
-  else if (cb && typeof cb.emit === 'function') cb.emit(val);
 }
 
 export function handleOtpInputEvent(event: unknown, index: number, currentValue: string | undefined, length: number, onChange?: EmitOrFn<string>): void {

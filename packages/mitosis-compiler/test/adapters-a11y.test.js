@@ -678,7 +678,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     handleListboxClick(clickOn(option({ 'data-value': 'y', disabled: true })), (v) => picked.push(v));
     handleListboxClick(clickOn(null), (v) => picked.push(v));
     handleListboxClick(clickOn(option({ 'data-value': 'ng' })), { emit: (v) => picked.push(`emit:${v}`) });
-    assert.deepEqual(picked, ['resign', 'emit:ng']);
+    assert.deepEqual(picked, ['resign'], 'Tier 1 helpers accept plain functions only (Angular adapter wraps EventEmitter)');
 
     let state = { open: true };
     const setState = (next) => { state = { ...state, ...(typeof next === 'function' ? next(state) : next) }; };

@@ -68,4 +68,32 @@ describe('Angular sibling outputs', () => {
     const tableExRes = await compileMitosis({ componentName: 'TableExample', source: tableExSrc, targets: ['angular'], checks: { lint: false, types: false, targets: false } });
     assert.match(tableExRes.artifacts[0].code, /<kd-table-empty\b[^>]*\(onCtaClick\)="\s*showEmpty = false;\s*"/);
   });
+
+  it('wraps @Output() EventEmitter references passed as callback values in __emit_* across controller and non-controller Angular components', async () => {
+    const cases = [
+      { name: 'InputDropdown', view: 'InputDropdownView.ts', wrapped: ['onOpenChange', 'onSelect'] },
+      { name: 'Dialog', view: 'DialogView.ts', wrapped: ['onCancel', 'onClose', 'onOpenChange'] },
+      { name: 'InputText', view: 'InputTextView.ts', wrapped: ['onValueChange', 'onChange'] },
+      { name: 'ChartBar', view: 'ChartBar.ts', wrapped: ['onZoomRangeChange'] },
+      { name: 'StepperItem', view: 'StepperItem.ts', wrapped: ['onClick'] },
+    ];
+    for (const { name, view, wrapped } of cases) {
+      const source = readFileSync(resolve(__dirname, `../../../src/components/${name}.lite.tsx`), 'utf8');
+      const res = await compileMitosis({ componentName: name, source, targets: ['angular'], normalize: true, checks: { lint: false, types: false, targets: true } });
+      assert.equal(res.success, true, `${name}: ${JSON.stringify(res.errors)}`);
+      const art = res.artifacts.find((a) => a.fileName === view);
+      assert.ok(art, `missing ${view}`);
+      for (const cb of wrapped) {
+        assert.match(art.code, new RegExp(`protected readonly __emit_${cb} = \\(value\\?: any\\) => this\\.${cb}\\.emit\\(value\\);`), `${view} missing __emit_${cb}`);
+      }
+    }
+    const dialogView = (await compileMitosis({
+      componentName: 'Dialog',
+      source: readFileSync(resolve(__dirname, '../../../src/components/Dialog.lite.tsx'), 'utf8'),
+      targets: ['angular'],
+      normalize: true,
+      checks: { lint: false, types: false },
+    })).artifacts.find((a) => a.fileName === 'DialogView.ts').code;
+    assert.match(dialogView, /onCancel:\s*__emit_onCancel/, 'Dialog object literal must preserve property key and wrap value');
+  });
 });

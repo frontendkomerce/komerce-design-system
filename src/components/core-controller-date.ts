@@ -196,9 +196,10 @@ function stepMonth(ctx: ControllerContext, delta: number): void {
 }
 
 function focusDay(ctx: ControllerContext, val: number | DateSel): void {
-  const { resolved, update, raw } = ctx;
+  const { resolved, update, raw, state } = ctx;
+  const nextSeq = Number(state.__focusSeq || 0) + 1;
   if (typeof val === 'number') {
-    update({ focusedDay: val, __navFocusedDay: val });
+    update({ focusedDay: val, __navFocusedDay: val, __focusSeq: nextSeq });
     raw.onFocusedDayChange?.(val);
     return;
   }
@@ -207,7 +208,7 @@ function focusDay(ctx: ControllerContext, val: number | DateSel): void {
   const panel = resolved.snapshot?.panels?.[0];
   const curY = resolved.year || panel?.year || today.year;
   const curM = resolved.month || panel?.month || today.month;
-  const focus = { focusedDay: val.day, __navFocusedDay: val.day };
+  const focus = { focusedDay: val.day, __navFocusedDay: val.day, __focusSeq: nextSeq };
   const second = shiftYearMonth(curY, curM, 1);
   const inFirst = !val.year || !val.month || (val.year === curY && val.month === curM);
   const inSecond = pickerMode(ctx) === 'range' && val.year === second.year && val.month === second.month;
@@ -255,8 +256,21 @@ export const dateField: ControllerSpec = {
     ctx.resolved.snapshot = getDatePickerState(ctx.resolved);
     ctx.resolved.focusedDay = ctx.resolved.snapshot.focusedDay;
   },
-  effects: ({ resolved }) => [
+  effects: ({ resolved, state }) => [
     floatingOutsideEffect(resolved, [resolved.editable, resolved.mode, resolved.align]),
+    {
+      key: 'grid-focus',
+      active: Boolean(resolved.open) && Number(state.__focusSeq || 0) > 0,
+      deps: [Number(state.__focusSeq || 0)],
+      run: (el) => {
+        if (!el || !resolved.focusedDay) return;
+        const grids = el.querySelectorAll?.('[role="grid"]');
+        const panelIdx = Number(state.__focusedPanel || 0);
+        const targetGrid = (grids && grids[panelIdx]) || grids?.[0] || el;
+        const cell = targetGrid.querySelector?.(`[data-day="${resolved.focusedDay}"]`) as HTMLElement | null | undefined;
+        if (cell && typeof cell.focus === 'function') cell.focus();
+      },
+    },
   ],
   handlers: (ctx) => ({
     onSelect: (val: number | DateSel) => {

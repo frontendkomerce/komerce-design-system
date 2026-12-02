@@ -308,3 +308,65 @@ describe('5-target generic effect lifecycle wiring (S2)', () => {
     assert.match(ngHost, /syncControllerEffects\(this\.elRef\?\.nativeElement/);
   });
 });
+
+describe('Wave 2 boundary hygiene contracts (S3)', () => {
+  it('handleGridKeyDown uses data-mode="range" (not CSS class sniffing) to keep focus inside range dialog', () => {
+    const { handleGridKeyDown } = compilerDist;
+    let triggerFocused = 0;
+    let dayFocused = 0;
+    const dayEl = { focus: () => { dayFocused += 1; } };
+    const triggerEl = { focus: () => { triggerFocused += 1; } };
+    const makeGrid = (mode) => {
+      const dialog = {
+        getAttribute: (a) => (a === 'data-mode' ? mode : null),
+        parentElement: { querySelector: (sel) => (sel === '[data-floating-anchor]' ? triggerEl : null) },
+      };
+      return {
+        closest: (sel) => (sel === '[role="dialog"]' ? dialog : null),
+        querySelector: (sel) => (sel === '[data-day="15"]' ? dayEl : null),
+      };
+    };
+
+    handleGridKeyDown(
+      { key: 'Enter', preventDefault() {}, currentTarget: makeGrid('range'), target: {} },
+      { year: 2026, month: 6, day: 15 },
+      undefined,
+      () => {}
+    );
+    assert.equal(triggerFocused, 0, 'range mode must not bounce focus back to trigger');
+    assert.equal(dayFocused, 1, 'range mode keeps focus on day cell');
+
+    handleGridKeyDown(
+      { key: 'Enter', preventDefault() {}, currentTarget: makeGrid('single'), target: {} },
+      { year: 2026, month: 6, day: 15 },
+      undefined,
+      () => {}
+    );
+    assert.equal(triggerFocused, 1, 'single mode returns focus to trigger');
+  });
+
+  it('datePickerController grid-focus effect focuses the active panel cell post-commit', () => {
+    const { datePickerController } = compilerDist;
+    const h = createHost(datePickerController);
+    let p0Focused = 0;
+    let p1Focused = 0;
+    const panel0 = { querySelector: (sel) => (sel === '[data-day="12"]' ? { focus: () => { p0Focused += 1; } } : null) };
+    const panel1 = { querySelector: (sel) => (sel === '[data-day="5"]' ? { focus: () => { p1Focused += 1; } } : null) };
+    const rootEl = {
+      nodeType: 1,
+      querySelector: () => null,
+      querySelectorAll: (sel) => (sel === '[role="grid"]' ? [panel0, panel1] : []),
+    };
+
+    const raw = { open: true, mode: 'range', year: 2026, month: 6 };
+    let res = h.bind(raw);
+    h.sync(rootEl, raw, res);
+    assert.equal(p0Focused, 0, 'initial open without keyboard nav does not steal focus');
+
+    res.onFocusedDayChange({ year: 2026, month: 7, day: 5 });
+    res = h.bind(raw);
+    h.sync(rootEl, raw, res);
+    assert.equal(p1Focused, 1, 'keyboard focus in second range panel focuses panel 1 post-commit');
+    h.dispose();
+  });
+});

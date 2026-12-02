@@ -265,11 +265,6 @@ export function findTypeaheadMatch(
  * Listbox click → the dropdown's `onSelect` with the clicked option's `data-value`, so a dropdown
  * whose `open` is not controlled still closes and stores the value when an option is picked.
  */
-/** ARIA state for Vue 2 templates: `false` stays the string "false" (Vue 2 drops false-bound attributes). */
-export function ariaState<T>(value: T): T | 'false' {
-  return (value as unknown) === false ? 'false' : value;
-}
-
 function findTriggerInContainer(container: A11yElement | null | undefined): A11yElement | null {
   if (!container || typeof container.querySelector !== 'function') return null;
   const anchor =
@@ -297,7 +292,7 @@ export function findOverlayTrigger(source: unknown): A11yElement | null {
     cur = ((cur.parentElement ?? cur.parent) as typeof cur) ?? null;
   }
   const byClosest = (source as { closest?: (s: string) => A11yElement | null } | null | undefined)?.closest?.(
-    '[data-floating-root], .kd\\:relative, .relative'
+    '[data-floating-root], [data-kd]'
   );
   return findTriggerInContainer(byClosest);
 }
@@ -309,41 +304,35 @@ export function focusOverlayTrigger(source: unknown): void {
 export function handleOverlayEscape(
   event: { key?: string; preventDefault?: () => void; currentTarget?: unknown; target?: unknown } | null | undefined,
   isOpen: boolean,
-  onOpenChange?: ((open: boolean) => void) | { emit?: (open: boolean) => void }
+  onOpenChange?: (open: boolean) => void
 ): void {
   if (event?.key !== 'Escape' || !isOpen) return;
   event.preventDefault?.();
   if (typeof onOpenChange === 'function') onOpenChange(false);
-  else if (onOpenChange && typeof onOpenChange.emit === 'function') onOpenChange.emit(false);
   focusOverlayTrigger(event.currentTarget ?? event.target);
 }
 
 export function handleListboxClick(
   event: { target?: unknown; currentTarget?: unknown },
-  onSelect?: ((value: string) => void) | { emit?: (value: string) => void }
+  onSelect?: (value: string) => void
 ): void {
   const target = event?.target as { closest?: (selector: string) => A11yElement | null } | undefined;
   const option = target?.closest?.('[role="option"]');
   if (!option || option.getAttribute?.('aria-disabled') === 'true' || (option as { disabled?: boolean }).disabled) return;
   const value = option.getAttribute?.('data-value') ?? '';
   if (typeof onSelect === 'function') onSelect(value);
-  else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(value);
   focusOverlayTrigger(event?.currentTarget ?? option);
 }
 
-function invokeBoolCallback(
-  cb: ((value: boolean) => void) | { emit?: (value: boolean) => void } | undefined,
-  value: boolean
-): void {
+function invokeBoolCallback(cb: ((value: boolean) => void) | undefined, value: boolean): void {
   if (typeof cb === 'function') cb(value);
-  else if (cb && typeof cb.emit === 'function') cb.emit(value);
 }
 
 export function handleDropdownKeyDown(
   event: A11yKeyboardEvent,
   container: A11yElement | null | undefined,
   isOpen: boolean,
-  onOpenChange?: ((open: boolean) => void) | { emit?: (open: boolean) => void }
+  onOpenChange?: (open: boolean) => void
 ): void {
   if (!container) return;
   const key = event.key;
@@ -519,8 +508,8 @@ export function getGridKeyTarget(
 export function handleGridKeyDown(
   event: { key?: string; shiftKey?: boolean; preventDefault?: () => void; currentTarget?: unknown; target?: unknown },
   current: { year: number; month: number; day?: number; focusedDay?: number },
-  onFocusedDayChange?: ((target: GridDateTarget) => void) | { emit?: (target: GridDateTarget) => void },
-  onSelect?: ((target: GridDateTarget) => void) | { emit?: (target: GridDateTarget) => void }
+  onFocusedDayChange?: (target: GridDateTarget) => void,
+  onSelect?: (target: GridDateTarget) => void
 ): void {
   if (!event || !event.key || !current) return;
   const grid = event.currentTarget as (A11yElement & { closest?: (s: string) => A11yElement | null; isConnected?: boolean }) | undefined;
@@ -533,9 +522,8 @@ export function handleGridKeyDown(
     if (targetEl?.disabled || targetEl?.getAttribute?.('aria-disabled') === 'true') return;
     const sel = { year: current.year, month: current.month, day };
     if (typeof onSelect === 'function') onSelect(sel);
-    else if (onSelect && typeof onSelect.emit === 'function') onSelect.emit(sel);
     const dialog = grid?.closest?.('[role="dialog"]') ?? null;
-    const isRange = Boolean(dialog?.getAttribute?.('class')?.includes('w-max'));
+    const isRange = dialog?.getAttribute?.('data-mode') === 'range';
     const trigger = !isRange ? findOverlayTrigger(dialog ?? grid) : null;
     focusElementSafely(trigger ?? grid?.querySelector?.(`[data-day="${day}"]`));
     return;
@@ -545,15 +533,14 @@ export function handleGridKeyDown(
   event.preventDefault?.();
   const dialog = grid?.closest?.('[role="dialog"]') ?? null;
   if (typeof onFocusedDayChange === 'function') onFocusedDayChange(next);
-  else if (onFocusedDayChange && typeof onFocusedDayChange.emit === 'function') onFocusedDayChange.emit(next);
-  const focusCell = () => {
-    const scope = grid?.isConnected === false && dialog ? dialog : grid;
-    focusElementSafely(scope?.querySelector?.(`[data-day="${next.day}"]`));
-  };
-  focusCell();
-  // Frameworks re-render the new month asynchronously (Angular zoneless after the microtask queue), so retry after render.
-  if (typeof queueMicrotask === 'function') queueMicrotask(focusCell);
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focusCell);
+  const scope = grid?.isConnected === false && dialog ? dialog : grid;
+  focusElementSafely(scope?.querySelector?.(`[data-day="${next.day}"]`));
+}
+
+function setElementHidden(el: HTMLElement | null | undefined, hidden: boolean): void {
+  if (!el) return;
+  el.hidden = hidden;
+  if (el.style) el.style.display = hidden ? 'none' : '';
 }
 
 /** Measures visible multi-select chips against available trigger width and toggles `+N` overflow badge. */
@@ -566,22 +553,22 @@ export function syncDropdownChipOverflow(root: unknown): void {
   const moreWrap = anchor.querySelector('[data-kd-chip-more]') as HTMLElement | null;
   const popupSelected = el.querySelector('[data-kd-popup-selected]') as HTMLElement | null;
   if (!chipsWrap) {
-    moreWrap?.classList?.add('kd:hidden');
-    popupSelected?.classList?.add('kd:hidden');
+    setElementHidden(moreWrap, true);
+    setElementHidden(popupSelected, true);
     return;
   }
   const chips = Array.from(chipsWrap.querySelectorAll('[data-kd-chip]') as ArrayLike<HTMLElement>);
   const isFixedOrWrapped = chipsWrap.getAttribute('data-wrapped') === 'true' || chipsWrap.getAttribute('data-fixed-limit') === 'true';
   if (isFixedOrWrapped || chips.length === 0) {
-    for (const c of chips) c.classList.remove('kd:hidden');
+    for (const c of chips) setElementHidden(c, false);
     return;
   }
-  for (const c of chips) c.classList.remove('kd:hidden');
-  moreWrap?.classList.add('kd:hidden');
+  for (const c of chips) setElementHidden(c, false);
+  setElementHidden(moreWrap, true);
 
   const innerW = anchor.clientWidth || 0;
   if (innerW <= 0) {
-    popupSelected?.classList.add('kd:hidden');
+    setElementHidden(popupSelected, true);
     return;
   }
   const style = typeof getComputedStyle === 'function' ? getComputedStyle(anchor) : null;
@@ -594,12 +581,12 @@ export function syncDropdownChipOverflow(root: unknown): void {
   const chipGap = 4;
   const totalW = chips.reduce((sum, c, idx) => sum + (c.offsetWidth || 0) + (idx > 0 ? chipGap : 0), 0);
   if (totalW <= maxRowW) {
-    moreWrap?.classList.add('kd:hidden');
-    popupSelected?.classList.add('kd:hidden');
+    setElementHidden(moreWrap, true);
+    setElementHidden(popupSelected, true);
     return;
   }
 
-  moreWrap?.classList.remove('kd:hidden');
+  setElementHidden(moreWrap, false);
   const moreW = (moreWrap?.offsetWidth || 28) + 6;
   const budget = Math.max(40, maxRowW - moreW);
   let used = 0;
@@ -610,7 +597,7 @@ export function syncDropdownChipOverflow(root: unknown): void {
     if (i === 0 || (hiddenLabels.length === 0 && used + w <= budget)) {
       used += w;
     } else {
-      chip.classList.add('kd:hidden');
+      setElementHidden(chip, true);
       const lbl = chip.getAttribute('data-chip-label') || '';
       if (lbl) hiddenLabels.push(lbl);
     }
@@ -627,10 +614,10 @@ export function syncDropdownChipOverflow(root: unknown): void {
       moreBtn.setAttribute('aria-label', `${hiddenCount} more selected: ${joined}`);
     }
     if (tip) tip.textContent = joined;
-    popupSelected?.classList.remove('kd:hidden');
+    setElementHidden(popupSelected, false);
   } else {
-    moreWrap?.classList.add('kd:hidden');
-    popupSelected?.classList.add('kd:hidden');
+    setElementHidden(moreWrap, true);
+    setElementHidden(popupSelected, true);
   }
 }
 
@@ -670,11 +657,10 @@ export function observeDropdownChipOverflow(root: unknown): () => void {
 
 export function handleButtonKeyDown(
   event: { key?: string; preventDefault?: () => void },
-  onClick?: (() => void) | { emit?: () => void },
+  onClick?: () => void,
   enabled = true
 ): void {
   if (!enabled || (event.key !== 'Enter' && event.key !== ' ')) return;
   if (event.key === ' ') event.preventDefault?.();
   if (typeof onClick === 'function') onClick();
-  else if (onClick && typeof onClick.emit === 'function') onClick.emit();
 }

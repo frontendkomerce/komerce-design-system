@@ -326,7 +326,7 @@ export function handleChartBrushEnd(
   enabled?: boolean,
   totalCount = 0,
   currentRange?: readonly [number, number],
-  onZoomRangeChange?: ((range: ChartZoomRange | undefined) => void) | { emit?: (range: ChartZoomRange | undefined) => void }
+  onZoomRangeChange?: (range: ChartZoomRange | undefined) => void
 ): ChartZoomRange | undefined {
   if (!enabled) return undefined;
   const ev = event as { currentTarget?: ChartBrushElement };
@@ -348,8 +348,6 @@ export function handleChartBrushEnd(
   const nextRange = clampZoomRange([lo, Math.max(lo + 2, hi + 1)], totalCount, 2);
   if (typeof onZoomRangeChange === 'function') {
     onZoomRangeChange(nextRange);
-  } else if (onZoomRangeChange && typeof onZoomRangeChange.emit === 'function') {
-    onZoomRangeChange.emit(nextRange);
   }
   return nextRange;
 }

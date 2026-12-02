@@ -22,7 +22,7 @@ export default function TimePicker(props: TimePickerProps) {
   });
   return (
     <div data-kd class={cn('kd:relative kd:inline-flex kd:flex-col kd:items-start kd:gap-2', props.className)} onKeyDown={(event) => handleOverlayEscape(event, props.snapshot.isOpen, props.onOpenChange)}>
-      <div class="kd:relative kd:inline-flex kd:flex-col kd:items-start">
+      <div data-floating-root class="kd:relative kd:inline-flex kd:flex-col kd:items-start">
         <div class={cn('kd:flex kd:flex-col kd:items-start kd:gap-2', props.snapshot.isRangeMode ? 'kd:w-56' : props.editable ? 'kd:w-48' : 'kd:w-44')}>
           <Show when={props.snapshot.hasLabel}>
             <span class="kd:flex kd:items-center kd:gap-1 kd:px-0.5 kd:text-sm kd:font-medium kd:text-foreground-default">{props.snapshot.resolvedLabel}<Show when={props.required}><span aria-hidden="true" class="kd:text-destructive-default">*</span></Show></span>

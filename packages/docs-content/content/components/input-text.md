@@ -7,7 +7,7 @@ order: 1
 
 # InputText
 
-Komponen `InputText` menyediakan kolom input teks satu baris lengkap dengan label, **prefix/suffix** (`inline` maupun `addon` ber-border), ikon kiri/kanan, petunjuk (`hint`), pesan validasi (`errorMessage`), spinner async (`validating`), penghitung karakter (`showCharacterCount`), serta integrasi *plug-and-play* dengan `form.bindField()`.
+Komponen `InputText` menyediakan kolom input teks satu baris lengkap dengan label, **prefix/suffix** (`inline` maupun `addon` ber-border), ikon kiri/kanan, petunjuk (`hint`), pesan validasi (`errorMessage`), spinner async (`validating`), penghitung karakter (`showCharacterCount`), serta integrasi *plug-and-play* dengan `form.bindField()` (mendukung timing validasi `validationMode`: `'onTouched'` default, `'onChange'`, `'onBlur'`, `'onSubmit'` — lihat [`Form`](/components/form)).
 
 ## Contoh
 

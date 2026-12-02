@@ -35,6 +35,8 @@ Pilih beberapa kurir sekaligus (maksimal 3) dengan tampilan chip satu baris, too
 
 ## Aksesibilitas & Keyboard
 
+Saat `showSearch={false}`, trigger dropdown memakai `role="combobox"` dan otomatis menerima `aria-label` dari `label` (atau `displayText` / `placeholder`) agar memenuhi aturan aksesibilitas nama kontrol. Untuk integrasi form dengan timing validasi kondisional (`'onTouched'`, `'onChange'`, `'onBlur'`, `'onSubmit'`), lihat [`Form`](/components/form) dan [Headless Form Guide](/guides/headless-form).
+
 ::keyboard{component="input-dropdown"}
 
 ::status{component="input-dropdown"}

@@ -224,7 +224,7 @@ describe('Task F3 — compute view state once per render in controller.resolve',
     }
   });
 
-  it('TimePicker React SSR honors stepMinute when minuteStep is omitted and lets explicit minuteStep win', async () => {
+  it('TimePicker React SSR honors minuteStep without duplicate stepMinute alias', async () => {
     const res = await compileMitosis({ componentName: 'TimePicker', source: readComp('TimePicker'), targets: ['react'], checks: { lint: false, types: false, targets: false }, normalize: true });
     assert.strictEqual(res.success, true);
     const TimePicker = loadReactComponent(res.artifacts[0].code, utilsModule);
@@ -232,7 +232,7 @@ describe('Task F3 — compute view state once per render in controller.resolve',
       const html = renderToStaticMarkup(React.createElement(TimePicker, props));
       return [...html.split('>MIN</span>')[1].split('</div>')[0].matchAll(/>(\d{2})<\/button>/g)].map((m) => m[1]);
     };
-    assert.deepStrictEqual(minLabels({ id: 'tp-step', open: true, stepMinute: 15 }), ['00', '15', '30', '45']);
-    assert.deepStrictEqual(minLabels({ id: 'tp-step', open: true, minuteStep: 5, stepMinute: 15 }), ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']);
+    assert.deepStrictEqual(minLabels({ id: 'tp-step', open: true, minuteStep: 15 }), ['00', '15', '30', '45']);
+    assert.deepStrictEqual(minLabels({ id: 'tp-step', open: true, minuteStep: 5 }), ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']);
   });
 });

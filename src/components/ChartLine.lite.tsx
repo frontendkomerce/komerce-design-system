@@ -1,5 +1,5 @@
 import { useDefaultProps, Show, For } from '@builder.io/mitosis';
-import { cn, formatChartValue, resolveChartYScale, getChartLineState, getChartLineAxisPoints, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
+import { cn, formatChartValue, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, bindControllerProps, type ChartLineSnapshot, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
 import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartPoint { label: string; value?: number; values?: number[]; tooltip?: string | ((ctx: ChartTooltipContext) => string); }
@@ -9,7 +9,7 @@ export interface ChartLineProps {
   seriesNames?: string[]; seriesColors?: string[]; mutedSeries?: number[]; hideZeroDataLabels?: boolean; dataLabelBadge?: boolean;
   showGridLines?: boolean; showDataLabels?: boolean; showAxisLabels?: boolean; showDots?: boolean;
   formatTooltip?: (ctx: ChartTooltipContext) => string; formatValue?: (value: number) => string; formatYTick?: (value: number) => string; onPointHover?: (event: ChartPointHoverEvent | null) => void;
-  onZoomRangeChange?: (range: ChartZoomRange | undefined) => void; strokeClass?: string; fillClass?: string; chartClassName?: string; ariaLabel?: string; className?: string;
+  onZoomRangeChange?: (range: ChartZoomRange | undefined) => void; strokeClass?: string; fillClass?: string; chartClassName?: string; ariaLabel?: string; className?: string; /** @internal */ snapshot?: ChartLineSnapshot;
 }
 
 export default function ChartLine(props: ChartLineProps) {
@@ -23,17 +23,17 @@ export default function ChartLine(props: ChartLineProps) {
 
   return (
     <div data-kd class={cn('kd:flex kd:w-full kd:flex-row kd:items-start kd:justify-start kd:gap-4', props.className)}>
-      <Show when={resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).yTicks.length > 0}>
-        <div class={cn('kd:flex kd:w-auto kd:min-w-12 kd:shrink-0 kd:flex-col kd:items-end kd:justify-between kd:pr-2', props.chartClassName)}><For each={resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).yTicks}>{(tick: number) => <span key={tick} class="kd:-translate-y-1/2 kd:whitespace-nowrap kd:text-right kd:text-xs kd:font-normal kd:text-foreground-muted">{formatChartValue(tick, props.formatYTick || props.formatValue)}</span>}</For></div>
+      <Show when={props.snapshot.yTicks.length > 0}>
+        <div class={cn('kd:flex kd:w-auto kd:min-w-12 kd:shrink-0 kd:flex-col kd:items-end kd:justify-between kd:pr-2', props.chartClassName)}><For each={props.snapshot.yTicks}>{(tick: number) => <span key={tick} class="kd:-translate-y-1/2 kd:whitespace-nowrap kd:text-right kd:text-xs kd:font-normal kd:text-foreground-muted">{formatChartValue(tick, props.formatYTick || props.formatValue)}</span>}</For></div>
       </Show>
       <div class="kd:flex kd:min-w-0 kd:flex-1 kd:flex-col kd:gap-3 kd:px-5">
         <ChartDataTable caption={props.ariaLabel} data={props.data} seriesNames={props.seriesNames} />
         <div class={cn('kd:relative kd:w-full', props.zoomable && 'kd:cursor-crosshair kd:select-none', props.chartClassName)} role="img" aria-label={props.ariaLabel} onMouseDown={(event) => handleChartBrushStart(event, props.zoomable)} onMouseMove={(event) => handleChartBrushMove(event, props.zoomable)} onMouseUp={(event) => handleChartBrushEnd(event, props.zoomable, (props.data || []).length, props.zoomRange, props.onZoomRangeChange)} onMouseLeave={(event) => handleChartBrushCancel(event)}>
           <Show when={props.showGridLines}><div class="kd:pointer-events-none kd:absolute kd:inset-0 kd:flex kd:flex-col kd:justify-between" aria-hidden="true"><div class="kd:border-t kd:border-border-subtle" /><div class="kd:border-t kd:border-border-subtle" /><div class="kd:border-t kd:border-border-subtle" /><div class="kd:border-t kd:border-border-subtle" /><div class="kd:border-t kd:border-border-default" /></div></Show>
-          <div data-chart-brush="true" class="kd:pointer-events-none kd:absolute kd:inset-y-0 kd:z-20 kd:border-x kd:border-primary-default kd:bg-primary-subtle kd:opacity-0 kd:transition-opacity kd:motion-reduce:transition-none kd:duration-75" style={{ left: '0%', width: '0%' }} />
-          <Show when={isChartZoomed(props.zoomRange, (props.data || []).length)}><button type="button" class="kd:absolute kd:right-2 kd:top-2 kd:z-40 kd:inline-flex kd:cursor-pointer kd:items-center kd:gap-1 kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-2.5 kd:py-1 kd:text-xs kd:font-semibold kd:text-foreground-default kd:shadow-xs kd:transition-all kd:motion-reduce:transition-none kd:hover:bg-background-muted kd:active:scale-[0.97]" onMouseDown={(event) => event.stopPropagation()} onClick={() => props.onZoomRangeChange && props.onZoomRangeChange(undefined)}>{props.resetZoomLabel}</button></Show>
+          <Show when={props.zoomable}><div data-chart-brush="true" class="kd:pointer-events-none kd:absolute kd:inset-y-0 kd:z-20 kd:border-x kd:border-primary-default kd:bg-primary-subtle kd:opacity-0 kd:transition-opacity kd:motion-reduce:transition-none kd:duration-75" style={{ left: '0%', width: '0%' }} /></Show>
+          <Show when={props.snapshot.isZoomed}><button type="button" class="kd:absolute kd:right-2 kd:top-2 kd:z-40 kd:inline-flex kd:cursor-pointer kd:items-center kd:gap-1 kd:rounded-kd-md kd:border kd:border-border-default kd:bg-background-default kd:px-2.5 kd:py-1 kd:text-xs kd:font-semibold kd:text-foreground-default kd:shadow-xs kd:transition-all kd:motion-reduce:transition-none kd:hover:bg-background-muted kd:active:scale-[0.97]" onMouseDown={(event) => event.stopPropagation()} onClick={() => props.onZoomRangeChange && props.onZoomRangeChange(undefined)}>{props.resetZoomLabel}</button></Show>
           <svg class="kd:absolute kd:inset-0 kd:h-full kd:w-full kd:overflow-hidden" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <For each={getChartLineState(props.data, props.strokeClass, props.fillClass, resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).maxScale, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.mutedSeries, props.zoomRange).lines}>
+            <For each={props.snapshot.lines}>
               {(line) => (
                 <g key={line.key} class={cn('kd:transition-opacity kd:motion-reduce:transition-none kd:duration-500 kd:ease-out', line.muted ? 'kd:pointer-events-none kd:opacity-0' : 'kd:opacity-100')}>
                   <Show when={props.area && props.areaGradient}><defs><linearGradient id={line.gradientId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" class={line.textClass} style={line.fillStyle ? { stopColor: line.fillStyle } : undefined} stop-color="currentColor" stop-opacity="0.42" /><stop offset="100%" class={line.textClass} style={line.fillStyle ? { stopColor: line.fillStyle } : undefined} stop-color="currentColor" stop-opacity="0.02" /></linearGradient></defs></Show>
@@ -45,7 +45,7 @@ export default function ChartLine(props: ChartLineProps) {
               )}
             </For>
           </svg>
-          <For each={getChartLineState(props.data, props.strokeClass, props.fillClass, resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).maxScale, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.mutedSeries, props.zoomRange).dots}>
+          <For each={props.snapshot.dots}>
             {(dot) => (
               <div
                 key={dot.key}
@@ -61,7 +61,7 @@ export default function ChartLine(props: ChartLineProps) {
             )}
           </For>
           <Show when={props.onPointHover}>
-            <For each={getChartLineState(props.data, props.strokeClass, props.fillClass, resolveChartYScale(props.data, props.yTicks, props.maxValue, props.mutedSeries, props.zoomRange).maxScale, props.formatTooltip, props.formatValue, props.seriesNames, props.seriesColors, props.hideZeroDataLabels, props.mutedSeries, props.zoomRange).points}>
+            <For each={props.snapshot.points}>
               {(point) => (
                 <div key={point.key} onMouseEnter={(event) => props.onPointHover && props.onPointHover({ anchor: event.currentTarget, text: point.tooltipText, label: point.sharedTooltip.label, items: point.sharedTooltip.items, data: point.sharedTooltip })} onMouseLeave={() => props.onPointHover && props.onPointHover(null)} class={cn('kd:group/col kd:absolute kd:inset-y-0 kd:z-20 kd:flex kd:-translate-x-1/2 kd:flex-col kd:items-center kd:transition-all kd:motion-reduce:transition-none kd:duration-500 kd:ease-out', !point.inWindow && 'kd:pointer-events-none kd:opacity-0')} style={{ left: `${point.x}%`, width: `${point.colWidth}%` }}>
                   <div class="kd:pointer-events-none kd:h-full kd:w-px kd:bg-border-default kd:opacity-0 kd:transition-opacity kd:motion-reduce:transition-none kd:duration-200 kd:group-hover/col:opacity-100" />
@@ -73,7 +73,7 @@ export default function ChartLine(props: ChartLineProps) {
         </div>
         <Show when={props.showAxisLabels}>
           <div class="kd:relative kd:h-5 kd:w-full">
-            <For each={getChartLineAxisPoints(props.data, props.zoomRange)}>{(point) => <span key={point.key} class={cn('kd:absolute kd:top-0 kd:-translate-x-1/2 kd:whitespace-nowrap kd:text-center kd:text-xs kd:text-foreground-default kd:transition-all kd:motion-reduce:transition-none kd:duration-500 kd:ease-out', !point.inWindow && 'kd:pointer-events-none kd:opacity-0')} style={{ left: `${point.x}%` }}>{point.label}</span>}</For>
+            <For each={props.snapshot.axisPoints}>{(point) => <span key={point.key} class={cn('kd:absolute kd:top-0 kd:-translate-x-1/2 kd:whitespace-nowrap kd:text-center kd:text-xs kd:text-foreground-default kd:transition-all kd:motion-reduce:transition-none kd:duration-500 kd:ease-out', !point.inWindow && 'kd:pointer-events-none kd:opacity-0')} style={{ left: `${point.x}%` }}>{point.label}</span>}</For>
           </div>
         </Show>
       </div>

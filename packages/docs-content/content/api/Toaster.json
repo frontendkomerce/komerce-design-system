@@ -12,5 +12,7 @@
   "swipeDirections": "Arah swipe yang diizinkan untuk menutup toast (`left`, `right`, `up`, `down`).",
   "hotkey": "Shortcut keyboard untuk memfokuskan/memperluas daftar toast (default `Alt+T` / `F8`).",
   "ariaLabel": "Label aksesibilitas untuk region daftar notifikasi.",
+  "clearAllLabel": "Teks tombol untuk menghapus semua toast saat daftar diperluas (default `'Clear all'`).",
+  "countLabel": "Teks atau formatter `(count: number) => string` untuk menampilkan jumlah notifikasi aktif saat daftar diperluas.",
   "className": "Kelas CSS tambahan pada elemen kontainer Toaster."
 }

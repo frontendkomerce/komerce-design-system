@@ -223,7 +223,7 @@ export async function compileMitosis(req: CompileRequest): Promise<CompileRespon
           const generator = componentToReact({ typescript: true });
           const res = generator({ component });
           const rawReact = typeof res === 'string' ? res : await res;
-          code = placeInternalJsDoc(adaptReactOutput(rawReact), effectiveSource);
+          code = placeInternalJsDoc(adaptReactOutput(rawReact, effectiveSource), effectiveSource);
           fileName = `${componentName}.tsx`;
           break;
         }

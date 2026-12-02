@@ -361,7 +361,14 @@ export interface OverlaySubscribableStore<T> {
 
 export interface OverlayControllerOptions {
   maxToasts?: number; defaultDuration?: number; defaultPlacement?: FloatingPlacement; defaultShowClose?: boolean;
+  defaultTimestamp?: string | (() => string);
   initialToast?: Partial<OverlayToastEntry>; initialDialog?: Partial<OverlayDialogState>;
+}
+
+export function formatToasterCount(label: string | ((count: number) => string) | undefined, count: number): string {
+  if (typeof label === 'function') return label(count);
+  if (typeof label === 'string' && label.trim() !== '') return label;
+  return `${count} notifications`;
 }
 
 function createSubscribableChannel<T extends object>(initial: T, onAnyChange?: () => void) {
@@ -387,9 +394,9 @@ function createSubscribableChannel<T extends object>(initial: T, onAnyChange?: (
 }
 
 function normalizeToastEntry<TMeta = Record<string, unknown>>(
-  patch: Partial<OverlayToastEntry<TMeta>>, fallbackId: string, defaultDuration: number, defaultPlacement: FloatingPlacement, defaultShowClose = false
+  patch: Partial<OverlayToastEntry<TMeta>>, fallbackId: string, defaultDuration: number, defaultPlacement: FloatingPlacement, defaultShowClose = false, defaultTimestamp = ''
 ): OverlayToastEntry<TMeta> {
-  const description = patch.description ?? '', timestamp = patch.timestamp ?? 'Baru saja';
+  const description = patch.description ?? '', timestamp = patch.timestamp ?? defaultTimestamp;
   return {
     id: patch.id || fallbackId, open: patch.open ?? true, type: patch.type || 'info', title: patch.title ?? '',
     description, actionText: patch.actionText ?? 'Dismiss', timestamp,
@@ -422,16 +429,20 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
   const defaultDuration = options.defaultDuration !== undefined ? Math.max(0, options.defaultDuration) : 4000;
   let defaultPlacement: FloatingPlacement = parseFloatingPlacement(options.defaultPlacement, 'top-right').placement;
   const globalListeners = new Set<() => void>();
-  const notifyGlobal = () => globalListeners.forEach((fn) => fn());
+  let cachedGlobalSnapshot: { toast: OverlayToastEntry; dialog: OverlayDialogState; queue: readonly OverlayToastEntry[] } | null = null;
+  const invalidateGlobal = () => { cachedGlobalSnapshot = null; };
+  const notifyGlobal = () => { invalidateGlobal(); globalListeners.forEach((fn) => fn()); };
+  const resolveDefaultTimestamp = () =>
+    typeof options.defaultTimestamp === 'function' ? options.defaultTimestamp() : (options.defaultTimestamp ?? '');
   let seq = 0, globallyPaused = false;
   interface ToastTimerRecord { timer: ReturnType<typeof setTimeout> | null; startedAt: number; remainingMs: number; paused: boolean }
   const timers = new Map<string, ToastTimerRecord>();
 
   const defaultShowClose = Boolean(options.defaultShowClose);
-  const initialToast = normalizeToastEntry({ open: false, ...options.initialToast }, 'toast-0', defaultDuration, defaultPlacement, defaultShowClose);
+  const initialToast = normalizeToastEntry({ open: false, ...options.initialToast }, 'toast-0', defaultDuration, defaultPlacement, defaultShowClose, resolveDefaultTimestamp());
   let queue: OverlayToastEntry[] = initialToast.open ? [initialToast] : [];
   const toastChan = createSubscribableChannel<OverlayToastEntry>(initialToast, notifyGlobal);
-  const queueChan = createSubscribableChannel<readonly OverlayToastEntry[]>(queue);
+  const queueChan = createSubscribableChannel<readonly OverlayToastEntry[]>(queue, invalidateGlobal);
   const dialogChan = createSubscribableChannel<OverlayDialogState>(normalizeDialogState(options.initialDialog || {}), notifyGlobal);
   let dialogCbs: { onConfirm?: () => void | Promise<void>; onCancel?: () => void; resolve?: (ok: boolean) => void } = {};
 
@@ -484,7 +495,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
   if (initialToast.open && initialToast.duration > 0) scheduleEntryTimer(initialToast.id, initialToast.duration);
   const notify = (patch: Partial<OverlayToastEntry>) => {
     const existing = patch.id ? queue.find((t) => t.id === patch.id) : undefined;
-    const entry = normalizeToastEntry(existing ? { ...existing, ...patch, open: patch.open ?? true } : patch, `toast-${++seq}`, defaultDuration, defaultPlacement, defaultShowClose);
+    const entry = normalizeToastEntry(existing ? { ...existing, ...patch, open: patch.open ?? true } : patch, `toast-${++seq}`, defaultDuration, defaultPlacement, defaultShowClose, resolveDefaultTimestamp());
     const nextQueue = [entry, ...queue.filter((t) => t.id !== entry.id)];
     if (nextQueue.length > maxToasts) {
       for (const evicted of nextQueue.slice(maxToasts)) clearEntryTimer(evicted.id);
@@ -543,6 +554,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     },
     dismissAllToasts: () => { clearAllTimers(); globallyPaused = false; queue = []; queueChan.setSnapshot([]); const cur = toastChan.getSnapshot(); if (cur.open) toastChan.setSnapshot({ ...cur, open: false }); else notifyGlobal(); },
     getState: () => ({ toast: toastChan.getSnapshot(), dialog: dialogChan.getSnapshot(), queue: [...queue] }),
+    getSnapshot: () => (cachedGlobalSnapshot ??= Object.freeze({ toast: toastChan.getSnapshot(), dialog: dialogChan.getSnapshot(), queue: queueChan.getSnapshot() })),
     subscribeToast: (fn: (s: OverlayToastEntry) => void) => toastChan.store.subscribeChanges(fn),
     subscribeToastQueue: (fn: (q: readonly OverlayToastEntry[]) => void) => queueChan.store.subscribeChanges(fn),
     subscribeDialog: (fn: (s: OverlayDialogState) => void) => dialogChan.store.subscribeChanges(fn),

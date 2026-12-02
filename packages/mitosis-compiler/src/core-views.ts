@@ -618,7 +618,6 @@ export interface TimePickerStateInput {
   inputText?: string;
   format?: 'HH:mm' | 'HH:mm:ss';
   use12Hours?: boolean;
-  stepMinute?: number;
   minuteStep?: number;
   secondStep?: number;
   hourStep?: number;
@@ -661,7 +660,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const use12Hours = Boolean(props.use12Hours);
   const isInputMode = Boolean(props.editable);
   const hourStep = Math.max(1, Math.min(24, props.hourStep || 1));
-  const minuteStep = Math.max(1, Math.min(60, props.minuteStep || props.stepMinute || 1));
+  const minuteStep = Math.max(1, Math.min(60, props.minuteStep || 1));
   const secondStep = Math.max(1, Math.min(60, props.secondStep || 1));
 
   const rawVal = (props.value !== undefined ? String(props.value) : (props.defaultValue !== undefined ? String(props.defaultValue) : '')).trim();

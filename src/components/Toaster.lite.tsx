@@ -1,5 +1,5 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { bindControllerProps, cn } from './utils';
+import { bindControllerProps, cn, formatToasterCount } from './utils';
 import type { FloatingPlacement, FloatingRegion, OverlayControllerHandle, OverlayToastEntry, SwipeDirection } from './utils';
 import Toast from './Toast.lite';
 import ToastViewport from './ToastViewport.lite';
@@ -8,7 +8,7 @@ export interface ToasterProps {
   id?: string; controller?: OverlayControllerHandle; placement?: FloatingPlacement;
   visibleToasts?: number; expand?: boolean; gap?: number; maxHeight?: number;
   closeButton?: boolean; draggable?: boolean; swipeThreshold?: number; swipeDirections?: SwipeDirection[];
-  hotkey?: string | boolean; ariaLabel?: string; className?: string;
+  hotkey?: string | boolean; ariaLabel?: string; clearAllLabel?: string; countLabel?: string | ((count: number) => string); className?: string;
   /** @internal */ regions?: FloatingRegion<OverlayToastEntry>[];
   /** @internal */ onRegionEnter?: (placement: string) => void;
   /** @internal */ onRegionLeave?: (placement: string) => void;
@@ -23,7 +23,7 @@ export interface ToasterProps {
 export default function Toaster(props: ToasterProps) {
   useDefaultProps({
     placement: 'top-right', visibleToasts: 3, expand: false, gap: 10, maxHeight: 460,
-    closeButton: false, draggable: true, swipeThreshold: 56, hotkey: 'Alt+t', ariaLabel: 'Notifications', className: '',
+    closeButton: false, draggable: true, swipeThreshold: 56, hotkey: 'Alt+t', ariaLabel: 'Notifications', clearAllLabel: 'Clear all', countLabel: '', className: '',
   });
 
   return (
@@ -46,8 +46,8 @@ export default function Toaster(props: ToasterProps) {
             >
               <Show when={region.expanded && region.activeCount > 1}>
                 <div class="kd:flex kd:items-center kd:justify-between kd:px-1 kd:pb-0.5 kd:text-xs kd:text-foreground-muted">
-                  <span class="kd:font-medium">{region.activeCount} notifikasi</span>
-                  <button type="button" class="kd:cursor-pointer kd:rounded-kd-md kd:px-1.5 kd:py-0.5 kd:text-xs kd:font-medium kd:text-foreground-muted kd:hover:bg-background-muted kd:hover:text-foreground-default" onClick={() => props.onDismissAll && props.onDismissAll()}>Hapus semua</button>
+                  <span class="kd:font-medium">{formatToasterCount(props.countLabel, region.activeCount)}</span>
+                  <button type="button" class="kd:cursor-pointer kd:rounded-kd-md kd:px-1.5 kd:py-0.5 kd:text-xs kd:font-medium kd:text-foreground-muted kd:hover:bg-background-muted kd:hover:text-foreground-default" onClick={() => props.onDismissAll && props.onDismissAll()}>{props.clearAllLabel}</button>
                 </div>
               </Show>
               <For each={region.cards}>

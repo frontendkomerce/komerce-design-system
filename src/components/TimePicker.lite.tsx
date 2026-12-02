@@ -3,7 +3,7 @@ import { cn, ICON_PATHS, bindControllerProps, handleOverlayEscape, type TimePick
 
 export interface TimePickerProps {
   id?: string; name?: string; mode?: 'single' | 'range'; value?: string; defaultValue?: string; editable?: boolean; /** @internal */ inputText?: string;
-  format?: 'HH:mm' | 'HH:mm:ss'; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; stepMinute?: number;
+  format?: 'HH:mm' | 'HH:mm:ss'; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number;
   minTime?: string; maxTime?: string; disabledTime?: (time: { hour: number; minute: number; second: number; iso: string }) => boolean;
   label?: string; showLabel?: boolean; placeholder?: string; hint?: string | ((time: TimePickerFormatArg) => string); showHint?: boolean;
   required?: boolean; disabled?: boolean; error?: boolean; errorMessage?: string; validating?: boolean; open?: boolean; /** Initial open state when uncontrolled. */ defaultOpen?: boolean; className?: string;
@@ -15,7 +15,7 @@ export interface TimePickerProps {
 
 export default function TimePicker(props: TimePickerProps) {
   useDefaultProps({ mode: 'single', value: '', defaultValue: '', editable: false, inputText: '',
-    format: 'HH:mm', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, stepMinute: 1, minTime: '', maxTime: '',
+    format: 'HH:mm', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, minTime: '', maxTime: '',
     label: '', showLabel: true, placeholder: 'Select time', hint: '', showHint: false,
     required: false, disabled: false, error: false, errorMessage: '', validating: false, open: false, className: '',
     selectedHour: 0, selectedMinute: 0, selectedSecond: 0, selectedPeriod: 'AM', endHour: 0, endMinute: 0, endSecond: 0, endPeriod: 'AM',
@@ -40,7 +40,7 @@ export default function TimePicker(props: TimePickerProps) {
             </button>
           </Show>
         </div>
-        <div role="dialog" data-floating="bottom-start" aria-label={props.snapshot.resolvedLabel || 'Time Picker'} class={cn('kd:absolute kd:left-0 kd:top-full kd:z-50 kd:mt-2 kd:flex kd:max-h-60 kd:divide-x kd:divide-border-subtle kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-1 kd:shadow-md', props.snapshot.isOpen ? 'kd:flex' : 'kd:hidden')}>
+        <Show when={props.snapshot.isOpen}><div role="dialog" data-floating="bottom-start" aria-label={props.snapshot.resolvedLabel || 'Time Picker'} class="kd:absolute kd:left-0 kd:top-full kd:z-50 kd:mt-2 kd:flex kd:max-h-60 kd:divide-x kd:divide-border-subtle kd:rounded-kd-xl kd:border kd:border-border-default kd:bg-background-default kd:p-1 kd:shadow-md">
           <For each={props.snapshot.panels}>{(panel) => (
             <div key={panel.key} data-range-panel={panel.key} class="kd:flex kd:flex-col">
               <Show when={props.snapshot.isRangeMode}><span class="kd:border-b kd:border-border-subtle kd:px-2 kd:py-1 kd:text-center kd:text-xs kd:font-semibold kd:text-foreground-default">{panel.label}</span></Show>
@@ -68,7 +68,7 @@ export default function TimePicker(props: TimePickerProps) {
               </div>
             </div>
           )}</For>
-        </div>
+        </div></Show>
       </div>
       <Show when={props.snapshot.showHintText}><span id={props.id + '-hint'} class={cn('kd:px-0.5 kd:text-xs', props.snapshot.hasError ? 'kd:text-kd-destructive-foreground' : 'kd:text-foreground-muted')}>{props.snapshot.resolvedHint}</span></Show>
       <Show when={props.name}><input type="hidden" name={props.name} value={props.snapshot.formValue} disabled={props.disabled} /></Show>

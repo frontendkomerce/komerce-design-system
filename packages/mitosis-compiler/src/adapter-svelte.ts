@@ -2,7 +2,7 @@ import { countIconSlotsInConditions } from './icon-slots.js';
 import ts from 'typescript';
 import { extractDefaultPropsFromSource } from './adapter-vue3.js';
 
-function extractTypeOnlyImportNames(source?: string): Set<string> {
+export function extractTypeOnlyImportNames(source?: string): Set<string> {
   const names = new Set<string>();
   if (!source) return names;
   const sf = ts.createSourceFile('comp.tsx', source, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TSX);
@@ -19,7 +19,7 @@ function extractTypeOnlyImportNames(source?: string): Set<string> {
   return names;
 }
 
-function restoreTypeOnlyImports(code: string, typeOnlyNames: Set<string>): string {
+export function restoreTypeOnlyImports(code: string, typeOnlyNames: Set<string>): string {
   if (typeOnlyNames.size === 0) return code;
   return code.replace(
     /import\s*\{([^}]+)\}\s*from\s*(['"][^'"]+['"])/g,

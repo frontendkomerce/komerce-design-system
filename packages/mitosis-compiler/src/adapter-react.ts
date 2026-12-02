@@ -10,6 +10,7 @@
  */
 
 import { appendNamedImport } from './ast-helpers.js';
+import { extractTypeOnlyImportNames, restoreTypeOnlyImports } from './adapter-svelte.js';
 import { controllerSpecName } from './controller-spec.js';
 
 interface LeafForwardRefSpec {
@@ -35,40 +36,6 @@ const LEAF_FORWARD_REF_SPECS: Record<string, LeafForwardRefSpec> = {
     tag: 'textarea',
   },
 };
-
-const TYPE_ONLY_UTILS_EXPORTS = new Set([
-  'A11yElement', 'A11yKeyboardEvent', 'GridDateTarget', 'CalendarRow', 'FloatingPlacement', 'ParsedFloatingPlacement',
-  'SwipeDisplacement', 'DragTimerBag', 'DatePickerViewMode', 'DatePickerFormatArg', 'DatePickerSnapshot',
-  'TimePickerFormatArg', 'TimePickerSnapshot', 'SliderSnapshot', 'InputSnapshot',
-  'OtpSnapshot', 'DropdownSnapshot', 'FileSnapshot',
-  'FormFieldState', 'FormControllerOptions', 'FormFieldRule', 'FormValidationMode',
-  'FieldPath', 'FieldValue', 'FormErrors', 'FormValidatorContext', 'FormValidator',
-  'FormValidateFilter', 'FormValidateResult', 'FormStateSnapshot', 'FormBindFieldOptions',
-  'FormFieldBinding', 'FormCheckboxBinding', 'FormRadioBinding',
-  'TableControllerOptions', 'TableComparator', 'TableRowMeta',
-  'TableVirtualConfig', 'TableInfiniteConfig', 'VirtualWindowItem', 'VirtualWindowOptions', 'VirtualWindowResult', 'ScrollBottomMetrics',
-  'OverlayControllerOptions', 'OverlayDialogState', 'OverlayToastEntry',
-  'FloatingAttachOptions', 'FloatingTriggerPatch', 'TooltipControllerOptions', 'TooltipSnapshot', 'ChartPointHoverEvent',
-  'ChartTooltipContext', 'ChartZoomRange',
-  'ListMarkerType', 'ListDotTone', 'ListSize',
-]);
-
-function restoreTypeOnlyUtilsImports(code: string): string {
-  return code.replace(
-    /import\s*\{([^}]+)\}\s*from\s*["']\.\/utils["']\s*;/g,
-    (_full, inner: string) => {
-      const parts = inner
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((s) => {
-          if (s.startsWith('type ')) return s;
-          return TYPE_ONLY_UTILS_EXPORTS.has(s) ? `type ${s}` : s;
-        });
-      return `import { ${parts.join(', ')} } from "./utils";`;
-    }
-  );
-}
 
 function annotateUntypedStoreFunctions(code: string): string {
   return code.replace(
@@ -218,7 +185,7 @@ function attachReactControllerRootRef(code: string): string {
   return head + body.slice(0, m.index) + nextTag + body.slice(m.index + full.length);
 }
 
-export function adaptReactOutput(code: string): string {
+export function adaptReactOutput(code: string, source?: string): string {
   let out = code
     .replace(/\bcolspan=/g, 'colSpan=')
     .replace(/\browspan=/g, 'rowSpan=')
@@ -261,7 +228,7 @@ export function adaptReactOutput(code: string): string {
     }
   }
 
-  out = restoreTypeOnlyUtilsImports(out);
+  out = restoreTypeOnlyImports(out, extractTypeOnlyImportNames(source));
   out = annotateUntypedStoreFunctions(out);
 
   out = injectReactUseId(out);

@@ -1,4 +1,6 @@
 import { observeDropdownChipOverflow } from './core-a11y.js';
+import { getChartLineAxisPoints, getChartLineState } from './core-chart.js';
+import { isChartZoomed, resolveChartYScale } from './core-chart-series.js';
 import { getDropdownState } from './core-views.js';
 import { composeControllers, floatingOutsideEffect, isDomEventLike, openField, valueField, checkedField, type ControllerSpec } from './core-controller.js';
 
@@ -189,6 +191,47 @@ export const tableCheckboxBodyCellController = /* @__PURE__ */ composeController
 export const paginationController = pageField;
 export const tableHeaderCellController = sortField;
 export const tableExpandCellController = tableRowExpandField;
-export const chartLineController = zoomField;
+export interface ChartLineSnapshot {
+  yTicks: number[];
+  maxScale: number;
+  isZoomed: boolean;
+  lines: ReturnType<typeof getChartLineState>['lines'];
+  dots: ReturnType<typeof getChartLineState>['dots'];
+  points: ReturnType<typeof getChartLineState>['points'];
+  axisPoints: ReturnType<typeof getChartLineAxisPoints>;
+}
+
+const chartLineSnapshotField: ControllerSpec = {
+  keys: [],
+  resolve: ({ resolved }) => {
+    const scale = resolveChartYScale(resolved.data, resolved.yTicks, resolved.maxValue, resolved.mutedSeries, resolved.zoomRange);
+    const lineState = getChartLineState(
+      resolved.data,
+      resolved.strokeClass ?? 'kd:stroke-chart-series-1',
+      resolved.fillClass ?? 'kd:fill-chart-series-1',
+      scale.maxScale,
+      resolved.formatTooltip,
+      resolved.formatValue,
+      resolved.seriesNames,
+      resolved.seriesColors,
+      resolved.hideZeroDataLabels,
+      resolved.mutedSeries,
+      resolved.zoomRange
+    );
+    const snapshot: ChartLineSnapshot = {
+      yTicks: scale.yTicks,
+      maxScale: scale.maxScale,
+      isZoomed: isChartZoomed(resolved.zoomRange, (resolved.data || []).length),
+      lines: lineState.lines,
+      dots: lineState.dots,
+      points: lineState.points,
+      axisPoints: getChartLineAxisPoints(resolved.data, resolved.zoomRange),
+    };
+    resolved.snapshot = snapshot;
+  },
+  handlers: () => ({}),
+};
+
+export const chartLineController = /* @__PURE__ */ composeControllers(zoomField, chartLineSnapshotField);
 export const chartBarController = zoomField;
 export const chartWaterfallController = zoomField;

@@ -377,7 +377,8 @@ export function createFormController<T extends Record<string, any>>(options: For
     if (formTimer) { clearTimeout(formTimer); formTimer = undefined; }
     if (formAborter) { formAborter.abort(); formAborter = undefined; }
   };
-  const notifyForm = () => { formListeners.forEach((fn) => fn()); };
+  let cachedSnapshot: { values: T; formState: FormStateSnapshot } | null = null;
+  const notifyForm = () => { cachedSnapshot = null; formListeners.forEach((fn) => fn()); };
   const notifyField = (name: string) => {
     if (!isSafePath(name)) return;
     const snap = { ...ensureField(name) };
@@ -394,6 +395,8 @@ export function createFormController<T extends Record<string, any>>(options: For
     formError,
     dirty: Object.keys(fields).some((k) => fields[k]!.dirty),
   });
+  const getSnapshot = (): { values: T; formState: FormStateSnapshot } =>
+    (cachedSnapshot ??= Object.freeze({ values: getValues(), formState: getFormState() }));
   const getMode = (name: string): FormValidationMode =>
     (isSafePath(name) ? rules[name]?.validationMode : undefined) ?? options.validationMode ?? 'onTouched';
 
@@ -628,6 +631,7 @@ export function createFormController<T extends Record<string, any>>(options: For
   return {
     getFieldState: <P extends FieldPath<T>>(name: P): FormFieldState<FieldValue<T, P>> => ({ ...ensureField(name) }),
     getFormState,
+    getSnapshot,
     getValues,
     setValue,
     handleBlur,

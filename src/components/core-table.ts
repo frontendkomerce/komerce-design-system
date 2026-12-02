@@ -684,6 +684,10 @@ export function createTableController<T extends Record<string, any>>(options: Ta
       };
     },
     getState: computeSnapshot,
+    getSnapshot: computeSnapshot,
+    dispose: () => {
+      listeners.clear();
+    },
     setRows,
     appendRows,
     setQuery,

@@ -2102,7 +2102,14 @@ export interface OverlaySubscribableStore<T> {
 
 export interface OverlayControllerOptions {
   maxToasts?: number; defaultDuration?: number; defaultPlacement?: FloatingPlacement; defaultShowClose?: boolean;
+  defaultTimestamp?: string | (() => string);
   initialToast?: Partial<OverlayToastEntry>; initialDialog?: Partial<OverlayDialogState>;
+}
+
+export function formatToasterCount(label: string | ((count: number) => string) | undefined, count: number): string {
+  if (typeof label === 'function') return label(count);
+  if (typeof label === 'string' && label.trim() !== '') return label;
+  return `${count} notifications`;
 }
 
 function createSubscribableChannel<T extends object>(initial: T, onAnyChange?: () => void) {
@@ -2128,9 +2135,9 @@ function createSubscribableChannel<T extends object>(initial: T, onAnyChange?: (
 }
 
 function normalizeToastEntry<TMeta = Record<string, unknown>>(
-  patch: Partial<OverlayToastEntry<TMeta>>, fallbackId: string, defaultDuration: number, defaultPlacement: FloatingPlacement, defaultShowClose = false
+  patch: Partial<OverlayToastEntry<TMeta>>, fallbackId: string, defaultDuration: number, defaultPlacement: FloatingPlacement, defaultShowClose = false, defaultTimestamp = ''
 ): OverlayToastEntry<TMeta> {
-  const description = patch.description ?? '', timestamp = patch.timestamp ?? 'Baru saja';
+  const description = patch.description ?? '', timestamp = patch.timestamp ?? defaultTimestamp;
   return {
     id: patch.id || fallbackId, open: patch.open ?? true, type: patch.type || 'info', title: patch.title ?? '',
     description, actionText: patch.actionText ?? 'Dismiss', timestamp,
@@ -2163,16 +2170,20 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
   const defaultDuration = options.defaultDuration !== undefined ? Math.max(0, options.defaultDuration) : 4000;
   let defaultPlacement: FloatingPlacement = parseFloatingPlacement(options.defaultPlacement, 'top-right').placement;
   const globalListeners = new Set<() => void>();
-  const notifyGlobal = () => globalListeners.forEach((fn) => fn());
+  let cachedGlobalSnapshot: { toast: OverlayToastEntry; dialog: OverlayDialogState; queue: readonly OverlayToastEntry[] } | null = null;
+  const invalidateGlobal = () => { cachedGlobalSnapshot = null; };
+  const notifyGlobal = () => { invalidateGlobal(); globalListeners.forEach((fn) => fn()); };
+  const resolveDefaultTimestamp = () =>
+    typeof options.defaultTimestamp === 'function' ? options.defaultTimestamp() : (options.defaultTimestamp ?? '');
   let seq = 0, globallyPaused = false;
   interface ToastTimerRecord { timer: ReturnType<typeof setTimeout> | null; startedAt: number; remainingMs: number; paused: boolean }
   const timers = new Map<string, ToastTimerRecord>();
 
   const defaultShowClose = Boolean(options.defaultShowClose);
-  const initialToast = normalizeToastEntry({ open: false, ...options.initialToast }, 'toast-0', defaultDuration, defaultPlacement, defaultShowClose);
+  const initialToast = normalizeToastEntry({ open: false, ...options.initialToast }, 'toast-0', defaultDuration, defaultPlacement, defaultShowClose, resolveDefaultTimestamp());
   let queue: OverlayToastEntry[] = initialToast.open ? [initialToast] : [];
   const toastChan = createSubscribableChannel<OverlayToastEntry>(initialToast, notifyGlobal);
-  const queueChan = createSubscribableChannel<readonly OverlayToastEntry[]>(queue);
+  const queueChan = createSubscribableChannel<readonly OverlayToastEntry[]>(queue, invalidateGlobal);
   const dialogChan = createSubscribableChannel<OverlayDialogState>(normalizeDialogState(options.initialDialog || {}), notifyGlobal);
   let dialogCbs: { onConfirm?: () => void | Promise<void>; onCancel?: () => void; resolve?: (ok: boolean) => void } = {};
 
@@ -2225,7 +2236,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
   if (initialToast.open && initialToast.duration > 0) scheduleEntryTimer(initialToast.id, initialToast.duration);
   const notify = (patch: Partial<OverlayToastEntry>) => {
     const existing = patch.id ? queue.find((t) => t.id === patch.id) : undefined;
-    const entry = normalizeToastEntry(existing ? { ...existing, ...patch, open: patch.open ?? true } : patch, `toast-${++seq}`, defaultDuration, defaultPlacement, defaultShowClose);
+    const entry = normalizeToastEntry(existing ? { ...existing, ...patch, open: patch.open ?? true } : patch, `toast-${++seq}`, defaultDuration, defaultPlacement, defaultShowClose, resolveDefaultTimestamp());
     const nextQueue = [entry, ...queue.filter((t) => t.id !== entry.id)];
     if (nextQueue.length > maxToasts) {
       for (const evicted of nextQueue.slice(maxToasts)) clearEntryTimer(evicted.id);
@@ -2284,6 +2295,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     },
     dismissAllToasts: () => { clearAllTimers(); globallyPaused = false; queue = []; queueChan.setSnapshot([]); const cur = toastChan.getSnapshot(); if (cur.open) toastChan.setSnapshot({ ...cur, open: false }); else notifyGlobal(); },
     getState: () => ({ toast: toastChan.getSnapshot(), dialog: dialogChan.getSnapshot(), queue: [...queue] }),
+    getSnapshot: () => (cachedGlobalSnapshot ??= Object.freeze({ toast: toastChan.getSnapshot(), dialog: dialogChan.getSnapshot(), queue: queueChan.getSnapshot() })),
     subscribeToast: (fn: (s: OverlayToastEntry) => void) => toastChan.store.subscribeChanges(fn),
     subscribeToastQueue: (fn: (q: readonly OverlayToastEntry[]) => void) => queueChan.store.subscribeChanges(fn),
     subscribeDialog: (fn: (s: OverlayDialogState) => void) => dialogChan.store.subscribeChanges(fn),
@@ -3658,7 +3670,8 @@ export function createFormController<T extends Record<string, any>>(options: For
     if (formTimer) { clearTimeout(formTimer); formTimer = undefined; }
     if (formAborter) { formAborter.abort(); formAborter = undefined; }
   };
-  const notifyForm = () => { formListeners.forEach((fn) => fn()); };
+  let cachedSnapshot: { values: T; formState: FormStateSnapshot } | null = null;
+  const notifyForm = () => { cachedSnapshot = null; formListeners.forEach((fn) => fn()); };
   const notifyField = (name: string) => {
     if (!isSafePath(name)) return;
     const snap = { ...ensureField(name) };
@@ -3675,6 +3688,8 @@ export function createFormController<T extends Record<string, any>>(options: For
     formError,
     dirty: Object.keys(fields).some((k) => fields[k]!.dirty),
   });
+  const getSnapshot = (): { values: T; formState: FormStateSnapshot } =>
+    (cachedSnapshot ??= Object.freeze({ values: getValues(), formState: getFormState() }));
   const getMode = (name: string): FormValidationMode =>
     (isSafePath(name) ? rules[name]?.validationMode : undefined) ?? options.validationMode ?? 'onTouched';
 
@@ -3909,6 +3924,7 @@ export function createFormController<T extends Record<string, any>>(options: For
   return {
     getFieldState: <P extends FieldPath<T>>(name: P): FormFieldState<FieldValue<T, P>> => ({ ...ensureField(name) }),
     getFormState,
+    getSnapshot,
     getValues,
     setValue,
     handleBlur,
@@ -4814,6 +4830,10 @@ export function createTableController<T extends Record<string, any>>(options: Ta
       };
     },
     getState: computeSnapshot,
+    getSnapshot: computeSnapshot,
+    dispose: () => {
+      listeners.clear();
+    },
     setRows,
     appendRows,
     setQuery,
@@ -7129,7 +7149,6 @@ export interface TimePickerStateInput {
   inputText?: string;
   format?: 'HH:mm' | 'HH:mm:ss';
   use12Hours?: boolean;
-  stepMinute?: number;
   minuteStep?: number;
   secondStep?: number;
   hourStep?: number;
@@ -7172,7 +7191,7 @@ export function getTimePickerState(props: TimePickerStateInput) {
   const use12Hours = Boolean(props.use12Hours);
   const isInputMode = Boolean(props.editable);
   const hourStep = Math.max(1, Math.min(24, props.hourStep || 1));
-  const minuteStep = Math.max(1, Math.min(60, props.minuteStep || props.stepMinute || 1));
+  const minuteStep = Math.max(1, Math.min(60, props.minuteStep || 1));
   const secondStep = Math.max(1, Math.min(60, props.secondStep || 1));
 
   const rawVal = (props.value !== undefined ? String(props.value) : (props.defaultValue !== undefined ? String(props.defaultValue) : '')).trim();
@@ -8487,7 +8506,48 @@ export const tableCheckboxBodyCellController = /* @__PURE__ */ composeController
 export const paginationController = pageField;
 export const tableHeaderCellController = sortField;
 export const tableExpandCellController = tableRowExpandField;
-export const chartLineController = zoomField;
+export interface ChartLineSnapshot {
+  yTicks: number[];
+  maxScale: number;
+  isZoomed: boolean;
+  lines: ReturnType<typeof getChartLineState>['lines'];
+  dots: ReturnType<typeof getChartLineState>['dots'];
+  points: ReturnType<typeof getChartLineState>['points'];
+  axisPoints: ReturnType<typeof getChartLineAxisPoints>;
+}
+
+const chartLineSnapshotField: ControllerSpec = {
+  keys: [],
+  resolve: ({ resolved }) => {
+    const scale = resolveChartYScale(resolved.data, resolved.yTicks, resolved.maxValue, resolved.mutedSeries, resolved.zoomRange);
+    const lineState = getChartLineState(
+      resolved.data,
+      resolved.strokeClass ?? 'kd:stroke-chart-series-1',
+      resolved.fillClass ?? 'kd:fill-chart-series-1',
+      scale.maxScale,
+      resolved.formatTooltip,
+      resolved.formatValue,
+      resolved.seriesNames,
+      resolved.seriesColors,
+      resolved.hideZeroDataLabels,
+      resolved.mutedSeries,
+      resolved.zoomRange
+    );
+    const snapshot: ChartLineSnapshot = {
+      yTicks: scale.yTicks,
+      maxScale: scale.maxScale,
+      isZoomed: isChartZoomed(resolved.zoomRange, (resolved.data || []).length),
+      lines: lineState.lines,
+      dots: lineState.dots,
+      points: lineState.points,
+      axisPoints: getChartLineAxisPoints(resolved.data, resolved.zoomRange),
+    };
+    resolved.snapshot = snapshot;
+  },
+  handlers: () => ({}),
+};
+
+export const chartLineController = /* @__PURE__ */ composeControllers(zoomField, chartLineSnapshotField);
 export const chartBarController = zoomField;
 export const chartWaterfallController = zoomField;
 

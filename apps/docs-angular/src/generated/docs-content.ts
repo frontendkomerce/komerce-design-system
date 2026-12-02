@@ -2300,6 +2300,18 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "description": "Label aksesibilitas untuk region daftar notifikasi."
           },
           {
+            "name": "clearAllLabel",
+            "type": "string",
+            "default": "'Clear all'",
+            "description": "Teks tombol untuk menghapus semua toast saat daftar diperluas (default `'Clear all'`)."
+          },
+          {
+            "name": "countLabel",
+            "type": "string | ((count: number) => string)",
+            "default": "''",
+            "description": "Teks atau formatter `(count: number) => string` untuk menampilkan jumlah notifikasi aktif saat daftar diperluas."
+          },
+          {
             "name": "className",
             "type": "string",
             "default": "''",
@@ -5654,12 +5666,6 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
             "type": "number",
             "default": "1",
             "description": "Interval kenaikan pilihan detik."
-          },
-          {
-            "name": "stepMinute",
-            "type": "number",
-            "default": "1",
-            "description": "Alias interval kenaikan pilihan menit."
           },
           {
             "name": "minTime",

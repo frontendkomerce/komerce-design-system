@@ -10,7 +10,6 @@
   "hourStep": "Interval kenaikan pilihan jam.",
   "minuteStep": "Interval kenaikan pilihan menit.",
   "secondStep": "Interval kenaikan pilihan detik.",
-  "stepMinute": "Alias interval kenaikan pilihan menit.",
   "minTime": "Batas waktu minimum yang dapat dipilih (mis. '09:00' atau '08:30:00').",
   "maxTime": "Batas waktu maksimum yang dapat dipilih (mis. '17:00' atau '16:45:00').",
   "disabledTime": "Fungsi predikat ((time: DisabledTimeContext) => boolean) untuk menonaktifkan jam, menit, atau detik tertentu.",

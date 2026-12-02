@@ -370,3 +370,70 @@ describe('Wave 2 boundary hygiene contracts (S3)', () => {
     h.dispose();
   });
 });
+
+describe('Wave 3 simple defaults and contracts (S1-S5)', () => {
+  it('S3: ChartLine computes geometry once in chartLineController.resolve and guards brush with zoomable', async () => {
+    const res = await compileMitosis({
+      componentName: 'ChartLine',
+      source: readComp('ChartLine'),
+      targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'],
+      normalize: true,
+      checks: { lint: false, render: false, types: false },
+    });
+    assert.equal(res.errors.length, 0, JSON.stringify(res.errors));
+    for (const art of res.artifacts.filter((a) => a.target === 'react' || /View\./.test(a.fileName))) {
+      assert.doesNotMatch(art.code, /\bresolveChartYScale\(/, `${art.fileName} must not call resolveChartYScale in render`);
+      assert.doesNotMatch(art.code, /\bgetChartLineState\(/, `${art.fileName} must not call getChartLineState in render`);
+    }
+    const lineSrc = readComp('ChartLine');
+    assert.match(lineSrc, /<Show when=\{props\.zoomable\}><div data-chart-brush="true"/);
+  });
+
+  it('S4: createFormController, createTableController, and createOverlayController expose cached getSnapshot() and dispose()', () => {
+    const { createFormController, createTableController, createOverlayController } = compilerDist;
+
+    const form = createFormController({ initialValues: { name: 'a' } });
+    const f1 = form.getSnapshot();
+    assert.strictEqual(form.getSnapshot(), f1, 'form.getSnapshot must be referentially stable');
+    form.setValue('name', 'b');
+    const f2 = form.getSnapshot();
+    assert.notStrictEqual(f2, f1);
+    assert.equal(f2.values.name, 'b');
+    form.dispose();
+
+    const table = createTableController({ rows: [{ id: '1', name: 'A' }] });
+    const t1 = table.getSnapshot();
+    assert.strictEqual(table.getSnapshot(), t1, 'table.getSnapshot must be referentially stable');
+    let tableCalls = 0;
+    table.subscribe(() => { tableCalls += 1; });
+    table.setQuery('A');
+    assert.notStrictEqual(table.getSnapshot(), t1);
+    assert.equal(tableCalls, 1);
+    table.dispose();
+    table.setQuery('');
+    assert.equal(tableCalls, 1, 'table.dispose must clear listeners');
+
+    const overlay = createOverlayController();
+    const o1 = overlay.getSnapshot();
+    assert.strictEqual(overlay.getSnapshot(), o1, 'overlay.getSnapshot must be referentially stable');
+    overlay.info('Hello');
+    const o2 = overlay.getSnapshot();
+    assert.notStrictEqual(o2, o1);
+    assert.equal(o2.queue.length, 1);
+    assert.equal(o2.toast.timestamp, '', 'default toast timestamp is empty string (Q2)');
+    overlay.dispose();
+  });
+
+  it('S5: formatToasterCount and OverlayControllerOptions.defaultTimestamp support consumer overrides', () => {
+    const { formatToasterCount, createOverlayController } = compilerDist;
+    assert.equal(formatToasterCount(undefined, 3), '3 notifications');
+    assert.equal(formatToasterCount('All items', 3), 'All items');
+    assert.equal(formatToasterCount((n) => `${n} pesan`, 4), '4 pesan');
+
+    const custom = createOverlayController({ defaultTimestamp: () => '12:00' });
+    custom.info('Ping');
+    assert.equal(custom.getSnapshot().toast.timestamp, '12:00');
+    assert.equal(custom.getSnapshot().toast.showTimestamp, true);
+    custom.dispose();
+  });
+});

@@ -83,15 +83,15 @@ export function ShipmentFormExample() {
       <SubscribedField name="paymentMethod">
         {() => (
           <>
-            <RadioButton {...form.bindRadioField('paymentMethod', 'cod')}>Cash on Delivery (COD)</RadioButton>
-            <RadioButton {...form.bindRadioField('paymentMethod', 'transfer')}>Saldo Komerce Pay</RadioButton>
+            <RadioButton {...form.bindField('paymentMethod', { type: 'radio', value: 'cod' })}>Cash on Delivery (COD)</RadioButton>
+            <RadioButton {...form.bindField('paymentMethod', { type: 'radio', value: 'transfer' })}>Saldo Komerce Pay</RadioButton>
           </>
         )}
       </SubscribedField>
-      <SubscribedField name="instantDispatch">{() => <SwitchButton {...form.bindCheckboxField('instantDispatch')}>Instant Dispatch</SwitchButton>}</SubscribedField>
-      <SubscribedField name="agreeTerms">{() => <Checkbox {...form.bindCheckboxField('agreeTerms')}>Setuju Syarat & SLA</Checkbox>}</SubscribedField>
-      <Button type="button" onClick={() => form.setFieldError('coupon', 'Kuota kupon habis (Server 422)')}>Simulasi 422</Button>
-      <Button type="button" onClick={() => form.clearFieldErrors()}>Bersihkan Error</Button>
+      <SubscribedField name="instantDispatch">{() => <SwitchButton {...form.bindField('instantDispatch', { type: 'checkbox' })}>Instant Dispatch</SwitchButton>}</SubscribedField>
+      <SubscribedField name="agreeTerms">{() => <Checkbox {...form.bindField('agreeTerms', { type: 'checkbox' })}>Setuju Syarat & SLA</Checkbox>}</SubscribedField>
+      <Button type="button" onClick={() => form.setErrors({ coupon: 'Kuota kupon habis (Server 422)' }, { merge: true })}>Simulasi 422</Button>
+      <Button type="button" onClick={() => form.setErrors({})}>Bersihkan Error</Button>
       <Button type="submit">Kirim Pengiriman</Button>
     </form>
   );

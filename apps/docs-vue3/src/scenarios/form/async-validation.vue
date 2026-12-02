@@ -44,12 +44,12 @@ async function onSubmit() {
 }
 
 function triggerServerError() {
-  form.setFieldError('coupon', 'Kode kupon sudah kedaluwarsa di server.');
-  status.value = 'Server error disuntikkan via setFieldError';
+  form.setErrors({ coupon: 'Kode kupon sudah kedaluwarsa di server.' }, { merge: true });
+  status.value = 'Server error disuntikkan via setErrors';
 }
 
 function clearErrors() {
-  form.clearFieldErrors();
+  form.setErrors({});
   status.value = 'Semua error dibersihkan';
 }
 </script>

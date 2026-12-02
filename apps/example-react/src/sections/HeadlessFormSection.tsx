@@ -82,31 +82,31 @@ function DatePickerField(props: { form: ShipmentFormInstance }) {
 
 function PaymentMethodField(props: { form: ShipmentFormInstance }) {
   useRenderCount('field:paymentMethod', 'field');
-  const { bindRadio } = useFormField(props.form, 'paymentMethod');
+  const { bindField } = useFormField(props.form, 'paymentMethod');
   return (
     <div className="flex flex-col gap-2.5">
       <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">Metode Pembayaran</span>
-      <RadioButton id="f-pay-cod" {...bindRadio('cod')}>Cash on Delivery (COD)</RadioButton>
-      <RadioButton id="f-pay-transfer" {...bindRadio('transfer')}>Saldo Komerce Pay</RadioButton>
+      <RadioButton id="f-pay-cod" {...bindField({ type: 'radio', value: 'cod' })}>Cash on Delivery (COD)</RadioButton>
+      <RadioButton id="f-pay-transfer" {...bindField({ type: 'radio', value: 'transfer' })}>Saldo Komerce Pay</RadioButton>
     </div>
   );
 }
 
 function InstantDispatchField(props: { form: ShipmentFormInstance }) {
   useRenderCount('field:instantDispatch', 'field');
-  const { bindCheckbox } = useFormField(props.form, 'instantDispatch');
+  const { bindField } = useFormField(props.form, 'instantDispatch');
   return (
     <div className="flex flex-col gap-2.5">
       <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">Prioritas Gudang</span>
-      <SwitchButton id="f-switch" {...bindCheckbox()}>Instant Courier Dispatch</SwitchButton>
+      <SwitchButton id="f-switch" {...bindField({ type: 'checkbox' })}>Instant Courier Dispatch</SwitchButton>
     </div>
   );
 }
 
 function AgreeTermsField(props: { form: ShipmentFormInstance }) {
   useRenderCount('field:agreeTerms', 'field');
-  const { bindCheckbox } = useFormField(props.form, 'agreeTerms');
-  const bind = bindCheckbox();
+  const { bindField } = useFormField(props.form, 'agreeTerms');
+  const bind = bindField({ type: 'checkbox' });
   return (
     <div className="flex flex-col gap-2">
       <span className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">Konfirmasi SLA</span>
@@ -233,8 +233,8 @@ export function HeadlessFormSection(props: {
 
   const simulateServer422 = () => {
     setActiveTab('details');
-    form.setFieldError('coupon', 'Kuota kupon SUPERNOVA habis di gudang tujuan (Server 422)');
-    props.onNotify('error', 'Server 422 Unprocessable Entity', 'Error API disuntikkan langsung ke field Kode Promo via setFieldError().');
+    form.setErrors({ coupon: 'Kuota kupon SUPERNOVA habis di gudang tujuan (Server 422)' }, { merge: true });
+    props.onNotify('error', 'Server 422 Unprocessable Entity', 'Error API disuntikkan langsung ke field Kode Promo via setErrors().');
   };
 
   return (
@@ -248,7 +248,7 @@ export function HeadlessFormSection(props: {
           <div className="flex flex-wrap items-center gap-2">
             <Button size="small" variant="outline" onClick={() => { setActiveTab('details'); form.setValue('username', 'admin', { shouldValidate: true }); }}>Simulasi Username Bentrok (&quot;admin&quot;)</Button>
             <Button size="small" variant="outline" onClick={simulateServer422}>Simulasi Server Error (422)</Button>
-            <Button size="small" variant="ghost" onClick={() => form.clearFieldErrors()}>Bersihkan Error</Button>
+            <Button size="small" variant="ghost" onClick={() => form.setErrors({})}>Bersihkan Error</Button>
             <Button size="small" variant={showTelemetry ? 'primary' : 'secondary'} onClick={() => setShowTelemetry((v) => !v)}>{showTelemetry ? 'Tutup Live State' : 'Lihat Live State & Network Log'}</Button>
           </div>
         </div>
@@ -266,7 +266,7 @@ export function HeadlessFormSection(props: {
         </form>
         </TabPanel>
       </section>
-      <CodeShowcaseCard title={activeTab === 'details' ? 'Headless Form Controller & Field-Isolated Bindings' : 'Document & Media Upload Suite + getFileState'} description="Salin pola lengkap integrasi createFormController, SubscribedField, bindCheckboxField, bindRadioField, dan setFieldError." helpers={['createFormController', 'subscribeField', 'bindField', 'bindCheckboxField', 'bindRadioField', 'setFieldError', 'getDropdownOptions', 'getFileState']} code={buildFormCodeSnippet(activeTab)} defaultExpanded={false} />
+      <CodeShowcaseCard title={activeTab === 'details' ? 'Headless Form Controller & Field-Isolated Bindings' : 'Document & Media Upload Suite + getFileState'} description="Salin pola lengkap integrasi createFormController, useFormField, bindField, validate, dan setErrors." helpers={['createFormController', 'subscribeField', 'bindField', 'validate', 'setErrors', 'fromRules', 'getDropdownOptions', 'getFileState']} code={buildFormCodeSnippet(activeTab)} defaultExpanded={false} />
     </div>
   );
 }

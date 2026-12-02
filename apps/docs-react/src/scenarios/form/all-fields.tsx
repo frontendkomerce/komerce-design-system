@@ -86,8 +86,8 @@ export default function ReactFormAllFieldsScenario() {
 
       <div className="kd:flex kd:flex-wrap kd:items-center kd:gap-4">
         <span className="kd:text-xs kd:font-medium kd:text-foreground-primary">Paket Layanan:</span>
-        <RadioButton {...form.bindRadioField('plan', 'starter')}>Starter</RadioButton>
-        <RadioButton {...form.bindRadioField('plan', 'pro')}>Pro Business</RadioButton>
+        <RadioButton {...form.bindField('plan', { type: 'radio', value: 'starter' })}>Starter</RadioButton>
+        <RadioButton {...form.bindField('plan', { type: 'radio', value: 'pro' })}>Pro Business</RadioButton>
       </div>
 
       <Slider
@@ -108,8 +108,8 @@ export default function ReactFormAllFieldsScenario() {
       </div>
 
       <div className="kd:flex kd:flex-col kd:gap-2">
-        <SwitchButton {...form.bindCheckboxField('autoNotify')}>Aktifkan notifikasi otomatis</SwitchButton>
-        <Checkbox {...form.bindCheckboxField('agreeTerms')}>Saya menyetujui syarat & ketentuan pengiriman</Checkbox>
+        <SwitchButton {...form.bindField('autoNotify', { type: 'checkbox' })}>Aktifkan notifikasi otomatis</SwitchButton>
+        <Checkbox {...form.bindField('agreeTerms', { type: 'checkbox' })}>Saya menyetujui syarat & ketentuan pengiriman</Checkbox>
       </div>
 
       <div className="kd:flex kd:items-center kd:gap-3">

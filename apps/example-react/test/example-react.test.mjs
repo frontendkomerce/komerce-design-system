@@ -62,7 +62,7 @@ test('example-react demonstrates 5 focused pages with full composable code snipp
   assert.match(overlayCode, /parseFloatingPlacement/);
   assert.match(overlayCode, /bottom-center/);
 
-  assert.match(buildFormCodeSnippet('merchant'), /bindCheckboxField/);
+  assert.match(buildFormCodeSnippet('merchant'), /bindField\('agreeTerms', \{ type: 'checkbox' \}\)/);
   assert.match(buildTableCodeSnippet({ viewMode: 'orders', activeStatus: 'Delivered', minHighValue: true, pageSize: 4 }), /createTableController/);
   assert.match(buildChartCodeSnippet({ chartMode: 'grouped-bar', tooltipPosition: 'top', formatPreset: 'paket', showDataLabels: true, showGridLines: true, mutedSeries: [1] }), /muteSeriesValues/);
   assert.match(buildFlowsCodeSnippet({ fabPlacement: 'top-left', stepperOrientation: 'vertical', currentStep: 2 }), /parseFloatingPlacement/);
@@ -103,11 +103,11 @@ test('example-react headless controllers handle dirty state, rapid abort, placem
   assert.equal(form.getFieldState('email').error, true);
   form.setValue('email', 'valid@komerce.id');
   assert.equal(form.getFieldState('email').error, false);
-  form.bindCheckboxField('agreeTerms').onCheckedChange(false);
+  form.bindField('agreeTerms', { type: 'checkbox' }).onCheckedChange(false);
   assert.equal(form.getFieldState('agreeTerms').error, true);
-  form.setFieldError('coupon', 'Server 422');
+  form.setErrors({ coupon: 'Server 422' }, { merge: true });
   assert.equal(form.getFieldState('coupon').errorMessage, 'Server 422');
-  form.clearFieldErrors();
+  form.setErrors({});
   assert.equal(form.getFieldState('coupon').error, false);
   form.dispose();
 

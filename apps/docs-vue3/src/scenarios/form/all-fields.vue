@@ -55,8 +55,8 @@ const form = useForm({
 const v = form.values;
 const courierLabel = computed(() => COURIERS.find((c) => c.id === v.value.courier)?.label || '');
 const field = (name) => { void v.value; return form.bindField(name); };
-const checkField = (name) => { void v.value; return form.bindCheckboxField(name); };
-const radioField = (name, opt) => { void v.value; return form.bindRadioField(name, opt); };
+const checkField = (name) => { void v.value; return form.bindField(name, { type: 'checkbox' }); };
+const radioField = (name, opt) => { void v.value; return form.bindField(name, { type: 'radio', value: opt }); };
 
 async function onSubmit() {
   await form.handleSubmit(

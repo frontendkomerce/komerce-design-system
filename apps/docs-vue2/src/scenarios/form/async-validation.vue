@@ -51,11 +51,11 @@ export default {
       );
     },
     triggerServerError() {
-      this.form.setFieldError('coupon', 'Kode kupon sudah kedaluwarsa di server.');
-      this.status = 'Server error disuntikkan via setFieldError';
+      this.form.setErrors({ coupon: 'Kode kupon sudah kedaluwarsa di server.' }, { merge: true });
+      this.status = 'Server error disuntikkan via setErrors';
     },
     clearErrors() {
-      this.form.clearFieldErrors();
+      this.form.setErrors({});
       this.status = 'Semua error dibersihkan';
     },
   },

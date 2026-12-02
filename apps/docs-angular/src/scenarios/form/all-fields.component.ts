@@ -207,8 +207,8 @@ export class AngularFormAllFieldsScenarioComponent implements OnDestroy {
   pickupTime = this.form.bindField('pickupTime');
   maxWeight = this.form.bindField('maxWeight');
   invoiceFile = this.form.bindField('invoiceFile');
-  agreeTerms = this.form.bindCheckboxField('agreeTerms');
-  autoNotify = this.form.bindCheckboxField('autoNotify');
+  agreeTerms = this.form.bindField('agreeTerms', { type: 'checkbox' });
+  autoNotify = this.form.bindField('autoNotify', { type: 'checkbox' });
 
   get courierLabel(): string {
     return this.couriers.find((c) => c.id === this.courier.value)?.label || '';
@@ -224,8 +224,8 @@ export class AngularFormAllFieldsScenarioComponent implements OnDestroy {
     this.pickupTime = this.form.bindField('pickupTime');
     this.maxWeight = this.form.bindField('maxWeight');
     this.invoiceFile = this.form.bindField('invoiceFile');
-    this.agreeTerms = this.form.bindCheckboxField('agreeTerms');
-    this.autoNotify = this.form.bindCheckboxField('autoNotify');
+    this.agreeTerms = this.form.bindField('agreeTerms', { type: 'checkbox' });
+    this.autoNotify = this.form.bindField('autoNotify', { type: 'checkbox' });
   });
 
   setPlan(plan: string) {

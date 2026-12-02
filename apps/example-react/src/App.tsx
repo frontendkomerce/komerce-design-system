@@ -33,7 +33,7 @@ const SECTION_TABS: Array<{ id: SectionKey; label: string; subtitle: string; cou
 
 const CONTROLLER_MENUS: Array<{ id: string; label: string; target: SectionKey; badge: string; children: string[] }> = [
   { id: 'ctrl-overlay', label: 'Overlay & Floating', target: 'overlays', badge: 'SRP', children: ['parseFloatingPlacement()', 'computeDeckOffset()', 'setToastPlacement()'] },
-  { id: 'ctrl-form', label: 'createFormController', target: 'form', badge: 'Tier 1', children: ['bindField(name)', 'bindCheckboxField()', 'setFieldError()'] },
+  { id: 'ctrl-form', label: 'createFormController', target: 'form', badge: 'Tier 1', children: ['bindField(name, opts?)', 'validate(paths?)', 'setErrors()'] },
   { id: 'ctrl-table', label: 'createTableController', target: 'table', badge: 'Tier 1', children: ['setFilter(k, v)', 'retainValidIds()', 'getVirtualWindow()'] },
   { id: 'ctrl-chart', label: 'Chart & Collection', target: 'charts', badge: 'SSR', children: ['toggleListItem()', 'muteSeriesValues()', 'computeNiceTicks()'] },
 ];

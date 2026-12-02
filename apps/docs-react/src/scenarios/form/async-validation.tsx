@@ -67,8 +67,8 @@ export default function ReactFormAsyncValidationScenario() {
             type="button"
             data-testid="form-async-server-err"
             onClick={() => {
-              form.setFieldError('coupon', 'Kode kupon sudah kedaluwarsa di server.');
-              setStatus('Server error disuntikkan via setFieldError');
+              form.setErrors({ coupon: 'Kode kupon sudah kedaluwarsa di server.' }, { merge: true });
+              setStatus('Server error disuntikkan via setErrors');
             }}
           >
             Simulasi Server Error
@@ -78,7 +78,7 @@ export default function ReactFormAsyncValidationScenario() {
             type="button"
             data-testid="form-async-clear-err"
             onClick={() => {
-              form.clearFieldErrors();
+              form.setErrors({});
               setStatus('Semua error dibersihkan');
             }}
           >

@@ -110,8 +110,8 @@ export default {
 
     <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-4">
       <span class="kd:text-xs kd:font-medium kd:text-foreground-primary">Paket Layanan:</span>
-      <RadioButton v-bind="form.bindRadioField('plan', 'starter')">Starter</RadioButton>
-      <RadioButton v-bind="form.bindRadioField('plan', 'pro')">Pro Business</RadioButton>
+      <RadioButton v-bind="form.bindField('plan', { type: 'radio', value: 'starter' })">Starter</RadioButton>
+      <RadioButton v-bind="form.bindField('plan', { type: 'radio', value: 'pro' })">Pro Business</RadioButton>
     </div>
 
     <Slider label="Batas Berat Maksimal (kg)" :min="5" :max="100" :step="5" :show-label="true" :show-value="true" v-bind="form.bindField('maxWeight')" />
@@ -124,8 +124,8 @@ export default {
     </div>
 
     <div class="kd:flex kd:flex-col kd:gap-2">
-      <SwitchButton v-bind="form.bindCheckboxField('autoNotify')">Aktifkan notifikasi otomatis</SwitchButton>
-      <Checkbox v-bind="form.bindCheckboxField('agreeTerms')">Saya menyetujui syarat & ketentuan pengiriman</Checkbox>
+      <SwitchButton v-bind="form.bindField('autoNotify', { type: 'checkbox' })">Aktifkan notifikasi otomatis</SwitchButton>
+      <Checkbox v-bind="form.bindField('agreeTerms', { type: 'checkbox' })">Saya menyetujui syarat & ketentuan pengiriman</Checkbox>
     </div>
 
     <div class="kd:flex kd:items-center kd:gap-3">

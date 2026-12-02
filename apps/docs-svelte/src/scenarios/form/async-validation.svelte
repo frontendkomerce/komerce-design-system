@@ -56,12 +56,12 @@
   }
 
   function triggerServerError() {
-    form.setFieldError('coupon', 'Kode kupon sudah kedaluwarsa di server.');
-    status = 'Server error disuntikkan via setFieldError';
+    form.setErrors({ coupon: 'Kode kupon sudah kedaluwarsa di server.' }, { merge: true });
+    status = 'Server error disuntikkan via setErrors';
   }
 
   function clearErrors() {
-    form.clearFieldErrors();
+    form.setErrors({});
     status = 'Semua error dibersihkan';
   }
 </script>

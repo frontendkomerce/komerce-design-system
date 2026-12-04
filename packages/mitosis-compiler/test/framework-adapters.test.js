@@ -414,7 +414,7 @@ export default function Demo(props: DemoProps) {
     const code = res.artifacts.find((a) => a.target === 'vue2').code;
     assert.doesNotMatch(code, /<template[^>]*:key=/, 'no key on <template v-for>');
     assert.match(code, /<li\s+:key="item"/);
-    assert.match(code, /<ul\s+v-if="open">/, 'single-root <Show> moves v-if onto <ul> without display:contents wrapper');
+    assert.match(code, /<ul\s+(?:v-on="\$listeners"\s+)?v-if="open">/, 'single-root <Show> moves v-if onto <ul> without display:contents wrapper');
     assert.doesNotMatch(code, /display:\s*contents/, 'single-root <Show> must not emit display:contents wrapper');
     assert.doesNotMatch(code, /@click="async /);
 
@@ -439,7 +439,7 @@ export default function Demo(props: DemoProps) {
     assert.strictEqual(res.success, true, JSON.stringify(res.errors));
     const code = res.artifacts.find((a) => a.target === 'vue2').code;
     assert.doesNotMatch(code, /display:\s*contents/, 'TableVirtualSpacer must not wrap <tr> in display:contents div');
-    assert.match(code, /<tr\s+v-if="Boolean\(height && height > 0\)"/, 'v-if must be placed directly on root <tr>');
+    assert.match(code, /<tr\s+(?:v-on="\$listeners"\s+)?v-if="Boolean\(height && height > 0\)"/, 'v-if must be placed directly on root <tr>');
     const { compileTemplate } = await import('vue2/compiler-sfc');
     const template = code.slice('<template>'.length, code.lastIndexOf('</template>'));
     const compiled = compileTemplate({ source: template, filename: 'TableVirtualSpacer.vue', isProduction: true });

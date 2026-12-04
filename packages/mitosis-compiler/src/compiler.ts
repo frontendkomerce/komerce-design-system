@@ -8,9 +8,9 @@ import { normalizeMitosisSource } from './normalize.js';
 import { adaptReactOutput } from './adapter-react.js';
 import { adaptVue3Output } from './adapter-vue3.js';
 import { adaptSvelteOutput } from './adapter-svelte.js';
-import { adaptVue2Output } from './adapter-vue2.js';
+import { adaptVue2Output, forwardVue2Listeners } from './adapter-vue2.js';
 import { adaptAngularOutput, mapAngularSiblingImport } from './adapter-angular.js';
-import { withControllerHost } from './controller-host.js';
+import { needsControllerHost, withControllerHost } from './controller-host.js';
 import { angularSiblingTagPlugin } from './angular-selectors.js';
 import { COMPONENT_NAME_PATTERN, isValidComponentName } from './names.js';
 import type {
@@ -248,6 +248,7 @@ export async function compileMitosis(req: CompileRequest): Promise<CompileRespon
           const res = generator({ component });
           const rawVue2 = typeof res === 'string' ? res : await res;
           code = adaptVue2Output(rawVue2, effectiveSource);
+          if (!needsControllerHost(effectiveSource)) code = forwardVue2Listeners(code);
           fileName = `${componentName}.vue`;
           break;
         }

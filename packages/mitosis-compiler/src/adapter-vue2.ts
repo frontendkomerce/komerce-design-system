@@ -205,6 +205,14 @@ function rewriteVue2LifecycleHooks(code: string): string {
 }
 
 /**
+ * Non-controller components take callbacks as `onX` props, so a parent's `@x` lands in `$listeners`
+ * and is never read. Forward it onto the root element, as Vue 3 fallthrough does.
+ */
+export function forwardVue2Listeners(template: string): string {
+  return template.replace(/<template>(\s*)<([A-Za-z][\w-]*)(?=[\s/>])/, '<template>$1<$2 v-on="$listeners"');
+}
+
+/**
  * Vue 2 Target Framework Adapter (`adapter-vue2.ts`)
  * 1. Backfills missing props from source `<Name>Props` and `useDefaultProps` into `props: { ... }`
  *    for components where props are passed as whole objects to headless helpers (e.g. `getTableState(props)`).

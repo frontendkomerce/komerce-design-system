@@ -69,8 +69,8 @@ export default {
       <InputText label="Kode Kupon (Opsional)" placeholder="PROMO2026" :show-hint="false" v-bind="form.bindField('coupon')" />
       <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
         <Button variant="primary" type="submit" data-testid="form-async-submit">Simpan</Button>
-        <Button variant="secondary" type="button" data-testid="form-async-server-err" :on-click="triggerServerError">Simulasi Server Error</Button>
-        <Button variant="secondary" type="button" data-testid="form-async-clear-err" :on-click="clearErrors">Bersihkan Error</Button>
+        <Button variant="secondary" type="button" data-testid="form-async-server-err" @click="triggerServerError">Simulasi Server Error</Button>
+        <Button variant="secondary" type="button" data-testid="form-async-clear-err" @click="clearErrors">Bersihkan Error</Button>
       </div>
     </form>
     <p data-testid="form-async-status" class="kd:text-xs kd:text-foreground-muted">Status: {{ status }}</p>

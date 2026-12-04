@@ -49,7 +49,7 @@ export default {
         :key="expr"
         size="small"
         variant="outline"
-        :on-click="() => applyExpression(expr)"
+        @click="() => applyExpression(expr)"
       >
         {{ expr }}
       </Button>

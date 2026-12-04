@@ -64,7 +64,7 @@ export default {
           {{ t.label }}
         </button>
       </div>
-      <Button size="small" variant="outline" :on-click="nextTab">
+      <Button size="small" variant="outline" @click="nextTab">
         Tab Berikutnya
       </Button>
     </div>

@@ -41,7 +41,7 @@ export default {
         :key="m.id"
         size="mini"
         :variant="mode === m.id ? 'primary' : 'outline'"
-        :on-click="() => setMode(m.id)"
+        @click="() => setMode(m.id)"
       >
         {{ m.label }}
       </Button>

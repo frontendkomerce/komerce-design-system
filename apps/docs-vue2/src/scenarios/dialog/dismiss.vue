@@ -55,16 +55,16 @@ export default {
 
 <template>
   <div data-testid="scenario-dialog-dismiss" class="kd:flex kd:flex-wrap kd:items-center kd:gap-4">
-    <Button variant="secondary" :on-click="openDialog">
+    <Button variant="secondary" @click="openDialog">
       Uji Kontrol Dismiss
     </Button>
-    <SwitchButton size="small" :checked="closeOnBackdropClick" :on-checked-change="setBackdrop" @checked-change="setBackdrop">
+    <SwitchButton size="small" :checked="closeOnBackdropClick" @checked-change="setBackdrop" @checked-change="setBackdrop">
       Close on Backdrop
     </SwitchButton>
-    <SwitchButton size="small" :checked="closeOnEscape" :on-checked-change="setEscape" @checked-change="setEscape">
+    <SwitchButton size="small" :checked="closeOnEscape" @checked-change="setEscape" @checked-change="setEscape">
       Close on Escape
     </SwitchButton>
-    <SwitchButton size="small" :checked="preventClose" :on-checked-change="setPrevent" @checked-change="setPrevent">
+    <SwitchButton size="small" :checked="preventClose" @checked-change="setPrevent" @checked-change="setPrevent">
       Prevent Close
     </SwitchButton>
     <Dialog
@@ -73,7 +73,7 @@ export default {
       :close-on-backdrop-click="closeOnBackdropClick"
       :close-on-escape="closeOnEscape"
       :prevent-close="preventClose"
-      :on-open-change="setOpen"
+      @open-change="setOpen"
       @open-change="setOpen"
     >
       <DialogHeader>
@@ -83,19 +83,19 @@ export default {
         </DialogDescription>
       </DialogHeader>
       <div class="kd:flex kd:flex-col kd:gap-2.5 kd:py-1">
-        <SwitchButton size="small" :checked="closeOnBackdropClick" :on-checked-change="setBackdrop" @checked-change="setBackdrop">
+        <SwitchButton size="small" :checked="closeOnBackdropClick" @checked-change="setBackdrop" @checked-change="setBackdrop">
           Izinkan tutup saat klik backdrop
         </SwitchButton>
-        <SwitchButton size="small" :checked="closeOnEscape" :on-checked-change="setEscape" @checked-change="setEscape">
+        <SwitchButton size="small" :checked="closeOnEscape" @checked-change="setEscape" @checked-change="setEscape">
           Izinkan tutup dengan tombol Escape
         </SwitchButton>
-        <SwitchButton size="small" :checked="preventClose" :on-checked-change="setPrevent" @checked-change="setPrevent">
+        <SwitchButton size="small" :checked="preventClose" @checked-change="setPrevent" @checked-change="setPrevent">
           Kunci dialog (preventClose)
         </SwitchButton>
       </div>
       <DialogFooter>
         <DialogClose :disabled="preventClose">Tutup</DialogClose>
-        <Button variant="primary" :on-click="forceClose">
+        <Button variant="primary" @click="forceClose">
           Selesai Paksa
         </Button>
       </DialogFooter>

@@ -77,7 +77,7 @@ export default {
           Dataset: {{ table.state.allRows.length }} baris (Window #{{ table.state.virtualWindow.startIndex + 1 }}–#{{ table.state.virtualWindow.endIndex }})
         </span>
       </div>
-      <Button v-if="table.state.hasMore" size="mini" variant="outline" :on-click="() => table.triggerLoadMore()">
+      <Button v-if="table.state.hasMore" size="mini" variant="outline" @click="() => table.triggerLoadMore()">
         + Muat 30 Baris Lagi
       </Button>
     </div>

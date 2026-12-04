@@ -18,7 +18,7 @@ export default {
 <template>
   <div class="kd:flex kd:flex-col kd:gap-2">
     <Topbar aria-label="Header aplikasi">
-      <TopbarTrigger aria-label="Buka menu navigasi" :on-click="increment" />
+      <TopbarTrigger aria-label="Buka menu navigasi" @click="increment" />
       <TopbarContent>
         <span class="kd:text-sm kd:font-semibold">Komerce Seller</span>
         <Badge variant="success">Live</Badge>

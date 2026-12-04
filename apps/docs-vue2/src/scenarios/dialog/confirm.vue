@@ -28,7 +28,7 @@ export default {
 
 <template>
   <div data-testid="scenario-dialog-confirm" class="kd:flex kd:items-center kd:gap-4">
-    <Button variant="destructive" :on-click="openDialog">Hapus Produk</Button>
+    <Button variant="destructive" @click="openDialog">Hapus Produk</Button>
     <span data-testid="dialog-confirm-result" class="kd:text-sm kd:text-foreground-muted">
       {{ result }}
     </span>
@@ -43,7 +43,7 @@ export default {
       cancel-label="Batal"
       confirm-label="Ya, Hapus"
       :destructive="true"
-      :on-open-change="setOpen"
+      @open-change="setOpen"
       @open-change="setOpen"
       @cancel="onCancel"
       @confirm="onConfirm"

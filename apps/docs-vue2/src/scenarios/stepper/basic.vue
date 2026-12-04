@@ -27,7 +27,7 @@ export default {
         :index="idx + 1"
         :status="idx < active ? 'completed' : idx === active ? 'active' : 'upcoming'"
         :is-last="idx === steps.length - 1"
-        :on-click="() => setActive(idx)"
+        @click="() => setActive(idx)"
       >
         {{ label }}
       </StepperItem>

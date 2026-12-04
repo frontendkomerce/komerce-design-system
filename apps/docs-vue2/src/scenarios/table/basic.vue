@@ -69,9 +69,9 @@ export default {
     <Table caption="Daftar pesanan pelanggan">
       <thead>
         <TableHeaderRow>
-          <TableCheckboxHeaderCell :checked="all" :indeterminate="some" :on-checked-change="toggleAll" />
+          <TableCheckboxHeaderCell :checked="all" :indeterminate="some" @checked-change="toggleAll" />
           <TableNoHeaderCell />
-          <TableHeaderCell :sortable="true" :sort-direction="sortDir" :on-sort="cycleSort">
+          <TableHeaderCell :sortable="true" :sort-direction="sortDir" @sort="cycleSort">
             Pelanggan
           </TableHeaderCell>
           <TableHeaderCell>Status</TableHeaderCell>
@@ -80,7 +80,7 @@ export default {
       </thead>
       <tbody>
         <TableBodyRow v-for="(row, idx) in sortedOrders" :key="row.id" :selected="selectedIds.includes(row.id)">
-          <TableCheckboxBodyCell :checked="selectedIds.includes(row.id)" :on-checked-change="(v) => toggleRow(row.id, v)" />
+          <TableCheckboxBodyCell :checked="selectedIds.includes(row.id)" @checked-change="(v) => toggleRow(row.id, v)" />
           <TableNoBodyCell :no="idx + 1" />
           <TableBodyCell><TableCellValue layout="stacked" :secondary-text="row.email">{{ row.customer }}</TableCellValue></TableBodyCell>
           <TableBodyCell><TableCellValue :status="row.badgeStatus">{{ row.status }}</TableCellValue></TableBodyCell>

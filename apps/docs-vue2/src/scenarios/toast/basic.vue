@@ -28,10 +28,10 @@ export default {
 
 <template>
   <div data-testid="scenario-toast-basic" class="kd:flex kd:flex-wrap kd:items-center kd:gap-3">
-    <Button variant="primary" :on-click="showToast">
+    <Button variant="primary" @click="showToast">
       Tampilkan Toast
     </Button>
-    <Button variant="secondary" :on-click="dismissAll">
+    <Button variant="secondary" @click="dismissAll">
       Tutup Semua
     </Button>
     <Toaster placement="top-right" :close-button="true" />

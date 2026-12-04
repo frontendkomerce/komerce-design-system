@@ -76,14 +76,14 @@ export default {
       <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
         <template v-if="table.state.selectedIds.length > 0">
           <Badge variant="primary">{{ table.state.selectedIds.length }} dipilih</Badge>
-          <Button size="mini" variant="outline" :on-click="() => table.clearSelection()">
+          <Button size="mini" variant="outline" @click="() => table.clearSelection()">
             Reset Pilihan
           </Button>
         </template>
-        <Button size="mini" variant="outline" :on-click="() => (isLoading = !isLoading)">
+        <Button size="mini" variant="outline" @click="() => (isLoading = !isLoading)">
           {{ isLoading ? 'Selesai Loading' : 'Simulasi Loading' }}
         </Button>
-        <Button size="mini" variant="outline" :on-click="() => table.setQuery('TIDAK-ADA-999')">
+        <Button size="mini" variant="outline" @click="() => table.setQuery('TIDAK-ADA-999')">
           Simulasi Kosong
         </Button>
         <span data-testid="table-headless-summary" class="kd:text-xs kd:text-foreground-muted">

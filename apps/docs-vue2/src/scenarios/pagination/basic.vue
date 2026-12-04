@@ -22,7 +22,7 @@ export default {
       :total-pages="5"
       previous-label="Sebelumnya"
       next-label="Berikutnya"
-      @page-change="onPageChange"
+      :on-page-change="onPageChange"
     />
     <span data-testid="pagination-current" class="kd:text-sm kd:text-foreground-muted">
       Halaman aktif: {{ page }}

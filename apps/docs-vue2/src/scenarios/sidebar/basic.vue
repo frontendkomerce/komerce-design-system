@@ -18,7 +18,7 @@ export default {
 <template>
   <div class="kd:flex kd:flex-col kd:gap-3">
     <div>
-      <Button variant="outline" size="small" :on-click="toggle">
+      <Button variant="outline" size="small" @click="toggle">
         {{ expanded ? 'Ciutkan Sidebar' : 'Lebarkan Sidebar' }}
       </Button>
     </div>

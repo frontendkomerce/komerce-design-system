@@ -49,13 +49,13 @@ export default {
 
 <template>
   <div data-testid="scenario-dialog-basic" class="kd:flex kd:items-center kd:gap-4">
-    <Button variant="primary" :on-click="openDialog">
+    <Button variant="primary" @click="openDialog">
       Edit Profil
     </Button>
     <span data-testid="dialog-basic-result" class="kd:text-sm kd:text-foreground-muted">
       Profil: {{ savedName }}
     </span>
-    <Dialog id="demo-dialog-basic" :open="open" :on-open-change="setOpen" @open-change="setOpen">
+    <Dialog id="demo-dialog-basic" :open="open" @open-change="setOpen" @open-change="setOpen">
       <DialogHeader>
         <DialogTitle>Edit Profil Mitra</DialogTitle>
         <DialogDescription>
@@ -67,13 +67,13 @@ export default {
           label="Nama Lengkap"
           :show-label="true"
           :value="name"
-          :on-value-change="setName"
+          @value-change="setName"
           @value-change="setName"
         />
       </div>
       <DialogFooter>
         <DialogClose>Batal</DialogClose>
-        <Button variant="primary" :on-click="saveProfile">
+        <Button variant="primary" @click="saveProfile">
           Simpan Perubahan
         </Button>
       </DialogFooter>

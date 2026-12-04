@@ -22,8 +22,8 @@ export default {
   <div class="kd:flex kd:max-w-md kd:flex-col kd:gap-4">
     <Progressbar :value="value" label="Proses unggah produk" :show-label="true" :show-percentage="true" />
     <div class="kd:flex kd:items-center kd:gap-2">
-      <Button variant="outline" size="small" :on-click="dec">-20%</Button>
-      <Button variant="primary" size="small" :on-click="inc">+20%</Button>
+      <Button variant="outline" size="small" @click="dec">-20%</Button>
+      <Button variant="primary" size="small" @click="inc">+20%</Button>
     </div>
   </div>
 </template>

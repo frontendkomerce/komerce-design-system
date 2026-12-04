@@ -28,10 +28,10 @@ export default {
       @value-change="setRange"
     />
     <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-2">
-      <Button size="small" variant="outline" :on-click="() => setRange('2026-08-01 – 2026-08-07')">
+      <Button size="small" variant="outline" @click="() => setRange('2026-08-01 – 2026-08-07')">
         Minggu ke-1 Agu
       </Button>
-      <Button size="small" variant="outline" :on-click="() => setRange('2026-08-10 – 2026-08-20')">
+      <Button size="small" variant="outline" @click="() => setRange('2026-08-10 – 2026-08-20')">
         10–20 Agu 2026
       </Button>
     </div>

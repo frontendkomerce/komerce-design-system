@@ -20,7 +20,7 @@ export default {
     <FAB
       placement="inline"
       aria-label="Tambah produk baru"
-      :on-click="increment"
+      @click="increment"
     />
     <span data-testid="fab-click-count" class="kd:text-sm kd:text-foreground-muted">
       Klik: {{ count }}

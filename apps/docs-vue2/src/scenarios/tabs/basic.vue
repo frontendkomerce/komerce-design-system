@@ -18,13 +18,13 @@ export default {
 <template>
   <div class="kd:flex kd:flex-col kd:gap-4">
     <Tabs aria-label="Status pesanan">
-      <TabItem id="tab-semua" controls="panel-semua" :active="tab === 'semua'" :on-click="() => setTab('semua')">
+      <TabItem id="tab-semua" controls="panel-semua" :active="tab === 'semua'" @click="() => setTab('semua')">
         Semua
       </TabItem>
-      <TabItem id="tab-dikirim" controls="panel-dikirim" :active="tab === 'dikirim'" :on-click="() => setTab('dikirim')">
+      <TabItem id="tab-dikirim" controls="panel-dikirim" :active="tab === 'dikirim'" @click="() => setTab('dikirim')">
         Dikirim
       </TabItem>
-      <TabItem id="tab-selesai" controls="panel-selesai" :active="tab === 'selesai'" :on-click="() => setTab('selesai')">
+      <TabItem id="tab-selesai" controls="panel-selesai" :active="tab === 'selesai'" @click="() => setTab('selesai')">
         Selesai
       </TabItem>
     </Tabs>

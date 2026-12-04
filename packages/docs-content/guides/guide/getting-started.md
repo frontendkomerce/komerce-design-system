@@ -181,7 +181,7 @@ export default {
 
 <template>
   <div style="display: flex; align-items: center; gap: 12px; padding: 24px">
-    <Button variant="primary" :on-click="handleClick">Simpan Perubahan</Button>
+    <Button variant="primary" @click="handleClick">Simpan Perubahan</Button>
     <Badge variant="success">Aktif</Badge>
   </div>
 </template>
@@ -220,8 +220,8 @@ export class AppModule {}
 | Framework | Event Klik (`Button`) | Event Nilai (`InputText`, `DatePicker`, dll.) | Named Slot (mis. `prefix`, `suffix`, `marker`) |
 | :--- | :--- | :--- | :--- |
 | **React 19** | `onClick={fn}` | `onValueChange={fn}` | Prop JSX (`prefix={<span>Rp</span>}`) |
-| **Vue 3** | `@click="fn"` atau `:on-click="fn"` | `@value-change="fn"` | `#prefix`, `#suffix` |
-| **Vue 2.7** | `:on-click="fn"` (prop callback) | `@value-change="fn"` | `slot="prefix"` / `#prefix` |
+| **Vue 3** | `@click="fn"` atau `@click="fn"` | `@value-change="fn"` | `#prefix`, `#suffix` |
+| **Vue 2.7** | `@click="fn"` (prop callback) | `@value-change="fn"` | `slot="prefix"` / `#prefix` |
 | **Svelte 5** | `onClick={fn}` (prop callback) | `onValueChange={fn}` | `slot="prefix"` / snippet |
 | **Angular 14** | `(onClick)="fn()"` | `(onValueChange)="fn($event)"` | `slot="prefix"` |
 

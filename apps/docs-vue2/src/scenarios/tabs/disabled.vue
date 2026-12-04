@@ -27,7 +27,7 @@ export default {
         :show-icon="true"
         :show-num="true"
         num="128"
-        :on-click="() => setTab('reguler')"
+        @click="() => setTab('reguler')"
       >
         Reguler
       </TabItem>
@@ -37,7 +37,7 @@ export default {
         :active="tab === 'express'"
         :show-num="true"
         num="34"
-        :on-click="() => setTab('express')"
+        @click="() => setTab('express')"
       >
         Express
       </TabItem>
@@ -48,7 +48,7 @@ export default {
         :disabled="true"
         :show-num="true"
         num="0"
-        :on-click="() => setTab('luar-negeri')"
+        @click="() => setTab('luar-negeri')"
       >
         Luar Negeri (Nonaktif)
       </TabItem>
@@ -58,7 +58,7 @@ export default {
         :active="tab === 'kargo'"
         :show-num="true"
         num="19"
-        :on-click="() => setTab('kargo')"
+        @click="() => setTab('kargo')"
       >
         Kargo Berat
       </TabItem>

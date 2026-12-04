@@ -19,7 +19,7 @@ export default {
 
 <template>
   <div data-testid="scenario-button-disabled" class="kd:flex kd:items-center kd:gap-4">
-    <Button variant="primary" :disabled="true" :on-click="increment">
+    <Button variant="primary" :disabled="true" @click="increment">
       Tidak Aktif
     </Button>
     <span data-testid="disabled-click-count" class="kd:text-sm kd:text-foreground-muted">

@@ -73,10 +73,10 @@ export default {
   <div data-testid="scenario-table-tree" class="kd:flex kd:flex-col kd:gap-2">
     <div class="kd:flex kd:flex-wrap kd:items-center kd:justify-between kd:gap-2">
       <div class="kd:flex kd:items-center kd:gap-2">
-        <Button size="mini" variant="outline" :on-click="() => table.expandAll()">
+        <Button size="mini" variant="outline" @click="() => table.expandAll()">
           Buka Semua
         </Button>
-        <Button size="mini" variant="outline" :on-click="() => table.collapseAll()">
+        <Button size="mini" variant="outline" @click="() => table.collapseAll()">
           Tutup Semua
         </Button>
       </div>

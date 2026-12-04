@@ -61,7 +61,7 @@ export default {
     <InputText type="password" label="Konfirmasi Kata Sandi" placeholder="Ulangi kata sandi" :show-hint="false" v-bind="form.bindField('confirmPassword')" />
     <div class="kd:flex kd:items-center kd:gap-2">
       <Button variant="primary" type="submit" data-testid="form-basic-submit">Daftar Akun</Button>
-      <Button variant="secondary" type="button" data-testid="form-basic-reset" :on-click="onReset">Reset</Button>
+      <Button variant="secondary" type="button" data-testid="form-basic-reset" @click="onReset">Reset</Button>
     </div>
     <p data-testid="form-basic-status" class="kd:text-xs kd:text-foreground-muted">Status: {{ status }}</p>
   </form>

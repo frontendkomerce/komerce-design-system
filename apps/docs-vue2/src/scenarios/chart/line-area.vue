@@ -38,7 +38,7 @@ export default {
         :color="s.color"
         :interactive="true"
         :active="!mutedSeries.includes(idx)"
-        :on-click="() => toggleSeries(idx)"
+        @click="() => toggleSeries(idx)"
       >
         {{ s.name }}
       </ChartLegendItem>

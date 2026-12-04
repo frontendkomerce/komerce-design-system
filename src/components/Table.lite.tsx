@@ -35,8 +35,9 @@ export default function Table(props: TableProps) {
         props.onScroll && props.onScroll(event);
         props.onReachEnd && isNearScrollBottom(event && event.currentTarget, props.reachEndThreshold) && props.onReachEnd();
       }}
+      tabIndex={0}
       class={cn(
-        'kd:w-full kd:overflow-x-auto kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default',
+        'kd:w-full kd:overflow-x-auto kd:rounded-kd-lg kd:border kd:border-border-default kd:bg-background-default kd:focus-visible:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary',
         (props.stickyHeader || props.maxHeight) && 'kd:overflow-y-auto',
         props.stickyHeader && 'kd:[&_thead]:sticky kd:[&_thead]:top-0 kd:[&_thead]:z-10',
         props.striped && 'kd:[&_tbody_tr:nth-child(even)]:bg-background-subtle/50',

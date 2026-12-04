@@ -277,7 +277,7 @@ export default {
       <InputText label="Cari Order" v-bind="table.bindSearch()" />
       <div v-if="table.state.selectedIds.length > 0" class="kd:flex kd:items-center kd:gap-2">
         <Badge variant="primary">{{ table.state.selectedIds.length }} dipilih</Badge>
-        <Button size="mini" variant="outline" :on-click="() => table.clearSelection()">Reset Pilihan</Button>
+        <Button size="mini" variant="outline" @click="() => table.clearSelection()">Reset Pilihan</Button>
       </div>
     </div>
     <Table caption="Daftar Order">

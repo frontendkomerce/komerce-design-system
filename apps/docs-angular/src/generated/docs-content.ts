@@ -384,7 +384,12 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "form",
-        "status": null
+        "status": {
+          "Form: validasi dasar, cross-field password, punish-late/reward-early, dan reset": "passed",
+          "Form: validasi async dengan debounce, AbortSignal, setFieldError, dan clearFieldErrors": "passed",
+          "Form: matriks komponen all-fields dengan bindCheckboxField dan bindRadioField": "passed",
+          "Form: isolasi update per-field hanya memperbarui field yang berubah": "passed"
+        }
       }
     ]
   },
@@ -446,7 +451,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "badge",
-        "status": null
+        "status": {
+          "Badge: merender 7 varian semantik dengan teks label": "passed"
+        }
       }
     ]
   },
@@ -508,7 +515,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "breadcrumb",
-        "status": null
+        "status": {
+          "Breadcrumb: merender jejak navigasi dan aria-current=page pada item terakhir": "passed"
+        }
       }
     ]
   },
@@ -668,7 +677,15 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "button",
-        "status": null
+        "status": {
+          "Layout & Rute: menampilkan header, toggle 5 framework, sidebar, dan main tanpa iframe": "passed",
+          "Skenario & Blok Konten: merender 5 skenario dengan metadata, aturan CSS demo-box, serta blok API, keyboard, dan status": "passed",
+          "Button: klik serta tombol Enter dan Space memicu event handler": "passed",
+          "Toast: muncul di sudut kanan atas viewport di luar kotak demo": "passed",
+          "Dialog: menutupi viewport, mengunci scroll, dan menjebak fokus Tab": "passed",
+          "Dialog: tombol Escape menutup dialog dan mengembalikan fokus ke pemicu": "passed",
+          "Rute layar penuh: merender skenario tanpa chrome dokumentasi dan bebas error konsol": "passed"
+        }
       }
     ]
   },
@@ -863,7 +880,11 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "checkbox",
-        "status": null
+        "status": {
+          "Skenario & Blok Konten: merender 3 skenario Checkbox beserta API dan keyboard": "passed",
+          "Checkbox: klik dan tombol Space mengubah status centang": "passed",
+          "Checkbox: status indeterminate menampilkan aria-checked=mixed dan memilih semua": "passed"
+        }
       }
     ]
   },
@@ -1196,7 +1217,10 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "dialog",
-        "status": null
+        "status": {
+          "Dialog: tombol Escape menutup dialog dan mengembalikan fokus": "passed",
+          "Dialog: komposisi kustom, kontrol dismiss, dan konfirmasi memperbarui hasil": "passed"
+        }
       }
     ]
   },
@@ -1446,7 +1470,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-text",
-        "status": null
+        "status": {
+          "InputText: mengetik teks memperbarui nilai terkontrol": "passed"
+        }
       }
     ]
   },
@@ -1557,7 +1583,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "avatar",
-        "status": null
+        "status": {
+          "Avatar: merender tipe inisial, ikon, status, dan 5 ukuran": "passed"
+        }
       }
     ]
   },
@@ -1686,7 +1714,11 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "fab",
-        "status": null
+        "status": {
+          "Skenario & Blok Konten: merender 3 skenario FAB beserta API dan keyboard": "passed",
+          "FAB: klik serta tombol Enter dan Space memicu event handler": "passed",
+          "FAB: status disabled menonaktifkan klik dan tombol": "passed"
+        }
       }
     ]
   },
@@ -1916,7 +1948,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-text-area",
-        "status": null
+        "status": {
+          "InputTextArea: mengetik teks memperbarui nilai dan panjang karakter": "passed"
+        }
       }
     ]
   },
@@ -2103,7 +2137,11 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "radio-button",
-        "status": null
+        "status": {
+          "Skenario & Blok Konten: merender 2 skenario RadioButton beserta tabel API dan keyboard": "passed",
+          "RadioButton: klik dan tombol panah keyboard mengubah opsi terpilih": "passed",
+          "RadioButton: status disabled tidak dapat dipilih dan error menandai aria-invalid": "passed"
+        }
       }
     ]
   },
@@ -2184,7 +2222,10 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "tabs",
-        "status": null
+        "status": {
+          "Tabs: klik mengganti panel aktif dan ArrowRight memindahkan fokus tab": "passed",
+          "Tabs: melewati tab disabled saat navigasi panah dan mendukung controlled createTabsState": "passed"
+        }
       }
     ]
   },
@@ -2589,7 +2630,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "toast",
-        "status": null
+        "status": {
+          "Toast: muncul di sudut kanan atas viewport dan dapat ditutup": "passed"
+        }
       }
     ]
   },
@@ -2645,7 +2688,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "card",
-        "status": null
+        "status": {
+          "Card: merender header, isi konten, dan tombol di footer": "passed"
+        }
       }
     ]
   },
@@ -3025,7 +3070,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-dropdown",
-        "status": null
+        "status": {
+          "InputDropdown: klik membuka opsi dan memilih item memperbarui nilai": "passed"
+        }
       }
     ]
   },
@@ -3082,7 +3129,7 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
           {
             "name": "ariaLabel",
             "type": "string",
-            "default": "'Pagination'",
+            "default": "'PaginationView'",
             "description": "Label aksesibilitas untuk landmark navigasi pagination."
           },
           {
@@ -3135,7 +3182,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "pagination",
-        "status": null
+        "status": {
+          "Pagination: klik tombol Berikutnya dan nomor halaman memperbarui halaman aktif": "passed"
+        }
       }
     ]
   },
@@ -3317,7 +3366,11 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "switch-button",
-        "status": null
+        "status": {
+          "Skenario & Blok Konten: merender 2 skenario SwitchButton beserta tabel API dan keyboard": "passed",
+          "SwitchButton: klik serta tombol Space dan Enter mengubah status aktif": "passed",
+          "SwitchButton: status disabled tidak mengubah state saat diklik": "passed"
+        }
       }
     ]
   },
@@ -3507,7 +3560,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "tooltip",
-        "status": null
+        "status": {
+          "Tooltip: fokus pada pemicu menampilkan teks tooltip dan Escape menutupnya": "passed"
+        }
       }
     ]
   },
@@ -3665,7 +3720,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-otp",
-        "status": null
+        "status": {
+          "InputOTP: mengetik digit mengisi kotak OTP dan memperbarui nilai": "passed"
+        }
       }
     ]
   },
@@ -3770,7 +3827,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "spinner",
-        "status": null
+        "status": {
+          "Spinner: merender role=status dan aria-live=polite pada seluruh varian": "passed"
+        }
       }
     ]
   },
@@ -3838,7 +3897,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "stepper",
-        "status": null
+        "status": {
+          "Stepper: klik langkah memperbarui tahap aktif": "passed"
+        }
       }
     ]
   },
@@ -3966,7 +4027,10 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "toggle",
-        "status": null
+        "status": {
+          "Toggle: merender 2 skenario, blok konten, dan status disabled": "passed",
+          "Toggle: klik serta tombol Space dan Enter mengubah aria-pressed dan status": "passed"
+        }
       }
     ]
   },
@@ -4041,7 +4105,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "bubble-chat",
-        "status": null
+        "status": {
+          "BubbleChat: merender pesan masuk, keluar, dan status error": "passed"
+        }
       }
     ]
   },
@@ -4103,7 +4169,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "divider",
-        "status": null
+        "status": {
+          "Divider: merender pemisah horizontal dan vertikal": "passed"
+        }
       }
     ]
   },
@@ -4653,7 +4721,10 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "menu-item",
-        "status": null
+        "status": {
+          "MenuItem: klik membuka submenu dan status disabled menonaktifkan item": "failed",
+          "MenuItem: submenu terbuka/tertutup, anak aktif menandai induk, dan item disabled tidak aktif": "passed"
+        }
       }
     ]
   },
@@ -4847,7 +4918,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "slider",
-        "status": null
+        "status": {
+          "Slider: merender nilai awal dan merespons perubahan input range": "passed"
+        }
       }
     ]
   },
@@ -4932,7 +5005,10 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "toggle-group",
-        "status": null
+        "status": {
+          "ToggleGroup: klik memilih item lain dan memperbarui nilai aktif": "passed",
+          "ToggleGroup: ArrowRight dan ArrowLeft memindahkan fokus di dalam grup": "passed"
+        }
       }
     ]
   },
@@ -5268,7 +5344,10 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "date-picker",
-        "status": null
+        "status": {
+          "DatePicker: membuka kalender, memilih tanggal, dan menutup popup": "passed",
+          "DatePicker: mendukung mode range, month/year, natural-language ID/EN, dan custom format + showTime": "passed"
+        }
       }
     ]
   },
@@ -5457,7 +5536,10 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "list-item",
-        "status": null
+        "status": {
+          "ListItem: merender baris daftar dengan dotTone, marker kustom, dan children bebas": "passed",
+          "ListItem: mendukung mode penanda 123 (decimal), alpha, roman, disc, check, dan custom marker": "passed"
+        }
       }
     ]
   },
@@ -5549,7 +5631,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "progressbar",
-        "status": null
+        "status": {
+          "Progressbar: memperbarui aria-valuenow dan persentase saat tombol diklik": "passed"
+        }
       }
     ]
   },
@@ -5617,7 +5701,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "sidebar",
-        "status": null
+        "status": {
+          "Sidebar: tombol toggle mengubah data-expanded antara true dan false": "passed"
+        }
       }
     ]
   },
@@ -5921,7 +6007,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "time-picker",
-        "status": null
+        "status": {
+          "TimePicker: mendukung mode single, mode range (Start & End), dan batas waktu minTime/maxTime/disabledTime": "passed"
+        }
       }
     ]
   },
@@ -6115,7 +6203,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-file-input",
-        "status": null
+        "status": {
+          "InputFileInput: merender kolom unggah dan menerima berkas melalui input file": "passed"
+        }
       }
     ]
   },
@@ -6781,7 +6871,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "topbar",
-        "status": null
+        "status": {
+          "Topbar: merender landmark header dan klik TopbarTrigger memicu handler": "passed"
+        }
       }
     ]
   },
@@ -7870,7 +7962,11 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "chart",
-        "status": null
+        "status": {
+          "Chart: merender judul, grafik batang dengan dimensi nyata (> 0px), dan tooltip terhubung": "passed",
+          "Chart: merender seluruh varian grafik (Stacked, Horizontal, Line/Area, Pie/Donut, Scatter, Radar, Gauge, Funnel, Waterfall) dengan dimensi > 0px": "passed",
+          "Chart: mendukung seleksi rentang drag-to-zoom (brush select) dan tombol Reset Zoom": "passed"
+        }
       }
     ]
   },
@@ -8100,7 +8196,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-file-drop-zone",
-        "status": null
+        "status": {
+          "InputFileDropZone: merender zona tarik-lepas beserta input berkas": "passed"
+        }
       }
     ]
   },
@@ -8330,7 +8428,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-image-uploader",
-        "status": null
+        "status": {
+          "InputImageUploader: merender area unggah gambar beserta input berkas": "passed"
+        }
       }
     ]
   },
@@ -8506,7 +8606,9 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
       {
         "type": "status",
         "component": "input-multiple-file-upload",
-        "status": null
+        "status": {
+          "InputMultipleFileUpload: merender area unggah dan daftar item berkas terlampir": "passed"
+        }
       }
     ]
   }

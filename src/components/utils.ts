@@ -136,10 +136,18 @@ function getFocusableElements(container: A11yElement): A11yElement[] {
  * Traps Tab/Shift+Tab focus within `container` and restores focus to the
  * previously active element when the returned cleanup function is called.
  */
-export function createFocusTrap(container: A11yElement | null | undefined): () => void {
+/**
+ * Moves focus into `container`, keeps Tab inside it, and on cleanup returns focus to `returnFocus`
+ * (default: whatever was focused when the trap started). Pass `returnFocus` when the opener may
+ * already have lost focus, e.g. because the rest of the page was made inert first.
+ */
+export function createFocusTrap(
+  container: A11yElement | null | undefined,
+  options: { returnFocus?: unknown } = {}
+): () => void {
   const doc = docOf(container);
   if (!container || !doc) return () => {};
-  const previouslyFocused = doc.activeElement ?? null;
+  const previouslyFocused = 'returnFocus' in options ? options.returnFocus ?? null : doc.activeElement ?? null;
   const initialFocusable = getFocusableElements(container);
   const explicitTarget = container.querySelector?.('[data-dialog-initial-focus]:not([disabled])') ?? null;
   const safeAlertTarget =
@@ -8281,13 +8289,16 @@ export const dialogDismissField: ControllerSpec = {
           const modalEl = resolveDialogModalEl(el, state);
           if (!modalEl) return;
           const layer = (modalEl.closest?.('[data-modal-layer]') as HTMLElement | null) ?? modalEl;
+          // Read the opener before the rest of the page goes inert: inert blurs it.
+          const opener = modalEl.ownerDocument?.activeElement ?? null;
           const stopLayer = resolved.inline
             ? () => {}
             : openModalLayer(layer, { portal: true, lockScroll: resolved.lockScroll !== false });
-          const stopTrap = createFocusTrap(modalEl);
+          const stopTrap = createFocusTrap(modalEl, { returnFocus: opener });
           return () => {
-            stopTrap();
+            // Lift inert first; focusing an element that is still inert does nothing.
             stopLayer();
+            stopTrap();
             getControllerCache(state).modalEl = null;
           };
         },

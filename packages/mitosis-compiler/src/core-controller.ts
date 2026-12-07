@@ -527,13 +527,16 @@ export const dialogDismissField: ControllerSpec = {
           const modalEl = resolveDialogModalEl(el, state);
           if (!modalEl) return;
           const layer = (modalEl.closest?.('[data-modal-layer]') as HTMLElement | null) ?? modalEl;
+          // Read the opener before the rest of the page goes inert: inert blurs it.
+          const opener = modalEl.ownerDocument?.activeElement ?? null;
           const stopLayer = resolved.inline
             ? () => {}
             : openModalLayer(layer, { portal: true, lockScroll: resolved.lockScroll !== false });
-          const stopTrap = createFocusTrap(modalEl);
+          const stopTrap = createFocusTrap(modalEl, { returnFocus: opener });
           return () => {
-            stopTrap();
+            // Lift inert first; focusing an element that is still inert does nothing.
             stopLayer();
+            stopTrap();
             getControllerCache(state).modalEl = null;
           };
         },

@@ -243,6 +243,24 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     }
   });
 
+  it('createFocusTrap returns focus to an explicit opener that lost focus before the trap started', () => {
+    const prevDoc = globalThis.document;
+    const opener = createMockElement();
+    const body = createMockElement();
+    const container = createMockElement();
+    container.children.push(createMockElement());
+
+    // The page went inert first, which blurred the opener to <body>.
+    globalThis.document = { activeElement: body, addEventListener() {}, removeEventListener() {} };
+    try {
+      const cleanup = createFocusTrap(container, { returnFocus: opener });
+      cleanup();
+      assert.strictEqual(globalThis.document.activeElement, opener);
+    } finally {
+      globalThis.document = prevDoc;
+    }
+  });
+
   it('registerClickOutside fires only on outside mousedown and unsubscribes on cleanup', () => {
     const prevDoc = globalThis.document;
     const docListeners = new Map();

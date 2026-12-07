@@ -136,10 +136,18 @@ function getFocusableElements(container: A11yElement): A11yElement[] {
  * Traps Tab/Shift+Tab focus within `container` and restores focus to the
  * previously active element when the returned cleanup function is called.
  */
-export function createFocusTrap(container: A11yElement | null | undefined): () => void {
+/**
+ * Moves focus into `container`, keeps Tab inside it, and on cleanup returns focus to `returnFocus`
+ * (default: whatever was focused when the trap started). Pass `returnFocus` when the opener may
+ * already have lost focus, e.g. because the rest of the page was made inert first.
+ */
+export function createFocusTrap(
+  container: A11yElement | null | undefined,
+  options: { returnFocus?: unknown } = {}
+): () => void {
   const doc = docOf(container);
   if (!container || !doc) return () => {};
-  const previouslyFocused = doc.activeElement ?? null;
+  const previouslyFocused = 'returnFocus' in options ? options.returnFocus ?? null : doc.activeElement ?? null;
   const initialFocusable = getFocusableElements(container);
   const explicitTarget = container.querySelector?.('[data-dialog-initial-focus]:not([disabled])') ?? null;
   const safeAlertTarget =

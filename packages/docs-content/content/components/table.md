@@ -436,10 +436,10 @@ Di **React**, seluruh properti snapshot dapat diakses langsung pada objek hasil 
 
 | Metode | Signature | Deskripsi |
 | :--- | :--- | :--- |
-| `getState` | `() => TableSnapshot<T>` | Mengambil snapshot state terbaru. |
+| `getState` / `getSnapshot` | `() => TableSnapshot<T>` | Mengambil snapshot state terbaru yang ter-cache (*referentially stable*); `getSnapshot` seragam dengan `createFormController` & `createOverlayController`. |
 | `subscribe` | `(listener: () => void) => () => void` | Mendaftarkan listener perubahan state; mengembalikan fungsi `unsubscribe`. |
 | `reset` | `() => void` | Mengembalikan `query`, `filters`, `sortKey`, `sortDirection`, `page`, `pageSize`, `selectedIds`, `expandedIds`, `scrollTop`, `hasMore`, dan `isLoadingMore` ke nilai awal `options`. |
-| `dispose` | `() => void` | Khusus nilai kembalian `useTable` di **Vue 2**: melepas langganan observer saat `beforeDestroy()`. |
+| `dispose` | `() => void` | Membersihkan seluruh subscriber controller (termasuk melepas observer `useTable` saat `beforeDestroy()` di Vue 2). |
 
 ### Fungsi Murni (`core-table` & `core-virtual`)
 

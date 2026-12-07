@@ -108,6 +108,7 @@ Secara default (`validationMode: 'onTouched'`), controller menerapkan pola **Pun
 | `bindField` | `(name, opts?: { type?: 'value' \| 'checkbox' \| 'radio', value? })` | Binder tunggal untuk seluruh 14 komponen form: default (`value`/`onValueChange`), `{ type: 'checkbox' }` (`checked`/`onCheckedChange`), dan `{ type: 'radio', value }` (`checked`/`value`/`onValueChange`/`onChange`). |
 | `getFieldState` | `(name) => FormFieldState<V>` | Snapshot `{ value, errorMessage, error, validating, touched, dirty }` satu path. |
 | `getFormState` | `() => FormStateSnapshot` | Snapshot level form `{ submitting, formError, dirty }`. |
+| `getSnapshot` | `() => Readonly<{ values: T; formState: FormStateSnapshot }>` | Snapshot global ter-cache (*referentially stable*) yang kompatibel langsung dengan React `useSyncExternalStore` dan kontrak store seragam lintas `form`/`table`/`overlay`. |
 | `getValues` | `() => T` | Merekonstruksi seluruh nilai form (flat maupun nested/array) tanpa memutasi `initialValues`. |
 | `setValue` | `(name, value, opts?: { shouldValidate?: boolean }) => void` | Memperbarui nilai path, `dirty`, mem-prune anak array/object yang terhapus, dan memicu validasi sesuai `validationMode`. |
 | `handleBlur` | `(name) => void` | Menandai `touched = true` dan memicu validasi (kecuali mode `'onSubmit'`). |

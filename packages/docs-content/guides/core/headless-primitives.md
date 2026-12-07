@@ -1,4 +1,4 @@
-# Date, Overlay & Accessibility Primitives (`core-date`, `core-overlay`, `core-a11y`)
+# Date, Overlay & Accessibility Primitives (`core-date`, `core-overlay`, `core-tooltip`, `core-toaster`, `core-a11y`)
 
 Seluruh paket `@komerce-design/{react,vue3,svelte,vue2,angular}` dibangun di atas **3-Tier Pure Headless Architecture**:
 
@@ -6,7 +6,7 @@ Seluruh paket `@komerce-design/{react,vue3,svelte,vue2,angular}` dibangun di ata
 2. **Tier 2 (`adapter-*.ts`, `runtime-*.ts` & `bindControllerProps`)**: Adapter reaktivitas native masing-masing framework (React `useSyncExternalStore`, Vue 3 `shallowRef` + `onScopeDispose`, Svelte reactive stores, Vue 2 `Vue.observable`, Angular `@Input`/`@Output`) serta jembatan sinkronisasi controlled/uncontrolled props (`bindControllerProps`).
 3. **Tier 3 (`src/components/*.lite.tsx`)**: Komponen UI deklaratif berukuran ringkas ($\le 80$ baris) yang memetakan Design Tokens ke struktur DOM.
 
-Halaman ini mendokumentasikan primitif Tier 1 & Tier 2 untuk **Date & Calendar (`core-date`)**, **Overlay, Dialog & Tooltip Controller (`core-overlay`, `useOverlay`, `createTooltipController`)**, **Tabs & Roving Keyboard Focus (`core-a11y`)**, serta **Controllable State & Class Utilities** yang dapat Anda impor langsung dari `@komerce-design/*`.
+Halaman ini mendokumentasikan primitif Tier 1 & Tier 2 untuk **Date & Calendar (`core-date`)**, **Overlay, Dialog, Tooltip & Toaster Controller (`core-overlay`, `core-tooltip`, `core-toaster`, `useOverlay`, `createTooltipController`)**, **Tabs & Roving Keyboard Focus (`core-a11y`)**, serta **Controllable State & Class Utilities** yang dapat Anda impor langsung dari `@komerce-design/*`.
 
 ---
 
@@ -350,7 +350,7 @@ export class ShippingSchedulePickerComponent {
 
 ---
 
-## 2. Headless Overlay, Tooltip Controller, Tabs & Keyboard Navigation (`core-overlay` & `core-a11y`)
+## 2. Headless Overlay, Tooltip Controller, Tabs & Keyboard Navigation (`core-overlay`, `core-tooltip` & `core-a11y`)
 
 Seluruh komponen overlay (`Dialog`, `Tooltip`, `Toast`, `Toaster`) dan grup navigasi (`Tabs`, `ToggleGroup`, `DatePicker` grid, `InputDropdown`, `InputOTP`) mematuhi spesifikasi **WAI-ARIA 1.2** menggunakan primitif bebas-framework berikut:
 
@@ -967,7 +967,7 @@ export class HeadlessTabsDemoComponent {
 Komerce Design System menyediakan 3 tingkat ergonomi untuk mengelola **Toast** (*stacked 3D deck*, expand saat hover/fokus/`Alt+T`/`F8`, *swipe-to-dismiss* dua arah dengan *flick velocity*) dan **Dialog Konfirmasi Promise**:
 
 1. **Global Singleton (`toast` + `<Toaster />`)**: Pasang `<Toaster />` sekali di root aplikasi dan panggil `toast.success(...)`, `toast.error(...)`, `toast.promise(...)`, atau `toast.dismissAll()` dari mana saja.
-2. **Isolated Controller (`createOverlayController`)**: Instansiasi antrean toast dan state dialog terisolasi (SSR-safe, multi-instance) dengan `overlay.confirm({ heading, description, destructive })` berbasis `Promise<boolean>` yang otomatis mengunci `preventClose: true` selama `onConfirm` async berjalan.
+2. **Isolated Controller (`createOverlayController`)**: Instansiasi antrean toast dan state dialog terisolasi (SSR-safe, multi-instance) dengan opsi `maxToasts`, `defaultDuration`, `defaultPlacement`, `defaultShowClose`, dan `defaultTimestamp?: string | (() => string)` (default `''` — tidak memaksakan timestamp teks baku kecuali Anda memasoknya). Mendukung `overlay.confirm({ heading, description, destructive })` berbasis `Promise<boolean>` yang otomatis mengunci `preventClose: true` selama `onConfirm` async berjalan.
 3. **Reactive Runtime Hook (`useOverlay`)**: Tersedia di `@komerce-design/{react,vue3,vue2}` untuk mengikat state reaktif `toast`, `queue`, dan `dialog` langsung ke siklus hidup komponen (otomatis `dispose()` saat unmount bila controller dibuat di dalam `useOverlay(options)`):
    - **React (`useOverlay`)**: Berbasis `useSyncExternalStore`, mengembalikan `{ controller, toast, queue, dialog, notify, info, success, warning, error, promise, dismissToast, dismissAllToasts, pauseToast, resumeToast, triggerToastAction, openDialog, closeDialog, confirmDialog, confirm, bindToast, bindDialog, setToastPlacement, getToastPlacement }`.
    - **Vue 3 (`useOverlay`)**: Berbasis `shallowRef` + `onScopeDispose`, mengembalikan `toast` (`ShallowRef<OverlayToastEntry>`), `queue` (`ShallowRef<readonly OverlayToastEntry[]>`), `dialog` (`ShallowRef<OverlayDialogState>`), beserta seluruh method controller.
@@ -986,7 +986,9 @@ Komerce Design System menyediakan 3 tingkat ergonomi untuk mengelola **Toast** (
 | `bindDialog` / `bindToast` | `(overrides?) => DialogProps` / `(overrides?) => ToastProps` | Menghasilkan props terikat (termasuk store internal `__store`) untuk `<Dialog {...overlay.bindDialog()} />` atau `<Toast {...overlay.bindToast()} />`. |
 | `pauseToast` / `resumeToast` | `(id?: string) => void` | Menjeda dan melanjutkan sisa waktu timer auto-close (per-id atau seluruh antrean saat hover/fokus). |
 | `dismissToast` / `dismissAllToasts` | `(id?: string) => void` / `() => void` | Menutup satu toast atau membersihkan seluruh antrean beserta timer aktif. |
+| `getSnapshot` | `() => Readonly<{ toast: OverlayToastEntry; dialog: OverlayDialogState; queue: readonly OverlayToastEntry[] }>` | Mengembalikan snapshot global ter-cache (*referentially stable*) yang kompatibel langsung dengan React `useSyncExternalStore`. |
 | `setToastPlacement` / `getToastPlacement` | `(placement: FloatingPlacement, moveActive?: boolean) => FloatingPlacement` | Mengubah posisi default (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`) dan memindahkan toast aktif. |
+| `dispose` | `() => void` | Membersihkan seluruh timer auto-close, me-resolve `confirm()` yang tertunda sebagai `false`, dan melepas seluruh subscriber. |
 
 ### B. Contoh `useOverlay` & `createOverlayController` di 5 Framework
 

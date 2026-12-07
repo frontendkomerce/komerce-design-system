@@ -46,6 +46,12 @@ Pasang `<Toaster />` satu kali di root aplikasi, lalu panggil `toast.success(...
 Gunakan prop `type` (`success`, `info`, `warning`, `error`) atau metode `toast[type]()` untuk membedakan tingkat kepentingan pesan.
 :::
 
+## Kustomisasi Label & Multi-Instance
+
+- **Label Terbuka (i18n)**: `<Toaster />` mendukung `clearAllLabel` (default `'Clear all'`) dan `countLabel` (`string | ((count: number) => string)`, default `"{count} notifications"`) agar teks header saat tumpukan diperluas dapat disesuaikan sepenuhnya.
+- **Timestamp Opt-In**: `createOverlayController({ defaultTimestamp })` memakai default `''` sehingga toast tidak menampilkan timestamp bawaan kecuali Anda memberikan `timestamp` per toast atau `defaultTimestamp` (string/fungsi) pada controller.
+- **Isolasi Drag Per-Instance**: `<Toast />` melaporkan status drag secara eksplisit melalui `onDragStateChange(dragging)` ke `<Toaster />` induknya sehingga beberapa instance `<Toaster />` tidak saling mengunci saat toast di-drag.
+
 ## Referensi API
 
 ::api{component="Toaster"}

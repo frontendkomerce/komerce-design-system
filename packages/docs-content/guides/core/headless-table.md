@@ -689,7 +689,7 @@ Saat data sedang diambil dari jaringan, render `<TableLoading colSpan={5} label=
 
 | Method | Signature | Description |
 | :--- | :--- | :--- |
-| `getState` | `() => TableSnapshot<T>` | Mengembalikan snapshot memoized (`O(1)` saat tidak ada mutasi state). |
+| `getState` / `getSnapshot` | `() => TableSnapshot<T>` | Mengembalikan snapshot memoized (`O(1)` saat tidak ada mutasi state); `getSnapshot` adalah alias seragam lintas `form`/`table`/`overlay` untuk `useSyncExternalStore`. |
 | `subscribe` | `(listener: () => void) => () => void` | Mendaftarkan listener perubahan state tabel; mengembalikan fungsi `unsubscribe`. |
 | `bindSearch` | `() => { value: string; onValueChange: (q: string) => void }` | Props siap pakai untuk `<InputText />` pencarian. |
 | `bindHeaderSort` | `(key: keyof T \| string) => { sortable: true; sortDirection: TableSortDirection; onSort: () => void }` | Props siap pakai untuk `<TableHeaderCell />` yang dapat diurutkan. |
@@ -724,6 +724,7 @@ Saat data sedang diambil dari jaringan, render `<TableLoading colSpan={5} label=
 | `triggerLoadMore` | `() => void` | Memicu `infinite.onLoadMore()` jika `hasMore === true` dan tidak sedang `isLoadingMore` (otomatis menangani promise rejection). |
 | `getCellRowSpan` | `(rowIndex: number, key: keyof T \| string) => number` | Mengembalikan nilai `rowSpan` otomatis (`>= 1` untuk sel induk/anchor, `0` untuk sel tertutup yang harus di-skip) berdasarkan `rowSpanKeys`. |
 | `reset` | `() => void` | Mengembalikan `query`, `filters`, `sortKey`, `sortDirection`, `page`, `pageSize`, `selectedIds`, `expandedIds`, `scrollTop`, `hasMore`, dan `isLoadingMore` ke nilai awal `options`. |
+| `dispose` | `() => void` | Membersihkan seluruh listener terdaftar dan melepas cache snapshot internal saat controller tidak lagi digunakan. |
 
 ---
 

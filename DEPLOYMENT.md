@@ -23,7 +23,7 @@ The `version` in `library/*/package.json` is only a base. The publish script wri
 | --- | --- | --- |
 | Node.js | 22 or newer | `engines` in `package.json`; CI image `node:22-bookworm-slim` |
 | pnpm | 10.34.5 | `packageManager` in `package.json`; `corepack enable` picks it up |
-| Chrome / Chromium | any recent | only for the a11y audit (`make audit`); set `CHROME_BIN` |
+| Chrome / Chromium | any recent | only for the a11y audit and browser tests (`make audit`, `make test-browser`); set `CHROME_BIN` |
 
 Local development uses the Nix dev shell (`direnv`). CI does not need Nix.
 
@@ -36,10 +36,11 @@ Local development uses the Nix dev shell (`direnv`). CI does not need Nix.
 | `pnpm typecheck` · `pnpm test` | typecheck and test every package, plus the size budget |
 | `pnpm docs:build` | build the docs content and the 5 framework docs apps into `apps/docs-*/dist` |
 | `node scripts/a11y-audit.mjs --enforce` | axe-core a11y gate over the built docs (needs Chrome) |
+| `node --test scripts/angular-*.test.mjs` | Angular components rendered in headless Chrome (needs `pnpm build` and Chrome) |
 | `node scripts/publish.mjs --target <gitlab\|npm> --mode <dev\|prod> [--version vX.Y.Z] [--dry-run]` | publish the six packages |
 | `node scripts/cleanup-gitlab-packages.mjs` | keep only the newest dev versions in the GitLab registry |
 
-The Makefile wraps the same commands for local use: `make check` (build, typecheck, test), `make docs-build`, `make audit`, `make docs-view` (serves the docs on `http://127.0.0.1:4326`).
+The Makefile wraps the same commands for local use: `make check` (build, typecheck, test), `make docs-build`, `make audit`, `make test-browser`, `make docs-view` (serves the docs on `http://127.0.0.1:4326`).
 
 ## CI pipeline (`.gitlab-ci.yml`)
 
@@ -47,7 +48,7 @@ The Makefile wraps the same commands for local use: `make check` (build, typeche
 | --- | --- | --- | --- |
 | verify | `check` | MRs, `development`, `main`, `v*` tags | build, typecheck, test; keeps `library/*/dist` as an artifact |
 | verify | `docs` | same | builds the docs; keeps `apps/docs-*/dist` for 7 days |
-| verify | `audit` | MRs, `development`, `main` (manual, may fail) | installs Chromium, builds the docs, runs the a11y gate |
+| verify | `audit` | MRs, `development`, `main` (manual, may fail) | installs Chromium, builds the docs, runs the a11y gate and the Angular browser tests |
 | publish | `publish:dev` | `development` (auto); MRs (manual) | GitLab registry, version `<base>-dev.<pipeline iid>.<sha>`, dist-tag `dev` |
 | publish | `publish:prod` | tags `vX.Y.Z` | GitLab registry, version `X.Y.Z`, dist-tag `latest` |
 | publish | `publish:npm` | tags `vX.Y.Z` (manual) | npmjs.com, version `X.Y.Z`, public, after `publish:prod` succeeded |

@@ -67,9 +67,11 @@ async function evaluateInChrome(html, chromeProfile, expression) {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;
+  // Chrome refuses to start as root (CI containers) unless its sandbox is off.
+  const rootOnly = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
   const proc = spawn(
     CHROME_BIN,
-    ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${chromeProfile}`, '--no-first-run', 'about:blank'],
+    ['--headless=new', ...rootOnly, '--remote-debugging-port=0', `--user-data-dir=${chromeProfile}`, '--no-first-run', 'about:blank'],
     { stdio: ['ignore', 'ignore', 'pipe'] }
   );
   try {

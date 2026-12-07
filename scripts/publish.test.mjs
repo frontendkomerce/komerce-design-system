@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -10,13 +11,16 @@ import {
   selectPackagesToDelete,
 } from './cleanup-gitlab-packages.mjs';
 import {
+  NPM_REGISTRY_URL,
   PACKAGES,
   buildNpmrcContent,
   createTempNpmrc,
+  parseArgs,
   publishPackages,
   resolvePublishConfig,
+  resolvePublishTarget,
   stripVersionPrefix,
-} from './publish-gitlab.mjs';
+} from './publish.mjs';
 
 test('stripVersionPrefix normalizes v-prefixed SemVer and rejects invalid versions', () => {
   assert.equal(stripVersionPrefix('v0.2.0'), '0.2.0');
@@ -115,6 +119,67 @@ test('publishPackages restores package.json and cleans up temp .npmrc even when 
     }
   } finally {
     await fs.rm(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+async function makeLibrary() {
+  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'komerce-publish-test-'));
+  for (const pkg of PACKAGES) {
+    const dir = path.join(rootDir, 'library', pkg);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'package.json'), JSON.stringify({ name: `@komerce-design/${pkg}`, version: '0.1.0' }, null, 2) + '\n', 'utf-8');
+  }
+  return rootDir;
+}
+
+test('resolvePublishTarget: npm is release-only, public, and needs NPM_TOKEN; gitlab keeps CI defaults', () => {
+  assert.deepEqual(resolvePublishTarget({ target: 'npm', mode: 'prod', env: { NPM_TOKEN: 't' } }), {
+    registryUrl: NPM_REGISTRY_URL,
+    token: 't',
+    publishArgs: ['--access', 'public'],
+  });
+  assert.throws(() => resolvePublishTarget({ target: 'npm', mode: 'dev', env: { NPM_TOKEN: 't' } }), /releases only/);
+  assert.throws(() => resolvePublishTarget({ target: 'npm', mode: 'prod', env: {} }), /Missing NPM_TOKEN/);
+  assert.throws(() => resolvePublishTarget({ target: 'github', env: {} }), /Unsupported publish target/);
+
+  const gitlab = resolvePublishTarget({ target: 'gitlab', env: { CI_API_V4_URL: 'https://gl.example/api/v4', CI_PROJECT_ID: '42', CI_JOB_TOKEN: 'job' } });
+  assert.equal(gitlab.registryUrl, 'https://gl.example/api/v4/projects/42/packages/npm/');
+  assert.equal(gitlab.token, 'job');
+  assert.deepEqual(gitlab.publishArgs, []);
+  assert.throws(() => resolvePublishTarget({ target: 'gitlab', env: { CI_JOB_TOKEN: 'job' } }), /CI_PROJECT_ID/);
+});
+
+test('parseArgs reads --target and defaults to gitlab', () => {
+  assert.equal(parseArgs([]).target, 'gitlab');
+  assert.equal(parseArgs(['--target', 'npm', '--mode', 'prod', '--version', 'v1.2.3']).target, 'npm');
+});
+
+test('publishPackages to npm publishes public releases and skips versions already in the registry on re-run', async () => {
+  const rootDir = await makeLibrary();
+  try {
+    const calls = [];
+    const published = await publishPackages({
+      rootDir,
+      target: 'npm',
+      mode: 'prod',
+      version: 'v1.2.3',
+      env: { NPM_TOKEN: 'npm-token' },
+      tmpDir: rootDir,
+      isPublished: (name, version) => name === '@komerce-design/tokens' && version === '1.2.3',
+      execRunner: (_cmd, args, options) => {
+        calls.push({ cwd: path.basename(options.cwd), args, npmrc: readFileSync(options.env.NPM_CONFIG_USERCONFIG, 'utf-8') });
+      },
+    });
+
+    assert.deepEqual(calls.map((c) => c.cwd), PACKAGES.filter((p) => p !== 'tokens'));
+    for (const c of calls) {
+      assert.deepEqual(c.args, ['publish', '--no-git-checks', '--tag', 'latest', '--access', 'public']);
+      assert.match(c.npmrc, /^@komerce-design:registry=https:\/\/registry\.npmjs\.org\/\n\/\/registry\.npmjs\.org\/:_authToken=npm-token\n$/);
+    }
+    assert.deepEqual(published[0], { name: '@komerce-design/tokens', version: '1.2.3', distTag: 'latest', skipped: true });
+    assert.equal(published.filter((p) => !p.skipped).length, PACKAGES.length - 1);
+  } finally {
+    await fs.rm(rootDir, { recursive: true, force: true });
   }
 });
 

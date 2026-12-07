@@ -10,8 +10,9 @@
     "compile:library": "node scripts/compile-library.mjs",
     "komerce": "node apps/api/dist/cli.js",
     "e2e": "playwright test -c e2e/playwright.config.ts",
+    "docs:build": "pnpm --dir packages/docs-content build && pnpm --filter @komerce-design/docs-react --filter @komerce-design/docs-vue3 --filter @komerce-design/docs-vue2 --filter @komerce-design/docs-svelte --filter @komerce-design/docs-angular build",
     "check:docs": "pnpm --filter @komerce-design/docs-content check:api && pnpm --filter @komerce-design/docs-content check:behaviors",
-    "test": "pnpm -r --if-present test && node --test scripts/compile-library.test.mjs scripts/framework-builds.test.mjs && node scripts/size-budget.mjs",
+    "test": "pnpm -r --if-present test && node --test scripts/compile-library.test.mjs scripts/framework-builds.test.mjs scripts/publish.test.mjs && node scripts/size-budget.mjs",
     "typecheck": "pnpm -r --if-present typecheck"
   },
   "dependencies": {

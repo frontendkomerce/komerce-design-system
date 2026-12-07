@@ -55,16 +55,41 @@ export function resolvePublishConfig({
   };
 }
 
+export const NPM_REGISTRY_URL = 'https://registry.npmjs.org/';
+
+/**
+ * Where a target publishes and with which credentials. `gitlab` takes every version (dev and prod);
+ * `npm` is the public registry, so it only takes releases and publishes scoped packages as public.
+ */
+export function resolvePublishTarget({ target = 'gitlab', mode = 'dev', registryUrl = '', token = '', dryRun = false, env = process.env } = {}) {
+  if (target === 'gitlab') {
+    const apiUrl = env.CI_API_V4_URL || 'https://gitlab.komerce.id/api/v4';
+    const projectId = env.CI_PROJECT_ID || (dryRun ? '0' : '');
+    const resolvedRegistry = registryUrl || (projectId ? `${apiUrl}/projects/${projectId}/packages/npm/` : '');
+    const resolvedToken = token || env.CI_JOB_TOKEN || env.GITLAB_NPM_TOKEN || (dryRun ? 'dry-run-token' : '');
+    if (!resolvedRegistry) throw new Error('Missing CI_PROJECT_ID or --registry for GitLab npm Package Registry.');
+    if (!resolvedToken) throw new Error('Missing CI_JOB_TOKEN or GITLAB_NPM_TOKEN for publishing.');
+    return { registryUrl: resolvedRegistry, token: resolvedToken, publishArgs: [] };
+  }
+  if (target === 'npm') {
+    if (mode !== 'prod') throw new Error('The npm target publishes releases only; use --mode prod with a version.');
+    const resolvedToken = token || env.NPM_TOKEN || (dryRun ? 'dry-run-token' : '');
+    if (!resolvedToken) throw new Error('Missing NPM_TOKEN for publishing to npm.');
+    return { registryUrl: registryUrl || NPM_REGISTRY_URL, token: resolvedToken, publishArgs: ['--access', 'public'] };
+  }
+  throw new Error(`Unsupported publish target "${target}". Expected "gitlab" or "npm".`);
+}
+
 export function buildNpmrcContent({ registryUrl, token }) {
-  if (!registryUrl) throw new Error('Missing GitLab npm registry URL.');
-  if (!token) throw new Error('Missing GitLab npm auth token.');
+  if (!registryUrl) throw new Error('Missing npm registry URL.');
+  if (!token) throw new Error('Missing npm auth token.');
   const normalized = registryUrl.endsWith('/') ? registryUrl : `${registryUrl}/`;
   const authPath = normalized.replace(/^https?:/, '');
   return `@komerce-design:registry=${normalized}\n${authPath}:_authToken=${token}\n`;
 }
 
 export async function createTempNpmrc({ registryUrl, token, tmpDir = os.tmpdir() }) {
-  const filename = `komerce-gitlab-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.npmrc`;
+  const filename = `komerce-publish-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.npmrc`;
   const npmrcPath = path.join(tmpDir, filename);
   const content = buildNpmrcContent({ registryUrl, token });
   await fs.writeFile(npmrcPath, content, { encoding: 'utf-8', mode: 0o600 });
@@ -76,6 +101,7 @@ export async function createTempNpmrc({ registryUrl, token, tmpDir = os.tmpdir()
 
 export function parseArgs(argv) {
   const opts = {
+    target: 'gitlab',
     mode: 'dev',
     version: process.env.RELEASE_VERSION || process.env.CI_COMMIT_TAG || '',
     tag: '',
@@ -84,7 +110,8 @@ export function parseArgs(argv) {
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--mode' && argv[i + 1]) opts.mode = argv[++i];
+    if (arg === '--target' && argv[i + 1]) opts.target = argv[++i];
+    else if (arg === '--mode' && argv[i + 1]) opts.mode = argv[++i];
     else if (arg === '--version' && argv[i + 1]) opts.version = argv[++i];
     else if (arg === '--tag' && argv[i + 1]) opts.tag = argv[++i];
     else if (arg === '--registry' && argv[i + 1]) opts.registryUrl = argv[++i];
@@ -100,8 +127,19 @@ function defaultExecRunner(cmd, args, options) {
   });
 }
 
+/** True when `name@version` already exists in the registry the env's .npmrc points at. */
+function defaultIsPublished(name, version, options) {
+  try {
+    const out = execFileSync('npm', ['view', `${name}@${version}`, 'version'], { ...options, stdio: ['ignore', 'pipe', 'ignore'] });
+    return String(out).trim() === version;
+  } catch {
+    return false;
+  }
+}
+
 export async function publishPackages({
   rootDir = DEFAULT_ROOT_DIR,
+  target = 'gitlab',
   mode = 'dev',
   version = '',
   tag = '',
@@ -112,25 +150,17 @@ export async function publishPackages({
   commitSha = process.env.CI_COMMIT_SHORT_SHA || process.env.CI_COMMIT_SHA || '',
   jobId = process.env.CI_JOB_ID || '',
   execRunner = defaultExecRunner,
+  isPublished = defaultIsPublished,
   tmpDir = os.tmpdir(),
+  env = process.env,
 } = {}) {
-  const apiUrl = process.env.CI_API_V4_URL || 'https://gitlab.komerce.id/api/v4';
-  const projectId = process.env.CI_PROJECT_ID || (dryRun ? '0' : '');
-  const resolvedRegistry = registryUrl || (projectId ? `${apiUrl}/projects/${projectId}/packages/npm/` : '');
-  const resolvedToken = token || process.env.CI_JOB_TOKEN || process.env.GITLAB_NPM_TOKEN || (dryRun ? 'dry-run-token' : '');
-
-  if (!resolvedRegistry) {
-    throw new Error('Missing CI_PROJECT_ID or --registry for GitLab npm Package Registry.');
-  }
-  if (!resolvedToken) {
-    throw new Error('Missing CI_JOB_TOKEN or GITLAB_NPM_TOKEN for publishing.');
-  }
+  const resolved = resolvePublishTarget({ target, mode, registryUrl, token, dryRun, env });
 
   const licenseSrc = path.join(rootDir, 'LICENSE');
   const hasLicense = await fs.access(licenseSrc).then(() => true).catch(() => false);
   const { npmrcPath, cleanup } = await createTempNpmrc({
-    registryUrl: resolvedRegistry,
-    token: resolvedToken,
+    registryUrl: resolved.registryUrl,
+    token: resolved.token,
     tmpDir,
   });
 
@@ -145,7 +175,7 @@ export async function publishPackages({
 
       try {
         const parsed = JSON.parse(originalRaw);
-        const target = resolvePublishConfig({
+        const release = resolvePublishConfig({
           mode,
           version,
           tag,
@@ -155,24 +185,25 @@ export async function publishPackages({
           jobId,
         });
 
-        parsed.version = target.version;
+        const npmEnv = { ...env, NPM_CONFIG_USERCONFIG: npmrcPath, npm_config_userconfig: npmrcPath };
+        // A release re-run after a partial failure skips what already went out; dev versions are unique per run.
+        if (mode === 'prod' && !dryRun && isPublished(parsed.name, release.version, { cwd: pkgDir, env: npmEnv })) {
+          console.log(`[publish:${target}] ${parsed.name}@${release.version} is already published, skipping`);
+          published.push({ name: parsed.name, version: release.version, distTag: release.distTag, skipped: true });
+          continue;
+        }
+
+        parsed.version = release.version;
         await fs.writeFile(pkgJsonPath, JSON.stringify(parsed, null, 2) + '\n', 'utf-8');
         if (hasLicense) await fs.copyFile(licenseSrc, pkgLicense);
 
-        const pnpmArgs = ['publish', '--no-git-checks', '--tag', target.distTag];
+        const pnpmArgs = ['publish', '--no-git-checks', '--tag', release.distTag, ...resolved.publishArgs];
         if (dryRun) pnpmArgs.push('--dry-run');
 
-        execRunner('pnpm', pnpmArgs, {
-          cwd: pkgDir,
-          env: {
-            ...process.env,
-            NPM_CONFIG_USERCONFIG: npmrcPath,
-            npm_config_userconfig: npmrcPath,
-          },
-        });
+        execRunner('pnpm', pnpmArgs, { cwd: pkgDir, env: npmEnv });
 
-        published.push({ name: parsed.name, version: target.version, distTag: target.distTag });
-        console.log(`[publish-gitlab] ${dryRun ? '[dry-run] ' : ''}Published ${parsed.name}@${target.version} (tag: ${target.distTag})`);
+        published.push({ name: parsed.name, version: release.version, distTag: release.distTag });
+        console.log(`[publish:${target}] ${dryRun ? '[dry-run] ' : ''}Published ${parsed.name}@${release.version} (tag: ${release.distTag})`);
       } finally {
         await fs.writeFile(pkgJsonPath, originalRaw, 'utf-8');
         await fs.rm(pkgLicense, { force: true });
@@ -189,7 +220,7 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   const opts = parseArgs(process.argv.slice(2));
   publishPackages(opts).catch((err) => {
-    console.error('[publish-gitlab] Error:', err?.message || err);
+    console.error(`[publish:${opts.target}] Error:`, err?.message || err);
     process.exit(1);
   });
 }

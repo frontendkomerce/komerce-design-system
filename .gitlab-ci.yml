@@ -1,0 +1,132 @@
+stages:
+  - verify
+  - publish
+  - cleanup
+
+default:
+  image: node:22-bookworm-slim
+  before_script:
+    # pnpm version comes from "packageManager" in package.json.
+    - corepack enable
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile
+
+variables:
+  KEEP_DEV_VERSIONS: "5"
+
+cache:
+  key:
+    files:
+      - pnpm-lock.yaml
+  paths:
+    - .pnpm-store
+
+.verify_rules: &verify_rules
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "development"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/'
+
+check:
+  stage: verify
+  <<: *verify_rules
+  script:
+    - pnpm build
+    - pnpm typecheck
+    - pnpm test
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - library/tokens/dist
+      - library/react/dist
+      - library/vue3/dist
+      - library/svelte/dist
+      - library/vue2/dist
+      - library/angular/dist
+
+docs:
+  stage: verify
+  <<: *verify_rules
+  script:
+    - pnpm build
+    - pnpm docs:build
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - apps/docs-react/dist
+      - apps/docs-vue3/dist
+      - apps/docs-vue2/dist
+      - apps/docs-svelte/dist
+      - apps/docs-angular/dist
+
+audit:
+  stage: verify
+  when: manual
+  allow_failure: true
+  variables:
+    CHROME_BIN: /usr/bin/chromium
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "development"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends chromium && rm -rf /var/lib/apt/lists/*
+    - pnpm build
+    - pnpm docs:build
+    - node scripts/a11y-audit.mjs --enforce
+
+publish:dev:
+  stage: publish
+  needs:
+    - job: check
+      artifacts: true
+  script:
+    - node scripts/publish.mjs --target gitlab --mode dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "development"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+      allow_failure: true
+
+publish:prod:
+  stage: publish
+  needs:
+    - job: check
+      artifacts: true
+    - job: docs
+      artifacts: false
+  script:
+    - node scripts/publish.mjs --target gitlab --mode prod --version "$CI_COMMIT_TAG"
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/'
+
+# Public npm release: a person triggers it after publish:prod, so the public registry only gets
+# versions already verified internally. Needs the masked NPM_TOKEN CI/CD variable.
+publish:npm:
+  stage: publish
+  needs:
+    - job: check
+      artifacts: true
+    - job: publish:prod
+      artifacts: false
+  script:
+    - node scripts/publish.mjs --target npm --mode prod --version "$CI_COMMIT_TAG"
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/'
+      when: manual
+
+cleanup:dev:
+  stage: cleanup
+  needs:
+    - job: publish:dev
+      artifacts: false
+  script:
+    - node scripts/cleanup-gitlab-packages.mjs
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "development"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+      allow_failure: true

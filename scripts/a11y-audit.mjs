@@ -80,7 +80,9 @@ function serveDocsApps() {
 async function launchChrome(timeoutMs = CDP_STARTUP_TIMEOUT_MS) {
   if (!existsSync(CHROME)) throw new Error(`STOP: Chrome not found at ${CHROME}; set CHROME_BIN`);
   const profile = mkdtempSync(join(tmpdir(), 'kd-a11y-'));
-  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // Chrome refuses to start as root (CI containers) unless its sandbox is off.
+  const rootOnly = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  const proc = spawn(CHROME, ['--headless=new', ...rootOnly, '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const port = await withTimeout(
     new Promise((res, rej) => {
       let buf = '';

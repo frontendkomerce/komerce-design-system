@@ -24,8 +24,7 @@ dev: build listen
 review: docs-view
 
 docs-build:
-	$(NIX_EXEC) pnpm --dir packages/docs-content build
-	$(NIX_EXEC) pnpm --filter @komerce-design/docs-react --filter @komerce-design/docs-vue3 --filter @komerce-design/docs-vue2 --filter @komerce-design/docs-svelte --filter @komerce-design/docs-angular build
+	$(NIX_EXEC) pnpm docs:build
 
 docs-view: docs-build
 	$(NIX_EXEC) node apps/docs-serve/server.mjs

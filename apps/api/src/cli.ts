@@ -37,12 +37,10 @@ async function startServer(loopbackNoAuthDefault: boolean): Promise<void> {
 
   const store: JobStore = new MemStore();
 
-  const docsDir = cfg.docsDir || (root ? path.join(root, 'apps', 'docs') : '');
   const author = cfg.devMockLLM ? new DevMockAuthor() : new InProcessAuthor();
   const publishers = [
     new LocalWorkspacePublisher(root || process.cwd(), {
       store,
-      docsDir,
       compileLibrary: true,
     }),
     new DownloadPublisher(store),
@@ -51,7 +49,6 @@ async function startServer(loopbackNoAuthDefault: boolean): Promise<void> {
 
   const svc = new Service(store, author, publishers, {
     extractionsDir: cfg.extractionsDir,
-    docsDir,
     generatedDir: cfg.generatedDir,
     workspaceDir: root || process.cwd(),
   });

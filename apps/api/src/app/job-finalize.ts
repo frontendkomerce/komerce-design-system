@@ -1,14 +1,32 @@
 import * as crypto from 'node:crypto';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { getUtilsSource } from '@komerce-design/mitosis-compiler';
-import { normalizeGroup } from '../domain/artifact-path.js';
+import { artifactPath, normalizeGroup } from '../domain/artifact-path.js';
 import {
+  DomainError,
   hashComponentSpec,
   hashTokens,
   normalizeComponentName,
+  type CompiledArtifact,
   type Run,
 } from '../domain/models.js';
-import { buildDocArtifacts, syncDocsDirectory, syncGeneratedDirectory } from './docs-writer.js';
 import type { JobAccumulator, JobRunnerContext } from './job-runner.js';
+
+function syncGeneratedDirectory(generatedDir: string, artifacts: CompiledArtifact[]): void {
+  for (const art of artifacts) {
+    let relPath: string;
+    try {
+      relPath = artifactPath(art);
+    } catch (err) {
+      if (err instanceof DomainError && err.code === 'UNPUBLISHED_TARGET') continue;
+      throw err;
+    }
+    const destPath = path.join(generatedDir, relPath);
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
+    fs.writeFileSync(destPath, art.code, 'utf8');
+  }
+}
 
 export async function failJob(ctx: JobRunnerContext, jobId: string, run: Run | undefined, stage: string, message: string): Promise<void> {
   await ctx.store.updateStatus(jobId, 'failed', { stage, message });
@@ -41,13 +59,8 @@ export async function finalizeJobArtifacts(
   }
   await ctx.store.saveArtifacts(jobId, allArtifacts);
 
-  let job = await ctx.store.get(jobId);
-  const docArtifacts = buildDocArtifacts(job, authoredComponents, derivedFrom, componentGroups);
-  await ctx.store.saveArtifacts(jobId, docArtifacts);
-
-  job = await ctx.store.get(jobId);
+  const job = await ctx.store.get(jobId);
   if (ctx.generatedDir) syncGeneratedDirectory(ctx.generatedDir, job.artifacts);
-  if (ctx.docsDir) syncDocsDirectory(ctx.docsDir, job, docArtifacts, componentGroups, authoredComponents);
 
   const nowSnap = new Date().toISOString();
   for (const [compName, src] of Object.entries(authoredComponents)) {

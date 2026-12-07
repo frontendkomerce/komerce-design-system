@@ -31,18 +31,13 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
     });
   });
 
-  it('publishes universal sources, tokens, and docs directly to local workspace without GitHub', async () => {
+  it('publishes universal sources and tokens directly to local workspace without GitHub', async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'supernova-local-pub-'));
-    const docsDir = path.join(tmpRoot, 'apps', 'docs');
-    fs.mkdirSync(path.join(docsDir, 'components'), { recursive: true });
-    // Protected catalog index.md should not be overwritten
-    fs.writeFileSync(path.join(docsDir, 'components', 'index.md'), '# Catalog\n<ComponentCatalog />\n', 'utf8');
 
     const store = new MemStore();
-    const localPub = new LocalWorkspacePublisher(tmpRoot, { store, docsDir, compileLibrary: false });
+    const localPub = new LocalWorkspacePublisher(tmpRoot, { store, compileLibrary: false });
     const svc = new Service(store, new DevMockAuthor(), [localPub], {
       extractionsDir: path.join(tmpRoot, 'var', 'extractions'),
-      docsDir,
     });
 
     const plan = await svc.submitSync({
@@ -77,11 +72,6 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
     assert.ok(fs.existsSync(path.join(tmpRoot, 'src', 'components', 'Button.lite.tsx')));
     assert.ok(fs.existsSync(path.join(tmpRoot, 'src', 'components', 'utils.ts')));
     assert.ok(fs.existsSync(path.join(tmpRoot, 'src', 'tokens', 'tokens.css')));
-    assert.ok(fs.existsSync(path.join(docsDir, 'components', 'button.md')));
-    assert.ok(
-      fs.readFileSync(path.join(docsDir, 'components', 'index.md'), 'utf8').includes('<ComponentCatalog />'),
-      'catalog index.md must be preserved'
-    );
 
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   });
@@ -89,9 +79,7 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
   it('regenerateComponentLocal re-authors component with feedback notes and updates local disk + snapshot', async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'supernova-local-regen-'));
     const compDir = path.join(tmpRoot, 'src', 'components');
-    const docsDir = path.join(tmpRoot, 'apps', 'docs');
     fs.mkdirSync(compDir, { recursive: true });
-    fs.mkdirSync(path.join(docsDir, 'components'), { recursive: true });
     fs.writeFileSync(
       path.join(compDir, 'Button.lite.tsx'),
       'export default function Button() { return <button class="old">Click</button>; }',
@@ -120,7 +108,6 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
       store,
       author: customAuthor,
       workspaceDir: tmpRoot,
-      docsDir,
       componentName: 'Button',
       notes: 'use semantic bg-destructive on hover',
       compileLibrary: false,
@@ -134,7 +121,6 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
     const diskCode = fs.readFileSync(path.join(compDir, 'Button.lite.tsx'), 'utf8');
     assert.match(diskCode, /bg-destructive/);
     assert.ok(fs.existsSync(path.join(compDir, 'ButtonIcon.lite.tsx')));
-    assert.ok(fs.existsSync(path.join(docsDir, 'components', 'button.md')));
 
     const snap = await store.getComponentSnapshot('Design System', 'Button');
     assert.match(snap?.sourceCode || '', /bg-destructive/);
@@ -157,10 +143,8 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'supernova-compound-regen-'));
     const compDir = path.join(tmpRoot, 'src', 'components');
     const exDir = path.join(tmpRoot, 'src', 'examples');
-    const docsDir = path.join(tmpRoot, 'apps', 'docs');
     fs.mkdirSync(compDir, { recursive: true });
     fs.mkdirSync(exDir, { recursive: true });
-    fs.mkdirSync(path.join(docsDir, 'components'), { recursive: true });
 
     fs.writeFileSync(path.join(compDir, 'Table.lite.tsx'), 'export default function Table(props: any) { return <table>{props.children}</table>; }', 'utf8');
     fs.writeFileSync(path.join(compDir, 'TableBodyRow.lite.tsx'), 'export default function TableBodyRow(props: any) { return <tr>{props.children}</tr>; }', 'utf8');
@@ -194,7 +178,6 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
       store,
       author: compoundAuthor,
       workspaceDir: tmpRoot,
-      docsDir,
       componentName: 'Table',
       notes: 'increase cell padding across all table body cells to px-4 py-3',
       compileLibrary: false,
@@ -239,10 +222,9 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
       },
     };
 
-    const localPub = new LocalWorkspacePublisher(tmpRoot, { store, docsDir, compileLibrary: false });
+    const localPub = new LocalWorkspacePublisher(tmpRoot, { store, compileLibrary: false });
     const svc = new Service(store, syncAuthor, [localPub], {
       extractionsDir: path.join(tmpRoot, 'var', 'extractions'),
-      docsDir,
       workspaceDir: tmpRoot,
     });
 
@@ -293,13 +275,11 @@ describe('Local-First Workflow (LocalWorkspacePublisher & regenerateComponentLoc
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   });
 
-  it('inspectComponentLocal and buildAndSyncWorkspaceLocal synchronize manual agent edits with docs and snapshots', async () => {
+  it('inspectComponentLocal and buildAndSyncWorkspaceLocal synchronize manual agent edits with snapshots', async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'supernova-manual-sync-'));
     const compDir = path.join(tmpRoot, 'src', 'components');
-    const docsDir = path.join(tmpRoot, 'apps', 'docs');
     const extractionsDir = path.join(tmpRoot, 'var', 'extractions');
     fs.mkdirSync(compDir, { recursive: true });
-    fs.mkdirSync(path.join(docsDir, 'components'), { recursive: true });
     fs.mkdirSync(extractionsDir, { recursive: true });
 
     fs.writeFileSync(
@@ -360,18 +340,12 @@ export default function Tooltip(props: TooltipProps) {
       store,
       workspaceDir: tmpRoot,
       extractionsDir,
-      docsDir,
       componentNames: ['Tooltip'],
       compileLibrary: false,
     });
 
     assert.deepEqual(synced.syncedComponents, ['Tooltip']);
-    assert.equal(synced.docsUpdated, 1);
-
-    const tooltipDoc = fs.readFileSync(path.join(docsDir, 'components', 'tooltip.md'), 'utf8');
-    assert.match(tooltipDoc, /\| `text` \| `string` \| `'Label'` \|/);
-    assert.match(tooltipDoc, /\| `trigger` \| `'hover' \\\| 'click'` \| `'hover'` \|/);
-    assert.match(tooltipDoc, /\| `open` \| `boolean` \|/);
+    assert.equal(synced.tokenFilesWritten, 0);
 
     const snap = await store.getComponentSnapshot('Design System', 'Tooltip');
     assert.match(snap?.sourceCode || '', /trigger\?: 'hover' \| 'click'/);

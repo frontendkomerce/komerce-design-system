@@ -18,7 +18,7 @@ import {
 import type { ArtifactPublisher, PullRequestManager } from '../publisher/download-publisher.js';
 import type { JobStore } from '../store/store.js';
 import type { MitosisAuthor } from './author-runner.js';
-import { resolveComponentGroup } from './docs-writer.js';
+import { resolveComponentGroup } from './component-groups.js';
 import { EventBroker } from './events.js';
 import { executeExtractionJob } from './job-runner.js';
 import { calculateSyncPlan } from './sync.js';
@@ -26,7 +26,6 @@ import { processGitHubWebhook, type WebhookResult } from './webhook.js';
 
 export interface ServicePaths {
   extractionsDir: string;
-  docsDir?: string;
   generatedDir?: string;
   workspaceDir?: string;
 }
@@ -258,7 +257,6 @@ export class Service {
         broker: this.broker,
         maxRetries: this.maxRetries,
         concurrency: this.concurrency,
-        docsDir: this.paths.docsDir,
         generatedDir: this.paths.generatedDir,
         workspaceDir: this.paths.workspaceDir ?? localPub?.workspaceDir,
       },

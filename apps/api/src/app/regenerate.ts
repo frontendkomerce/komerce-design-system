@@ -6,7 +6,6 @@ import {
   recordComponentKnowledgeRule,
 } from '../domain/knowledge-base.js';
 import {
-  camelToKebab,
   DomainError,
   hashComponentSpec,
   normalizeComponentName,
@@ -18,8 +17,7 @@ import {
 import { runWorkspaceLibraryCompile, writeArtifactsToWorkspace } from '../publisher/local-publisher.js';
 import type { JobStore } from '../store/store.js';
 import type { MitosisAuthor } from './author-runner.js';
-import { generateComponentDoc } from './docgen.js';
-import { inferCompoundParent, resolveComponentGroup } from './docs-writer.js';
+import { inferCompoundParent, resolveComponentGroup } from './component-groups.js';
 import { extractTailwindUtilityClasses, resolveTokens } from './tokens.js';
 
 export interface LocalRegenerateOptions {
@@ -27,7 +25,6 @@ export interface LocalRegenerateOptions {
   author: MitosisAuthor;
   workspaceDir: string;
   extractionsDir?: string;
-  docsDir?: string;
   componentName: string;
   notes?: string;
   compileLibrary?: boolean;
@@ -254,10 +251,6 @@ export async function regenerateComponentLocal(opts: LocalRegenerateOptions): Pr
 
   const artifacts: CompiledArtifact[] = [];
   const updatedComponents: string[] = [];
-  const docSiblingSources: Record<string, string> = {};
-  for (const [sibName, sibCode] of Object.entries(siblingDrafts)) {
-    if (!sibName.endsWith('Example')) docSiblingSources[sibName] = sibCode;
-  }
 
   for (const [authoredName, code] of Object.entries(authorResult.components)) {
     if (!code) continue;
@@ -274,31 +267,13 @@ export async function regenerateComponentLocal(opts: LocalRegenerateOptions): Pr
       code,
     });
     updatedComponents.push(authoredName);
-    if (authoredName !== compName && targetGroup !== GROUP_EXAMPLES) {
-      docSiblingSources[authoredName] = code;
-    }
   }
 
   if (artifacts.length === 0) {
     throw new Error(`Author produced no artifacts for ${compName}`);
   }
 
-  const mainSource = authorResult.components[compName] || existingSource;
-  if (mainSource) {
-    const docSpec: FigmaComponentSpec = spec ?? {
-      id: compName,
-      name: compName,
-      node: { id: compName, name: compName, type: 'COMPONENT' },
-    };
-    artifacts.push({
-      target: 'docs',
-      fileName: `${camelToKebab(compName)}.md`,
-      group: 'docs',
-      code: generateComponentDoc(docSpec, mainSource, docSiblingSources),
-    });
-  }
-
-  const filesWritten = writeArtifactsToWorkspace(opts.workspaceDir, artifacts, opts.docsDir);
+  const filesWritten = writeArtifactsToWorkspace(opts.workspaceDir, artifacts);
   if ((opts.notes ?? '').trim()) {
     recordComponentKnowledgeRule(opts.workspaceDir, compName, opts.notes!);
   }

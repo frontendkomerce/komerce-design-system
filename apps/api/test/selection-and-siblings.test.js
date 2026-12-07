@@ -69,9 +69,6 @@ describe('selectedComponents & derived siblings (@komerce-design/api)', () => {
     assert.equal(plan.summary.removed, 0, 'a derived sibling is not a removed component');
 
     assert.equal(snaps.StepperExample.group, 'examples');
-    const stepperDoc = first.artifacts.find((a) => a.target === 'docs' && a.fileName === 'stepper.md');
-    assert.match(stepperDoc.code, /### `StepperItem`/);
-    assert.doesNotMatch(stepperDoc.code, /StepperExample/);
 
     author.calls.length = 0;
     const second = await waitTerminal(svc, await svc.submitExtraction({ document: DOC }));

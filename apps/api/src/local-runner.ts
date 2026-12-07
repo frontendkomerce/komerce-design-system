@@ -58,7 +58,6 @@ export function createLocalEnvironment(cwd = process.cwd()): {
   author: MitosisAuthor;
   svc: Service;
   extractionsDir: string;
-  docsDir: string;
 } {
   const root = findRepoRoot(cwd) || path.resolve(cwd);
   loadDotEnv(path.join(root, '.env'));
@@ -69,20 +68,18 @@ export function createLocalEnvironment(cwd = process.cwd()): {
         : process.env[k],
     root
   );
-  const docsDir = cfg.docsDir || path.join(root, 'apps', 'docs');
   const store: JobStore = new MemStore();
   const author: MitosisAuthor = cfg.devMockLLM ? new DevMockAuthor() : new InProcessAuthor();
   const publishers = [
-    new LocalWorkspacePublisher(root, { store, docsDir, compileLibrary: true }),
+    new LocalWorkspacePublisher(root, { store, compileLibrary: true }),
     new DownloadPublisher(store),
   ];
   const svc = new Service(store, author, publishers, {
     extractionsDir: cfg.extractionsDir,
-    docsDir,
     generatedDir: cfg.generatedDir,
     workspaceDir: root,
   });
-  return { root, store, author, svc, extractionsDir: cfg.extractionsDir, docsDir };
+  return { root, store, author, svc, extractionsDir: cfg.extractionsDir };
 }
 
 function logEvent(ev: JobEvent): void {
@@ -167,14 +164,13 @@ export async function runLocalRegenCommand(argv: string[], cwd = process.cwd()):
     throw new Error('Usage: komerce regen <ComponentName> [notes...]');
   }
   const notes = noteParts.join(' ').trim();
-  const { root, store, author, extractionsDir, docsDir } = createLocalEnvironment(cwd);
+  const { root, store, author, extractionsDir } = createLocalEnvironment(cwd);
   console.error(`🔧 Regenerating ${componentName}${notes ? ` (${notes})` : ''}...`);
   const res = await regenerateComponentLocal({
     store,
     author,
     workspaceDir: root,
     extractionsDir,
-    docsDir,
     componentName,
     notes,
     compileLibrary: true,
@@ -201,7 +197,7 @@ export async function runLocalInspectCommand(argv: string[], cwd = process.cwd()
 
 export async function runLocalBuildCommand(argv: string[], cwd = process.cwd()): Promise<void> {
   const componentNames = argv.filter((a) => !a.startsWith('-'));
-  const { root, store, extractionsDir, docsDir } = createLocalEnvironment(cwd);
+  const { root, store, extractionsDir } = createLocalEnvironment(cwd);
   console.error(
     `🔨 Syncing workspace sources (${componentNames.length > 0 ? componentNames.join(', ') : 'all components'}) -> docs, library/*, and 5-framework preview...`
   );
@@ -209,11 +205,10 @@ export async function runLocalBuildCommand(argv: string[], cwd = process.cwd()):
     store,
     workspaceDir: root,
     extractionsDir,
-    docsDir,
     componentNames,
     compileLibrary: true,
   });
   console.error(
-    `✅ Workspace synced (${res.syncedComponents.length} components, ${res.docsUpdated} docs entries, library/* compiled)`
+    `✅ Workspace synced (${res.syncedComponents.length} components, ${res.tokenFilesWritten} token files, library/* compiled)`
   );
 }

@@ -30,14 +30,6 @@ describe('Domain Contracts & ArtifactPath (@komerce-design/api)', () => {
       artifactPath({ target: 'tokens', fileName: 'theme.css', code: '' }),
       'src/tokens/theme.css'
     );
-    assert.equal(
-      artifactPath({ target: 'docs', fileName: 'button.md', code: '' }),
-      'docs/components/button.md'
-    );
-    assert.equal(
-      artifactPath({ target: 'docs', fileName: 'tokens.md', code: '' }),
-      'docs/tokens.md'
-    );
 
     assert.throws(
       () => artifactPath({ target: 'react', fileName: 'Button.tsx', code: '' }),
@@ -45,6 +37,10 @@ describe('Domain Contracts & ArtifactPath (@komerce-design/api)', () => {
     );
     assert.throws(
       () => artifactPath({ target: 'figma', fileName: 'figma-document.json', code: '{}' }),
+      /not published/
+    );
+    assert.throws(
+      () => artifactPath({ target: 'docs', fileName: 'button.md', code: '' }),
       /not published/
     );
     assert.throws(

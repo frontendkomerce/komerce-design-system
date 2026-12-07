@@ -3,7 +3,7 @@ import { DomainError, type CompiledArtifact, type FigmaComponentSpec, type Figma
 import type { PullRequestManager } from '../publisher/download-publisher.js';
 import type { JobStore } from '../store/store.js';
 import type { MitosisAuthor } from './author-runner.js';
-import { resolveComponentGroup } from './docs-writer.js';
+import { resolveComponentGroup } from './component-groups.js';
 
 const RE_BOT_COMMAND = /^\s*\/(?:komerce(?:-design)?|supernova)\s+regenerate\s+([^\s:]+)(?:\s*:\s*(.+))?\s*$/m;
 

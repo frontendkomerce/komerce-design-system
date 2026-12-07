@@ -14,7 +14,6 @@ export interface Config {
   insecureNoAuth: boolean;
   devMockLLM: boolean;
   extractionsDir: string;
-  docsDir: string;
   generatedDir: string;
   github: GitHubConfig;
 }
@@ -86,7 +85,6 @@ export function loadConfig(
     devMockLLM:
       env('KOMERCE_DEV_MOCK_LLM', env('SUPERNOVA_DEV_MOCK_LLM', '')) === 'true',
     extractionsDir: absPath(env('EXTRACTIONS_DIR', fromRoot('var/extractions'))),
-    docsDir: absPath(env('APPS_DOCS_DIR', '')),
     generatedDir: absPath(env('GENERATED_DIR', '')),
     github: {
       token: env('GITHUB_TOKEN', ''),

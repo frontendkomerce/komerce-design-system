@@ -12,12 +12,12 @@ const doc = (...names) => ({
   document: { name: 'ResilienceDS', tokens: [], components: names.map((name, i) => ({ id: String(i), name })) },
 });
 
-function makeService({ author = new DevMockAuthor(), docsDir } = {}) {
+function makeService({ author = new DevMockAuthor(), generatedDir } = {}) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'supernova-resilience-'));
   const store = new MemStore();
   const svc = new Service(store, author, [new DownloadPublisher(store)], {
     extractionsDir: path.join(tmpDir, 'extractions'),
-    ...(docsDir ? { docsDir: docsDir(tmpDir) } : {}),
+    ...(generatedDir ? { generatedDir: generatedDir(tmpDir) } : {}),
   });
   return { svc, store, tmpDir };
 }
@@ -33,11 +33,11 @@ async function waitTerminal(svc, jobId) {
 
 describe('Job lifecycle resilience (@komerce-design/api)', () => {
   it('drives a job to failed instead of crashing when an unexpected error escapes the runner', async () => {
-    // docsDir points below a regular file, so writing token CSS throws ENOTDIR mid-job.
+    // generatedDir points below a regular file, so mirroring artifacts throws ENOTDIR mid-job.
     const { svc, tmpDir } = makeService({
-      docsDir: (dir) => {
+      generatedDir: (dir) => {
         fs.writeFileSync(path.join(dir, 'blocker'), '');
-        return path.join(dir, 'blocker', 'docs');
+        return path.join(dir, 'blocker', 'generated');
       },
     });
     const job = await waitTerminal(svc, await svc.submitExtraction(doc('Button')));

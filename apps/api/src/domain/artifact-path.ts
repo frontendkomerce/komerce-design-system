@@ -47,9 +47,6 @@ export function artifactPath(art: CompiledArtifact): string {
     case 'tokens':
       dir = 'src/tokens';
       break;
-    case 'docs':
-      dir = art.fileName === 'tokens.md' ? 'docs' : 'docs/components';
-      break;
     default:
       throw new DomainError('UNPUBLISHED_TARGET', 'artifact target is not published');
   }

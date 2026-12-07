@@ -4,7 +4,6 @@ import { buildComponentBlueprint, type ComponentBlueprint } from '@komerce-desig
 import { GROUP_COMPONENTS, GROUP_EXAMPLES, GROUP_ICONS } from '../domain/artifact-path.js';
 import { loadProjectKnowledge } from '../domain/knowledge-base.js';
 import {
-  camelToKebab,
   hashComponentSpec,
   normalizeComponentName,
   type CompiledArtifact,
@@ -13,8 +12,7 @@ import {
 } from '../domain/models.js';
 import { runWorkspaceLibraryCompile, writeArtifactsToWorkspace } from '../publisher/local-publisher.js';
 import type { JobStore } from '../store/store.js';
-import { generateComponentDoc, generateTokensDoc } from './docgen.js';
-import { inferCompoundParent } from './docs-writer.js';
+import { inferCompoundParent } from './component-groups.js';
 import {
   collectFamilySources,
   loadLatestExtractionDoc,
@@ -42,14 +40,13 @@ export interface WorkspaceBuildSyncOptions {
   store: JobStore;
   workspaceDir: string;
   extractionsDir?: string;
-  docsDir?: string;
   componentNames?: string[];
   compileLibrary?: boolean;
 }
 
 export interface WorkspaceBuildSyncResult {
   syncedComponents: string[];
-  docsUpdated: number;
+  tokenFilesWritten: number;
 }
 
 async function resolveExtractionContext(
@@ -166,7 +163,7 @@ export async function buildAndSyncWorkspaceLocal(
     }
   }
 
-  const docArtifacts: CompiledArtifact[] = [];
+  const tokenArtifacts: CompiledArtifact[] = [];
   const syncedComponents: string[] = [];
   const now = new Date().toISOString();
 
@@ -183,31 +180,6 @@ export async function buildAndSyncWorkspaceLocal(
           break;
         }
       }
-    }
-
-    // Only generate top-level markdown docs for primary Figma components (not compound sub-items)
-    if (!derivedFrom) {
-      const { siblingDrafts } = collectFamilySources(
-        opts.workspaceDir,
-        compName,
-        source,
-        snapshots
-      );
-      const docSiblings: Record<string, string> = {};
-      for (const [sibName, sibCode] of Object.entries(siblingDrafts)) {
-        if (!sibName.endsWith('Example')) docSiblings[sibName] = sibCode;
-      }
-      const docSpec: FigmaComponentSpec = spec ?? {
-        id: compName,
-        name: compName,
-        node: { id: compName, name: compName, type: 'COMPONENT' },
-      };
-      docArtifacts.push({
-        target: 'docs',
-        fileName: `${camelToKebab(compName)}.md`,
-        group: 'docs',
-        code: generateComponentDoc(docSpec, source, docSiblings),
-      });
     }
 
     await opts.store.saveComponentSnapshot({
@@ -246,26 +218,18 @@ export async function buildAndSyncWorkspaceLocal(
   }
 
   if (tokens.length > 0) {
-    docArtifacts.push(
+    tokenArtifacts.push(
       { target: 'tokens', fileName: 'tokens.json', code: JSON.stringify(tokens, null, 2) },
       { target: 'tokens', fileName: 'theme.css', code: generateThemeCSS(tokens) },
       { target: 'tokens', fileName: 'tokens.css', code: generateTokensCSS(tokens) },
       { target: 'tokens', fileName: 'tokens.ts', code: generateTokensTS(tokens) }
     );
-    if (!filterSet) {
-      docArtifacts.push({
-        target: 'docs',
-        fileName: 'tokens.md',
-        group: 'docs',
-        code: generateTokensDoc(tokens),
-      });
-    }
   }
 
-  const docsUpdated = writeArtifactsToWorkspace(opts.workspaceDir, docArtifacts, opts.docsDir);
+  const tokenFilesWritten = writeArtifactsToWorkspace(opts.workspaceDir, tokenArtifacts);
   if (opts.compileLibrary !== false) {
     await runWorkspaceLibraryCompile(opts.workspaceDir);
   }
 
-  return { syncedComponents, docsUpdated };
+  return { syncedComponents, tokenFilesWritten };
 }

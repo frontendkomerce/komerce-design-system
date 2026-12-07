@@ -1,6 +1,4 @@
 import * as crypto from 'node:crypto';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import {
   hashComponentSpec,
   normalizeComponentName,
@@ -19,7 +17,7 @@ import { buildComponentKnowledgeNotes } from '../domain/knowledge-base.js';
 import type { ArtifactPublisher } from '../publisher/download-publisher.js';
 import type { JobStore } from '../store/store.js';
 import type { AuthorResult, MitosisAuthor } from './author-runner.js';
-import { resolveComponentGroup } from './docs-writer.js';
+import { resolveComponentGroup } from './component-groups.js';
 import { failJob, finalizeJobArtifacts } from './job-finalize.js';
 import type { EventBroker } from './events.js';
 import { collectFamilySources, readWorkspaceComponentSource } from './regenerate.js';
@@ -38,7 +36,6 @@ export interface JobRunnerContext {
   broker: EventBroker;
   maxRetries: number;
   concurrency: number;
-  docsDir?: string;
   generatedDir?: string;
   workspaceDir?: string;
 }
@@ -52,13 +49,6 @@ async function saveTokenArtifacts(ctx: JobRunnerContext, jobId: string, resolved
     { target: 'tokens', fileName: 'tokens.css', code: tokensCSS },
     { target: 'tokens', fileName: 'tokens.ts', code: generateTokensTS(resolved) },
   ]);
-
-  if (ctx.docsDir) {
-    const tokensThemeDir = path.join(ctx.docsDir, '.vitepress', 'theme', 'tokens');
-    fs.mkdirSync(tokensThemeDir, { recursive: true });
-    fs.writeFileSync(path.join(tokensThemeDir, 'theme.css'), themeCSS, 'utf8');
-    fs.writeFileSync(path.join(tokensThemeDir, 'tokens.css'), tokensCSS, 'utf8');
-  }
 }
 
 /** Results collected across all component tasks of one run. */

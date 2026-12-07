@@ -21,7 +21,6 @@ describe('Service & HTTP Router End-to-End (@komerce-design/api)', () => {
     const publishers = [new DownloadPublisher(store)];
     const svc = new Service(store, author, publishers, {
       extractionsDir: path.join(tmpDir, 'extractions'),
-      docsDir: path.join(tmpDir, 'docs'),
     });
 
     const apiToken = 'secret-test-token';
@@ -89,24 +88,12 @@ describe('Service & HTTP Router End-to-End (@komerce-design/api)', () => {
       assert.ok(zipPaths.includes('src/components/Button.lite.tsx'));
       assert.ok(zipPaths.includes('src/components/utils.ts'));
       assert.ok(zipPaths.includes('src/tokens/theme.css'));
-      assert.ok(zipPaths.includes('docs/components/button.md'));
-      assert.ok(zipPaths.includes('docs/tokens.md'));
+      assert.ok(!zipPaths.some((p) => p.startsWith('docs/')), 'no docs-site pages in the bundle');
 
-      // 6. Verify AST-driven registry.ts and dark-mode tokens.css in docsDir
-      const docsRegistry = fs.readFileSync(
-        path.join(tmpDir, 'docs', '.vitepress', 'theme', 'preview', 'registry.ts'),
-        'utf8'
-      );
-      assert.match(docsRegistry, /"variant":\s*\[\s*"primary",\s*"secondary"\s*\]/);
-      assert.match(docsRegistry, /"booleans":\s*\[\s*"disabled"\s*\]/);
-      assert.ok(!fs.existsSync(path.join(tmpDir, 'docs', 'src', 'components')));
-
-      const docsTokensCss = fs.readFileSync(
-        path.join(tmpDir, 'docs', '.vitepress', 'theme', 'tokens', 'tokens.css'),
-        'utf8'
-      );
-      assert.match(docsTokensCss, /:root \{/);
-      assert.match(docsTokensCss, /\.dark \{/);
+      // 6. tokens.css carries both light and dark-mode variables
+      const tokensCss = (await svc.getJob(jobId)).artifacts.find((a) => a.target === 'tokens' && a.fileName === 'tokens.css');
+      assert.match(tokensCss.code, /:root \{/);
+      assert.match(tokensCss.code, /\.dark \{/);
 
       // 7. Submit incremental sync with identical document -> 1 unchanged component
       const syncRes = await invokeRouter(router, {

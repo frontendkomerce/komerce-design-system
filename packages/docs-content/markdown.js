@@ -194,7 +194,7 @@ async function renderCodeGroup(blocks) {
   return `<div class="docs-code-group" data-code-group><div class="docs-code-tabs">${tabs}</div>${panels.join('')}</div>`;
 }
 
-function normalizeVitePressBadges(line) {
+function normalizeBadgeTags(line) {
   return line.replace(/<Badge(?:\s+variant="([^"]*)")?\s*>([\s\S]*?)<\/Badge>/g, (_, _variant, text) => {
     return `<span class="docs-picker-badge">${text.trim()}</span>`;
   });
@@ -234,7 +234,7 @@ async function preprocessMarkdown(markdown) {
       continue;
     }
 
-    // VitePress containers: ::: info / tip / warning / danger / code-group
+    // Fenced containers: ::: info / tip / warning / danger / code-group
     const containerOpen = line.match(/^\s*:::\s*([a-zA-Z0-9_-]+)(?:\s+(.*))?$/);
     if (containerOpen) {
       const kind = containerOpen[1].toLowerCase();
@@ -282,7 +282,7 @@ async function preprocessMarkdown(markdown) {
       continue;
     }
 
-    out.push(normalizeVitePressBadges(normalizeInlineMath(line)));
+    out.push(normalizeBadgeTags(normalizeInlineMath(line)));
   }
 
   return { prepared: out.join('\n') };

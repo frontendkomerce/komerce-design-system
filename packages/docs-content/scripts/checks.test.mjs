@@ -6,7 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildDocsContent, compileMarkdownToBlocks, parseFrontMatter } from './build.mjs';
 import { verifyComponentBehaviors } from './check-behaviors.mjs';
-import { generateAndCheckComponentApi } from './generate-api.mjs';
+import { FRAMEWORKS, extractPropsFromDistTypes, generateAndCheckComponentApi } from './generate-api.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(__dirname, '..');
@@ -151,4 +151,39 @@ test('verifyComponentBehaviors fails on unmatched test title or failed status, p
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('extractPropsFromDistTypes leaves out props marked @internal', () => {
+  const libraryDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kd-api-internal-'));
+  try {
+    const distDir = path.join(libraryDir, 'react', 'dist');
+    fs.mkdirSync(distDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(distDir, 'Demo.d.ts'),
+      'export interface DemoProps {\n  /** Visible text. */ label?: string;\n  /** @internal */ snapshot?: object;\n  /**\n   * Filled by the controller.\n   * @internal\n   */\n  setState?: () => void;\n}\n'
+    );
+    const names = extractPropsFromDistTypes(libraryDir, 'react', 'Demo').map((p) => p.name);
+    assert.deepEqual(names, ['label']);
+  } finally {
+    fs.rmSync(libraryDir, { recursive: true, force: true });
+  }
+});
+
+test('no @internal prop from src/components reaches a published API table', () => {
+  const componentsDir = path.resolve(pkgRoot, '../../src/components');
+  const internalRe = /\/\*\*[^*]*@internal[^*]*\*\/\s*([A-Za-z_$][\w$]*)\??:/g;
+  let checked = 0;
+  for (const file of fs.readdirSync(componentsDir).filter((f) => f.endsWith('.lite.tsx'))) {
+    const name = file.replace('.lite.tsx', '');
+    if (!fs.existsSync(path.join(pkgRoot, 'content', 'api', `${name}.json`))) continue;
+    const internal = new Set([...fs.readFileSync(path.join(componentsDir, file), 'utf-8').matchAll(internalRe)].map((m) => m[1]));
+    if (internal.size === 0) continue;
+    const tables = generateAndCheckComponentApi(name, { pkgRoot, checkOnly: true });
+    for (const fw of FRAMEWORKS) {
+      const leaked = tables[fw].map((r) => r.name).filter((n) => internal.has(n));
+      assert.deepEqual(leaked, [], `${name} (${fw}) documents @internal props`);
+    }
+    checked++;
+  }
+  assert.ok(checked > 0, 'expected at least one component with @internal props');
 });

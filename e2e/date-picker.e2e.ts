@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { attachErrorCollector, ComponentDocsPage, type FrameworkId } from './pages/component.page.js';
 
 const FRAMEWORK = (process.env.FRAMEWORK || 'vue2').trim() as FrameworkId;
@@ -24,7 +24,10 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
 
     const dialog = box.locator('[role="dialog"]').first();
     await expect(dialog).toBeVisible();
+    // The controller's floating effect positions the popover against its anchor (fixed, inline style).
+    await expect(dialog).toHaveCSS('position', 'fixed');
     await dialog.locator('button').filter({ hasText: /^\s*15\s*$/ }).first().click();
+    await expect(dialog).toHaveCount(0);
     await expect(box.locator('[data-testid="datepicker-value"]')).not.toContainText('(belum dipilih)');
     expect(errors).toEqual([]);
   });
@@ -89,15 +92,18 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
     const mmBox = docs.demoBox('date-picker/min-max-disabled');
     const futureTrigger = mmBox.locator('[data-floating-anchor]').nth(0);
     await futureTrigger.click();
-    const futureGrid = mmBox.locator('[role="dialog"]').nth(0).locator('[role="grid"]').first();
+    // Each picker renders its dialog inside its own root only while open.
+    const dialogOf = (trigger: Locator) => trigger.locator('xpath=ancestor::*[@data-kd][1]').locator('[role="dialog"]');
+    const futureGrid = dialogOf(futureTrigger).locator('[role="grid"]').first();
     await expect(futureGrid.locator('button[data-day="16"]')).toBeDisabled();
     await expect(futureGrid.locator('button[data-day="17"]')).toBeEnabled();
     await futureGrid.locator('button[data-day="21"]').click();
     await expect(mmBox.locator('[data-testid="datepicker-minmax-value"]')).toContainText('Jadwal Maju: 2026-08-21');
+    await expect(dialogOf(futureTrigger)).toHaveCount(0);
 
     const pastTrigger = mmBox.locator('[data-floating-anchor]').nth(1);
     await pastTrigger.click();
-    const pastGrid = mmBox.locator('[role="dialog"]').nth(1).locator('[role="grid"]').first();
+    const pastGrid = dialogOf(pastTrigger).locator('[role="grid"]').first();
     await expect(pastGrid.locator('button[data-day="18"]')).toBeDisabled();
     await expect(pastGrid.locator('button[data-day="16"]')).toBeDisabled(); // Sunday skipped
     await pastGrid.locator('button[data-day="13"]').click();
@@ -106,7 +112,7 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
     // Range mode with minDate="today" (Aug 2026 + Sep 2026)
     const futureRangeTrigger = mmBox.locator('[data-floating-anchor]').nth(2);
     await futureRangeTrigger.click();
-    const futureRangeDialog = mmBox.locator('[role="dialog"]').nth(2);
+    const futureRangeDialog = dialogOf(futureRangeTrigger);
     await expect(futureRangeDialog.locator('[role="grid"]').first().locator('button[data-day="16"]')).toBeDisabled();
     await expect(futureRangeDialog.locator('[role="grid"]').nth(1).locator('button[data-day="26"]')).toBeDisabled();
     await futureRangeDialog.locator('[role="grid"]').first().locator('button[data-day="20"]').click();
@@ -118,7 +124,7 @@ test.describe(`DatePicker docs (${FRAMEWORK})`, () => {
     // Range mode with maxDate="today" (Jul 2026 + Aug 2026)
     const pastRangeTrigger = mmBox.locator('[data-floating-anchor]').nth(3);
     await pastRangeTrigger.click();
-    const pastRangeDialog = mmBox.locator('[role="dialog"]').nth(3);
+    const pastRangeDialog = dialogOf(pastRangeTrigger);
     await expect(pastRangeDialog.locator('[role="grid"]').first().locator('button[data-day="9"]')).toBeDisabled();
     await expect(pastRangeDialog.locator('[role="grid"]').nth(1).locator('button[data-day="18"]')).toBeDisabled();
     await pastRangeDialog.locator('[role="grid"]').first().locator('button[data-day="15"]').click();

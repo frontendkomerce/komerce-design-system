@@ -18,15 +18,42 @@ export function renameSvelteView(code: string, namedSlots: string[]): string {
       out = out.split(`$$slots.${s}`).join(`(__hasSlot_${s} !== false && $$slots.${s})`);
     }
   }
-  const scriptCloseIdx = out.indexOf('</script>');
-  if (scriptCloseIdx !== -1 && !out.includes('__kdElAction')) {
-    const helper = `\n  export let __onKdEl: ((el: HTMLElement | null) => void) | undefined = undefined;\n  function __kdElAction(node: HTMLElement) {\n    __onKdEl?.(node);\n    return { destroy() { __onKdEl?.(null); } };\n  }\n`;
-    const head = out.slice(0, scriptCloseIdx) + helper + '</script>';
-    const tpl = out.slice(scriptCloseIdx + '</script>'.length);
-    const wiredTpl = tpl.replace(/<([a-z][a-z0-9-]*)(\b[^>]*?)(\/?>)/, '<$1 use:__kdElAction$2$3');
-    out = head + wiredTpl;
-  }
+  if (!out.includes('__kdElAction')) out = wireRootElementAction(out);
   return out;
+}
+
+const SVELTE_BLOCK_RE = /<(script|style)\b([^>]*)>[\s\S]*?<\/\1>/g;
+
+/**
+ * Hands the view's root element to the host through `__onKdEl`. The prop must live in the instance
+ * script (a module script's `export let` is a module export, not a prop) and the action must sit on
+ * the first markup element, never on a `<script>` or `<style>` tag.
+ */
+function wireRootElementAction(code: string): string {
+  const blocks = [...code.matchAll(SVELTE_BLOCK_RE)].map((m) => ({
+    start: m.index!,
+    end: m.index! + m[0].length,
+    isInstanceScript: m[1] === 'script' && !/context=["']module["']|\bmodule\b/.test(m[2]!),
+  }));
+  const instance = blocks.find((b) => b.isInstanceScript);
+  const tagRe = /<([a-z][a-z0-9-]*)(\b[^>]*?)(\/?>)/g;
+  let rootTag: RegExpExecArray | null = null;
+  for (let m = tagRe.exec(code); m; m = tagRe.exec(code)) {
+    const at = m.index;
+    if (!blocks.some((b) => at >= b.start && at < b.end)) {
+      rootTag = m;
+      break;
+    }
+  }
+  if (!instance || !rootTag) return code;
+  const helper = `\n  export let __onKdEl: ((el: HTMLElement | null) => void) | undefined = undefined;\n  function __kdElAction(node: HTMLElement) {\n    __onKdEl?.(node);\n    return { destroy() { __onKdEl?.(null); } };\n  }\n`;
+  const closeAt = instance.end - '</script>'.length;
+  const [whole, tag, attrs, close] = rootTag;
+  const wiredTag = `<${tag} use:__kdElAction${attrs}${close}`;
+  // Edit the later position first so the earlier index stays valid.
+  return rootTag.index > closeAt
+    ? code.slice(0, closeAt) + helper + code.slice(closeAt, rootTag.index) + wiredTag + code.slice(rootTag.index + whole.length)
+    : code.slice(0, rootTag.index) + wiredTag + code.slice(rootTag.index + whole.length, closeAt) + helper + code.slice(closeAt);
 }
 
 export function buildSvelteHost(componentName: string, namedSlots: string[], hasId: boolean, info?: PropsInterfaceInfo): string {
@@ -52,7 +79,7 @@ ${moduleImport}${indentedDecl}
 
 <script lang="ts">
   import View from './${componentName}View.svelte';
-  import { afterUpdate, ${hasId ? 'getContext, ' : ''}onDestroy, onMount } from 'svelte';
+  import { afterUpdate, ${hasId ? 'getContext, ' : ''}onDestroy, onMount, tick } from 'svelte';
   import { bindControllerProps, ${hasId ? 'createInstanceId, ' : ''}disposeController, ${hasId ? 'KD_ID_SCOPE, ' : ''}syncControllerEffects, ${controllerSpecName(componentName)} } from './utils';
 
   type $$Props = ${ifaceName};
@@ -75,7 +102,9 @@ ${hasId ? `  const autoId = createInstanceId('kd-${componentName.toLowerCase()}'
     syncControllerEffects(rootEl, raw, resolved, ctrlState, setCtrlState, ${controllerSpecName(componentName)});
   };
   onMount(() => syncControllerEffects(rootEl, raw, resolved, ctrlState, setCtrlState, ${controllerSpecName(componentName)}));
-  afterUpdate(() => syncControllerEffects(rootEl, raw, resolved, ctrlState, setCtrlState, ${controllerSpecName(componentName)}));
+  // The View's DOM (e.g. an {#if open} popover) commits after this host's afterUpdate, so effects that
+  // look up parts of the view (floating, focus return) wait for the flush.
+  afterUpdate(() => { void tick().then(() => syncControllerEffects(rootEl, raw, resolved, ctrlState, setCtrlState, ${controllerSpecName(componentName)})); });
   onDestroy(() => disposeController(ctrlState, ${controllerSpecName(componentName)}));
 </script>
 

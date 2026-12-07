@@ -2,18 +2,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Reporter, TestCase, TestResult } from '@playwright/test/reporter';
 
-const statusDir = path.resolve(__dirname, '../packages/docs-content/dist/status');
 
 interface StatusReporterOptions {
   framework?: string;
+  /** Where `<framework>.json` is written; the docs build reads it from packages/docs-content/dist/status. */
+  statusDir: string;
 }
 
 export default class StatusJsonReporter implements Reporter {
   private framework: string;
+  private statusDir: string;
   private resultsBySlug: Record<string, Record<string, 'passed' | 'failed'>> = {};
 
-  constructor(options: StatusReporterOptions = {}) {
+  constructor(options: StatusReporterOptions) {
     this.framework = (options.framework || process.env.FRAMEWORK || 'vue2').trim();
+    this.statusDir = options.statusDir;
   }
 
   onTestEnd(test: TestCase, result: TestResult): void {
@@ -26,8 +29,8 @@ export default class StatusJsonReporter implements Reporter {
   }
 
   onEnd(): void {
-    fs.mkdirSync(statusDir, { recursive: true });
-    const outPath = path.join(statusDir, `${this.framework}.json`);
+    fs.mkdirSync(this.statusDir, { recursive: true });
+    const outPath = path.join(this.statusDir, `${this.framework}.json`);
     let existing: Record<string, Record<string, 'passed' | 'failed'>> = {};
     if (fs.existsSync(outPath)) {
       try {
@@ -36,8 +39,10 @@ export default class StatusJsonReporter implements Reporter {
         existing = {};
       }
     }
+    // A spec file's latest run replaces its old statuses, so renamed or deleted tests do not keep
+    // showing a stale result. Specs that did not run keep theirs.
     for (const [slug, map] of Object.entries(this.resultsBySlug)) {
-      existing[slug] = { ...(existing[slug] || {}), ...map };
+      existing[slug] = map;
     }
     fs.writeFileSync(outPath, JSON.stringify(existing, null, 2) + '\n', 'utf-8');
   }

@@ -4722,7 +4722,6 @@ export const DOCS_PAGES: Record<string, DocsPageData> = {
         "type": "status",
         "component": "menu-item",
         "status": {
-          "MenuItem: klik membuka submenu dan status disabled menonaktifkan item": "failed",
           "MenuItem: submenu terbuka/tertutup, anak aktif menandai induk, dan item disabled tidak aktif": "passed"
         }
       }

@@ -48,7 +48,7 @@ export default defineConfig({
   retries: 0,
   reporter: [
     ['list'],
-    ['./status-json-reporter.ts', { framework: FRAMEWORK }],
+    ['./status-json-reporter.ts', { framework: FRAMEWORK, statusDir: path.join(repoRoot, 'packages/docs-content/dist/status') }],
   ],
   use: {
     baseURL: BASE_URL,

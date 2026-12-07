@@ -1,4 +1,4 @@
-.PHONY: install test test-ts typecheck build check clean listen sync regen compile review docs-build docs-view example-react dev dev-sync audit
+.PHONY: install test test-ts test-browser typecheck build check clean listen sync regen compile review docs-build docs-view example-react dev dev-sync audit
 
 HAS_PNPM := $(shell command -v pnpm 2>/dev/null)
 NIX_BIN := $(shell command -v nix 2>/dev/null || echo /nix/var/nix/profiles/default/bin/nix)
@@ -50,6 +50,11 @@ test:
 	$(NIX_EXEC) pnpm test
 
 test-ts: test
+
+# Builds real library components and asserts on them in headless Chrome (CHROME_BIN overrides the
+# macOS default path). Kept out of `test` because the CI image has no Chrome. Run `make build` first.
+test-browser:
+	$(NIX_EXEC) node --test scripts/angular-*.test.mjs
 
 check: build typecheck test
 	@echo "All checks passed successfully."

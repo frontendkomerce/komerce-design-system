@@ -1,8 +1,18 @@
 // Turns compiled Vue 2 SFCs and Angular components into browser modules for the live preview.
 // A component that fails (or imports one that fails) is skipped with a diagnostic instead of failing the build.
 import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** Root of the package that owns the preview build dependencies (Vue 2, Angular, esbuild, Babel). */
+export const TOOLCHAIN_ROOT = path.join(ROOT, 'tools/toolchain');
+const toolchainRequire = createRequire(path.join(TOOLCHAIN_ROOT, 'package.json'));
+
+/** Imports a package as `tools/toolchain` resolves it; `scripts/` has no node_modules of its own. */
+export const importToolchain = (specifier) => import(pathToFileURL(toolchainRequire.resolve(specifier)).href);
 
 const MAX_DIAGNOSTIC_CHARS = 1200;
 const stripAnsi = (text) => text.replace(/\x1b\[[0-9;]*m/g, '');
@@ -45,7 +55,7 @@ export function vue2SfcToModule(source, filename, { parse, compileTemplate }) {
 }
 
 export async function buildVue2Preview(sfcs, outDir) {
-  const compiler = await import('vue2/compiler-sfc');
+  const compiler = await importToolchain('vue2/compiler-sfc');
   await fs.mkdir(outDir, { recursive: true });
   const errors = {};
   const modules = new Map();
@@ -81,7 +91,7 @@ function diagnosticsByComponent(ngc, diagnostics, srcDir) {
 }
 
 async function writeAngularWorkspace(sources, utilsSource, workDir) {
-  const { getKdBindFieldSource } = await import('@komerce-design/mitosis-compiler');
+  const { getKdBindFieldSource } = await import(pathToFileURL(path.join(ROOT, 'packages/mitosis-compiler/dist/index.js')).href);
   const srcDir = path.join(workDir, 'src');
   await fs.rm(workDir, { recursive: true, force: true });
   await fs.mkdir(srcDir, { recursive: true });
@@ -103,7 +113,7 @@ async function writeAngularWorkspace(sources, utilsSource, workDir) {
 
 /** AOT-compiles Angular components with `ngc` in two passes: collect diagnostics, then emit the healthy set. */
 export async function buildAngularPreview(sources, { workDir, outDir, utilsSource }) {
-  const ngc = await import('@angular/compiler-cli');
+  const ngc = await importToolchain('@angular/compiler-cli');
   const srcDir = await writeAngularWorkspace(sources, utilsSource, workDir);
   const config = ngc.readConfiguration(path.join(workDir, 'tsconfig.json'));
   const rootFor = (names) => [path.join(srcDir, 'utils.ts'), path.join(srcDir, 'KdBindField.ts'), ...names.map((n) => path.join(srcDir, `${n}.ts`))];

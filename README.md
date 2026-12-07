@@ -151,6 +151,8 @@ To recompile `library/*` manually after hand-editing any file in `src/*`:
 make compile   # or: pnpm compile:library
 ```
 
+Publishing these packages to the GitLab registry and npmjs.com, plus the CI variables DevOps needs to set, is covered in [DEPLOYMENT.md](DEPLOYMENT.md).
+
 Once your review is complete, commit and push to **GitLab**, **GitHub**, or any Git remote using standard Git:
 
 ```bash

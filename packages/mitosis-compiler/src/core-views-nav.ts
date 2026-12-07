@@ -32,8 +32,7 @@ export function getBreadcrumbState(props: { items?: CrumbItem[]; type?: string; 
 export function getPaginationState(currentPage = 1, totalPages = 1, getPageAriaLabel?: (page: number) => string) {
   const total = totalPages > 0 ? totalPages : 1;
   const current = Math.min(Math.max(1, currentPage || 1), total);
-  const entries = getPaginationEntries(current, total).map((e) => ({
-    ...e,
+  const entries = getPaginationEntries(current, total).map((e) => Object.assign({}, e, {
     ariaLabel: e.isEllipsis ? undefined : (typeof getPageAriaLabel === 'function' ? getPageAriaLabel(e.page) : `Page ${e.label}`),
   }));
   return { current, total, canPrev: current > 1, canNext: current < total, entries };
@@ -222,6 +221,7 @@ export function getMenuButtonClass(opts: {
   variant?: 'primary' | 'muted';
   size?: 'sm' | 'md' | 'lg';
   active?: boolean;
+  hasActiveChild?: boolean;
   disabled?: boolean;
   showLabel?: boolean;
   className?: string;
@@ -236,6 +236,14 @@ export function getMenuButtonClass(opts: {
     colorCls = variant === 'primary'
       ? 'kd:bg-primary-default kd:text-kd-primary-foreground kd:font-medium'
       : 'kd:bg-background-muted kd:text-foreground-default kd:font-medium';
+  } else if (opts.hasActiveChild) {
+    colorCls = variant === 'primary'
+      ? (opts.disabled
+        ? 'kd:bg-primary-subtle kd:text-primary-subtle-foreground kd:font-medium'
+        : 'kd:bg-primary-subtle kd:text-primary-subtle-foreground kd:font-medium kd:hover:bg-primary-subtle kd:active:bg-background-muted')
+      : (opts.disabled
+        ? 'kd:bg-background-subtle kd:text-foreground-default kd:font-medium'
+        : 'kd:bg-background-subtle kd:text-foreground-default kd:font-medium kd:hover:bg-background-muted kd:active:bg-background-interactive');
   } else if (variant === 'primary') {
     colorCls = opts.disabled
       ? 'kd:font-normal kd:text-foreground-default'

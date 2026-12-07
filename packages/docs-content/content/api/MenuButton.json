@@ -6,6 +6,7 @@
   "variant": "Varian penekanan visual saat aktif: 'primary' atau 'muted'.",
   "size": "Ukuran padding dan teks tombol menu ('sm', 'md', atau 'lg').",
   "active": "Menandai tombol sebagai destinasi aktif (aria-current='page').",
+  "hasActiveChild": "Menandai tombol induk memiliki submenu aktif dengan gaya indikator halus (data-active-child='true') tanpa memasang aria-current='page'.",
   "expanded": "Menandai status keterbukaan submenu terkait pada atribut aria-expanded.",
   "hasSubmenu": "Menandakan tombol mengontrol submenu sehingga chevron dan aria-expanded aktif.",
   "disabled": "Menonaktifkan interaksi klik dan fokus pada tombol menu.",

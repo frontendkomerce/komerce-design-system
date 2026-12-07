@@ -8,6 +8,7 @@ export interface MenuSubButtonProps {
   rel?: string;
   size?: 'sm' | 'md' | 'lg';
   active?: boolean;
+  hasActiveChild?: boolean;
   expanded?: boolean;
   hasSubmenu?: boolean;
   disabled?: boolean;
@@ -22,7 +23,7 @@ export interface MenuSubButtonProps {
 export default function MenuSubButton(props: MenuSubButtonProps) {
   useDefaultProps({
     label: '', href: '', target: '', rel: '', size: 'sm',
-    active: false, expanded: false, hasSubmenu: false, disabled: false,
+    active: false, hasActiveChild: false, expanded: false, hasSubmenu: false, disabled: false,
     showTrailingIcon: false, className: '',
   });
 
@@ -37,7 +38,8 @@ export default function MenuSubButton(props: MenuSubButtonProps) {
           aria-disabled={props.disabled || undefined}
           aria-current={props.active ? 'page' : undefined}
           aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
-          class={getMenuButtonClass({ variant: 'muted', size: props.size, active: props.active, disabled: props.disabled, showLabel: true, className: props.className })}
+          data-active-child={props.hasActiveChild ? 'true' : undefined}
+          class={getMenuButtonClass({ variant: 'muted', size: props.size, active: props.active, hasActiveChild: props.hasActiveChild, disabled: props.disabled, showLabel: true, className: props.className })}
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}
@@ -58,7 +60,8 @@ export default function MenuSubButton(props: MenuSubButtonProps) {
           aria-disabled={props.disabled || undefined}
           aria-current={props.active ? 'page' : undefined}
           aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
-          class={getMenuButtonClass({ variant: 'muted', size: props.size, active: props.active, disabled: props.disabled, showLabel: true, className: props.className })}
+          data-active-child={props.hasActiveChild ? 'true' : undefined}
+          class={getMenuButtonClass({ variant: 'muted', size: props.size, active: props.active, hasActiveChild: props.hasActiveChild, disabled: props.disabled, showLabel: true, className: props.className })}
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}

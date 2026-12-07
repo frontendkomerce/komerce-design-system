@@ -16,7 +16,16 @@ export default function ReactMenuItemBasicScenario() {
           badgeLabel="Baru"
           onClick={() => setActive('dashboard')}
         />
-        <MenuItem label="Produk" hasSubmenu defaultExpanded leadingIcon={IconPlaceholder} showBadge badgeLabel="4">
+        <MenuItem
+          label="Produk"
+          variant="primary"
+          hasSubmenu
+          defaultExpanded
+          hasActiveChild={active === 'list' || active === 'orders'}
+          leadingIcon={IconPlaceholder}
+          showBadge
+          badgeLabel="4"
+        >
           <MenuItem label="Daftar Produk" active={active === 'list'} onClick={() => setActive('list')} />
           <MenuItem label="Pesanan Link" href="#orders" active={active === 'orders'} onClick={() => setActive('orders')} />
         </MenuItem>

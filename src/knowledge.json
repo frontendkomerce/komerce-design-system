@@ -138,7 +138,8 @@
     "MenuItem": {
       "rules": [
         "Unified shadcn-style MenuItem family (Menu, MenuItem, MenuButton, MenuBadge, MenuAction, MenuSub, MenuSubItem, MenuSubButton) replaces MainMenu. Support dual ergonomics (compact label/href/variant/hasSubmenu/expanded/defaultExpanded/onExpandedChange or composable children), vertical & horizontal orientation, recursive 3+ level nesting, leadingIcon/trailingIcon and MenuBadge at all levels, sanitizeHref for links, justify-center when showLabel=false, and conditional aria-expanded only when hasSubmenu or expanded is true.",
-        "variant='primary' uses bg-primary-default text-kd-primary-foreground and inverted badge bg-kd-primary-foreground text-foreground-default when active; variant='muted' uses bg-background-muted text-foreground-default and badge bg-primary-default text-foreground-inverse."
+        "variant='primary' uses bg-primary-default text-kd-primary-foreground and inverted badge bg-kd-primary-foreground text-foreground-default when active; variant='muted' uses bg-background-muted text-foreground-default and badge bg-primary-default text-foreground-inverse.",
+        "Support optional hasActiveChild prop on MenuItem, MenuButton, and MenuSubButton (sets data-active-child='true' without aria-current='page'; variant='primary' uses bg-primary-subtle text-primary-subtle-foreground font-medium, variant='muted' uses bg-background-subtle text-foreground-default font-medium; active takes precedence)."
       ],
       "updatedAt": "2026-11-27T09:30:00.000Z"
     },

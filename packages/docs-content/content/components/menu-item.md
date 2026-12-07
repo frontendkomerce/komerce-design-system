@@ -11,8 +11,8 @@ Keluarga komponen navigasi komposabel ala shadcn/ui (`Menu`, `MenuItem`, `MenuBu
 
 ## Contoh
 
-:::scenario{id="menu-item/basic" title="Ringkas, Varian Primary/Muted, & Disclosure"}
-Gunakan `variant="primary"` untuk sorotan menu utama atau `variant="muted"` untuk item sekunder, serta `hasSubmenu` dan `defaultExpanded`/`expanded` untuk submenu.
+:::scenario{id="menu-item/basic" title="Ringkas, Varian Primary/Muted, Disclosure, & Indikator Parent Aktif"}
+Gunakan `variant="primary"` untuk sorotan menu utama atau `variant="muted"` untuk item sekunder, `hasSubmenu` dan `defaultExpanded`/`expanded` untuk submenu, serta `hasActiveChild` pada parent agar tetap menampilkan indikator halus (`data-active-child="true"`, tanpa `aria-current="page"`) ketika salah satu submenu sedang aktif — baik saat terbuka maupun dilipat.
 :::
 
 :::scenario{id="menu-item/composable" title="Komposabel 3+ Level dengan Ikon & Badge"}

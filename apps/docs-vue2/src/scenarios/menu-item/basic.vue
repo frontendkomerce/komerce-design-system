@@ -16,7 +16,7 @@ export default {
       <MenuItem label="Dashboard" variant="primary" :active="active === 'dashboard'" :show-badge="true" badge-label="Baru" @click="active = 'dashboard'">
         <IconPlaceholder slot="leadingIcon" />
       </MenuItem>
-      <MenuItem label="Produk" :has-submenu="true" :default-expanded="true" :show-badge="true" badge-label="4">
+      <MenuItem label="Produk" variant="primary" :has-submenu="true" :default-expanded="true" :has-active-child="active === 'list' || active === 'orders'" :show-badge="true" badge-label="4">
         <IconPlaceholder slot="leadingIcon" />
         <MenuItem label="Daftar Produk" :active="active === 'list'" @click="active = 'list'" />
         <MenuItem label="Pesanan Link" href="#orders" :active="active === 'orders'" @click="active = 'orders'" />

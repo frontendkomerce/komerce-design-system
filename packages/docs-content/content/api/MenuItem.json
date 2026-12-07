@@ -6,6 +6,7 @@
   "variant": "Varian penekanan visual saat aktif: 'primary' (latar utama) atau 'muted' (latar redup).",
   "size": "Ukuran padding dan teks item menu ('sm', 'md', atau 'lg').",
   "active": "Menandai item menu sebagai halaman aktif (aria-current='page').",
+  "hasActiveChild": "Menandai parent memiliki submenu aktif dengan gaya indikator halus (data-active-child='true') tanpa memasang aria-current='page'.",
   "expanded": "Mengontrol keterbukaan area submenu secara terkontrol.",
   "defaultExpanded": "Status keterbukaan awal submenu untuk mode tak terkontrol.",
   "hasSubmenu": "Menandakan item menu memiliki submenu agar atribut aria-expanded dan toggle aktif.",

@@ -5,6 +5,7 @@
   "rel": "Atribut rel HTML untuk elemen tautan <a>.",
   "size": "Ukuran padding dan teks tombol submenu ('sm', 'md', atau 'lg').",
   "active": "Menandai item submenu sebagai destinasi aktif (aria-current='page').",
+  "hasActiveChild": "Menandai tombol submenu induk memiliki sub-submenu aktif dengan gaya indikator halus (data-active-child='true') tanpa memasang aria-current='page'.",
   "expanded": "Menandai status keterbukaan sub-submenu di bawahnya (aria-expanded).",
   "hasSubmenu": "Menandakan item submenu ini memiliki sub-submenu bersarang.",
   "disabled": "Menonaktifkan interaksi klik dan fokus pada tombol submenu.",

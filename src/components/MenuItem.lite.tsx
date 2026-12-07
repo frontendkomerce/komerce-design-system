@@ -4,7 +4,7 @@ import { cn, ICON_PATHS, bindControllerProps, getMenuButtonClass, getMenuBadgeCl
 export interface MenuItemProps {
   label?: string; href?: string; target?: string; rel?: string;
   variant?: 'primary' | 'muted'; size?: 'sm' | 'md' | 'lg';
-  active?: boolean; expanded?: boolean; defaultExpanded?: boolean; hasSubmenu?: boolean; disabled?: boolean;
+  active?: boolean; hasActiveChild?: boolean; expanded?: boolean; defaultExpanded?: boolean; hasSubmenu?: boolean; disabled?: boolean;
   showLabel?: boolean; showTrailingIcon?: boolean;
   leadingIcon?: any; trailingIcon?: any; showBadge?: boolean; badgeLabel?: string;
   submenuLayout?: 'inline' | 'dropdown'; /** Accessible label when showLabel is false. */ ariaLabel?: string; className?: string; children?: any;
@@ -14,7 +14,7 @@ export interface MenuItemProps {
 export default function MenuItem(props: MenuItemProps) {
   useDefaultProps({
     label: '', href: '', target: '', rel: '', variant: 'muted', size: 'md',
-    active: false, hasSubmenu: false, disabled: false,
+    active: false, hasActiveChild: false, hasSubmenu: false, disabled: false,
     showLabel: true, showTrailingIcon: false,
     showBadge: false, badgeLabel: '', submenuLayout: 'inline', ariaLabel: '', className: '',
   });
@@ -28,7 +28,8 @@ export default function MenuItem(props: MenuItemProps) {
           aria-disabled={props.disabled || undefined} aria-current={props.active ? 'page' : undefined}
           aria-label={props.ariaLabel || (!props.showLabel && props.label ? props.label : undefined)}
           aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
-          class={getMenuButtonClass({ variant: props.variant, size: props.size, active: props.active, disabled: props.disabled, showLabel: props.showLabel })}
+          data-active-child={props.hasActiveChild ? 'true' : undefined}
+          class={getMenuButtonClass({ variant: props.variant, size: props.size, active: props.active, hasActiveChild: props.hasActiveChild, disabled: props.disabled, showLabel: props.showLabel })}
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}
@@ -48,7 +49,8 @@ export default function MenuItem(props: MenuItemProps) {
           aria-label={props.ariaLabel || (!props.showLabel && props.label ? props.label : undefined)}
           aria-current={props.active ? 'page' : undefined}
           aria-expanded={props.hasSubmenu || props.expanded ? Boolean(props.expanded) : undefined}
-          class={getMenuButtonClass({ variant: props.variant, size: props.size, active: props.active, disabled: props.disabled, showLabel: props.showLabel })}
+          data-active-child={props.hasActiveChild ? 'true' : undefined}
+          class={getMenuButtonClass({ variant: props.variant, size: props.size, active: props.active, hasActiveChild: props.hasActiveChild, disabled: props.disabled, showLabel: props.showLabel })}
           onClick={() => !props.disabled && props.onClick && props.onClick()}
         >
           {props.leadingIcon}

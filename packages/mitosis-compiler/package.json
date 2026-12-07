@@ -17,7 +17,7 @@
     "clsx": "^2.1.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "svelte": "^3.59.2",
+    "svelte": "5.57.3",
     "tailwind-merge": "^3.0.0",
     "typescript": "^5.8.2",
     "vue2": "npm:vue@2.7.16"

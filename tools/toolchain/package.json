@@ -12,7 +12,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rxjs": "7.8.2",
-    "svelte": "^3.59.2",
+    "svelte": "5.57.3",
     "tailwind-merge": "^3.0.0",
     "tailwindcss": "^4.0.0",
     "vue2": "npm:vue@2.7.16"
@@ -26,7 +26,7 @@
     "@types/react-dom": "^19.0.0",
     "axe-core": "4.14.1",
     "esbuild": "^0.25.0",
-    "svelte-check": "3.8.6",
+    "svelte-check": "^4.1.0",
     "typescript": "6.0.3",
     "vue-tsc": "2.2.12"
   }

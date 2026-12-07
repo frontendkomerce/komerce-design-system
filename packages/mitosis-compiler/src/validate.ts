@@ -85,7 +85,7 @@ export async function validateArtifact(artifact: CompiledArtifact): Promise<Comp
   switch (artifact.target) {
     case 'svelte': {
       try {
-        const nonModule = artifact.code.replace(/<script[^>]*context=["']module["'][^>]*>[\s\S]*?<\/script>/, '');
+        const nonModule = artifact.code.replace(/<script[^>]*(?:context=["']module["']|\bmodule\b)[^>]*>[\s\S]*?<\/script>/, '');
         const instScript = nonModule.match(/<script[^>]*>([\s\S]*?)<\/script>/)?.[1] || '';
         const templatePart = nonModule.replace(/<script[^>]*>[\s\S]*?<\/script>/, '');
         if (/\bprops\b/.test(templatePart) && !/\blet\s+props\b|\$:\s*props\s*=/.test(instScript)) {
@@ -102,7 +102,7 @@ export async function validateArtifact(artifact: CompiledArtifact): Promise<Comp
             }).outputText,
           }),
         });
-        svelte.compile(pre.code, { generate: 'dom' });
+        svelte.compile(pre.code, { generate: 'client' });
         return [];
       } catch (err: unknown) {
         return [{ target: 'svelte', rule: 'target-invalid', message: err instanceof Error ? err.message : String(err) }];

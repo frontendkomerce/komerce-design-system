@@ -123,6 +123,8 @@ export function adaptSvelteOutput(rawCode: string, source?: string): string {
   let code = countIconSlotsInConditions(restoreTypeOnlyImports(rawCode, extractTypeOnlyImportNames(source)), 'svelte')
     .replace(/\bon:focus=\{/g, 'on:focusin={')
     .replace(/\bon:blur=\{/g, 'on:focusout={')
+    // Svelte's a11y rules read the lowercase HTML attribute; JSX `tabIndex` would be ignored.
+    .replace(/\btabIndex=\{/g, 'tabindex={')
     .replace(/<(?:th|td)\b(?:[^>{}"']|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^}]*\})*\})*>/g, (tag) =>
       tag
         .replace(/\{colSpan\}/g, 'colspan={colSpan && colSpan > 1 ? colSpan : undefined}')

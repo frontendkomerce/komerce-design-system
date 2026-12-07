@@ -1,5 +1,10 @@
 {
   "id": "Identitas unik kontrol DatePicker.",
+  "toggleLabel": "Nama aksesibel tombol pembuka kalender (default 'Toggle calendar').",
+  "previousLabel": "Nama aksesibel tombol langkah sebelumnya pada tampilan tahun/dekade (default 'Previous').",
+  "nextLabel": "Nama aksesibel tombol langkah berikutnya pada tampilan tahun/dekade (default 'Next').",
+  "previousMonthLabel": "Nama aksesibel tombol bulan sebelumnya (default 'Previous month').",
+  "nextMonthLabel": "Nama aksesibel tombol bulan berikutnya (default 'Next month').",
   "name": "Nama field untuk input tersembunyi formulir native.",
   "mode": "Mode pemilihan kalender ('single', 'range', 'month', atau 'year').",
   "align": "Perataan posisi popup kalender terhadap pemicu ('start' atau 'end').",

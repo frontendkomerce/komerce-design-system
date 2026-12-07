@@ -2,7 +2,7 @@ import { useDefaultProps, Show } from '@builder.io/mitosis';
 import { cn, handleFileSelectEvent, clearFileInputEvent, ICON_PATHS, bindControllerProps, type FileSnapshot } from './utils';
 
 export interface InputFileInputProps {
-  id?: string; name?: string; label?: string; buttonText?: string; placeholder?: string; value?: string; /** Initial value when uncontrolled. */ defaultValue?: string; fileName?: string;
+  id?: string; name?: string; label?: string; buttonText?: string; removeLabel?: string; placeholder?: string; value?: string; /** Initial value when uncontrolled. */ defaultValue?: string; fileName?: string;
   hint?: string | ((fileName: string) => string); error?: boolean; errorMessage?: string; validating?: boolean; accept?: string;
   disabled?: boolean; required?: boolean; showLabel?: boolean; showHint?: boolean; className?: string; /** @internal */ snapshot?: FileSnapshot;
   onValueChange?: (value: string) => void;
@@ -13,7 +13,7 @@ export interface InputFileInputProps {
 }
 
 export default function InputFileInput(props: InputFileInputProps) {
-  useDefaultProps({ label: '', buttonText: 'Choose File', placeholder: 'No file chosen', value: '', fileName: '',
+  useDefaultProps({ label: '', buttonText: 'Choose File', removeLabel: 'Remove file', placeholder: 'No file chosen', value: '', fileName: '',
     hint: '', error: false, errorMessage: '', validating: false, accept: 'image/png,image/jpeg,application/pdf',
     disabled: false, required: false, showLabel: true, showHint: true, className: '',
   });
@@ -51,7 +51,7 @@ export default function InputFileInput(props: InputFileInputProps) {
         </label>
         <Show when={props.snapshot.hasFile}>
           <button
-            type="button" disabled={props.disabled} aria-label="Remove file"
+            type="button" disabled={props.disabled} aria-label={props.removeLabel}
             class="kd:ml-auto kd:inline-flex kd:h-6 kd:w-6 kd:shrink-0 kd:items-center kd:justify-center kd:rounded-full kd:text-foreground-default kd:hover:bg-background-muted kd:focus:outline-none kd:focus-visible:ring-2 kd:focus-visible:ring-focus-ring-primary kd:disabled:pointer-events-none"
             onClick={(event) => !props.disabled && clearFileInputEvent(event, props.onFileNameChange, props.onFilesChange, props.onRemove, undefined, props.onValueChange)}
           >

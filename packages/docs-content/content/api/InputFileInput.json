@@ -1,5 +1,6 @@
 {
   "id": "Identitas unik elemen input file.",
+  "removeLabel": "Nama aksesibel tombol hapus berkas (default 'Remove file').",
   "name": "Nama field untuk pengiriman formulir HTML native.",
   "label": "Teks label di atas kolom unggah berkas.",
   "buttonText": "Teks label pada tombol pemilih berkas.",

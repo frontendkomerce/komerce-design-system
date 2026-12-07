@@ -1,5 +1,6 @@
 {
   "id": "Identitas unik kontrol TimePicker.",
+  "toggleLabel": "Nama aksesibel tombol pembuka pemilih waktu (default 'Toggle time picker').",
   "name": "Nama field untuk pengiriman nilai waktu melalui formulir native.",
   "mode": "Mode pemilihan waktu: 'single' (satu waktu) atau 'range' (rentang waktu mulai & selesai, mis. '09:00 – 17:00').",
   "value": "Nilai waktu terpilih terkontrol (mis. '14:30' atau '09:00 – 17:00' pada mode='range').",

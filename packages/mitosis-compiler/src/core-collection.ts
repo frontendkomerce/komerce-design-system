@@ -45,3 +45,8 @@ export function retainValidIds(
   }
   return out;
 }
+
+/** Removes one chip value through the consumer callback unless the control is disabled. */
+export function removeChipValue(disabled: boolean | undefined, onRemove: ((value: string) => void) | undefined, value: string): void {
+  if (!disabled && typeof onRemove === 'function') onRemove(value);
+}

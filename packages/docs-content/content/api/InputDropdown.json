@@ -1,4 +1,5 @@
 {
+  "searchLabel": "Nama aksesibel kolom pencarian opsi (default 'Search options').",
   "open": "Mengontrol keterbukaan daftar opsi dropdown secara terkontrol.",
   "value": "Nilai opsi yang sedang terpilih (mode single-select).",
   "values": "Daftar nilai opsi terpilih secara terkontrol saat mode multiple aktif.",

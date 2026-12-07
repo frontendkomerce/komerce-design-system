@@ -48,3 +48,17 @@ describe('Svelte views hand their root element to the controller host', () => {
     });
   }
 });
+
+// Vue 3 teleports the Dialog, so the host cannot use the view's $el (a placeholder node); the view
+// exposes the modal layer through ref="__kdEl" instead.
+describe('Vue 3 Dialog exposes its modal layer to the controller host', () => {
+  it('puts ref="__kdEl" on the data-modal-layer element', async () => {
+    const source = readFileSync(resolve(COMPONENTS_DIR, 'Dialog.lite.tsx'), 'utf8');
+    const res = await compileMitosis({ componentName: 'Dialog', source, targets: ['vue3'], normalize: true });
+    assert.equal(res.success, true, JSON.stringify(res.errors));
+    const view = res.artifacts.find((a) => a.fileName === 'DialogView.vue');
+    assert.ok(view, 'DialogView.vue not emitted');
+    assert.match(view.code, /<div\b[^>]*\bref="__kdEl"[^>]*:?data-modal-layer|<div\b[^>]*:?data-modal-layer[^>]*\bref="__kdEl"/);
+    assert.match(view.code, /defineExpose\(\{ __kdEl \}\)/);
+  });
+});

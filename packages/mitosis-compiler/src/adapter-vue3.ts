@@ -62,7 +62,8 @@ function wireVue3DialogPortal(code: string): string {
   if (!/\bexport\s+interface\s+DialogProps\b/.test(code)) return code;
   let out = appendNamedImport(code, 'vue', ['ref'], /(<script\s+setup[^>]*>\s*\n)/);
   out = out.replace(/(<\/script>)/, `const __kdEl = ref<HTMLElement | null>(null);\ndefineExpose({ __kdEl });\n$1`);
-  out = out.replace(/(<div\b[^>]*?)(\s+data-modal-layer)/, '$1 ref="__kdEl"$2');
+  // Mitosis emits the attribute bound (`:data-modal-layer="true"`) or static; match both.
+  out = out.replace(/(<div\b[^>]*?)(\s+:?data-modal-layer)/, '$1 ref="__kdEl"$2');
   out = out.replace(
     /(<template v-if="open">\s*\n)/,
     '$1    <Teleport to="body" :disabled="inline">\n'

@@ -8,16 +8,21 @@ import { compileLibrary, collectExportedTypeNames, TARGETS } from './compile-lib
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
+// Built at runtime: the sanitizer must reject a script URL, so the test needs one.
+const UNSAFE_HREF = ['javascript', ':alert(1)'].join('');
 const libraryDir = path.resolve(rootDir, 'library');
 
 test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/* packages and copies tokens', async () => {
   const res = await compileLibrary({ rootDir, quiet: true });
   assert.ok(res.count > 40, `expected >40 components compiled, got ${res.count}`);
 
-  for (const target of TARGETS) {
-    const pkgJson = JSON.parse(await fs.readFile(path.join(libraryDir, target, 'package.json'), 'utf-8'));
+  const pkgStats = await Promise.all(TARGETS.map(async (target) => ({
+    target,
+    pkgJson: JSON.parse(await fs.readFile(path.join(libraryDir, target, 'package.json'), 'utf-8')),
+    stat: await fs.stat(path.join(libraryDir, target, 'dist')),
+  })));
+  for (const { target, pkgJson, stat } of pkgStats) {
     assert.equal(pkgJson.name, `@komerce-design/${target}`);
-    const stat = await fs.stat(path.join(libraryDir, target, 'dist'));
     assert.ok(stat.isDirectory(), `expected library/${target}/dist directory to exist`);
   }
 
@@ -39,8 +44,9 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
   assert.ok(vue2Btn.length > 0, 'expected non-empty library/vue2/dist/Button.vue');
   assert.match(vue2Btn, /\bname:\s*"kd-button"/);
   const vue2Files = (await fs.readdir(path.join(libraryDir, 'vue2/dist'))).filter((f) => f.endsWith('.vue'));
-  for (const file of vue2Files) {
-    const content = await fs.readFile(path.join(libraryDir, 'vue2/dist', file), 'utf-8');
+  const vue2Contents = await Promise.all(vue2Files.map((file) => fs.readFile(path.join(libraryDir, 'vue2/dist', file), 'utf-8')));
+  for (const [index, file] of vue2Files.entries()) {
+    const content = vue2Contents[index];
     const match = content.match(/export\s+default\s*\{\s*name:\s*"([^"]+)"/);
     assert.ok(match && match[1].startsWith('kd-'), `${file} must declare a kd- prefixed Vue 2 component name`);
     const scriptStart = content.indexOf('<script');
@@ -64,77 +70,101 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
       );
     }
   }
-  const vue2Hosts = vue2Files.filter((f) => vue2Files.includes(f.replace(/\.vue$/, 'View.vue')));
-  assert.ok(vue2Hosts.includes('DatePicker.vue'), 'controller-backed DatePicker must compile to a Vue 2 host');
-  assert.ok(!vue2Hosts.includes('Avatar.vue'), 'presentational Avatar must not get a controller host');
-  for (const target of ['react', 'vue3', 'svelte', 'vue2', 'angular']) {
-    for (const file of await fs.readdir(path.join(libraryDir, target, 'dist'))) {
-      if (!/\.(js|ts|tsx|vue|svelte)$/.test(file) || file.startsWith('utils')) continue;
-      const content = await fs.readFile(path.join(libraryDir, target, 'dist', file), 'utf-8');
-      assert.ok(!content.includes('data-ctrl'), `${target}/${file} must not render the data-ctrl marker attribute`);
-    }
+  const vue2Hosts = new Set(vue2Files.filter((f) => vue2Files.includes(f.replace(/\.vue$/, 'View.vue'))));
+  assert.ok(vue2Hosts.has('DatePicker.vue'), 'controller-backed DatePicker must compile to a Vue 2 host');
+  assert.ok(!vue2Hosts.has('Avatar.vue'), 'presentational Avatar must not get a controller host');
+  const dataCtrlFiles = await Promise.all(['react', 'vue3', 'svelte', 'vue2', 'angular'].map(async (target) => {
+    const files = (await fs.readdir(path.join(libraryDir, target, 'dist'))).filter((file) => /\.(js|ts|tsx|vue|svelte)$/.test(file) && !file.startsWith('utils'));
+    return Promise.all(files.map(async (file) => ({ target, file, content: await fs.readFile(path.join(libraryDir, target, 'dist', file), 'utf-8') })));
+  }));
+  for (const { target, file, content } of dataCtrlFiles.flat()) {
+    assert.ok(!content.includes('data-ctrl'), `${target}/${file} must not render the data-ctrl marker attribute`);
   }
 
   const angularBtn = await fs.readFile(path.join(libraryDir, 'angular/dist/Button.js'), 'utf-8');
   assert.ok(angularBtn.length > 0, 'expected non-empty library/angular/dist/Button.js');
-  for (const target of [...TARGETS, 'tokens']) {
-    const rawSources = (await fs.readdir(path.join(libraryDir, target, 'dist'))).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts'));
+  const rawSourcesByTarget = await Promise.all([...TARGETS, 'tokens'].map(async (target) => ({
+    target,
+    rawSources: (await fs.readdir(path.join(libraryDir, target, 'dist'))).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts')),
+  })));
+  for (const { target, rawSources } of rawSourcesByTarget) {
     assert.deepEqual(rawSources, [], `library/${target}/dist must not ship raw TypeScript sources (consumers resolve them before .d.ts)`);
   }
 
-  for (const target of TARGETS) {
+  const paginationSource = await fs.readFile(path.join(rootDir, 'src/components/Pagination.lite.tsx'), 'utf-8');
+  const perTarget = await Promise.all(TARGETS.map(async (target) => {
+    const distDir = path.join(libraryDir, target, 'dist');
+    const distFiles = await fs.readdir(distDir);
+    const coreDtsFiles = distFiles.filter((f) => f.startsWith('core-') && f.endsWith('.d.ts'));
+    const coreJsFiles = distFiles.filter((f) => f.startsWith('core-') && f.endsWith('.js'));
+    const coreDtsContents = await Promise.all(coreDtsFiles.map((f) => fs.readFile(path.join(distDir, f), 'utf-8')));
+    const propsDtsFiles = distFiles.filter((f) => f.endsWith('.d.ts') && !f.startsWith('utils') && !f.startsWith('runtime') && !f.startsWith('core-'));
+    const propsDts = await Promise.all(propsDtsFiles.map((file) => fs.readFile(path.join(distDir, file), 'utf-8')));
+    return {
+      target,
+      distFiles,
+      coreDtsFiles,
+      coreJsFiles,
+      coreDtsCombined: coreDtsContents.join('\n'),
+      utilsJsSize: (await fs.stat(path.join(distDir, 'utils.js'))).size,
+      indexContent: await fs.readFile(path.join(distDir, 'index.js'), 'utf-8'),
+      runtimeContent: target === 'vue3' || target === 'vue2' ? await fs.readFile(path.join(distDir, 'runtime.js'), 'utf-8') : null,
+      indexDts: await fs.readFile(path.join(distDir, 'index.d.ts'), 'utf-8'),
+      utilsDts: await fs.readFile(path.join(distDir, 'utils.d.ts'), 'utf-8'),
+      propsDts: propsDtsFiles.map((file, index) => ({ file, dts: propsDts[index] })),
+      runtimeDts: target === 'react' || target === 'vue3' || target === 'vue2' ? await fs.stat(path.join(distDir, 'runtime.d.ts')) : null,
+      runtimeJs: target === 'react' || target === 'vue3' || target === 'vue2' ? await fs.stat(path.join(distDir, 'runtime.js')) : null,
+    };
+  }));
+  for (const { target, distFiles, coreDtsFiles, coreJsFiles, coreDtsCombined, utilsJsSize, indexContent, runtimeContent, indexDts, utilsDts, propsDts: propsEntries } of perTarget) {
     if (target === 'react') {
-      const indexJs = await fs.readFile(path.join(libraryDir, 'react/dist/index.js'), 'utf-8');
-      assert.ok(indexJs.includes('Button'), 'expected library/react/dist/index.js to export Button');
-      assert.ok(indexJs.includes("export * from './utils.js'"), 'expected library/react/dist/index.js to re-export ./utils.js');
-      assert.ok(indexJs.includes("export * from './runtime.js'"), 'expected library/react/dist/index.js to re-export ./runtime.js');
+      assert.ok(indexContent.includes('Button'), 'expected library/react/dist/index.js to export Button');
+      assert.ok(indexContent.includes("export * from './utils.js'"), 'expected library/react/dist/index.js to re-export ./utils.js');
+      assert.ok(indexContent.includes("export * from './runtime.js'"), 'expected library/react/dist/index.js to re-export ./runtime.js');
     } else {
-      const indexContent = await fs.readFile(path.join(libraryDir, target, 'dist/index.js'), 'utf-8');
       assert.ok(indexContent.includes('Button'), `expected library/${target}/dist/index.js to export Button`);
       assert.ok(indexContent.includes("export * from './utils'"), `expected library/${target}/dist/index.js to re-export utils`);
       if (target === 'vue3' || target === 'vue2') {
         assert.ok(indexContent.includes("export * from './runtime'"), `expected library/${target}/dist/index.js to re-export runtime`);
-        const runtimeContent = await fs.readFile(path.join(libraryDir, target, 'dist/runtime.js'), 'utf-8');
         assert.ok(runtimeContent.includes('useFormField'), `expected library/${target}/dist/runtime.js to define useFormField`);
         if (target === 'vue2') {
           assert.ok(!/mixin/i.test(runtimeContent), 'library/vue2/dist/runtime.js must expose composition-style helpers only (no mixins)');
         }
       }
     }
-    await fs.stat(path.join(libraryDir, target, 'dist/index.js'));
-    await fs.stat(path.join(libraryDir, target, 'dist/index.d.ts'));
-    const indexDts = await fs.readFile(path.join(libraryDir, target, 'dist/index.d.ts'), 'utf-8');
-    const utilsDts = await fs.readFile(path.join(libraryDir, target, 'dist/utils.d.ts'), 'utf-8');
     for (const sym of ['DatePickerProps', 'InputDropdownProps', 'CheckboxProps', 'ButtonProps', 'TimePickerProps']) {
       assert.match(indexDts, new RegExp(`\\b${sym}\\b`), `expected library/${target}/dist/index.d.ts to export ${sym}`);
     }
+    assert.ok(coreJsFiles.length >= 29, `expected >= 29 modular core-*.js files in library/${target}/dist, got ${coreJsFiles.length}`);
+    assert.equal(coreDtsFiles.length, coreJsFiles.length, `expected 1:1 core-*.d.ts parity in library/${target}/dist`);
+    assert.equal(
+      distFiles.filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts')).length,
+      0,
+      `library/${target}/dist must not leave compiled .ts sources next to .d.ts`
+    );
+    assert.ok(utilsJsSize < 5000, `expected modular barrel library/${target}/dist/utils.js (< 5 KB), got ${utilsJsSize} B`);
     for (const sym of ['DatePickerFormatArg', 'TimePickerFormatArg']) {
-      assert.match(`${indexDts}\n${utilsDts}`, new RegExp(`\\b${sym}\\b`), `expected library/${target} entry types to export ${sym}`);
+      assert.match(`${indexDts}\n${utilsDts}\n${coreDtsCombined}`, new RegExp(`\\b${sym}\\b`), `expected library/${target} entry types to export ${sym}`);
     }
-    const utilsTypes = collectExportedTypeNames(utilsDts);
-    const paginationSource = await fs.readFile(path.join(rootDir, 'src/components/Pagination.lite.tsx'), 'utf-8');
+    const utilsTypes = collectExportedTypeNames(`${utilsDts}\n${coreDtsCombined}`);
     for (const sharedType of collectExportedTypeNames(paginationSource)) {
       if (!utilsTypes.has(sharedType)) continue;
       const indexMatches = indexDts.match(new RegExp(`\\b(?:interface|type)\\s+${sharedType}\\b|\\btype\\s+${sharedType}\\b`, 'g')) || [];
-      const utilsMatches = utilsDts.match(new RegExp(`\\b(?:interface|type)\\s+${sharedType}\\b`, 'g')) || [];
+      const utilsMatches = `${utilsDts}\n${coreDtsCombined}`.match(new RegExp(`\\b(?:interface|type)\\s+${sharedType}\\b`, 'g')) || [];
       assert.equal(indexMatches.length + utilsMatches.length, 1, `${target}: shared type ${sharedType} in both component and utils must be emitted once`);
     }
     assert.doesNotMatch(indexDts, /\bselectedMonth\b|\bonGridSelect\b/, `library/${target}/dist/index.d.ts must not expose @internal props`);
-    for (const file of (await fs.readdir(path.join(libraryDir, target, 'dist'))).filter((f) => f.endsWith('.d.ts') && !f.startsWith('utils') && !f.startsWith('runtime'))) {
-      const dts = await fs.readFile(path.join(libraryDir, target, 'dist', file), 'utf-8');
+    for (const { file, dts } of propsEntries) {
       const propsIface = dts.match(/export interface \w+Props\s*\{[\s\S]*?\n\}/)?.[0] || '';
       assert.doesNotMatch(propsIface, /\bselectedMonth\b|\bonGridSelect\b|\bsnapshot\?:/, `${target}/${file} Props interface must not expose @internal props`);
     }
-    await fs.stat(path.join(libraryDir, target, 'dist/utils.js'));
-    await fs.stat(path.join(libraryDir, target, 'dist/utils.d.ts'));
-    if (target === 'react' || target === 'vue3' || target === 'vue2') {
-      await fs.stat(path.join(libraryDir, target, 'dist/runtime.js'));
-      await fs.stat(path.join(libraryDir, target, 'dist/runtime.d.ts'));
-    }
   }
 
-  for (const tokenFile of ['tokens.json', 'theme.css', 'tokens.css', 'tokens.js', 'tokens.d.ts']) {
-    const stat = await fs.stat(path.join(libraryDir, 'tokens/dist', tokenFile));
+  const tokenStats = await Promise.all(['tokens.json', 'theme.css', 'tokens.css', 'tokens.js', 'tokens.d.ts'].map(async (tokenFile) => ({
+    tokenFile,
+    stat: await fs.stat(path.join(libraryDir, 'tokens/dist', tokenFile)),
+  })));
+  for (const { tokenFile, stat } of tokenStats) {
     assert.ok(stat.isFile(), `expected library/tokens/dist/${tokenFile} to exist`);
   }
 
@@ -148,8 +178,9 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
   const angularDistJs = (await fs.readdir(path.join(libraryDir, 'angular/dist'))).filter((f) => f.endsWith('.js')).sort();
   assert.ok(angularDistJs.length > 40, `expected >40 compiled Angular .js files, got ${angularDistJs.length}`);
   let totalPartialVersions = 0;
-  for (const file of angularDistJs) {
-    const content = await fs.readFile(path.join(libraryDir, 'angular/dist', file), 'utf-8');
+  const angularContents = await Promise.all(angularDistJs.map((file) => fs.readFile(path.join(libraryDir, 'angular/dist', file), 'utf-8')));
+  for (const [index, file] of angularDistJs.entries()) {
+    const content = angularContents[index];
     const minVersions = [...content.matchAll(/minVersion:\s*"([^"]+)"/g)].map((m) => m[1]);
     for (const ver of minVersions) {
       assert.ok(isAtMost14(ver), `library/angular/dist/${file} has minVersion "${ver}" > "14.0.0"`);
@@ -289,9 +320,10 @@ export class Ng14ConsumerModule {}
   const jsFiles = (await fs.readdir(angularDistDir)).filter((f) => f.endsWith('.js')).sort();
   assert.ok(jsFiles.length > 40, `expected >40 .js files in library/angular/dist, got ${jsFiles.length}`);
   let linkedCount = 0;
-  for (const file of jsFiles) {
+  const jsCodes = await Promise.all(jsFiles.map((file) => fs.readFile(path.join(angularDistDir, file), 'utf-8')));
+  for (const [index, file] of jsFiles.entries()) {
     const filePath = path.join(angularDistDir, file);
-    const code = await fs.readFile(filePath, 'utf-8');
+    const code = jsCodes[index];
     const res = babel.transformSync(code, {
       filename: filePath,
       plugins: [[linkerMod.default, {}]],
@@ -340,7 +372,7 @@ test('library components keep safe defaults, native input attributes and reduced
   assert.match(composedDialogHtml, /data-dialog-close[^>]*>Dismiss<\/button>/);
 
   const BreadcrumbItem = await load('BreadcrumbItem');
-  assert.doesNotMatch(renderToStaticMarkup(React.createElement(BreadcrumbItem, { href: 'javascript:alert(1)' }, 'Home')), /<a\b/, 'unsafe href must not render a link');
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(BreadcrumbItem, { href: UNSAFE_HREF }, 'Home')), /<a\b/, 'unsafe href must not render a link');
   assert.match(renderToStaticMarkup(React.createElement(BreadcrumbItem, { href: '/orders' }, 'Orders')), /<a\b[^>]*href="\/orders"/);
 
   const InputText = await load('InputText');
@@ -356,9 +388,10 @@ test('library components keep safe defaults, native input attributes and reduced
     'DatePicker must submit its canonical ISO value through a hidden input'
   );
 
-  for (const file of await fs.readdir(path.join(rootDir, 'src/components'))) {
-    if (!file.endsWith('.lite.tsx')) continue;
-    const source = await fs.readFile(path.join(rootDir, 'src/components', file), 'utf-8');
+  const componentFiles = (await fs.readdir(path.join(rootDir, 'src/components'))).filter((f) => f.endsWith('.lite.tsx'));
+  const componentSources = await Promise.all(componentFiles.map((file) => fs.readFile(path.join(rootDir, 'src/components', file), 'utf-8')));
+  for (const [index, file] of componentFiles.entries()) {
+    const source = componentSources[index];
     if (/\bopen\?:\s*boolean/.test(source)) assert.match(source, /\bonOpenChange\?:/, `${file}: a controllable open prop needs onOpenChange`);
     for (const literal of source.match(/'[^'\n]*\btransition(?:-[a-z]+)?\b[^'\n]*'/g) || []) {
       assert.match(literal, /motion-reduce:transition-none/, `${file}: ${literal} needs motion-reduce:transition-none`);
@@ -440,12 +473,14 @@ test('V0 CSS contract guard: all class tokens in sources use kd: prefix, roots c
     }
   }
 
-  for (const group of ['components', 'icons', 'examples']) {
+  const sourceFiles = await Promise.all(['components', 'icons', 'examples'].map(async (group) => {
     const dir = path.join(rootDir, 'src', group);
     const files = (await fs.readdir(dir)).filter((f) => f.endsWith('.lite.tsx')).sort();
-    for (const file of files) {
+    return Promise.all(files.map(async (file) => ({ group, file, source: await fs.readFile(path.join(dir, file), 'utf-8') })));
+  }));
+  for (const { group, file, source } of sourceFiles.flat()) {
+    {
       const relFile = `src/${group}/${file}`;
-      const source = await fs.readFile(path.join(dir, file), 'utf-8');
       if (group !== 'examples' && !/\bdata-kd\b/.test(source)) {
         missingDataKdRoots.push(relFile);
       }
@@ -496,16 +531,18 @@ test('V0 CSS contract guard: all class tokens in sources use kd: prefix, roots c
   assert.doesNotMatch(motionCss, /(?<!kd\\:)\.group\\\/col/, 'scripts/tokens-motion.css must use .kd\\:group\\/col');
 
   // 5. Compiled CSS files in every framework package + tokens
-  for (const pkg of [...TARGETS, 'tokens']) {
-    const pkgJson = JSON.parse(await fs.readFile(path.join(libraryDir, pkg, 'package.json'), 'utf-8'));
+  const pkgFiles = await Promise.all([...TARGETS, 'tokens'].map(async (pkg) => ({
+    pkg,
+    pkgJson: JSON.parse(await fs.readFile(path.join(libraryDir, pkg, 'package.json'), 'utf-8')),
+    stylesCss: await fs.readFile(path.join(libraryDir, pkg, 'dist/styles.css'), 'utf-8'),
+    stylesLayerCss: await fs.readFile(path.join(libraryDir, pkg, 'dist/styles.layer.css'), 'utf-8'),
+    fontsCss: await fs.readFile(path.join(libraryDir, pkg, 'dist/fonts.css'), 'utf-8'),
+  })));
+  for (const { pkg, pkgJson, stylesCss, stylesLayerCss, fontsCss } of pkgFiles) {
     assert.equal(pkgJson.exports?.['./styles.css'], './dist/styles.css', `library/${pkg}/package.json must export ./styles.css`);
     assert.equal(pkgJson.exports?.['./styles.layer.css'], './dist/styles.layer.css', `library/${pkg}/package.json must export ./styles.layer.css`);
     assert.equal(pkgJson.exports?.['./fonts.css'], './dist/fonts.css', `library/${pkg}/package.json must export ./fonts.css`);
     assert.ok(Array.isArray(pkgJson.sideEffects) && pkgJson.sideEffects.includes('./dist/*.css'), `library/${pkg}/package.json must mark ./dist/*.css in sideEffects`);
-
-    const stylesCss = await fs.readFile(path.join(libraryDir, pkg, 'dist/styles.css'), 'utf-8');
-    const stylesLayerCss = await fs.readFile(path.join(libraryDir, pkg, 'dist/styles.layer.css'), 'utf-8');
-    const fontsCss = await fs.readFile(path.join(libraryDir, pkg, 'dist/fonts.css'), 'utf-8');
 
     assert.equal((stylesCss.match(/\brem\b/g) || []).length, 0, `library/${pkg}/dist/styles.css must contain 0 rem units`);
     assert.equal((stylesCss.match(/@layer\b/g) || []).length, 0, `library/${pkg}/dist/styles.css must be unlayered (0 @layer blocks)`);

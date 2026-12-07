@@ -678,7 +678,7 @@ export function sanitizeHref(href: unknown): string {
   const trimmed = href.trim();
   if (trimmed === '') return '';
   // Browsers ignore ASCII whitespace and control characters inside the scheme (e.g. "java\tscript:").
-  const probe = trimmed.replace(/[\u0000- \u007f]/g, '');
+  const probe = Array.from(trimmed).filter((ch) => ch.charCodeAt(0) > 0x20 && ch.charCodeAt(0) !== 0x7f).join('');
   if (SAFE_SCHEME.test(probe)) return trimmed;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(probe) && RELATIVE.test(probe)) return trimmed;
   return '';
@@ -856,7 +856,7 @@ export function mergeDragStyle(
     const tx = dismissedDirection === 'left' ? '-120%' : dismissedDirection === 'right' ? '120%' : '0px';
     const ty = dismissedDirection === 'up' ? '-120%' : dismissedDirection === 'down' ? '120%' : '0px';
     return {
-      ...(baseStyle || {}),
+      ...baseStyle,
       transform: `translate3d(${tx}, ${ty}, 0)`,
       opacity: '0',
       pointerEvents: 'none',
@@ -872,7 +872,7 @@ export function mergeDragStyle(
   const baseOpacity = baseStyle?.opacity !== undefined ? Number(baseStyle.opacity) : 1;
   const mergedOpacity = Number.isFinite(baseOpacity) ? Number((baseOpacity * swipe.opacity).toFixed(4)) : swipe.opacity;
   return {
-    ...(baseStyle || {}),
+    ...baseStyle,
     transform: `${baseTransform}translate3d(${swipe.offsetX}px, ${swipe.offsetY}px, 0)`.trim(),
     opacity: String(mergedOpacity),
     transition: dragging ? 'none' : (baseStyle?.transition || 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease'),
@@ -1705,6 +1705,11 @@ export function retainValidIds(
   return out;
 }
 
+/** Removes one chip value through the consumer callback unless the control is disabled. */
+export function removeChipValue(disabled: boolean | undefined, onRemove: ((value: string) => void) | undefined, value: string): void {
+  if (!disabled && typeof onRemove === 'function') onRemove(value);
+}
+
 export interface DialogStateOptions {
   id?: string;
   open?: boolean;
@@ -2043,7 +2048,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     resumeToast: (id?: string) => {
       if (id) { resumeSingle(id); return; }
       globallyPaused = false;
-      for (const tid of [...timers.keys()]) resumeSingle(tid);
+      for (const tid of Array.from(timers.keys())) resumeSingle(tid);
     },
     triggerToastAction: (id?: string) => {
       const target = id ? queue.find((t) => t.id === id) : toastChan.getSnapshot();
@@ -3252,7 +3257,7 @@ export function getBreadcrumbItems<T extends { label: string; href?: string; cur
   items: T[] = [],
   collapsed = false
 ): Array<T & { originalIndex: number; isEllipsis?: boolean }> {
-  const indexed = (items || []).map((item, idx) => ({ ...item, originalIndex: idx }));
+  const indexed = (items || []).map((item, idx) => Object.assign({}, item, { originalIndex: idx }));
   if (!collapsed || indexed.length <= 4) return indexed;
   return [
     indexed[0]!,
@@ -3692,15 +3697,18 @@ export function createFormController<T extends Record<string, any>>(options: For
       const vals = getValues();
       const ctx = { signal: ctrl.signal, paths: paths as readonly FieldPath<T>[] | undefined };
       try {
-        for (const fn of validators) {
-          const res = await fn(vals, ctx);
-          if (formSeq !== seq || ctrl.signal.aborted) return {};
+        const runFrom = async (index: number): Promise<boolean> => {
+          if (index >= validators.length) return true;
+          const res = await validators[index]!(vals, ctx);
+          if (formSeq !== seq || ctrl.signal.aborted) return false;
           if (res && typeof res === 'object') {
             for (const [k, msg] of Object.entries(res)) {
               if ((k === '' || isSafePath(k)) && typeof msg === 'string' && msg && !merged[k]) merged[k] = msg;
             }
           }
-        }
+          return runFrom(index + 1);
+        };
+        if (!(await runFrom(0))) return {};
       } catch (err: any) {
         if (formSeq !== seq || ctrl.signal.aborted || err?.name === 'AbortError') return {};
         merged[''] = err?.message || 'Validation failed.';
@@ -3949,7 +3957,7 @@ export interface ExtractedFileResult {
 let lastPreviewUrl = '';
 
 function sanitizeFileName(name: string): string {
-  return name.replace(/[\x00-\x1f\x7f]/g, '').replace(/^.*[/\\]/, '').replace(/[/\\]/g, '');
+  return Array.from(name).filter((ch) => ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) !== 0x7f).join('').replace(/^.*[/\\]/, '').replace(/[/\\]/g, '');
 }
 
 function revokeLastPreviewUrl(): void {
@@ -4224,7 +4232,7 @@ export function computeTableRowSpans<T>(
   for (const rawKey of keys) {
     const k = String(rawKey);
     if (UNSAFE_TABLE_KEYS.has(k)) continue;
-    result[k] = new Array<number>(rowCount).fill(1);
+    result[k] = Array.from({ length: rowCount }, () => 1);
   }
   if (rowCount <= 1) return result;
 
@@ -4432,7 +4440,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
       const subs = options.getSubRows!(row);
       if (!Array.isArray(subs) || subs.length === 0) return row;
       const sortedSubs = sortRecursive(subs, key, dir);
-      return { ...row, subRows: sortedSubs, children: sortedSubs };
+      return Object.assign({}, row, { subRows: sortedSubs, children: sortedSubs });
     });
   };
 
@@ -4772,7 +4780,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
 
   const reset = () => {
     query = options.initialQuery ?? '';
-    filters = { ...(options.initialFilters || {}) };
+    filters = { ...options.initialFilters };
     sortKey = options.initialSortKey ? String(options.initialSortKey) : '';
     sortDirection = options.initialSortDirection ?? 'none';
     page = options.initialPage ?? 1;
@@ -4942,7 +4950,7 @@ export function getSmoothBezierPath(points: Array<{ x: number; y: number }>): st
     dx.push(deltaX);
     d.push(deltaX === 0 ? 0 : (points[i + 1]!.y - points[i]!.y) / deltaX);
   }
-  const m: number[] = new Array(n).fill(0);
+  const m: number[] = Array.from({ length: n }, () => 0);
   m[0] = 0;
   m[n - 1] = 0;
   for (let i = 1; i < n - 1; i++) {
@@ -5969,14 +5977,13 @@ export function buildVirtualOffsets(
   itemHeight = 48,
   itemHeights?: ReadonlyArray<number> | ((index: number) => number)
 ): number[] {
-  const offsets = new Array<number>(totalItems + 1);
-  offsets[0] = 0;
+  const offsets: number[] = [0];
   const isFn = typeof itemHeights === 'function';
   const fallbackH = itemHeight > 0 ? itemHeight : 48;
   for (let i = 0; i < totalItems; i++) {
     const rawH = isFn ? (itemHeights as (idx: number) => number)(i) : (itemHeights as ReadonlyArray<number> | undefined)?.[i];
     const h = rawH !== undefined && Number.isFinite(rawH) && rawH > 0 ? rawH : fallbackH;
-    offsets[i + 1] = offsets[i]! + h;
+    offsets.push(offsets[i]! + h);
   }
   return offsets;
 }
@@ -6016,11 +6023,11 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
 
     const startIndex = Math.max(0, rawStart - safeOverscan);
     const endIndex = Math.min(totalItems, rawEnd + safeOverscan);
-    const virtualItems: VirtualWindowItem[] = new Array<VirtualWindowItem>(Math.max(0, endIndex - startIndex));
+    const virtualItems: VirtualWindowItem[] = [];
     for (let index = startIndex; index < endIndex; index++) {
       const start = offsets[index]!;
       const end = offsets[index + 1]!;
-      virtualItems[index - startIndex] = { index, start, size: end - start, end };
+      virtualItems.push({ index, start, size: end - start, end });
     }
     const paddingTop = offsets[startIndex]!;
     const paddingBottom = Math.max(0, totalHeight - offsets[endIndex]!);
@@ -6043,11 +6050,11 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
   const startIndex = Math.max(0, rawStart - safeOverscan);
   const endIndex = Math.min(totalItems, rawStart + visibleCount + safeOverscan);
   const itemCount = Math.max(0, endIndex - startIndex);
-  const virtualItems: VirtualWindowItem[] = new Array<VirtualWindowItem>(itemCount);
+  const virtualItems: VirtualWindowItem[] = [];
   for (let i = 0; i < itemCount; i++) {
     const index = startIndex + i;
     const start = index * itemHeight;
-    virtualItems[i] = { index, start, size: itemHeight, end: start + itemHeight };
+    virtualItems.push({ index, start, size: itemHeight, end: start + itemHeight });
   }
   return {
     startIndex,
@@ -6087,12 +6094,12 @@ export function muteSeriesValues<T extends { values?: number[]; value?: number }
   const mutedSet = new Set(muted);
   return list.map((item, itemIdx) => {
     if (Array.isArray(item.values)) {
-      return { ...item, values: item.values.map((v, sIdx) => (mutedSet.has(sIdx) ? 0 : v)) };
+      return Object.assign({}, item, { values: item.values.map((v, sIdx) => (mutedSet.has(sIdx) ? 0 : v)) });
     }
     if (typeof item.value === 'number') {
-      return { ...item, value: mutedSet.has(itemIdx) ? 0 : item.value };
+      return Object.assign({}, item, { value: mutedSet.has(itemIdx) ? 0 : item.value });
     }
-    return { ...item };
+    return Object.assign({}, item);
   });
 }
 
@@ -7436,8 +7443,7 @@ export function getBreadcrumbState(props: { items?: CrumbItem[]; type?: string; 
 export function getPaginationState(currentPage = 1, totalPages = 1, getPageAriaLabel?: (page: number) => string) {
   const total = totalPages > 0 ? totalPages : 1;
   const current = Math.min(Math.max(1, currentPage || 1), total);
-  const entries = getPaginationEntries(current, total).map((e) => ({
-    ...e,
+  const entries = getPaginationEntries(current, total).map((e) => Object.assign({}, e, {
     ariaLabel: e.isEllipsis ? undefined : (typeof getPageAriaLabel === 'function' ? getPageAriaLabel(e.page) : `Page ${e.label}`),
   }));
   return { current, total, canPrev: current > 1, canNext: current < total, entries };
@@ -7626,6 +7632,7 @@ export function getMenuButtonClass(opts: {
   variant?: 'primary' | 'muted';
   size?: 'sm' | 'md' | 'lg';
   active?: boolean;
+  hasActiveChild?: boolean;
   disabled?: boolean;
   showLabel?: boolean;
   className?: string;
@@ -7640,6 +7647,14 @@ export function getMenuButtonClass(opts: {
     colorCls = variant === 'primary'
       ? 'kd:bg-primary-default kd:text-kd-primary-foreground kd:font-medium'
       : 'kd:bg-background-muted kd:text-foreground-default kd:font-medium';
+  } else if (opts.hasActiveChild) {
+    colorCls = variant === 'primary'
+      ? (opts.disabled
+        ? 'kd:bg-primary-subtle kd:text-primary-subtle-foreground kd:font-medium'
+        : 'kd:bg-primary-subtle kd:text-primary-subtle-foreground kd:font-medium kd:hover:bg-primary-subtle kd:active:bg-background-muted')
+      : (opts.disabled
+        ? 'kd:bg-background-subtle kd:text-foreground-default kd:font-medium'
+        : 'kd:bg-background-subtle kd:text-foreground-default kd:font-medium kd:hover:bg-background-muted kd:active:bg-background-interactive');
   } else if (variant === 'primary') {
     colorCls = opts.disabled
       ? 'kd:font-normal kd:text-foreground-default'
@@ -7787,9 +7802,23 @@ const DEFAULT_PREFIXED_KEYS: Record<string, string> = {
 };
 
 let instanceCounter = 0;
+const scopedInstanceCounters = new WeakMap<object, number>();
 
-/** Unique per-instance id for targets without a framework id hook (Vue 2, Svelte, Angular hosts). */
-export function createInstanceId(prefix = 'kd'): string {
+/** Context symbol for opt-in SSR-safe ID scoping (e.g. Svelte 4/5 legacy root layouts). */
+export const KD_ID_SCOPE: symbol = Symbol.for('kd.idScope');
+
+/** Creates an isolated scope token for `createInstanceId(prefix, scope)` (e.g. per SSR request). */
+export function createIdScope(): object {
+  return {};
+}
+
+/** Unique per-instance id; when `scope` is provided, counts deterministically per scope (SSR-safe). */
+export function createInstanceId(prefix = 'kd', scope?: object | null): string {
+  if (scope && typeof scope === 'object') {
+    const next = (scopedInstanceCounters.get(scope) ?? 0) + 1;
+    scopedInstanceCounters.set(scope, next);
+    return `${prefix}-${next}`;
+  }
   instanceCounter += 1;
   return `${prefix}-${instanceCounter}`;
 }
@@ -7809,22 +7838,17 @@ export function isDomEventLike(val: unknown): boolean {
   return Boolean(val && typeof val === 'object' && ('target' in val || 'nativeEvent' in val || 'currentTarget' in val));
 }
 
-function applyStoreSnapshot(rawProps: Record<string, any>, state: ControllerState, setState: ControllerSetState): Record<string, any> {
+const STORE_EFFECT_KEY = '__kd_store_sub';
+
+function applyStoreSnapshot(rawProps: Record<string, any>, cache: ControllerCache): Record<string, any> {
   const store = rawProps.__store;
   if (!store || typeof store.getSnapshot !== 'function') {
-    if (state.__unsubStore) {
-      state.__unsubStore();
-      state.__unsubStore = undefined;
-      state.__boundStore = undefined;
-    }
+    cache.lastStoreSnap = undefined;
     return rawProps;
   }
-  if (state.__boundStore !== store && typeof store.subscribeChanges === 'function') {
-    state.__unsubStore?.();
-    state.__boundStore = store;
-    state.__unsubStore = store.subscribeChanges(() => setState((prev) => ({ ...prev, __storeTick: (prev.__storeTick || 0) + 1 })));
-  }
-  const { onAction: _a, onClose: _c, onCancel: _x, onConfirm: _ok, ...snapProps } = store.getSnapshot();
+  const snap = store.getSnapshot();
+  cache.lastStoreSnap = snap;
+  const { onAction: _a, onClose: _c, onCancel: _x, onConfirm: _ok, ...snapProps } = snap;
   const { onAction: _oa, onClose: _oc, onCancel: _ox, onConfirm: _ook, ...overProps } = rawProps.__overrides || {};
   return { ...rawProps, ...snapProps, ...overProps };
 }
@@ -7863,6 +7887,8 @@ interface ControllerCache {
   effects: Map<string, ActiveEffectRecord>;
   disposed: boolean;
   modalEl: HTMLElement | null;
+  lastStoreSnap: unknown;
+  storeTickPending: boolean;
 }
 
 function sameStateSnap(a: Record<string, any>, b: Record<string, any> | null): boolean {
@@ -7895,6 +7921,8 @@ function getControllerCache(state: ControllerState): ControllerCache {
       effects: new Map(),
       disposed: false,
       modalEl: null,
+      lastStoreSnap: undefined,
+      storeTickPending: false,
     };
     Object.defineProperty(state, '__cache', { value: cache, configurable: true });
   }
@@ -7923,8 +7951,8 @@ export function bindControllerProps<P extends Record<string, any>>(
   setState: ControllerSetState,
   spec: ControllerSpec
 ): ResolvedControllerProps<P> {
-  const raw = applyStoreSnapshot(props, state, setState);
   const cache = getControllerCache(state);
+  const raw = applyStoreSnapshot(props, cache);
   if (cache.prevResolved && cache.prevState === state && sameStateSnap(state, cache.prevStateSnap) && sameRawInputs(raw, cache.prevRaw)) {
     for (const k of Object.keys(raw)) {
       if (/^on[A-Z]/.test(k) && typeof raw[k] === 'function') {
@@ -7983,10 +8011,18 @@ export function syncControllerEffects(
   setState: ControllerSetState,
   spec: ControllerSpec
 ): void {
-  if (!spec.effects) return;
   const cache = getControllerCache(state);
-  cache.disposed = false;
+  const store = raw?.__store;
+  const hasStoreSub = Boolean(store && typeof store.subscribeChanges === 'function');
+  if (cache.disposed) return;
+  if (!spec.effects && !hasStoreSub && !cache.effects.has(STORE_EFFECT_KEY)) return;
   const domEl = el && typeof el === 'object' && (el as { nodeType?: number }).nodeType === 1 ? (el as HTMLElement) : null;
+  const bumpStoreTick = () =>
+    setState((prev) => {
+      const next = { ...prev, __storeTick: (prev.__storeTick || 0) + 1 };
+      Object.defineProperty(next, '__cache', { value: cache, configurable: true });
+      return next;
+    });
   const ctx: ControllerContext = {
     raw,
     resolved,
@@ -7998,8 +8034,29 @@ export function syncControllerEffects(
         return next;
       }),
   };
-  const entries = spec.effects(ctx);
-  const seen = new Set<string>(entries.map((e) => e.key));
+  const entries: ControllerEffectEntry[] = spec.effects ? [...spec.effects(ctx)] : [];
+  if (hasStoreSub) {
+    entries.push({
+      key: STORE_EFFECT_KEY,
+      active: true,
+      needsEl: false,
+      deps: [store],
+      run: () => {
+        const unsub = store.subscribeChanges(bumpStoreTick);
+        if (typeof store.getSnapshot === 'function' && !Object.is(store.getSnapshot(), cache.lastStoreSnap)) {
+          cache.storeTickPending = true;
+        }
+        return () => {
+          if (typeof unsub === 'function') unsub();
+        };
+      },
+    });
+  }
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (seen.has(entry.key)) throw new Error(`duplicate effect key "${entry.key}" in controller spec`);
+    seen.add(entry.key);
+  }
   for (const [key, rec] of [...cache.effects.entries()].reverse()) {
     if (!seen.has(key)) {
       safeCallCleanup(rec.cleanup);
@@ -8034,6 +8091,10 @@ export function syncControllerEffects(
       cleanup: typeof cleanup === 'function' ? cleanup : undefined,
     });
   }
+  if (cache.storeTickPending) {
+    cache.storeTickPending = false;
+    bumpStoreTick();
+  }
 }
 
 export function disposeController(state: ControllerState, spec: ControllerSpec): void {
@@ -8044,12 +8105,15 @@ export function disposeController(state: ControllerState, spec: ControllerSpec):
     for (const rec of [...cache.effects.values()].reverse()) safeCallCleanup(rec.cleanup);
     cache.effects.clear();
   }
-  safeCallCleanup(state.__unsubStore);
-  state.__unsubStore = undefined;
-  state.__boundStore = undefined;
   if (spec.dispose) {
     try { spec.dispose(state); } catch { /* isolate teardown */ }
   }
+}
+
+/** StrictMode/React remount: a disposed controller is re-armed explicitly; plain syncs never revive it. */
+export function reviveController(state: ControllerState): void {
+  const cache = (state as { __cache?: ControllerCache }).__cache;
+  if (cache) cache.disposed = false;
 }
 
 export function floatingOutsideEffect(
@@ -8276,7 +8340,7 @@ export const expandedField: ControllerSpec = {
     onClick: () => {
       if (raw.disabled) return;
       if (raw.hasSubmenu) {
-        const next = !Boolean(resolved.expanded);
+        const next = !resolved.expanded;
         update({ expanded: next });
         raw.onExpandedChange?.(next);
       }
@@ -9214,7 +9278,6 @@ function matchesToasterHotkey(e: KeyboardEvent, hotkey?: string): boolean {
 function ensureToasterHost(ctx: ControllerContext) {
   const overlay = (ctx.raw.controller as ReturnType<typeof createOverlayController> | undefined) || getDefaultOverlayController();
   if (ctx.state.__toasterOverlay !== overlay || !ctx.state.__toasterHost) {
-    ctx.state.__toasterUnsub?.();
     ctx.state.__toasterHost?.destroy();
     if (ctx.raw.placement) overlay.setToastPlacement(ctx.raw.placement as FloatingPlacement, false);
     const host = createToastHostController(overlay, {
@@ -9225,12 +9288,6 @@ function ensureToasterHost(ctx: ControllerContext) {
     });
     ctx.state.__toasterOverlay = overlay;
     ctx.state.__toasterHost = host;
-    let init = true;
-    ctx.state.__toasterUnsub = host.subscribe(() => {
-      if (init) return;
-      ctx.state.__toasterCtx?.update({ __toasterTick: (ctx.state.__toasterTick || 0) + 1 });
-    });
-    init = false;
   } else {
     if (ctx.raw.placement && ctx.state.__toasterPlacement !== ctx.raw.placement) {
       overlay.setToastPlacement(ctx.raw.placement as FloatingPlacement, false);
@@ -9251,11 +9308,39 @@ export const toasterController: ControllerSpec = {
   resolve: (ctx) => {
     ctx.state.__toasterCtx = ctx;
     const host = ensureToasterHost(ctx);
-    ctx.resolved.regions = host.getRegions() as FloatingRegion<OverlayToastEntry>[];
+    const regs = host.getRegions() as FloatingRegion<OverlayToastEntry>[];
+    ctx.state.__toasterLastRegions = regs;
+    ctx.resolved.regions = regs;
   },
-  effects: (ctx) => [
-    {
-      key: 'toaster-window-listeners',
+  effects: (ctx) => {
+    const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+    return [
+      {
+        key: 'toaster-host-sub',
+        active: Boolean(host),
+        needsEl: false,
+        deps: [host],
+        run: () => {
+          if (!host) return;
+          let init = true;
+          let tick = ctx.state.__toasterTick || 0;
+          const bump = () => {
+            tick += 1;
+            ctx.update({ __toasterTick: tick });
+          };
+          const unsub = host.subscribe(() => {
+            if (init) return;
+            bump();
+          });
+          init = false;
+          if (!Object.is(host.getRegions(), ctx.state.__toasterLastRegions)) bump();
+          return () => {
+            if (typeof unsub === 'function') unsub();
+          };
+        },
+      },
+      {
+        key: 'toaster-window-listeners',
       active: typeof window !== 'undefined' && typeof window.addEventListener === 'function',
       needsEl: false,
       deps: [],
@@ -9289,14 +9374,14 @@ export const toasterController: ControllerSpec = {
         };
       },
     },
-  ],
+    ];
+  },
   dispose: (state) => {
-    state.__toasterUnsub?.();
-    state.__toasterUnsub = undefined;
     state.__toasterHost?.destroy();
     state.__toasterHost = undefined;
     state.__toasterOverlay = undefined;
     state.__toasterCtx = undefined;
+    state.__toasterLastRegions = undefined;
   },
   handlers: (ctx) => ({
     onRegionEnter: (placement: string) => { (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setHovered(placement, true); },

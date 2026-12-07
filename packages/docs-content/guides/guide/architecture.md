@@ -34,8 +34,16 @@ flowchart LR
 ```
 
 ### Workspace Source & Output Layout
-- `src/{components,icons,tokens,examples}`: Single source of truth for universal `.lite.tsx` components, headless `core-*.ts` / `utils.ts`, and semantic design tokens.
+- `src/{components,icons,tokens,examples}`: Single source of truth for universal `.lite.tsx` components, generated IDE fallback `utils.ts`, and semantic design tokens (`packages/mitosis-compiler/src/core-*.ts` is the single source of truth for Tier 1 headless core).
 - `library/{tokens,react,vue3,svelte,vue2,angular}`: Standalone npm workspace packages (`@komerce-design/*`) compiled from `src/*` by `scripts/compile-library.mjs`.
+
+### 3-Tier Component & Headless Architecture
+1. **Tier 1 — Pure Headless Core (`packages/mitosis-compiler/src/core-*.ts`)**: Framework-agnostic, SSR-safe TypeScript modules emitted modularly as `core-*.js` + thin re-export barrel `utils.js` in `library/*/dist/` (in acyclic `CORE_MODULE_FILES` order):
+   - Primitives & domain engines: `core-a11y`, `core-url`, `core-floating`, `core-floating-dom`, `core-modal`, `core-collection`, `core-overlay` (Dialog/Tabs/OverlayController), `core-tooltip`, `core-toaster`, `core-date`, `core-form`, `core-file`, `core-table`, `core-virtual`, `core-chart`, `core-chart-series`, `core-chart-table`, `core-icons`.
+   - Pure view snapshots: `core-views` (Input/Choice/Slider/OTP/Dropdown/File), `core-views-date`, `core-views-time`, `core-views-nav`, `core-views-data`.
+   - Declarative controller engine & specs: `core-controller` + `core-controller-{choice,file,date,time,toast}` with declarative `ControllerSpec.effects` (per-key diffing, LIFO cleanup on unmount, zero compiler AST-patching for DOM side-effects).
+2. **Tier 2 — Native Framework Adapters & Runtimes (`adapter-*.ts`, `host-*.ts`, `runtime-*.ts`)**: Owns every target-specific idiom (React `useSyncExternalStore` + `forwardRef` + `createPortal`, Vue 3 `shallowRef` + `<Teleport>`, Vue 2 `Vue.observable` + `vue2-aria`, Svelte reactive actions/stores, Angular `@Input`/`@Output` wrappers + `ElementRef`).
+3. **Tier 3 — Stateless Presentational Layer (`src/components/*.lite.tsx`)**: Concise Mitosis components ($\le 80$ non-blank lines) with CSS-first states, lazy-mounted heavy popups, and zero `useStore` or framework branching.
 
 ### Domain Layer (`apps/api/src/domain/`)
 - `models.ts`: Pure entity types (`Job`, `FigmaComponentSpec`, `CompiledArtifact`, `SyncPlan`, `PublisherType`) and component name normalization (`normalizeComponentName`, `camelToKebab`).

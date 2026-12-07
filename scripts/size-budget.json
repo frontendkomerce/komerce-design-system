@@ -4,747 +4,747 @@
       "react": 1045,
       "vue3": 1550,
       "vue2": 1200,
-      "svelte": 3407,
+      "svelte": 1882,
       "angular": 2005
     },
     "Badge": {
       "react": 468,
       "vue3": 660,
       "vue2": 573,
-      "svelte": 1173,
+      "svelte": 685,
       "angular": 941
     },
     "Breadcrumb": {
       "react": 330,
       "vue3": 574,
       "vue2": 469,
-      "svelte": 1037,
+      "svelte": 552,
       "angular": 793
     },
     "BreadcrumbEllipsis": {
       "react": 853,
       "vue3": 1360,
       "vue2": 955,
-      "svelte": 3013,
+      "svelte": 1354,
       "angular": 1862
     },
     "BreadcrumbItem": {
       "react": 733,
       "vue3": 1126,
       "vue2": 826,
-      "svelte": 2856,
+      "svelte": 1362,
       "angular": 1692
     },
     "BubbleChat": {
       "react": 455,
       "vue3": 663,
       "vue2": 542,
-      "svelte": 1229,
+      "svelte": 708,
       "angular": 931
     },
     "BubbleChatFile": {
       "react": 424,
       "vue3": 684,
       "vue2": 512,
-      "svelte": 1139,
+      "svelte": 668,
       "angular": 875
     },
     "BubbleChatFooter": {
       "react": 321,
       "vue3": 504,
       "vue2": 413,
-      "svelte": 1010,
+      "svelte": 525,
       "angular": 790
     },
     "BubbleChatMedia": {
       "react": 582,
       "vue3": 934,
       "vue2": 676,
-      "svelte": 1563,
+      "svelte": 967,
       "angular": 1181
     },
     "Button": {
       "react": 1360,
       "vue3": 1644,
       "vue2": 1384,
-      "svelte": 3761,
+      "svelte": 1860,
       "angular": 2375
     },
     "Card": {
       "react": 279,
       "vue3": 460,
       "vue2": 367,
-      "svelte": 933,
+      "svelte": 475,
       "angular": 716
     },
     "CardFooter": {
       "react": 250,
       "vue3": 426,
       "vue2": 331,
-      "svelte": 899,
+      "svelte": 442,
       "angular": 686
     },
     "CardHeader": {
       "react": 576,
       "vue3": 907,
       "vue2": 643,
-      "svelte": 2468,
+      "svelte": 1138,
       "angular": 1475
     },
     "Chart": {
       "react": 435,
       "vue3": 747,
       "vue2": 537,
-      "svelte": 1544,
+      "svelte": 850,
       "angular": 1045
     },
     "ChartBar": {
       "react": 1909,
       "vue3": 2853,
       "vue2": 2217,
-      "svelte": 5517,
+      "svelte": 3256,
       "angular": 3226
     },
     "ChartDataTable": {
       "react": 400,
       "vue3": 730,
       "vue2": 524,
-      "svelte": 1678,
+      "svelte": 792,
       "angular": 1050
     },
     "ChartFunnel": {
       "react": 792,
       "vue3": 1333,
       "vue2": 981,
-      "svelte": 2539,
+      "svelte": 1433,
       "angular": 1594
     },
     "ChartGauge": {
       "react": 889,
       "vue3": 1410,
       "vue2": 1072,
-      "svelte": 2203,
+      "svelte": 1442,
       "angular": 1669
     },
     "ChartHorizontalBar": {
       "react": 1341,
       "vue3": 2078,
       "vue2": 1593,
-      "svelte": 4185,
+      "svelte": 2518,
       "angular": 2367
     },
     "ChartLegend": {
       "react": 260,
       "vue3": 439,
       "vue2": 349,
-      "svelte": 910,
+      "svelte": 453,
       "angular": 700
     },
     "ChartLegendItem": {
       "react": 824,
       "vue3": 1177,
       "vue2": 981,
-      "svelte": 2164,
+      "svelte": 1287,
       "angular": 1471
     },
     "ChartLine": {
       "react": 2849,
       "vue3": 4727,
-      "vue2": 4025,
-      "svelte": 9802,
-      "angular": 6874
+      "vue2": 3997,
+      "svelte": 5545,
+      "angular": 6928
     },
     "ChartPie": {
       "react": 1032,
       "vue3": 1649,
       "vue2": 1270,
-      "svelte": 3227,
+      "svelte": 1830,
       "angular": 1971
     },
     "ChartRadar": {
       "react": 1263,
       "vue3": 2009,
       "vue2": 1490,
-      "svelte": 4365,
+      "svelte": 2338,
       "angular": 2362
     },
     "ChartScatter": {
       "react": 1293,
       "vue3": 2044,
       "vue2": 1519,
-      "svelte": 4107,
+      "svelte": 2422,
       "angular": 2352
     },
     "ChartWaterfall": {
       "react": 1548,
       "vue3": 2397,
       "vue2": 1824,
-      "svelte": 4567,
+      "svelte": 2657,
       "angular": 2715
     },
     "Checkbox": {
       "react": 1576,
-      "vue3": 2835,
-      "vue2": 2587,
-      "svelte": 5660,
-      "angular": 4537
+      "vue3": 2978,
+      "vue2": 2610,
+      "svelte": 3146,
+      "angular": 4589
     },
     "DatePicker": {
       "react": 3563,
-      "vue3": 6249,
-      "vue2": 4801,
-      "svelte": 13051,
-      "angular": 9542
+      "vue3": 6400,
+      "vue2": 4822,
+      "svelte": 7110,
+      "angular": 9595
     },
     "Dialog": {
       "react": 2129,
-      "vue3": 3625,
-      "vue2": 3146,
-      "svelte": 7974,
-      "angular": 6064
+      "vue3": 3768,
+      "vue2": 3169,
+      "svelte": 4241,
+      "angular": 6114
     },
     "DialogClose": {
       "react": 549,
       "vue3": 803,
       "vue2": 696,
-      "svelte": 1413,
+      "svelte": 777,
       "angular": 1096
     },
     "DialogDescription": {
       "react": 334,
-      "vue3": 561,
+      "vue3": 635,
       "vue2": 360,
-      "svelte": 975,
+      "svelte": 481,
       "angular": 767
     },
     "DialogFooter": {
       "react": 258,
       "vue3": 435,
       "vue2": 344,
-      "svelte": 910,
+      "svelte": 450,
       "angular": 696
     },
     "DialogHeader": {
       "react": 253,
       "vue3": 429,
       "vue2": 333,
-      "svelte": 900,
+      "svelte": 442,
       "angular": 689
     },
     "DialogTitle": {
       "react": 341,
-      "vue3": 569,
+      "vue3": 645,
       "vue2": 373,
-      "svelte": 988,
+      "svelte": 493,
       "angular": 777
     },
     "Divider": {
       "react": 327,
       "vue3": 533,
       "vue2": 470,
-      "svelte": 751,
+      "svelte": 530,
       "angular": 788
     },
     "FAB": {
       "react": 1238,
       "vue3": 1673,
       "vue2": 1384,
-      "svelte": 3519,
+      "svelte": 1858,
       "angular": 2226
     },
     "InputDropdown": {
       "react": 3185,
-      "vue3": 5462,
-      "vue2": 4385,
-      "svelte": 13433,
-      "angular": 8600
+      "vue3": 5607,
+      "vue2": 4406,
+      "svelte": 6691,
+      "angular": 8648
     },
     "InputDropdownItem": {
       "react": 899,
-      "vue3": 1315,
+      "vue3": 1387,
       "vue2": 994,
-      "svelte": 2123,
+      "svelte": 1300,
       "angular": 1551
     },
     "InputFileDropZone": {
       "react": 1930,
-      "vue3": 3522,
-      "vue2": 3071,
-      "svelte": 8117,
-      "angular": 6007
+      "vue3": 3666,
+      "vue2": 3093,
+      "svelte": 4547,
+      "angular": 6060
     },
     "InputFileInput": {
       "react": 1620,
-      "vue3": 2982,
-      "vue2": 2651,
-      "svelte": 5577,
-      "angular": 4820
+      "vue3": 3125,
+      "vue2": 2671,
+      "svelte": 3305,
+      "angular": 4870
     },
     "InputImageUploader": {
       "react": 1996,
-      "vue3": 3577,
-      "vue2": 3105,
-      "svelte": 8564,
-      "angular": 6087
+      "vue3": 3724,
+      "vue2": 3126,
+      "svelte": 4791,
+      "angular": 6139
     },
     "InputMultipleFileUpload": {
       "react": 1481,
-      "vue3": 2794,
-      "vue2": 2495,
-      "svelte": 5639,
-      "angular": 4569
+      "vue3": 2941,
+      "vue2": 2517,
+      "svelte": 3529,
+      "angular": 4619
     },
     "InputMultipleFileUploadItem": {
       "react": 1020,
       "vue3": 1561,
       "vue2": 1144,
-      "svelte": 2573,
+      "svelte": 1603,
       "angular": 1831
     },
     "InputOTP": {
       "react": 1375,
-      "vue3": 2688,
-      "vue2": 2401,
-      "svelte": 5523,
-      "angular": 4260
+      "vue3": 2834,
+      "vue2": 2424,
+      "svelte": 2988,
+      "angular": 4310
     },
     "InputText": {
       "react": 2119,
-      "vue3": 3453,
-      "vue2": 2999,
-      "svelte": 9646,
-      "angular": 6356
+      "vue3": 3599,
+      "vue2": 3022,
+      "svelte": 4744,
+      "angular": 6407
     },
     "InputTextArea": {
       "react": 1960,
-      "vue3": 3292,
-      "vue2": 2843,
-      "svelte": 9268,
-      "angular": 6140
+      "vue3": 3439,
+      "vue2": 2864,
+      "svelte": 4511,
+      "angular": 6192
     },
     "List": {
       "react": 389,
       "vue3": 620,
       "vue2": 529,
-      "svelte": 1240,
+      "svelte": 628,
       "angular": 895
     },
     "ListItem": {
       "react": 730,
       "vue3": 1146,
       "vue2": 889,
-      "svelte": 2771,
+      "svelte": 1502,
       "angular": 1680
     },
     "ListItemContent": {
       "react": 274,
       "vue3": 450,
       "vue2": 359,
-      "svelte": 923,
+      "svelte": 465,
       "angular": 709
     },
     "ListItemDescription": {
       "react": 269,
       "vue3": 445,
       "vue2": 355,
-      "svelte": 922,
+      "svelte": 463,
       "angular": 713
     },
     "ListItemTitle": {
       "react": 259,
       "vue3": 436,
       "vue2": 343,
-      "svelte": 913,
+      "svelte": 452,
       "angular": 699
     },
     "ListItemTrailing": {
       "react": 292,
       "vue3": 469,
       "vue2": 379,
-      "svelte": 946,
+      "svelte": 486,
       "angular": 735
     },
     "Menu": {
       "react": 300,
       "vue3": 526,
       "vue2": 438,
-      "svelte": 1113,
+      "svelte": 523,
       "angular": 817
     },
     "MenuAction": {
       "react": 526,
       "vue3": 783,
       "vue2": 668,
-      "svelte": 1399,
+      "svelte": 759,
       "angular": 1067
     },
     "MenuBadge": {
       "react": 303,
       "vue3": 490,
       "vue2": 384,
-      "svelte": 1034,
+      "svelte": 519,
       "angular": 780
     },
     "MenuButton": {
       "react": 1056,
       "vue3": 1570,
       "vue2": 1171,
-      "svelte": 4747,
+      "svelte": 2190,
       "angular": 2398
     },
     "MenuItem": {
       "react": 1378,
       "vue3": 2566,
-      "vue2": 2361,
-      "svelte": 7981,
-      "angular": 5076
+      "vue2": 2331,
+      "svelte": 3784,
+      "angular": 5124
     },
     "MenuSub": {
       "react": 260,
       "vue3": 476,
       "vue2": 353,
-      "svelte": 951,
+      "svelte": 476,
       "angular": 711
     },
     "MenuSubButton": {
       "react": 1021,
       "vue3": 1530,
       "vue2": 1139,
-      "svelte": 4374,
+      "svelte": 2108,
       "angular": 2320
     },
     "MenuSubItem": {
       "react": 462,
       "vue3": 1165,
-      "vue2": 1288,
-      "svelte": 3016,
-      "angular": 2246
+      "vue2": 1258,
+      "svelte": 1515,
+      "angular": 2296
     },
     "Pagination": {
       "react": 1275,
       "vue3": 1877,
       "vue2": 1445,
-      "svelte": 4642,
+      "svelte": 2250,
       "angular": 2503
     },
     "Progressbar": {
       "react": 583,
       "vue3": 962,
       "vue2": 727,
-      "svelte": 1742,
+      "svelte": 1257,
       "angular": 1236
     },
     "RadioButton": {
       "react": 1320,
-      "vue3": 2491,
-      "vue2": 2297,
-      "svelte": 5091,
-      "angular": 4193
+      "vue3": 2636,
+      "vue2": 2319,
+      "svelte": 2763,
+      "angular": 4242
     },
     "Sidebar": {
       "react": 362,
       "vue3": 597,
       "vue2": 503,
-      "svelte": 1135,
+      "svelte": 584,
       "angular": 843
     },
     "SidebarAccount": {
       "react": 358,
       "vue3": 569,
       "vue2": 456,
-      "svelte": 1103,
+      "svelte": 600,
       "angular": 825
     },
     "SidebarBrand": {
       "react": 305,
       "vue3": 496,
       "vue2": 397,
-      "svelte": 989,
+      "svelte": 513,
       "angular": 763
     },
     "SidebarNav": {
       "react": 315,
       "vue3": 539,
       "vue2": 459,
-      "svelte": 1044,
+      "svelte": 537,
       "angular": 794
     },
     "SidebarSection": {
       "react": 400,
       "vue3": 702,
       "vue2": 510,
-      "svelte": 1333,
+      "svelte": 748,
       "angular": 968
     },
     "Slider": {
       "react": 1374,
-      "vue3": 2672,
-      "vue2": 2358,
-      "svelte": 5483,
-      "angular": 4601
+      "vue3": 2811,
+      "vue2": 2378,
+      "svelte": 3235,
+      "angular": 4653
     },
     "Spinner": {
       "react": 813,
       "vue3": 1215,
       "vue2": 975,
-      "svelte": 2109,
+      "svelte": 1338,
       "angular": 1485
     },
     "Stepper": {
       "react": 423,
       "vue3": 658,
       "vue2": 562,
-      "svelte": 1189,
+      "svelte": 649,
       "angular": 886
     },
     "StepperConnector": {
       "react": 547,
       "vue3": 799,
       "vue2": 637,
-      "svelte": 1377,
+      "svelte": 917,
       "angular": 1081
     },
     "StepperIndicator": {
       "react": 758,
       "vue3": 1108,
       "vue2": 829,
-      "svelte": 2429,
+      "svelte": 1189,
       "angular": 1597
     },
     "StepperItem": {
       "react": 838,
       "vue3": 1207,
       "vue2": 1004,
-      "svelte": 2113,
+      "svelte": 1135,
       "angular": 1576
     },
     "SwitchButton": {
       "react": 1385,
-      "vue3": 2546,
-      "vue2": 2367,
-      "svelte": 5199,
-      "angular": 4242
+      "vue3": 2688,
+      "vue2": 2389,
+      "svelte": 2797,
+      "angular": 4294
     },
     "TabItem": {
       "react": 1084,
-      "vue3": 1536,
+      "vue3": 1605,
       "vue2": 1172,
-      "svelte": 3239,
+      "svelte": 1586,
       "angular": 2060
     },
     "TabPanel": {
       "react": 381,
-      "vue3": 644,
+      "vue3": 720,
       "vue2": 477,
-      "svelte": 1125,
+      "svelte": 545,
       "angular": 850
     },
     "Table": {
       "react": 712,
       "vue3": 1118,
       "vue2": 875,
-      "svelte": 2132,
+      "svelte": 1248,
       "angular": 1479
     },
     "TableBody": {
       "react": 248,
       "vue3": 426,
       "vue2": 334,
-      "svelte": 901,
+      "svelte": 443,
       "angular": 686
     },
     "TableBodyCell": {
       "react": 425,
       "vue3": 711,
       "vue2": 574,
-      "svelte": 1344,
+      "svelte": 716,
       "angular": 982
     },
     "TableBodyRow": {
       "react": 482,
       "vue3": 754,
       "vue2": 634,
-      "svelte": 1477,
+      "svelte": 723,
       "angular": 1044
     },
     "TableCellValue": {
       "react": 740,
       "vue3": 1104,
       "vue2": 875,
-      "svelte": 2206,
+      "svelte": 1249,
       "angular": 1411
     },
     "TableCheckboxBodyCell": {
       "react": 988,
       "vue3": 1911,
-      "vue2": 1921,
-      "svelte": 3682,
-      "angular": 3021
+      "vue2": 1889,
+      "svelte": 2138,
+      "angular": 3071
     },
     "TableCheckboxHeaderCell": {
       "react": 1070,
       "vue3": 1975,
-      "vue2": 2004,
-      "svelte": 3891,
-      "angular": 3174
+      "vue2": 1974,
+      "svelte": 2233,
+      "angular": 3227
     },
     "TableEmpty": {
       "react": 941,
       "vue3": 1471,
       "vue2": 1072,
-      "svelte": 3472,
+      "svelte": 1673,
       "angular": 2056
     },
     "TableExpandCell": {
       "react": 1181,
       "vue3": 2224,
-      "vue2": 2157,
-      "svelte": 4786,
-      "angular": 3678
+      "vue2": 2125,
+      "svelte": 2663,
+      "angular": 3728
     },
     "TableExpandableRow": {
       "react": 427,
-      "vue3": 741,
+      "vue3": 816,
       "vue2": 475,
-      "svelte": 1385,
+      "svelte": 669,
       "angular": 976
     },
     "TableFooter": {
       "react": 302,
       "vue3": 493,
       "vue2": 390,
-      "svelte": 981,
+      "svelte": 502,
       "angular": 764
     },
     "TableHeader": {
       "react": 267,
       "vue3": 456,
       "vue2": 357,
-      "svelte": 944,
+      "svelte": 468,
       "angular": 723
     },
     "TableHeaderCell": {
       "react": 1240,
       "vue3": 2203,
-      "vue2": 2136,
-      "svelte": 5812,
-      "angular": 3916
+      "vue2": 2105,
+      "svelte": 2849,
+      "angular": 3971
     },
     "TableHeaderRow": {
       "react": 248,
       "vue3": 426,
       "vue2": 334,
-      "svelte": 898,
+      "svelte": 440,
       "angular": 692
     },
     "TableLoading": {
       "react": 520,
       "vue3": 905,
       "vue2": 685,
-      "svelte": 1241,
+      "svelte": 849,
       "angular": 1124
     },
     "TableNoBodyCell": {
       "react": 317,
       "vue3": 587,
       "vue2": 470,
-      "svelte": 908,
+      "svelte": 564,
       "angular": 841
     },
     "TableNoHeaderCell": {
       "react": 321,
       "vue3": 597,
       "vue2": 465,
-      "svelte": 1133,
+      "svelte": 578,
       "angular": 837
     },
     "TableVirtualSpacer": {
       "react": 356,
       "vue3": 593,
       "vue2": 397,
-      "svelte": 1052,
+      "svelte": 720,
       "angular": 906
     },
     "Tabs": {
       "react": 353,
       "vue3": 609,
       "vue2": 498,
-      "svelte": 1110,
+      "svelte": 571,
       "angular": 810
     },
     "TimePicker": {
       "react": 2494,
-      "vue3": 4561,
-      "vue2": 3698,
-      "svelte": 9104,
-      "angular": 7434
+      "vue3": 4711,
+      "vue2": 3721,
+      "svelte": 5123,
+      "angular": 7486
     },
     "Toast": {
       "react": 2199,
-      "vue3": 3704,
-      "vue2": 3308,
-      "svelte": 8974,
-      "angular": 6399
+      "vue3": 3854,
+      "vue2": 3338,
+      "svelte": 4732,
+      "angular": 6501
     },
     "ToastViewport": {
       "react": 1083,
-      "vue3": 1521,
+      "vue3": 1596,
       "vue2": 1245,
-      "svelte": 2612,
+      "svelte": 1580,
       "angular": 1862
     },
     "Toaster": {
-      "react": 1390,
-      "vue3": 2853,
-      "vue2": 2350,
-      "svelte": 6259,
-      "angular": 4707
+      "react": 1444,
+      "vue3": 3062,
+      "vue2": 2434,
+      "svelte": 3280,
+      "angular": 4848
     },
     "Toggle": {
       "react": 1282,
       "vue3": 2187,
-      "vue2": 2184,
-      "svelte": 5481,
-      "angular": 3876
+      "vue2": 2151,
+      "svelte": 2763,
+      "angular": 3925
     },
     "ToggleGroup": {
       "react": 692,
       "vue3": 1428,
-      "vue2": 1544,
-      "svelte": 3313,
-      "angular": 2360
+      "vue2": 1512,
+      "svelte": 1751,
+      "angular": 2413
     },
     "Tooltip": {
       "react": 1545,
-      "vue3": 2761,
-      "vue2": 2540,
-      "svelte": 6364,
-      "angular": 4534
+      "vue3": 2899,
+      "vue2": 2561,
+      "svelte": 3415,
+      "angular": 4586
     },
     "Topbar": {
       "react": 329,
       "vue3": 550,
       "vue2": 473,
-      "svelte": 1024,
+      "svelte": 546,
       "angular": 787
     },
     "TopbarContent": {
       "react": 263,
       "vue3": 441,
       "vue2": 350,
-      "svelte": 912,
+      "svelte": 456,
       "angular": 699
     },
     "TopbarTrigger": {
       "react": 845,
       "vue3": 1230,
       "vue2": 968,
-      "svelte": 2659,
+      "svelte": 1247,
       "angular": 1751
     }
   },
   "bundles": {
-    "react-bundle:Button": 12181,
-    "react-bundle:DatePicker": 31394
+    "react-bundle:Button": 12205,
+    "react-bundle:DatePicker": 31500
   }
 }

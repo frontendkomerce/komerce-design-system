@@ -35,7 +35,7 @@ Kontrak kerja untuk setiap agent (`agy`, Claude Code, OpenCode, Cursor) di repo 
 | Nilai demo preview docs | `packages/docs-content/demos/*` (data & showcase), `src/examples/<Name>Example.lite.tsx` (compound) |
 | Panduan docs tulisan tangan | `packages/docs-content/guides/guide/*.md`, `packages/docs-content/guides/core/*.md` |
 
-**Tier 1 `core-*.ts`**: salinan di `packages/mitosis-compiler/src/` dan `src/components/` wajib **identik byte-per-byte** (salin setelah edit). Modul core baru didaftarkan di `CORE_MODULE_FILES` (`utils-source.ts`) serta `utils-headless.ts`/`utils-chart.ts`.
+**Tier 1 `core-*.ts`**: satu sumber kebenaran di `packages/mitosis-compiler/src/core-*.ts` (di-emit modular sebagai `core-*.js` + barrel tipis `utils.js` di `library/*/dist/`, sementara `src/components/utils.ts` dihasilkan otomatis untuk fallback IDE `.lite.tsx`). Modul core baru didaftarkan di `CORE_MODULE_FILES` (`utils-source.ts`) serta `utils-headless.ts`/`utils-chart.ts`.
 
 ## 2. Alur edit komponen secara interaktif
 

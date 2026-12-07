@@ -2,6 +2,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   compileMitosis,
+  CORE_MODULE_FILES,
+  getCoreModules,
+  getUtilsBarrelSource,
   getUtilsSource,
   normalizeMitosisSource,
 } from '../dist/index.js';
@@ -96,11 +99,21 @@ export default function ListExample(props: ListProps) {
     assert.strictEqual(res.success, true, `Expected success but got errors: ${JSON.stringify(res.errors)}`);
   });
 
-  it('returns non-empty canonical utils.ts source via getUtilsSource', () => {
+  it('returns non-empty canonical utils.ts source via getUtilsSource and modular core modules via getCoreModules', () => {
     const src = getUtilsSource();
     assert.ok(src.includes('export function cn('));
     assert.ok(src.includes('export function createDialogState('));
     assert.ok(src.includes('export function getPieSlices('));
+
+    const mods = getCoreModules();
+    assert.strictEqual(mods.length, CORE_MODULE_FILES.length);
+    assert.strictEqual(mods[0].fileName, 'core-a11y.ts');
+    assert.ok(mods.every((m) => m.code.length > 0));
+
+    const barrel = getUtilsBarrelSource();
+    assert.strictEqual(barrel.trim().split('\n').length, CORE_MODULE_FILES.length);
+    assert.ok(barrel.includes("export * from './core-a11y.js';"));
+    assert.ok(barrel.includes("export * from './core-controller-toast.js';"));
   });
 
   it('auto-renames useStore getters that collide with Props and unwraps chained Vue 3 computed refs', async () => {

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const CORE_MODULE_FILES = [
+export const CORE_MODULE_FILES = [
   'core-a11y.ts',
   'core-url.ts',
   'core-floating.ts',
@@ -42,14 +42,30 @@ let cachedUtilsSource: string | null = null;
 function resolveCoreDir(): string | null {
   const dirs = [
     path.resolve(__dirname, '../src'),
-    path.resolve(__dirname, '../../../src/components'),
     path.resolve(process.cwd(), 'packages/mitosis-compiler/src'),
-    path.resolve(process.cwd(), 'src/components'),
   ];
   for (const dir of dirs) {
     if (fs.existsSync(path.join(dir, 'core-a11y.ts'))) return dir;
   }
   return null;
+}
+
+/** Returns each Tier 1 core module verbatim from `packages/mitosis-compiler/src/` in DAG order (fail-fast on missing file). */
+export function getCoreModules(): Array<{ fileName: string; code: string }> {
+  const coreDir = resolveCoreDir();
+  if (!coreDir) throw new Error('Canonical core modules directory not found');
+  return CORE_MODULE_FILES.map((fileName) => {
+    const filePath = path.join(coreDir, fileName);
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`Missing canonical core module: ${fileName} (expected in ${coreDir})`);
+    }
+    return { fileName, code: fs.readFileSync(filePath, 'utf8') };
+  });
+}
+
+/** Returns a thin re-export barrel for modular `library/<target>/dist/utils.ts`. */
+export function getUtilsBarrelSource(): string {
+  return CORE_MODULE_FILES.map((file) => `export * from './${file.replace(/\.ts$/, '.js')}';`).join('\n') + '\n';
 }
 
 export function getUtilsSource(): string {

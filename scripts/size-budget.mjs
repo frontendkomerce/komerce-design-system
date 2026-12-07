@@ -39,7 +39,7 @@ async function loaders() {
     },
     svelte: async (file) => {
       const pre = await svelte.preprocess(readFileSync(file, 'utf8'), { script: ({ content }) => ({ code: stripTs(content) }) });
-      return svelte.compile(pre.code, { generate: 'dom', filename: file }).js.code;
+      return svelte.compile(pre.code, { generate: 'client', filename: file }).js.code;
     },
   };
 }
@@ -48,30 +48,33 @@ const TARGET_FILES = { react: ['react/dist', '.js'], vue3: ['vue3/dist', '.vue']
 
 async function measureModules() {
   const load = await loaders();
+  const jobs = componentNames().flatMap((name) => Object.entries(TARGET_FILES).map(([target, [dir, ext]]) => ({
+    name,
+    target,
+    files: filesFor(join(LIB, dir), name, ext),
+  })));
+  const measured = await Promise.all(jobs.map(async ({ name, target, files }) => {
+    const contents = await Promise.all(files.map((file) => load[target](file)));
+    return { name, target, total: contents.reduce((sum, content) => sum + gz(content), 0) };
+  }));
   const sizes = {};
-  for (const name of componentNames()) {
-    sizes[name] = {};
-    for (const [target, [dir, ext]] of Object.entries(TARGET_FILES)) {
-      const files = filesFor(join(LIB, dir), name, ext);
-      let total = 0;
-      for (const file of files) total += gz(await load[target](file));
-      sizes[name][target] = total;
-    }
-  }
+  for (const name of componentNames()) sizes[name] = {};
+  for (const { name, target, total } of measured) sizes[name][target] = total;
   return sizes;
 }
 
 async function measureReactBundles() {
   const esbuild = docsRequire('esbuild');
   const out = {};
-  for (const name of ['Button', 'DatePicker']) {
-    const res = await esbuild.build({
+  const bundles = await Promise.all(['Button', 'DatePicker'].map(async (name) => ({
+    name,
+    res: await esbuild.build({
       stdin: { contents: `export { ${name} } from ${JSON.stringify(join(LIB, 'react/dist/index.js'))};`, resolveDir: ROOT },
       bundle: true, minify: true, format: 'esm', write: false, logLevel: 'silent',
       external: ['react', 'react-dom', 'react/jsx-runtime'],
-    });
-    out[`react-bundle:${name}`] = gz(res.outputFiles[0].text);
-  }
+    }),
+  })));
+  for (const { name, res } of bundles) out[`react-bundle:${name}`] = gz(res.outputFiles[0].text);
   return out;
 }
 

@@ -84,6 +84,8 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
   const {
     compileMitosis,
     extractPropsInterfaceInfo,
+    getCoreModules,
+    getUtilsBarrelSource,
     getUtilsSource,
     getReactRuntimeSource,
     getVue3RuntimeSource,
@@ -104,17 +106,27 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
   await fs.rm(reactStageDir, { recursive: true, force: true });
   await fs.mkdir(reactStageDir, { recursive: true });
 
-  for (const target of TARGETS) {
+  await Promise.all(TARGETS.map(async (target) => {
     const distDir = path.join(libraryDir, target, 'dist');
     await fs.rm(distDir, { recursive: true, force: true });
     await fs.mkdir(distDir, { recursive: true });
-  }
+  }));
   const tokensDistDir = path.join(libraryDir, 'tokens', 'dist');
   await fs.rm(tokensDistDir, { recursive: true, force: true });
   await fs.mkdir(tokensDistDir, { recursive: true });
 
-  for (const { name, filePath } of entries) {
+  const compiledEntries = await Promise.all(entries.map(async ({ name, filePath }) => {
     const source = await fs.readFile(filePath, 'utf-8');
+    const result = await compileMitosis({
+      componentName: name,
+      source,
+      targets: TARGETS,
+      normalize: true,
+    });
+    return { name, source, result };
+  }));
+  const artifactWrites = [];
+  for (const { name, source, result } of compiledEntries) {
     const info = extractPropsInterfaceInfo ? extractPropsInterfaceInfo(source) : null;
     if (info) {
       const uniqueTypes = [info.interfaceName, ...info.auxNames].filter((t) => !exportedTypes.has(t));
@@ -126,12 +138,6 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
         .filter((b) => uniqueTypes.some((t) => new RegExp(`^export\\s+(?:interface|type)\\s+${t}\\b`).test(b)));
       if (decls.length > 0) sfcTypeBlocks.push(decls.join('\n\n'));
     }
-    const result = await compileMitosis({
-      componentName: name,
-      source,
-      targets: TARGETS,
-      normalize: true,
-    });
 
     if (!result.success) {
       const msg = (result.errors || []).map((e) => `[${e.target}] ${e.message}`).join('; ');
@@ -140,32 +146,38 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
 
     for (const art of result.artifacts) {
       if (art.target === 'react') {
-        await fs.writeFile(
+        artifactWrites.push(fs.writeFile(
           path.join(reactStageDir, art.fileName),
           addJsExtensionToRelativeImports(art.code),
           'utf-8'
-        );
+        ));
       } else {
-        const targetDistDir = path.join(libraryDir, art.target, 'dist');
-        await fs.writeFile(path.join(targetDistDir, art.fileName), art.code, 'utf-8');
+        artifactWrites.push(fs.writeFile(path.join(libraryDir, art.target, 'dist', art.fileName), art.code, 'utf-8'));
       }
     }
   }
+  await Promise.all(artifactWrites);
 
+  const coreModules = getCoreModules ? getCoreModules() : null;
+  const utilsBarrelContent = getUtilsBarrelSource ? getUtilsBarrelSource() : utilsContent;
+  const writes = [];
   for (const target of TARGETS) {
-    if (target === 'react') {
-      await fs.writeFile(path.join(reactStageDir, 'utils.ts'), utilsContent, 'utf-8');
+    const outDir = target === 'react' ? reactStageDir : path.join(libraryDir, target, 'dist');
+    if (coreModules) {
+      for (const mod of coreModules) {
+        writes.push(fs.writeFile(path.join(outDir, mod.fileName), mod.code, 'utf-8'));
+      }
+      writes.push(fs.writeFile(path.join(outDir, 'utils.ts'), utilsBarrelContent, 'utf-8'));
     } else {
-      await fs.writeFile(path.join(libraryDir, target, 'dist', 'utils.ts'), utilsContent, 'utf-8');
+      writes.push(fs.writeFile(path.join(outDir, 'utils.ts'), utilsContent, 'utf-8'));
     }
   }
+  await Promise.all(writes);
 
-  for (const tokenFile of ['tokens.json', 'theme.css', 'tokens.css', 'tokens.ts']) {
-    await copyFileSafe(
-      path.join(tokensDir, tokenFile),
-      path.join(libraryDir, 'tokens', 'dist', tokenFile)
-    );
-  }
+  await Promise.all(['tokens.json', 'theme.css', 'tokens.css', 'tokens.ts'].map((tokenFile) => copyFileSafe(
+    path.join(tokensDir, tokenFile),
+    path.join(libraryDir, 'tokens', 'dist', tokenFile)
+  )));
   const motionCssPath = path.resolve(rootDir, 'scripts/tokens-motion.css');
   try {
     const motionCss = await fs.readFile(motionCssPath, 'utf-8');
@@ -216,17 +228,17 @@ export async function compileLibrary({ rootDir = defaultRootDir, quiet = false }
   const allNames = entries.map((e) => e.name);
   const groupDefs = [
     ['KdCardModule', (n) => /^Card($|Header$|Footer$)/.test(n)],
-    ['KdDialogModule', (n) => /^Dialog/.test(n)],
+    ['KdDialogModule', (n) => n.startsWith('Dialog')],
     ['KdTableModule', (n) => /^(Table|Pagination$)/.test(n)],
-    ['KdTabsModule', (n) => /^Tab/.test(n)],
-    ['KdChartModule', (n) => /^Chart/.test(n)],
-    ['KdMenuModule', (n) => /^Menu/.test(n)],
-    ['KdListModule', (n) => /^List/.test(n)],
-    ['KdSidebarModule', (n) => /^Sidebar/.test(n)],
-    ['KdTopbarModule', (n) => /^Topbar/.test(n)],
-    ['KdStepperModule', (n) => /^Stepper/.test(n)],
-    ['KdBreadcrumbModule', (n) => /^Breadcrumb/.test(n)],
-    ['KdToastModule', (n) => /^Toast/.test(n)],
+    ['KdTabsModule', (n) => n.startsWith('Tab')],
+    ['KdChartModule', (n) => n.startsWith('Chart')],
+    ['KdMenuModule', (n) => n.startsWith('Menu')],
+    ['KdListModule', (n) => n.startsWith('List')],
+    ['KdSidebarModule', (n) => n.startsWith('Sidebar')],
+    ['KdTopbarModule', (n) => n.startsWith('Topbar')],
+    ['KdStepperModule', (n) => n.startsWith('Stepper')],
+    ['KdBreadcrumbModule', (n) => n.startsWith('Breadcrumb')],
+    ['KdToastModule', (n) => n.startsWith('Toast')],
     ['KdFormModule', (n) => /^(Input|DatePicker$|TimePicker$|Checkbox$|RadioButton$|SwitchButton$|Slider$)/.test(n)],
   ];
   const kdBindFieldSource = getKdBindFieldSource();

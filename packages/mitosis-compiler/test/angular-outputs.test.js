@@ -74,7 +74,7 @@ describe('Angular sibling outputs', () => {
       { name: 'InputDropdown', view: 'InputDropdownView.ts', wrapped: ['onOpenChange', 'onSelect'] },
       { name: 'Dialog', view: 'DialogView.ts', wrapped: ['onCancel', 'onClose', 'onOpenChange'] },
       { name: 'InputText', view: 'InputTextView.ts', wrapped: ['onValueChange', 'onChange'] },
-      { name: 'ChartBar', view: 'ChartBar.ts', wrapped: ['onZoomRangeChange'] },
+      { name: 'ChartBar', view: 'ChartBarView.ts', wrapped: ['onZoomRangeChange'] },
       { name: 'StepperItem', view: 'StepperItem.ts', wrapped: ['onClick'] },
     ];
     for (const { name, view, wrapped } of cases) {

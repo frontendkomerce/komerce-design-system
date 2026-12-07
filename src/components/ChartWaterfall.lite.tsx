@@ -1,5 +1,5 @@
 import { useDefaultProps, For, Show } from '@builder.io/mitosis';
-import { cn, formatChartValue, getChartWaterfallState, sliceChartWindow, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
+import { cn, formatChartValue, getChartWaterfallState, sliceChartWindow, isChartZoomed, handleChartBrushStart, handleChartBrushMove, handleChartBrushEnd, handleChartBrushCancel, bindControllerProps, type ChartTooltipContext, type ChartPointHoverEvent, type ChartZoomRange } from './utils';
 import ChartDataTable from './ChartDataTable.lite';
 
 export interface ChartWaterfallPoint { label: string; value: number; isTotal?: boolean; tooltip?: string | ((ctx: ChartTooltipContext) => string); }

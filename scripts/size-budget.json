@@ -99,11 +99,11 @@
       "angular": 1045
     },
     "ChartBar": {
-      "react": 1909,
-      "vue3": 2853,
-      "vue2": 2217,
-      "svelte": 3256,
-      "angular": 3226
+      "react": 2102,
+      "vue3": 3658,
+      "vue2": 3215,
+      "svelte": 4252,
+      "angular": 5628
     },
     "ChartDataTable": {
       "react": 400,
@@ -176,11 +176,11 @@
       "angular": 2352
     },
     "ChartWaterfall": {
-      "react": 1548,
-      "vue3": 2397,
-      "vue2": 1824,
-      "svelte": 2657,
-      "angular": 2715
+      "react": 1738,
+      "vue3": 3150,
+      "vue2": 2774,
+      "svelte": 3662,
+      "angular": 4791
     },
     "Checkbox": {
       "react": 1576,
@@ -421,11 +421,11 @@
       "angular": 2296
     },
     "Pagination": {
-      "react": 1275,
-      "vue3": 1877,
-      "vue2": 1445,
-      "svelte": 2250,
-      "angular": 2503
+      "react": 1469,
+      "vue3": 2590,
+      "vue2": 2352,
+      "svelte": 3468,
+      "angular": 4444
     },
     "Progressbar": {
       "react": 583,

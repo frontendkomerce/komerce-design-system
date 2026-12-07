@@ -78,6 +78,7 @@ audit:
     - pnpm docs:build
     - node scripts/a11y-audit.mjs --enforce
     - node --test scripts/angular-*.test.mjs
+    - for fw in react vue3 vue2 svelte angular; do FRAMEWORK=$fw pnpm e2e || exit 1; done
 
 publish:dev:
   stage: publish

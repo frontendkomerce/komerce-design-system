@@ -109,7 +109,7 @@ export function computeTableRowSpans<T>(
   for (const rawKey of keys) {
     const k = String(rawKey);
     if (UNSAFE_TABLE_KEYS.has(k)) continue;
-    result[k] = new Array<number>(rowCount).fill(1);
+    result[k] = Array.from({ length: rowCount }, () => 1);
   }
   if (rowCount <= 1) return result;
 
@@ -317,7 +317,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
       const subs = options.getSubRows!(row);
       if (!Array.isArray(subs) || subs.length === 0) return row;
       const sortedSubs = sortRecursive(subs, key, dir);
-      return { ...row, subRows: sortedSubs, children: sortedSubs };
+      return Object.assign({}, row, { subRows: sortedSubs, children: sortedSubs });
     });
   };
 
@@ -657,7 +657,7 @@ export function createTableController<T extends Record<string, any>>(options: Ta
 
   const reset = () => {
     query = options.initialQuery ?? '';
-    filters = { ...(options.initialFilters || {}) };
+    filters = { ...options.initialFilters };
     sortKey = options.initialSortKey ? String(options.initialSortKey) : '';
     sortDirection = options.initialSortDirection ?? 'none';
     page = options.initialPage ?? 1;

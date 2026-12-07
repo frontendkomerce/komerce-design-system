@@ -339,7 +339,7 @@ export function createOverlayController(options: OverlayControllerOptions = {}) 
     resumeToast: (id?: string) => {
       if (id) { resumeSingle(id); return; }
       globallyPaused = false;
-      for (const tid of [...timers.keys()]) resumeSingle(tid);
+      for (const tid of Array.from(timers.keys())) resumeSingle(tid);
     },
     triggerToastAction: (id?: string) => {
       const target = id ? queue.find((t) => t.id === id) : toastChan.getSnapshot();

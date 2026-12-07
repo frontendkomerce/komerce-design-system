@@ -10,12 +10,12 @@ export function muteSeriesValues<T extends { values?: number[]; value?: number }
   const mutedSet = new Set(muted);
   return list.map((item, itemIdx) => {
     if (Array.isArray(item.values)) {
-      return { ...item, values: item.values.map((v, sIdx) => (mutedSet.has(sIdx) ? 0 : v)) };
+      return Object.assign({}, item, { values: item.values.map((v, sIdx) => (mutedSet.has(sIdx) ? 0 : v)) });
     }
     if (typeof item.value === 'number') {
-      return { ...item, value: mutedSet.has(itemIdx) ? 0 : item.value };
+      return Object.assign({}, item, { value: mutedSet.has(itemIdx) ? 0 : item.value });
     }
-    return { ...item };
+    return Object.assign({}, item);
   });
 }
 

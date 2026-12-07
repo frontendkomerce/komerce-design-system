@@ -45,14 +45,13 @@ export function buildVirtualOffsets(
   itemHeight = 48,
   itemHeights?: ReadonlyArray<number> | ((index: number) => number)
 ): number[] {
-  const offsets = new Array<number>(totalItems + 1);
-  offsets[0] = 0;
+  const offsets: number[] = [0];
   const isFn = typeof itemHeights === 'function';
   const fallbackH = itemHeight > 0 ? itemHeight : 48;
   for (let i = 0; i < totalItems; i++) {
     const rawH = isFn ? (itemHeights as (idx: number) => number)(i) : (itemHeights as ReadonlyArray<number> | undefined)?.[i];
     const h = rawH !== undefined && Number.isFinite(rawH) && rawH > 0 ? rawH : fallbackH;
-    offsets[i + 1] = offsets[i]! + h;
+    offsets.push(offsets[i]! + h);
   }
   return offsets;
 }
@@ -92,11 +91,11 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
 
     const startIndex = Math.max(0, rawStart - safeOverscan);
     const endIndex = Math.min(totalItems, rawEnd + safeOverscan);
-    const virtualItems: VirtualWindowItem[] = new Array<VirtualWindowItem>(Math.max(0, endIndex - startIndex));
+    const virtualItems: VirtualWindowItem[] = [];
     for (let index = startIndex; index < endIndex; index++) {
       const start = offsets[index]!;
       const end = offsets[index + 1]!;
-      virtualItems[index - startIndex] = { index, start, size: end - start, end };
+      virtualItems.push({ index, start, size: end - start, end });
     }
     const paddingTop = offsets[startIndex]!;
     const paddingBottom = Math.max(0, totalHeight - offsets[endIndex]!);
@@ -119,11 +118,11 @@ export function getVirtualWindow(options: VirtualWindowOptions): VirtualWindowRe
   const startIndex = Math.max(0, rawStart - safeOverscan);
   const endIndex = Math.min(totalItems, rawStart + visibleCount + safeOverscan);
   const itemCount = Math.max(0, endIndex - startIndex);
-  const virtualItems: VirtualWindowItem[] = new Array<VirtualWindowItem>(itemCount);
+  const virtualItems: VirtualWindowItem[] = [];
   for (let i = 0; i < itemCount; i++) {
     const index = startIndex + i;
     const start = index * itemHeight;
-    virtualItems[i] = { index, start, size: itemHeight, end: start + itemHeight };
+    virtualItems.push({ index, start, size: itemHeight, end: start + itemHeight });
   }
   return {
     startIndex,

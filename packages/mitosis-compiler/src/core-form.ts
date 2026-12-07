@@ -430,15 +430,18 @@ export function createFormController<T extends Record<string, any>>(options: For
       const vals = getValues();
       const ctx = { signal: ctrl.signal, paths: paths as readonly FieldPath<T>[] | undefined };
       try {
-        for (const fn of validators) {
-          const res = await fn(vals, ctx);
-          if (formSeq !== seq || ctrl.signal.aborted) return {};
+        const runFrom = async (index: number): Promise<boolean> => {
+          if (index >= validators.length) return true;
+          const res = await validators[index]!(vals, ctx);
+          if (formSeq !== seq || ctrl.signal.aborted) return false;
           if (res && typeof res === 'object') {
             for (const [k, msg] of Object.entries(res)) {
               if ((k === '' || isSafePath(k)) && typeof msg === 'string' && msg && !merged[k]) merged[k] = msg;
             }
           }
-        }
+          return runFrom(index + 1);
+        };
+        if (!(await runFrom(0))) return {};
       } catch (err: any) {
         if (formSeq !== seq || ctrl.signal.aborted || err?.name === 'AbortError') return {};
         merged[''] = err?.message || 'Validation failed.';

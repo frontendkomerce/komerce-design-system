@@ -7,7 +7,7 @@ export interface ExtractedFileResult {
 let lastPreviewUrl = '';
 
 function sanitizeFileName(name: string): string {
-  return name.replace(/[\x00-\x1f\x7f]/g, '').replace(/^.*[/\\]/, '').replace(/[/\\]/g, '');
+  return Array.from(name).filter((ch) => ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) !== 0x7f).join('').replace(/^.*[/\\]/, '').replace(/[/\\]/g, '');
 }
 
 function revokeLastPreviewUrl(): void {

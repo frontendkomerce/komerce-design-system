@@ -172,7 +172,7 @@ export function mergeDragStyle(
     const tx = dismissedDirection === 'left' ? '-120%' : dismissedDirection === 'right' ? '120%' : '0px';
     const ty = dismissedDirection === 'up' ? '-120%' : dismissedDirection === 'down' ? '120%' : '0px';
     return {
-      ...(baseStyle || {}),
+      ...baseStyle,
       transform: `translate3d(${tx}, ${ty}, 0)`,
       opacity: '0',
       pointerEvents: 'none',
@@ -188,7 +188,7 @@ export function mergeDragStyle(
   const baseOpacity = baseStyle?.opacity !== undefined ? Number(baseStyle.opacity) : 1;
   const mergedOpacity = Number.isFinite(baseOpacity) ? Number((baseOpacity * swipe.opacity).toFixed(4)) : swipe.opacity;
   return {
-    ...(baseStyle || {}),
+    ...baseStyle,
     transform: `${baseTransform}translate3d(${swipe.offsetX}px, ${swipe.offsetY}px, 0)`.trim(),
     opacity: String(mergedOpacity),
     transition: dragging ? 'none' : (baseStyle?.transition || 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease'),

@@ -43,7 +43,7 @@ export function getSmoothBezierPath(points: Array<{ x: number; y: number }>): st
     dx.push(deltaX);
     d.push(deltaX === 0 ? 0 : (points[i + 1]!.y - points[i]!.y) / deltaX);
   }
-  const m: number[] = new Array(n).fill(0);
+  const m: number[] = Array.from({ length: n }, () => 0);
   m[0] = 0;
   m[n - 1] = 0;
   for (let i = 1; i < n - 1; i++) {

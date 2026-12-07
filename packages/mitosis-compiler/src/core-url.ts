@@ -11,7 +11,7 @@ export function sanitizeHref(href: unknown): string {
   const trimmed = href.trim();
   if (trimmed === '') return '';
   // Browsers ignore ASCII whitespace and control characters inside the scheme (e.g. "java\tscript:").
-  const probe = trimmed.replace(/[\u0000- \u007f]/g, '');
+  const probe = Array.from(trimmed).filter((ch) => ch.charCodeAt(0) > 0x20 && ch.charCodeAt(0) !== 0x7f).join('');
   if (SAFE_SCHEME.test(probe)) return trimmed;
   if (!/^[a-z][a-z0-9+.-]*:/i.test(probe) && RELATIVE.test(probe)) return trimmed;
   return '';

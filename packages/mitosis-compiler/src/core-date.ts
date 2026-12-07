@@ -634,7 +634,7 @@ export function getBreadcrumbItems<T extends { label: string; href?: string; cur
   items: T[] = [],
   collapsed = false
 ): Array<T & { originalIndex: number; isEllipsis?: boolean }> {
-  const indexed = (items || []).map((item, idx) => ({ ...item, originalIndex: idx }));
+  const indexed = (items || []).map((item, idx) => Object.assign({}, item, { originalIndex: idx }));
   if (!collapsed || indexed.length <= 4) return indexed;
   return [
     indexed[0]!,

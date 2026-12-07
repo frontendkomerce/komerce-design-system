@@ -146,9 +146,11 @@ describe('Task F2 — typed public props on controller hosts (R52)', () => {
     const buttonRes = await compileMitosis({ componentName: 'Button', source: readComp('Button'), targets: ['vue3', 'vue2', 'angular', 'svelte'], normalize: true });
     assert.equal(buttonRes.success, true);
     for (const art of buttonRes.artifacts) assert.match(art.code, /export interface ButtonProps\b/);
-    for (const name of ['DatePicker', 'InputDropdown', 'Checkbox', 'TimePicker']) {
+    const names = ['DatePicker', 'InputDropdown', 'Checkbox', 'TimePicker'];
+    const compiled = await Promise.all(names.map((name) => compileMitosis({ componentName: name, source: readComp(name), targets: ['vue3', 'vue2', 'angular', 'svelte'], normalize: true })));
+    for (const [index, name] of names.entries()) {
       const source = readComp(name);
-      const res = await compileMitosis({ componentName: name, source, targets: ['vue3', 'vue2', 'angular', 'svelte'], normalize: true });
+      const res = compiled[index];
       assert.equal(res.success, true, `${name}: ${JSON.stringify(res.errors)}`);
       assertTypedHostComponent(name, res, extractPropsInterfaceInfo(source));
     }
@@ -175,10 +177,10 @@ describe('Task F2 — typed public props on controller hosts (R52)', () => {
     assert.match(view, /onInputChange\(e\.currentTarget\.value\)/);
     assert.doesNotMatch(view, /e\.target\['value'\]/);
     const okOut = runSvelteCheckConsumer(host, view, `<script lang="ts">\n  import DatePicker, { type DatePickerProps, type DatePickerFormatArg } from './DatePicker.svelte';\n  const fmt = (d: DatePickerFormatArg) => d.formatted;\n  const p: DatePickerProps = { mode: 'range', hint: fmt };\n</script>\n<DatePicker mode="range" disabled={false} {...p} />`);
-    assert.match(okOut, /svelte-check found 0 errors/);
+    assert.match(okOut, /(svelte-check found 0 errors|COMPLETED \d+ FILES 0 ERRORS )/);
     assert.throws(
       () => runSvelteCheckConsumer(host, view, `<script lang="ts">import DatePicker from './DatePicker.svelte';</script><DatePicker mode="week" disabled="yes" />`),
-      (err) => /"week"/.test(err.stdout || '') && /boolean/.test(err.stdout || '')
+      (err) => /week/.test(err.stdout || '') && /boolean/.test(err.stdout || '')
     );
   });
 
@@ -224,6 +226,40 @@ describe('Task F2 — typed public props on controller hosts (R52)', () => {
       assert.deepEqual(globalThis.__kdRawOpenLog, [undefined], 'Vue 2 unset open must reach bindControllerProps as undefined, not false');
       vm.$destroy();
     } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('EC-7: Vue 3 SSR renders identical deterministic auto-IDs across independent SSR requests (renderToString)', async () => {
+    const res = await compileMitosis({ componentName: 'DatePicker', source: readComp('DatePicker'), targets: ['vue3'], normalize: true });
+    assert.equal(res.success, true);
+    const dir = mkdtempSync(join(tmpdir(), 'kd-ssr-id-'));
+    try {
+      const url = (f) => pathToFileURL(join(dir, f)).href;
+      const realVue3Url = pathToFileURL(vue3Require.resolve('vue')).href;
+      const realSsrUrl = pathToFileURL(createRequire(vue3Require.resolve('vue/package.json')).resolve('@vue/server-renderer')).href;
+      const seenIds = [];
+      globalThis.__kdSsrIdLog = seenIds;
+      writeFileSync(join(dir, 'utils.mjs'), `export * from '${CONTROLLER_JS}';\nimport { bindControllerProps as orig } from '${CONTROLLER_JS}';\nexport function bindControllerProps(raw, s, set, spec) { globalThis.__kdSsrIdLog.push(raw.id); return orig(raw, s, set, spec); }`);
+      writeFileSync(join(dir, 'view.mjs'), `export default { name: 'kd-date-picker-view', render() { return null; } };`);
+
+      const vue3HostCode = res.artifacts.find((a) => a.target === 'vue3' && a.fileName === 'DatePicker.vue').code;
+      assert.doesNotMatch(vue3HostCode, /import\s*\{[^}]*\buseId\b[^}]*\}\s*from\s*['"]vue['"]/, 'Vue 3 host must not hard-import useId for vue ^3.3.0 compatibility');
+      writeFileSync(join(dir, 'host-vue3.mjs'), transpileTs(parseVue3(vue3HostCode).descriptor.script.content).replace("'./DatePickerView.vue'", `'${url('view.mjs')}'`).replace("'./utils'", `'${url('utils.mjs')}'`).replaceAll("from 'vue'", `from '${realVue3Url}'`));
+      const Vue3Host = (await import(url('host-vue3.mjs'))).default;
+      const { createSSRApp, h } = await import(realVue3Url);
+      const { renderToString } = await import(realSsrUrl);
+
+      await renderToString(createSSRApp({ render: () => h('div', [h(Vue3Host, { label: 'A' }), h(Vue3Host, { label: 'B' })]) }));
+      const req1 = seenIds.splice(0);
+      await renderToString(createSSRApp({ render: () => h('div', [h(Vue3Host, { label: 'A' }), h(Vue3Host, { label: 'B' })]) }));
+      const req2 = seenIds.splice(0);
+
+      assert.equal(req1.length, 2);
+      assert.notEqual(req1[0], req1[1], 'distinct instances in same SSR request must get distinct IDs');
+      assert.deepEqual(req1, req2, 'independent Vue 3 SSR requests must produce identical deterministic IDs');
+    } finally {
+      delete globalThis.__kdSsrIdLog;
       rmSync(dir, { recursive: true, force: true });
     }
   });

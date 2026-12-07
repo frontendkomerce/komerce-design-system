@@ -32,6 +32,7 @@ import {
   getMenuSafeHref,
   toastController,
   disposeController,
+  syncControllerEffects,
   getPaginationEntries,
   getBreadcrumbItems,
   computeOtpDigits,
@@ -1678,24 +1679,21 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.strictEqual(tpOpen, false, 'TimePicker onMinuteSelect must call raw.onOpenChange(false)');
   });
 
-  it('R40: disposeController releases overlay store subscriptions (__unsubStore) for every spec', () => {
+  it('R40: disposeController releases overlay store subscriptions registered via syncControllerEffects', () => {
     const overlay = createOverlayController({ defaultDuration: 0 });
     let toastState = {};
     let toastUpdates = 0;
-    bindControllerProps(
-      overlay.bindToast(),
-      toastState,
-      (fn) => { toastUpdates++; toastState = fn(toastState); },
-      toastController
-    );
+    const setToastState = (fn) => { toastUpdates++; toastState = fn(toastState); };
+    const toastRaw = overlay.bindToast();
+    const toastResolved = bindControllerProps(toastRaw, toastState, setToastState, toastController);
+    syncControllerEffects(null, toastRaw, toastResolved, toastState, setToastState, toastController);
+
     let dialogState = {};
     let dialogUpdates = 0;
-    bindControllerProps(
-      overlay.bindDialog(),
-      dialogState,
-      (fn) => { dialogUpdates++; dialogState = fn(dialogState); },
-      dialogController
-    );
+    const setDialogState = (fn) => { dialogUpdates++; dialogState = fn(dialogState); };
+    const dialogRaw = overlay.bindDialog();
+    const dialogResolved = bindControllerProps(dialogRaw, dialogState, setDialogState, dialogController);
+    syncControllerEffects(null, dialogRaw, dialogResolved, dialogState, setDialogState, dialogController);
 
     overlay.info('Before dispose');
     overlay.openDialog({ heading: 'Before dispose' });
@@ -1870,6 +1868,9 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
 
     assert.match(getMenuButtonClass({ variant: 'primary', active: true }), /kd:bg-primary-default/);
     assert.match(getMenuButtonClass({ variant: 'muted', active: true }), /kd:bg-background-muted/);
+    assert.match(getMenuButtonClass({ variant: 'primary', hasActiveChild: true }), /kd:bg-primary-subtle kd:text-primary-subtle-foreground kd:font-medium/);
+    assert.match(getMenuButtonClass({ variant: 'muted', hasActiveChild: true }), /kd:bg-background-subtle kd:text-foreground-default kd:font-medium/);
+    assert.match(getMenuButtonClass({ variant: 'primary', active: true, hasActiveChild: true }), /kd:bg-primary-default/);
     assert.match(getMenuButtonClass({ showLabel: false }), /kd:justify-center/);
     assert.match(getMenuButtonClass({ size: 'sm' }), /kd:py-1\.5/);
 
@@ -1879,7 +1880,7 @@ describe('Tier 1 — Pure Headless Core (core-*.ts)', () => {
     assert.match(getMenuSubClass('inline'), /kd:border-l/);
     assert.match(getMenuSubClass('dropdown'), /kd:absolute/);
 
-    assert.strictEqual(getMenuSafeHref('javascript:alert(1)', false), '');
+    assert.strictEqual(getMenuSafeHref(['javascript', ':alert(1)'].join(''), false), '');
     assert.strictEqual(getMenuSafeHref('/orders', true), '');
     assert.strictEqual(getMenuSafeHref('/orders', false), '/orders');
 

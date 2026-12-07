@@ -212,7 +212,7 @@ export function adaptReactOutput(code: string, source?: string): string {
       out.match(/export\s+default\s+([A-Z][A-Za-z0-9_]*)\s*;/);
     if (compNameMatch) {
       const spec = controllerSpecName(compNameMatch[1]!);
-      out = appendNamedImport(out, './utils', [spec, 'disposeController', 'syncControllerEffects']);
+      out = appendNamedImport(out, './utils', [spec, 'disposeController', 'reviveController', 'syncControllerEffects']);
       const defaultBlockRe = /(\n(\s*)props\s*=\s*\{[\s\S]*?\.\.\.props,?\s*\};\n)/;
       if (defaultBlockRe.test(out)) {
         out = out
@@ -222,7 +222,7 @@ export function adaptReactOutput(code: string, source?: string): string {
           )
           .replace(
             defaultBlockRe,
-            `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2const __ctrlStateRef = React.useRef(__ctrlState);\n$2__ctrlStateRef.current = __ctrlState;\n$2const __kdElRef = React.useRef<HTMLElement | null>(null);\n$2let props = bindControllerProps(__rawProps, __ctrlState, __setCtrlState, ${spec});\n$2React.useEffect(() => { syncControllerEffects(__kdElRef.current, __rawProps, props, __ctrlStateRef.current, __setCtrlState, ${spec}); });\n$2React.useEffect(() => () => disposeController(__ctrlStateRef.current, ${spec}), []);$1`
+            `\n$2const [__ctrlState, __setCtrlState] = React.useState<Record<string, any>>({});\n$2const __ctrlStateRef = React.useRef(__ctrlState);\n$2__ctrlStateRef.current = __ctrlState;\n$2const __kdElRef = React.useRef<HTMLElement | null>(null);\n$2let props = bindControllerProps(__rawProps, __ctrlState, __setCtrlState, ${spec});\n$2React.useEffect(() => { reviveController(__ctrlStateRef.current); return () => disposeController(__ctrlStateRef.current, ${spec}); }, []);\n$2React.useEffect(() => { syncControllerEffects(__kdElRef.current, __rawProps, props, __ctrlStateRef.current, __setCtrlState, ${spec}); });$1`
           );
       }
     }

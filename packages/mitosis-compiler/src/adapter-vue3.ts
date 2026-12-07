@@ -39,9 +39,13 @@ function injectVue3UseId(code: string): string {
   const updatedWd = wdMatch[1]!.replace(staticIdRe, '$1""$3');
   let out = code.replace(
     wdMatch[1]!,
-    `${updatedWd}\nconst __autoId = useId();\nconst __resolvedId = computed(() => (props.id && String(props.id).trim() !== '' ? props.id : __autoId));`
+    `${updatedWd}\nconst __kdUseId = (__kdVue as Record<string, any>).useId;\nconst __autoId = typeof __kdUseId === 'function' ? __kdUseId() : createInstanceId('kd', getCurrentInstance()?.appContext?.app);\nconst __resolvedId = computed(() => (props.id && String(props.id).trim() !== '' ? props.id : __autoId));`
   );
-  out = appendNamedImport(out, 'vue', ['useId', 'computed'], /(<script\s+setup[^>]*>\s*\n)/);
+  if (!out.includes("import * as __kdVue from 'vue'")) {
+    out = out.replace(/(<script\s+setup[^>]*>\s*\n)/, "$1import * as __kdVue from 'vue';\n");
+  }
+  out = appendNamedImport(out, 'vue', ['computed', 'getCurrentInstance'], /(<script\s+setup[^>]*>\s*\n)/);
+  out = appendNamedImport(out, './utils', ['createInstanceId'], /(<script\s+setup[^>]*>\s*\n)/);
 
   const scriptIdx = out.indexOf('<script');
   if (scriptIdx === -1) return out;

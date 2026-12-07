@@ -1,3 +1,4 @@
+import { compileFunction } from 'node:vm';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
@@ -80,13 +81,15 @@ function createMockElement(attrs = {}) {
 
 describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A11y)', () => {
   it('injects React.useId() and Vue 3 useId() fallback for omitted/empty props.id', async () => {
-    for (const name of ['InputText', 'InputDropdown', 'Dialog']) {
-      const res = await compileMitosis({
-        componentName: name,
-        source: readComp(name),
-        targets: ['react', 'vue3'],
-        normalize: true,
-      });
+    const names = ['InputText', 'InputDropdown', 'Dialog'];
+    const compiled = await Promise.all(names.map((name) => compileMitosis({
+      componentName: name,
+      source: readComp(name),
+      targets: ['react', 'vue3'],
+      normalize: true,
+    })));
+    for (const [index, name] of names.entries()) {
+      const res = compiled[index];
       assert.strictEqual(res.success, true);
       const reactCode = res.artifacts.find((a) => a.target === 'react').code;
       const vue3Code = res.artifacts.find((a) => a.target === 'vue3').code;
@@ -95,8 +98,8 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
       assert.ok(reactCode.includes('id: __autoId'), `${name} React still has static default id`);
       assert.ok(reactCode.includes("if (!props.id || String(props.id).trim() === '')"), `${name} React missing empty id fallback`);
 
-      assert.ok(vue3Code.includes('useId'), `${name} Vue 3 missing useId import`);
-      assert.ok(vue3Code.includes('const __autoId = useId();'), `${name} Vue 3 missing __autoId`);
+      assert.ok(vue3Code.includes('__kdUseId'), `${name} Vue 3 missing feature-detected useId`);
+      assert.ok(vue3Code.includes('createInstanceId'), `${name} Vue 3 missing createInstanceId fallback`);
       assert.ok(vue3Code.includes('__resolvedId'), `${name} Vue 3 missing __resolvedId`);
     }
   });
@@ -107,13 +110,14 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
       ['InputText', 'HTMLInputElement', 'InputHTMLAttributes<HTMLInputElement>', '<input'],
       ['InputTextArea', 'HTMLTextAreaElement', 'TextareaHTMLAttributes<HTMLTextAreaElement>', '<textarea'],
     ];
-    for (const [name, elType, attrType, tag] of expected) {
-      const res = await compileMitosis({
-        componentName: name,
-        source: readComp(name),
-        targets: ['react'],
-        normalize: true,
-      });
+    const compiled = await Promise.all(expected.map(([name]) => compileMitosis({
+      componentName: name,
+      source: readComp(name),
+      targets: ['react'],
+      normalize: true,
+    })));
+    for (const [index, [name, elType, attrType, tag]] of expected.entries()) {
+      const res = compiled[index];
       assert.strictEqual(res.success, true);
       const code = res.artifacts[0].code;
       assert.ok(code.includes(`extends Omit<React.${attrType},`), `${name} missing Omit<${attrType}>`);
@@ -166,15 +170,17 @@ describe('Phase 2: Compile-Time Adapters (useId, forwardRef, ...rest, Overlay A1
     const sources = Object.fromEntries(
       ['InputDropdown', 'DatePicker', 'TimePicker'].map((n) => [n, readComp(n)])
     );
-    for (const name of ['InputDropdown', 'DatePicker', 'TimePicker']) {
-      const res = await compileMitosis({
-        componentName: name,
-        source: sources[name],
-        siblingSources: sources,
-        targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
-        checks: { lint: true, types: true, targets: true },
-        normalize: true,
-      });
+    const names = ['InputDropdown', 'DatePicker', 'TimePicker'];
+    const compiled = await Promise.all(names.map((name) => compileMitosis({
+      componentName: name,
+      source: sources[name],
+      siblingSources: sources,
+      targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+      checks: { lint: true, types: true, targets: true },
+      normalize: true,
+    })));
+    for (const [index, name] of names.entries()) {
+      const res = compiled[index];
       assert.strictEqual(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
 
       const reactCode = res.artifacts.find((a) => a.target === 'react').code;
@@ -325,7 +331,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       .replace(/export\s+type\s+\{[^}]*\};\s*/g, '');
     const js = ts.transpileModule(scriptBody, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
     const exportsObj = {};
-    new Function('exports', 'View', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'datePickerController', js)(
+    compileFunction(js, ['exports', 'View', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'datePickerController'])(
       exportsObj, {}, lib.bindControllerProps, lib.createInstanceId, lib.disposeController, lib.syncControllerEffects, lib.datePickerController
     );
     const options = exportsObj.default;
@@ -417,10 +423,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     }
     const noopDec = () => () => {};
     const exportsObj = {};
-    new Function(
-      'exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'timePickerController',
-      js
-    )(exportsObj, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, (f) => f, {}, lib.bindControllerProps, lib.createInstanceId, lib.disposeController, lib.syncControllerEffects, lib.timePickerController);
+    compileFunction(js, ['exports', 'ApplicationRef', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Optional', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'timePickerController'])(exportsObj, class {}, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, noopDec, MockEmitter, (f) => f, {}, lib.bindControllerProps, lib.createInstanceId, lib.disposeController, lib.syncControllerEffects, lib.timePickerController);
     const TimePickerCls = exportsObj.default;
 
     const prevDoc = globalThis.document;
@@ -488,8 +491,8 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
         }),
       });
       return {
-        ssr: svelte.compile(pre.code, { generate: 'ssr' }),
-        dom: svelte.compile(pre.code, { generate: 'dom' }),
+        ssr: svelte.compile(pre.code, { generate: 'server' }),
+        dom: svelte.compile(pre.code, { generate: 'client' }),
       };
     };
     const viewOut = await compileSvelte(viewCode);
@@ -506,9 +509,10 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     const prevDoc = globalThis.document;
     globalThis.document = undefined;
     try {
-      for (const name of ['InputDropdown', 'DatePicker', 'TimePicker']) {
-        const mod = await import(path.join(ROOT, 'library/react/dist', `${name}.js`));
-        const Comp = mod.default;
+      const names = ['InputDropdown', 'DatePicker', 'TimePicker'];
+      const mods = await Promise.all(names.map((name) => import(path.join(ROOT, 'library/react/dist', `${name}.js`))));
+      for (const [index, name] of names.entries()) {
+        const Comp = mods[index].default;
         const html = renderToStaticMarkup(React.createElement(Comp, { open: true }));
         assert.ok(html.length > 0, `${name} SSR produced empty markup`);
       }
@@ -641,14 +645,16 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     assert.match(itemSrc, /aria-selected=\{props\.selected\}/);
     assert.match(itemSrc, /\bid=\{/);
 
-    for (const [name, source] of [['InputDropdown', dropdownSrc], ['InputDropdownItem', itemSrc]]) {
-      const res = await compileMitosis({
-        componentName: name,
-        source,
-        targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
-        checks: { lint: true, types: true, targets: true },
-        normalize: true,
-      });
+    const cases = [['InputDropdown', dropdownSrc], ['InputDropdownItem', itemSrc]];
+    const compiled = await Promise.all(cases.map(([name, source]) => compileMitosis({
+      componentName: name,
+      source,
+      targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'],
+      checks: { lint: true, types: true, targets: true },
+      normalize: true,
+    })));
+    for (const [index, [name]] of cases.entries()) {
+      const res = compiled[index];
       assert.strictEqual(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
     }
   });
@@ -663,8 +669,10 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
     assert.doesNotMatch(header, /type="checkbox"/, 'aria-checked="mixed" is invalid on a native checkbox');
     assert.match(header, /<button\s+type="button"\s+role="checkbox"/);
     assert.match(header, /aria-checked=\{props\.indeterminate \? 'mixed' : props\.checked \? 'true' : 'false'\}/);
-    for (const [name, source] of [['FAB', fab], ['TableCheckboxHeaderCell', header]]) {
-      const res = await compileMitosis({ componentName: name, source, targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'], checks: { lint: true, types: true, targets: true }, normalize: true });
+    const cases = [['FAB', fab], ['TableCheckboxHeaderCell', header]];
+    const compiled = await Promise.all(cases.map(([name, source]) => compileMitosis({ componentName: name, source, targets: ['react', 'vue3', 'svelte', 'vue2', 'angular'], checks: { lint: true, types: true, targets: true }, normalize: true })));
+    for (const [index, [name]] of cases.entries()) {
+      const res = compiled[index];
       assert.strictEqual(res.success, true, `${name} failed: ${JSON.stringify(res.errors)}`);
     }
   });
@@ -737,10 +745,7 @@ describe('core-a11y DOM helpers (createFocusTrap, registerClickOutside, handleDr
       .replace(/import\s*\{[^}]+\}\s*from\s*["']\.\/utils["'];/, '');
     const js = ts.transpileModule(reactCode, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2020 } }).outputText;
     const exportsObj = {};
-    new Function(
-      'exports', 'React', 'cn', 'ICON_PATHS', 'bindControllerProps', 'menuItemController',
-      'getMenuButtonClass', 'getMenuBadgeClass', 'getMenuSubClass', 'getMenuSafeHref', js
-    )(
+    compileFunction(js, ['exports', 'React', 'cn', 'ICON_PATHS', 'bindControllerProps', 'menuItemController', 'getMenuButtonClass', 'getMenuBadgeClass', 'getMenuSubClass', 'getMenuSafeHref'])(
       exportsObj, React, (...a) => a.filter(Boolean).join(' '), { chevronRight: 'M0 0' },
       utilsMod.bindControllerProps, utilsMod.menuItemController,
       utilsMod.getMenuButtonClass, utilsMod.getMenuBadgeClass, utilsMod.getMenuSubClass, utilsMod.getMenuSafeHref

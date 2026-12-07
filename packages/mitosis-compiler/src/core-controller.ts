@@ -48,9 +48,23 @@ const DEFAULT_PREFIXED_KEYS: Record<string, string> = {
 };
 
 let instanceCounter = 0;
+const scopedInstanceCounters = new WeakMap<object, number>();
 
-/** Unique per-instance id for targets without a framework id hook (Vue 2, Svelte, Angular hosts). */
-export function createInstanceId(prefix = 'kd'): string {
+/** Context symbol for opt-in SSR-safe ID scoping (e.g. Svelte 4/5 legacy root layouts). */
+export const KD_ID_SCOPE: symbol = Symbol.for('kd.idScope');
+
+/** Creates an isolated scope token for `createInstanceId(prefix, scope)` (e.g. per SSR request). */
+export function createIdScope(): object {
+  return {};
+}
+
+/** Unique per-instance id; when `scope` is provided, counts deterministically per scope (SSR-safe). */
+export function createInstanceId(prefix = 'kd', scope?: object | null): string {
+  if (scope && typeof scope === 'object') {
+    const next = (scopedInstanceCounters.get(scope) ?? 0) + 1;
+    scopedInstanceCounters.set(scope, next);
+    return `${prefix}-${next}`;
+  }
   instanceCounter += 1;
   return `${prefix}-${instanceCounter}`;
 }
@@ -70,22 +84,17 @@ export function isDomEventLike(val: unknown): boolean {
   return Boolean(val && typeof val === 'object' && ('target' in val || 'nativeEvent' in val || 'currentTarget' in val));
 }
 
-function applyStoreSnapshot(rawProps: Record<string, any>, state: ControllerState, setState: ControllerSetState): Record<string, any> {
+const STORE_EFFECT_KEY = '__kd_store_sub';
+
+function applyStoreSnapshot(rawProps: Record<string, any>, cache: ControllerCache): Record<string, any> {
   const store = rawProps.__store;
   if (!store || typeof store.getSnapshot !== 'function') {
-    if (state.__unsubStore) {
-      state.__unsubStore();
-      state.__unsubStore = undefined;
-      state.__boundStore = undefined;
-    }
+    cache.lastStoreSnap = undefined;
     return rawProps;
   }
-  if (state.__boundStore !== store && typeof store.subscribeChanges === 'function') {
-    state.__unsubStore?.();
-    state.__boundStore = store;
-    state.__unsubStore = store.subscribeChanges(() => setState((prev) => ({ ...prev, __storeTick: (prev.__storeTick || 0) + 1 })));
-  }
-  const { onAction: _a, onClose: _c, onCancel: _x, onConfirm: _ok, ...snapProps } = store.getSnapshot();
+  const snap = store.getSnapshot();
+  cache.lastStoreSnap = snap;
+  const { onAction: _a, onClose: _c, onCancel: _x, onConfirm: _ok, ...snapProps } = snap;
   const { onAction: _oa, onClose: _oc, onCancel: _ox, onConfirm: _ook, ...overProps } = rawProps.__overrides || {};
   return { ...rawProps, ...snapProps, ...overProps };
 }
@@ -124,6 +133,8 @@ interface ControllerCache {
   effects: Map<string, ActiveEffectRecord>;
   disposed: boolean;
   modalEl: HTMLElement | null;
+  lastStoreSnap: unknown;
+  storeTickPending: boolean;
 }
 
 function sameStateSnap(a: Record<string, any>, b: Record<string, any> | null): boolean {
@@ -156,6 +167,8 @@ function getControllerCache(state: ControllerState): ControllerCache {
       effects: new Map(),
       disposed: false,
       modalEl: null,
+      lastStoreSnap: undefined,
+      storeTickPending: false,
     };
     Object.defineProperty(state, '__cache', { value: cache, configurable: true });
   }
@@ -184,8 +197,8 @@ export function bindControllerProps<P extends Record<string, any>>(
   setState: ControllerSetState,
   spec: ControllerSpec
 ): ResolvedControllerProps<P> {
-  const raw = applyStoreSnapshot(props, state, setState);
   const cache = getControllerCache(state);
+  const raw = applyStoreSnapshot(props, cache);
   if (cache.prevResolved && cache.prevState === state && sameStateSnap(state, cache.prevStateSnap) && sameRawInputs(raw, cache.prevRaw)) {
     for (const k of Object.keys(raw)) {
       if (/^on[A-Z]/.test(k) && typeof raw[k] === 'function') {
@@ -244,10 +257,18 @@ export function syncControllerEffects(
   setState: ControllerSetState,
   spec: ControllerSpec
 ): void {
-  if (!spec.effects) return;
   const cache = getControllerCache(state);
-  cache.disposed = false;
+  const store = raw?.__store;
+  const hasStoreSub = Boolean(store && typeof store.subscribeChanges === 'function');
+  if (cache.disposed) return;
+  if (!spec.effects && !hasStoreSub && !cache.effects.has(STORE_EFFECT_KEY)) return;
   const domEl = el && typeof el === 'object' && (el as { nodeType?: number }).nodeType === 1 ? (el as HTMLElement) : null;
+  const bumpStoreTick = () =>
+    setState((prev) => {
+      const next = { ...prev, __storeTick: (prev.__storeTick || 0) + 1 };
+      Object.defineProperty(next, '__cache', { value: cache, configurable: true });
+      return next;
+    });
   const ctx: ControllerContext = {
     raw,
     resolved,
@@ -259,8 +280,29 @@ export function syncControllerEffects(
         return next;
       }),
   };
-  const entries = spec.effects(ctx);
-  const seen = new Set<string>(entries.map((e) => e.key));
+  const entries: ControllerEffectEntry[] = spec.effects ? [...spec.effects(ctx)] : [];
+  if (hasStoreSub) {
+    entries.push({
+      key: STORE_EFFECT_KEY,
+      active: true,
+      needsEl: false,
+      deps: [store],
+      run: () => {
+        const unsub = store.subscribeChanges(bumpStoreTick);
+        if (typeof store.getSnapshot === 'function' && !Object.is(store.getSnapshot(), cache.lastStoreSnap)) {
+          cache.storeTickPending = true;
+        }
+        return () => {
+          if (typeof unsub === 'function') unsub();
+        };
+      },
+    });
+  }
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (seen.has(entry.key)) throw new Error(`duplicate effect key "${entry.key}" in controller spec`);
+    seen.add(entry.key);
+  }
   for (const [key, rec] of [...cache.effects.entries()].reverse()) {
     if (!seen.has(key)) {
       safeCallCleanup(rec.cleanup);
@@ -295,6 +337,10 @@ export function syncControllerEffects(
       cleanup: typeof cleanup === 'function' ? cleanup : undefined,
     });
   }
+  if (cache.storeTickPending) {
+    cache.storeTickPending = false;
+    bumpStoreTick();
+  }
 }
 
 export function disposeController(state: ControllerState, spec: ControllerSpec): void {
@@ -305,12 +351,15 @@ export function disposeController(state: ControllerState, spec: ControllerSpec):
     for (const rec of [...cache.effects.values()].reverse()) safeCallCleanup(rec.cleanup);
     cache.effects.clear();
   }
-  safeCallCleanup(state.__unsubStore);
-  state.__unsubStore = undefined;
-  state.__boundStore = undefined;
   if (spec.dispose) {
     try { spec.dispose(state); } catch { /* isolate teardown */ }
   }
+}
+
+/** StrictMode/React remount: a disposed controller is re-armed explicitly; plain syncs never revive it. */
+export function reviveController(state: ControllerState): void {
+  const cache = (state as { __cache?: ControllerCache }).__cache;
+  if (cache) cache.disposed = false;
 }
 
 export function floatingOutsideEffect(
@@ -537,7 +586,7 @@ export const expandedField: ControllerSpec = {
     onClick: () => {
       if (raw.disabled) return;
       if (raw.hasSubmenu) {
-        const next = !Boolean(resolved.expanded);
+        const next = !resolved.expanded;
         update({ expanded: next });
         raw.onExpandedChange?.(next);
       }

@@ -1,3 +1,4 @@
+import { compileFunction } from 'node:vm';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { parse } from 'vue2/compiler-sfc';
 import { parse as parseVue3 } from '@vue/compiler-sfc';
 import ts from 'typescript';
 import * as svelte from 'svelte/compiler';
+import { render as renderSvelte } from 'svelte/server';
 import { compileMitosis } from '../dist/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -43,6 +45,7 @@ async function compileTarget(target) {
 const compileVue2 = () => compileTarget('vue2');
 
 const VUE3_STUB = `export const defineComponent = (o) => o;
+export const getCurrentInstance = () => null;
 export const shallowRef = (value) => ({ value });
 export const h = (type, props, slots) => ({ type, props, slots });
 export const onBeforeUnmount = () => {};
@@ -138,7 +141,7 @@ async function compileSvelteSsr(code, file) {
   const pre = await svelte.preprocess(code, {
     script: ({ content }) => ({ code: ts.transpileModule(content, { compilerOptions: { target: ts.ScriptTarget.ESNext, verbatimModuleSyntax: true } }).outputText }),
   });
-  return svelte.compile(pre.code, { generate: 'ssr', format: 'esm', filename: file }).js.code;
+  return svelte.compile(pre.code, { generate: 'server', filename: file }).js.code;
 }
 
 describe('controller host (svelte)', () => {
@@ -156,8 +159,8 @@ globalThis.__kdViewProps = { open, text, onOpenChange };</script><span>{text}</s
       writeFileSync(join(dir, 'host.mjs'), hostJs);
       const Host = (await import(pathToFileURL(join(dir, 'host.mjs')).href)).default;
       const calls = [];
-      const { html } = Host.render({ text: 'Hi', onOpenChange: (open) => calls.push(open) });
-      assert.match(html, /<span>Hi<\/span>/);
+      const { body } = renderSvelte(Host, { props: { text: 'Hi', onOpenChange: (open) => calls.push(open) } });
+      assert.match(body, /<span>Hi<\/span>/);
       assert.equal(globalThis.__kdViewProps.text, 'Hi');
       assert.notEqual(globalThis.__kdViewProps.open, true);
       globalThis.__kdViewProps.onOpenChange(true);
@@ -225,9 +228,12 @@ describe('controller host (angular)', () => {
       },
     ];
 
-    for (const { name, checks } of cases) {
+    const compiled = await Promise.all(cases.map(({ name }) => {
       const source = readFileSync(resolve(__dirname, `../../../src/components/${name}.lite.tsx`), 'utf8');
-      const res = await compileMitosis({ componentName: name, source, targets: ['angular'], normalize: true, checks: { lint: false, types: false } });
+      return compileMitosis({ componentName: name, source, targets: ['angular'], normalize: true, checks: { lint: false, types: false } });
+    }));
+    for (const [index, { name, checks }] of cases.entries()) {
+      const res = compiled[index];
       assert.equal(res.success, true, `${name}: ${JSON.stringify(res.errors)}`);
       const viewCode = res.artifacts.find((a) => a.fileName === `${name}View.ts`).code;
       assert.doesNotMatch(viewCode, /@Input\([^)]*transform\s*:/, `${name}View.ts must not contain transform: in @Input(...)`);
@@ -251,7 +257,7 @@ describe('controller host (angular)', () => {
       };
       const names = Object.keys(scope).filter((k) => /^[A-Za-z_$][\w$]*$/.test(k));
       const viewExp = {};
-      new Function('exports', ...names, viewJs)(viewExp, ...names.map((k) => scope[k]));
+      compileFunction(viewJs, ['exports', ...names])(viewExp, ...names.map((k) => scope[k]));
       const ViewCls = viewExp.default;
       const inst = new ViewCls();
 
@@ -353,8 +359,10 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
   });
 
   it('positions dropdown, date and time popups via controller effects on every target', async () => {
-    for (const name of ['InputDropdown', 'DatePicker', 'TimePicker']) {
-      const res = await compileMitosis({ componentName: name, source: await read(name), targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'], checks: { lint: false, types: false } });
+    const names = ['InputDropdown', 'DatePicker', 'TimePicker'];
+    const compiled = await Promise.all(names.map(async (name) => compileMitosis({ componentName: name, source: await read(name), targets: ['react', 'vue3', 'vue2', 'svelte', 'angular'], checks: { lint: false, types: false } })));
+    for (const [index, name] of names.entries()) {
+      const res = compiled[index];
       for (const art of res.artifacts.filter((a) => a.target === 'react' || !/View\./.test(a.fileName))) {
         assert.match(art.code, /syncControllerEffects\(/, `${name} ${art.target} host must run controller effects`);
       }
@@ -500,8 +508,7 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
         ...lib.dialogController,
         effects: (ctx) => lib.dialogController.effects(ctx).map((entry) => {
           if (entry.key !== 'dialog-modal-trap') return entry;
-          return {
-            ...entry,
+          return Object.assign({}, entry, {
             run: (el) => {
               const modalEl = el?.querySelector?.('[aria-modal="true"]') ?? dom.dialogEl;
               layerCalls++;
@@ -519,17 +526,13 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
                 }
               };
             },
-          };
+          });
         }),
       };
 
       const exportsObj = {};
-      new Function(
-        'exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST',
-        'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'dialogController',
-        ngJs
-      )(
-        exportsObj, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, (f) => f, {},
+      compileFunction(ngJs, ['exports', 'ApplicationRef', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Optional', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'dialogController'])(
+        exportsObj, class {}, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, noopDec, MockEmitter, (f) => f, {},
         lib.bindControllerProps, lib.createInstanceId, lib.disposeController, lib.syncControllerEffects, wrappedDialogSpec
       );
       const DialogHostCls = exportsObj.default;
@@ -582,13 +585,12 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
     let effectRuns = 0;
     const wrappedSpec = {
       ...datePickerController,
-      effects: (ctx) => datePickerController.effects(ctx).map((entry) => ({
-        ...entry,
+      effects: (ctx) => datePickerController.effects(ctx).map((entry) => Object.assign({}, entry, {
         run: () => { effectRuns++; return () => {}; },
       })),
     };
-    new Function('exports', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'datePickerController', hostJs)(
-      hostExp, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, MockEmitter, (fn) => fn, {}, bindControllerProps, createInstanceId, disposeController, syncControllerEffects, wrappedSpec
+    compileFunction(hostJs, ['exports', 'ApplicationRef', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Optional', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'datePickerController'])(
+      hostExp, class {}, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, noopDec, MockEmitter, (fn) => fn, {}, bindControllerProps, createInstanceId, disposeController, syncControllerEffects, wrappedSpec
     );
     const Host = hostExp.default;
     const host = new Host({ markForCheck() {} }, { nativeElement: { nodeType: 1 } });
@@ -670,5 +672,55 @@ describe('0d parity: keyboard, focus trap and auto id on vue2/svelte/angular', (
       vnodeB.props.snapshot.panels[0].labelId,
       'two Vue 3 DatePickers without id must produce distinct panel.labelId values'
     );
+  });
+
+  it('S2 (IM-3, IM-5, IM-6, EC-7, EC-8, EC-13): Angular ApplicationRef, Vue 2 $root, and Svelte KD_ID_SCOPE isolate auto-IDs and honor explicit id', async () => {
+    const { readFileSync } = await import('node:fs');
+    const dpSource = readFileSync(resolve(__dirname, '../../../src/components/DatePicker.lite.tsx'), 'utf8');
+    const res = await compileMitosis({
+      componentName: 'DatePicker',
+      source: dpSource,
+      targets: ['angular', 'vue2', 'svelte'],
+      normalize: true,
+      checks: { lint: false, types: false },
+    });
+    assert.equal(res.success, true, JSON.stringify(res.errors));
+
+    // Vue 2 host scopes createInstanceId to this.$root when mounted inside an app root
+    const vue2Host = res.artifacts.find((a) => a.target === 'vue2' && a.fileName === 'DatePicker.vue').code;
+    assert.match(vue2Host, /createInstanceId\('kd-date-picker', this\.\$root && this\.\$root !== this \? this\.\$root : undefined\)/);
+
+    // Svelte host scopes createInstanceId to getContext(KD_ID_SCOPE) when hasId=true, and omits it when hasId=false
+    const svelteHost = res.artifacts.find((a) => a.target === 'svelte' && a.fileName === 'DatePicker.svelte').code;
+    assert.match(svelteHost, /createInstanceId\('kd-datepicker', getContext\(KD_ID_SCOPE\)\)/);
+    const svelteNoId = (await compileTarget('svelte')).find((a) => a.fileName === 'Tooltip.svelte').code;
+    assert.doesNotMatch(svelteNoId, /createInstanceId/, 'Svelte host without id prop must not call createInstanceId');
+
+    // Angular host scopes autoId to injected ApplicationRef and preserves explicit consumer id (EC-13)
+    const { bindControllerProps, createInstanceId, disposeController, syncControllerEffects, datePickerController } = await import('../dist/index.js');
+    const hostCode = res.artifacts.find((a) => a.fileName === 'DatePicker.ts').code
+      .replace(/import\s+[\s\S]*?from\s+["'][^"']+["'];\s*/g, '')
+      .replace(/@NgModule\([\s\S]*$/, '');
+    const noopDec = () => () => {};
+    class MockEmitter { emit() {} }
+    const hostJs = ts.transpileModule(hostCode, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText;
+    const hostExp = {};
+    compileFunction(hostJs, ['exports', 'ApplicationRef', 'Component', 'Directive', 'ContentChild', 'ElementRef', 'Input', 'Optional', 'Output', 'EventEmitter', 'forwardRef', 'KD_FIELD_HOST', 'bindControllerProps', 'createInstanceId', 'disposeController', 'syncControllerEffects', 'datePickerController'])(
+      hostExp, class {}, noopDec, noopDec, noopDec, class {}, noopDec, noopDec, noopDec, MockEmitter, (fn) => fn, {}, bindControllerProps, createInstanceId, disposeController, syncControllerEffects, datePickerController
+    );
+    const Host = hostExp.default;
+    const req1App = {};
+    const req2App = {};
+    const h1 = new Host({ markForCheck() {} }, { nativeElement: null }, req1App);
+    const h2 = new Host({ markForCheck() {} }, { nativeElement: null }, req2App);
+    h1.ngDoCheck();
+    h2.ngDoCheck();
+    assert.equal(h1.r.id, 'kd-date-picker-1');
+    assert.equal(h2.r.id, 'kd-date-picker-1', 'distinct Angular ApplicationRef SSR requests must get identical deterministic IDs');
+
+    const hExplicit = new Host({ markForCheck() {} }, { nativeElement: null }, req1App);
+    hExplicit.id = 'custom-birth-date';
+    hExplicit.ngDoCheck();
+    assert.equal(hExplicit.r.id, 'custom-birth-date', 'explicit consumer id must not be overwritten by autoId');
   });
 });

@@ -1,4 +1,5 @@
 'use strict';
+import { compileFunction } from 'node:vm';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -99,7 +100,7 @@ describe('React unmount stateRef regression (EC-4)', () => {
     };
 
     const mod = { exports: {} };
-    const fn = new Function('require', 'exports', 'module', transpiled);
+    const fn = compileFunction(transpiled, ['require', 'exports', 'module']);
     fn((id) => {
       if (id === 'react') return ReactStub;
       if (id === './utils') return utilsStub;
@@ -229,7 +230,8 @@ describe('ControllerSpec.effects kernel (S1)', () => {
       'clean:timer',
     ]);
 
-    // StrictMode remount: re-sync after dispose re-initializes cleanly
+    // StrictMode remount: the React adapter re-arms the controller explicitly, then re-syncs
+    compilerDist.reviveController(h.state);
     h.sync(el, raw, resolved);
     assert.equal(log.at(-1), 'run:timer');
     h.dispose();
@@ -435,5 +437,155 @@ describe('Wave 3 simple defaults and contracts (S1-S5)', () => {
     assert.equal(custom.getSnapshot().toast.timestamp, '12:00');
     assert.equal(custom.getSnapshot().toast.showTimestamp, true);
     custom.dispose();
+  });
+});
+
+describe('Controller SSR IDs & post-commit store/toaster subscriptions (S1)', () => {
+  it('IM-1 / EC-1 / EC-7: createInstanceId isolates counters per scope and falls back cleanly on null/undefined', () => {
+    const { createInstanceId, createIdScope, KD_ID_SCOPE } = compilerDist;
+    assert.equal(KD_ID_SCOPE, Symbol.for('kd.idScope'));
+
+    const reqA = createIdScope();
+    const reqB = createIdScope();
+    assert.equal(createInstanceId('kd-input', reqA), 'kd-input-1');
+    assert.equal(createInstanceId('kd-input', reqA), 'kd-input-2');
+    assert.equal(createInstanceId('kd-input', reqB), 'kd-input-1');
+    assert.equal(createInstanceId('kd-input', reqB), 'kd-input-2');
+
+    const g1 = createInstanceId('kd-global', null);
+    const g2 = createInstanceId('kd-global', undefined);
+    assert.notEqual(g1, g2);
+  });
+
+  it('IM-2 / EC-2..EC-6 / EC-9 / EC-12: __store subscribes post-commit, guards tearing, preserves __cache, and isolates teardown errors', () => {
+    const { syncControllerEffects } = compilerDist;
+    const makeStore = (initial, throwOnUnsub = false) => {
+      let snap = { ...initial };
+      const listeners = new Set();
+      return {
+        listeners,
+        set(next) {
+          snap = { ...next };
+          for (const fn of Array.from(listeners)) fn(snap);
+        },
+        getSnapshot: () => snap,
+        subscribeChanges: (fn) => {
+          listeners.add(fn);
+          return () => {
+            listeners.delete(fn);
+            if (throwOnUnsub) throw new Error('unsub boom');
+          };
+        },
+      };
+    };
+
+    let domEffectMounts = 0;
+    let domEffectCleanups = 0;
+    const specWithDomEffect = {
+      keys: ['open'],
+      handlers: () => ({}),
+      effects: ({ resolved }) => [
+        {
+          key: 'dom-lock',
+          active: Boolean(resolved.open),
+          deps: [Boolean(resolved.open)],
+          run: () => {
+            domEffectMounts += 1;
+            return () => { domEffectCleanups += 1; };
+          },
+        },
+      ],
+    };
+
+    // EC-2: aborted render (bindControllerProps without syncControllerEffects) registers 0 listeners
+    const storeA = makeStore({ open: true, title: 'A1' });
+    let state = {};
+    let ticks = 0;
+    const setState = (u) => { ticks += 1; state = u(state); };
+    const raw1 = { __store: storeA };
+    const res1 = bindControllerProps(raw1, state, setState, specWithDomEffect);
+    assert.equal(storeA.listeners.size, 0, 'bindControllerProps must not subscribe during render');
+    assert.equal(res1.title, 'A1');
+
+    // EC-3: store mutates between render and commit -> tearing guard triggers 1 tick after subscribe
+    storeA.set({ open: true, title: 'A2' });
+    const el = fakeEl('div');
+    syncControllerEffects(el, raw1, res1, state, setState, specWithDomEffect);
+    assert.equal(storeA.listeners.size, 1);
+    assert.equal(ticks, 1, 'tearing guard must schedule sync when snapshot changed before commit');
+    assert.equal(domEffectMounts, 1);
+
+    // EC-6: subsequent store tick preserves __cache so active DOM effect is not leaked or duplicated
+    const res2 = bindControllerProps(raw1, state, setState, specWithDomEffect);
+    assert.equal(res2.title, 'A2');
+    syncControllerEffects(el, raw1, res2, state, setState, specWithDomEffect);
+    assert.equal(domEffectMounts, 1, 'DOM effect must not re-mount when deps unchanged');
+    assert.equal(domEffectCleanups, 0);
+
+    storeA.set({ open: true, title: 'A3' });
+    assert.equal(ticks, 2);
+    const res3 = bindControllerProps(raw1, state, setState, specWithDomEffect);
+    syncControllerEffects(el, raw1, res3, state, setState, specWithDomEffect);
+    assert.equal(domEffectMounts, 1, 'store tick must preserve __cache and existing DOM effects');
+    assert.equal(domEffectCleanups, 0);
+
+    // EC-4: StrictMode double-mount (dispose -> revive -> sync) re-subscribes cleanly
+    disposeController(state, specWithDomEffect);
+    assert.equal(storeA.listeners.size, 0);
+    assert.equal(domEffectCleanups, 1);
+    compilerDist.reviveController(state);
+    syncControllerEffects(el, raw1, res3, state, setState, specWithDomEffect);
+    assert.equal(storeA.listeners.size, 1);
+    assert.equal(domEffectMounts, 2);
+
+    // EC-5: switching __store instance unsubscribes old store and subscribes new store
+    const storeB = makeStore({ open: true, title: 'B1' }, true);
+    const rawB = { __store: storeB };
+    const resB = bindControllerProps(rawB, state, setState, specWithDomEffect);
+    syncControllerEffects(el, rawB, resB, state, setState, specWithDomEffect);
+    assert.equal(storeA.listeners.size, 0);
+    assert.equal(storeB.listeners.size, 1);
+
+    // EC-9: throwing store unsub is isolated so remaining DOM effect still cleans up
+    disposeController(state, specWithDomEffect);
+    assert.equal(storeB.listeners.size, 0);
+    assert.equal(domEffectCleanups, 2);
+
+    // EC-12: third-party store without subscribeChanges works without throw on a spec with no effects
+    const plainSpec = { keys: ['value'], handlers: () => ({}) };
+    const readOnlyStore = { getSnapshot: () => ({ value: 'ro' }) };
+    let roState = {};
+    const roSet = (u) => { roState = u(roState); };
+    const roRaw = { __store: readOnlyStore };
+    const roRes = bindControllerProps(roRaw, roState, roSet, plainSpec);
+    assert.equal(roRes.value, 'ro');
+    syncControllerEffects(null, roRaw, roRes, roState, roSet, plainSpec);
+    disposeController(roState, plainSpec);
+  });
+
+  it('IM-7 / EC-11: toasterController subscribes to ToastHostController only after syncControllerEffects', () => {
+    const { createOverlayController, toasterController, syncControllerEffects } = compilerDist;
+    const overlay = createOverlayController({ defaultDuration: 0 });
+    let state = {};
+    let ticks = 0;
+    const setState = (u) => { ticks += 1; state = u(state); };
+    const raw = { controller: overlay };
+
+    // Aborted render: bindControllerProps alone must not trigger state ticks on overlay notifications
+    const res1 = bindControllerProps(raw, state, setState, toasterController);
+    overlay.info('Before commit');
+    assert.equal(ticks, 0, 'toasterController must not subscribe during render');
+
+    // Post-commit sync catches missed notification via tearing guard and subscribes
+    syncControllerEffects(null, raw, res1, state, setState, toasterController);
+    assert.equal(ticks, 1, 'tearing guard must catch toast added between render and commit');
+
+    overlay.info('After commit');
+    assert.equal(ticks, 2);
+
+    disposeController(state, toasterController);
+    overlay.info('After dispose');
+    assert.equal(ticks, 2, 'disposed toasterController must not receive host updates');
+    overlay.dispose();
   });
 });

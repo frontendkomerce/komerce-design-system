@@ -28,11 +28,12 @@ function buildVueTypedPropsBlock(
 
 export function buildVue2Host(componentName: string, propNames: string[], info?: PropsInterfaceInfo): string {
   const tag = `kd-${toKebab(componentName)}`;
+  const hasId = propNames.includes('id');
   const { ifaceName, utilsTypeImportLine, reexportLine, declBlock, propsObject } = buildVueTypedPropsBlock(componentName, propNames, info);
   return `<script lang="ts">
 import type { DefineComponent, PropType } from 'vue';
 import View from './${componentName}View.vue';
-import { bindControllerProps, createInstanceId, disposeController, syncControllerEffects, ${controllerSpecName(componentName)} } from './utils';
+import { bindControllerProps, ${hasId ? 'createInstanceId, ' : ''}disposeController, syncControllerEffects, ${controllerSpecName(componentName)} } from './utils';
 ${utilsTypeImportLine}${reexportLine}
 ${declBlock}
 
@@ -55,8 +56,7 @@ export default {
   created(this: any) {
     this.kdCtrlState = {};
     this.kdRaw = {};
-    this.kdAutoId = createInstanceId('${tag}');
-    this.kdSetState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
+${hasId ? `    this.kdAutoId = createInstanceId('${tag}', this.$root && this.$root !== this ? this.$root : undefined);\n` : ''}    this.kdSetState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
       this.kdCtrlState = updater(this.kdCtrlState);
       this.kdCtrlTick += 1;
     };
@@ -96,8 +96,11 @@ export function buildVue3Host(componentName: string, propNames: string[], info?:
   const tag = `kd-${toKebab(componentName)}`;
   const hasId = propNames.includes('id');
   const { typeImportSpec, reexportLine, declBlock, propsObject } = buildVueTypedPropsBlock(componentName, propNames, info);
+  const vueImport = hasId
+    ? `import * as _vue from 'vue';\nimport type { PropType } from 'vue';\nconst { defineComponent, getCurrentInstance, h, onBeforeUnmount, onMounted, onUpdated, shallowRef } = _vue;`
+    : `import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, shallowRef, type PropType } from 'vue';`;
   return `<script lang="ts">
-import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, shallowRef, type PropType } from 'vue';
+${vueImport}
 import View from './${componentName}View.vue';
 import { bindControllerProps, ${hasId ? 'createInstanceId, ' : ''}disposeController, syncControllerEffects, ${controllerSpecName(componentName)}${typeImportSpec} } from './utils';
 ${reexportLine}
@@ -112,7 +115,7 @@ export default defineComponent({
     let lastRaw: Record<string, any> = {};
     let lastResolved: Record<string, any> = {};
     const viewRef = shallowRef<any>(null);
-${hasId ? `    const autoId = createInstanceId('${tag}');\n` : ''}    const tick = shallowRef(0);
+${hasId ? `    const _useId = (_vue as Record<string, any>).useId;\n    const autoId = typeof _useId === 'function' ? _useId() : createInstanceId('${tag}', getCurrentInstance()?.appContext?.app);\n` : ''}    const tick = shallowRef(0);
     const setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
       ctrlState = updater(ctrlState);
       tick.value += 1;

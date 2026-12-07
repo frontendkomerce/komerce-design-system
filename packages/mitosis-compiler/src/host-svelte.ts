@@ -52,8 +52,8 @@ ${moduleImport}${indentedDecl}
 
 <script lang="ts">
   import View from './${componentName}View.svelte';
-  import { afterUpdate, onDestroy, onMount } from 'svelte';
-  import { bindControllerProps, createInstanceId, disposeController, syncControllerEffects, ${controllerSpecName(componentName)} } from './utils';
+  import { afterUpdate, ${hasId ? 'getContext, ' : ''}onDestroy, onMount } from 'svelte';
+  import { bindControllerProps, ${hasId ? 'createInstanceId, ' : ''}disposeController, ${hasId ? 'KD_ID_SCOPE, ' : ''}syncControllerEffects, ${controllerSpecName(componentName)} } from './utils';
 
   type $$Props = ${ifaceName};
   interface $$Slots {
@@ -62,8 +62,7 @@ ${slotLines}
 
   let ctrlState: Record<string, any> = {};
   let rootEl: HTMLElement | null = null;
-  const autoId = createInstanceId('kd-${componentName.toLowerCase()}');
-  const setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
+${hasId ? `  const autoId = createInstanceId('kd-${componentName.toLowerCase()}', getContext(KD_ID_SCOPE));\n` : ''}  const setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
     ctrlState = updater(ctrlState);
   };
   $: raw = withAutoId(Object.fromEntries(Object.entries($$props).filter(([key, value]) => !key.startsWith('$$') && value !== undefined)));

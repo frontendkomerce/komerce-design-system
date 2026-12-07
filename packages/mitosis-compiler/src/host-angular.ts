@@ -152,6 +152,7 @@ function buildAngularHostSource(componentName: string, viewCode: string, publicK
   const { dirNames, directives, members } = buildAngularIconSlots(componentName, shape.iconSlots);
   const coreImports = [
     'AfterViewChecked',
+    'ApplicationRef',
     'ChangeDetectorRef',
     'Component',
     ...(dirNames.length ? ['ContentChild', 'Directive'] : []),
@@ -162,6 +163,7 @@ function buildAngularHostSource(componentName: string, viewCode: string, publicK
     'Input',
     'NgModule',
     'OnDestroy',
+    'Optional',
     'Output',
   ].join(', ');
   const moduleMembers = [componentName, ...dirNames].join(', ');
@@ -187,15 +189,19 @@ export default class ${componentName} implements DoCheck, AfterViewChecked, OnDe
 ${inputDecls}
 ${outputDecls}${members ? `\n${members}` : ''}
   r: Record<string, any> = {};
+  /** Helper bindings (e.g. bindTooltip()) spread as raw props; explicit inputs win. */
+  @Input('kdBind') kdBind: Record<string, any> | null = null;
   private ctrlState: Record<string, any> = {};
   private lastRaw: Record<string, any> = {};
-  private autoId = createInstanceId("${tag}");
+  private autoId: string;
   private setCtrlState = (updater: (prev: Record<string, any>) => Record<string, any>) => {
     this.ctrlState = updater(this.ctrlState);
     this.cdr.markForCheck();
   };
 
-  constructor(private cdr: ChangeDetectorRef, private elRef: ElementRef) {}
+  constructor(private cdr: ChangeDetectorRef, private elRef: ElementRef, @Optional() appRef?: ApplicationRef) {
+    this.autoId = createInstanceId("${tag}", appRef);
+  }
 
   ngAfterViewChecked(): void {
     syncControllerEffects(this.elRef?.nativeElement ?? null, this.lastRaw, this.r, this.ctrlState, this.setCtrlState, ${controllerSpecName(componentName)});
@@ -207,7 +213,7 @@ ${outputDecls}${members ? `\n${members}` : ''}
 
   ngDoCheck(): void {
     const self = this as unknown as Record<string, any>;
-    const raw: Record<string, any> = {};
+    const raw: Record<string, any> = { ...(this.kdBind ?? {}) };
     for (const key of INPUTS) if (self[key] !== undefined) raw[key] = self[key];
     if (INPUTS.includes("id") && !raw.id) raw.id = this.autoId;
     for (const key of OUTPUTS) raw[key] = (value: unknown) => (self[key] as EventEmitter<any>).emit(value);

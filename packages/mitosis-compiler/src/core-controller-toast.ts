@@ -125,7 +125,6 @@ function matchesToasterHotkey(e: KeyboardEvent, hotkey?: string): boolean {
 function ensureToasterHost(ctx: ControllerContext) {
   const overlay = (ctx.raw.controller as ReturnType<typeof createOverlayController> | undefined) || getDefaultOverlayController();
   if (ctx.state.__toasterOverlay !== overlay || !ctx.state.__toasterHost) {
-    ctx.state.__toasterUnsub?.();
     ctx.state.__toasterHost?.destroy();
     if (ctx.raw.placement) overlay.setToastPlacement(ctx.raw.placement as FloatingPlacement, false);
     const host = createToastHostController(overlay, {
@@ -136,12 +135,6 @@ function ensureToasterHost(ctx: ControllerContext) {
     });
     ctx.state.__toasterOverlay = overlay;
     ctx.state.__toasterHost = host;
-    let init = true;
-    ctx.state.__toasterUnsub = host.subscribe(() => {
-      if (init) return;
-      ctx.state.__toasterCtx?.update({ __toasterTick: (ctx.state.__toasterTick || 0) + 1 });
-    });
-    init = false;
   } else {
     if (ctx.raw.placement && ctx.state.__toasterPlacement !== ctx.raw.placement) {
       overlay.setToastPlacement(ctx.raw.placement as FloatingPlacement, false);
@@ -162,11 +155,39 @@ export const toasterController: ControllerSpec = {
   resolve: (ctx) => {
     ctx.state.__toasterCtx = ctx;
     const host = ensureToasterHost(ctx);
-    ctx.resolved.regions = host.getRegions() as FloatingRegion<OverlayToastEntry>[];
+    const regs = host.getRegions() as FloatingRegion<OverlayToastEntry>[];
+    ctx.state.__toasterLastRegions = regs;
+    ctx.resolved.regions = regs;
   },
-  effects: (ctx) => [
-    {
-      key: 'toaster-window-listeners',
+  effects: (ctx) => {
+    const host = ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined;
+    return [
+      {
+        key: 'toaster-host-sub',
+        active: Boolean(host),
+        needsEl: false,
+        deps: [host],
+        run: () => {
+          if (!host) return;
+          let init = true;
+          let tick = ctx.state.__toasterTick || 0;
+          const bump = () => {
+            tick += 1;
+            ctx.update({ __toasterTick: tick });
+          };
+          const unsub = host.subscribe(() => {
+            if (init) return;
+            bump();
+          });
+          init = false;
+          if (!Object.is(host.getRegions(), ctx.state.__toasterLastRegions)) bump();
+          return () => {
+            if (typeof unsub === 'function') unsub();
+          };
+        },
+      },
+      {
+        key: 'toaster-window-listeners',
       active: typeof window !== 'undefined' && typeof window.addEventListener === 'function',
       needsEl: false,
       deps: [],
@@ -200,14 +221,14 @@ export const toasterController: ControllerSpec = {
         };
       },
     },
-  ],
+    ];
+  },
   dispose: (state) => {
-    state.__toasterUnsub?.();
-    state.__toasterUnsub = undefined;
     state.__toasterHost?.destroy();
     state.__toasterHost = undefined;
     state.__toasterOverlay = undefined;
     state.__toasterCtx = undefined;
+    state.__toasterLastRegions = undefined;
   },
   handlers: (ctx) => ({
     onRegionEnter: (placement: string) => { (ctx.state.__toasterHost as ReturnType<typeof createToastHostController> | undefined)?.setHovered(placement, true); },

@@ -10,6 +10,7 @@ import {
   endBagDrag,
   moveBagDrag,
   startBagDrag,
+  syncControllerEffects,
   toast,
   toastController,
   toasterController,
@@ -25,7 +26,9 @@ function makeController(spec) {
       return state;
     },
     bind(rawProps) {
-      return bindControllerProps(rawProps, state, setState, spec);
+      const resolved = bindControllerProps(rawProps, state, setState, spec);
+      syncControllerEffects(null, rawProps, resolved, state, setState, spec);
+      return resolved;
     },
     dispose() {
       disposeController(state, spec);

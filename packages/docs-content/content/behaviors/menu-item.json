@@ -2,6 +2,6 @@
   {
     "keys": "Enter / Space",
     "description": "Membuka atau menutup submenu pada MenuItem dan memperbarui aria-expanded.",
-    "test": "MenuItem: klik membuka submenu dan status disabled menonaktifkan item"
+    "test": "MenuItem: submenu terbuka/tertutup, anak aktif menandai induk, dan item disabled tidak aktif"
   }
 ]

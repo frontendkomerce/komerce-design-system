@@ -2,6 +2,6 @@
   {
     "keys": "Enter / Escape",
     "description": "Membuka popup pemilih waktu TimePicker dan menutup dengan tombol Escape.",
-    "test": "TimePicker: membuka pemilih jam dan menutup dengan Escape"
+    "test": "TimePicker: mendukung mode single, mode range (Start & End), dan batas waktu minTime/maxTime/disabledTime"
   }
 ]

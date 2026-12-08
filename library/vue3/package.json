@@ -36,7 +36,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://gitlab.komerce.id/frontend/komerce-design-component.git",
+    "url": "git+https://github.com/dwlhm/supernova.git",
     "directory": "library/vue3"
   }
 }

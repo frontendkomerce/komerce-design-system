@@ -1,4 +1,13 @@
 #!/usr/bin/env node
+/**
+ * Publishes the six library/* packages to npmjs.com as one release.
+ *
+ *   node scripts/publish.mjs --version v1.2.3 [--tag next] [--dry-run]
+ *
+ * Auth: inside GitHub Actions with `id-token: write`, the npm CLI exchanges an OIDC token itself
+ * (npm trusted publishing, npm >= 11.5.1). NPM_TOKEN is the fallback for the very first publish,
+ * before a trusted publisher can be configured on the package.
+ */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -10,6 +19,7 @@ const __dirname = path.dirname(__filename);
 const DEFAULT_ROOT_DIR = path.resolve(__dirname, '..');
 
 export const PACKAGES = ['tokens', 'react', 'vue3', 'svelte', 'vue2', 'angular'];
+export const NPM_REGISTRY_URL = 'https://registry.npmjs.org/';
 
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -21,101 +31,56 @@ export function stripVersionPrefix(raw) {
   return trimmed;
 }
 
-export function resolvePublishConfig({
-  mode = 'dev',
-  version = '',
-  tag = '',
-  baseVersion = '0.1.0',
-  pipelineIid = process.env.CI_PIPELINE_IID || '',
-  commitSha = process.env.CI_COMMIT_SHORT_SHA || process.env.CI_COMMIT_SHA || '',
-  jobId = process.env.CI_JOB_ID || '',
-} = {}) {
-  if (mode !== 'dev' && mode !== 'prod') {
-    throw new Error(`Unsupported publish mode "${mode}". Expected "dev" or "prod".`);
+/** The release version and its dist-tag; a prerelease never takes `latest` unless asked to. */
+export function resolveRelease({ version = '', tag = '' } = {}) {
+  if (!version) {
+    throw new Error('Publishing requires --version, RELEASE_VERSION, or a v* tag (GITHUB_REF_NAME).');
   }
-
-  if (mode === 'prod') {
-    if (!version) {
-      throw new Error('Production publish requires --version, RELEASE_VERSION, or CI_COMMIT_TAG.');
-    }
-    return {
-      version: stripVersionPrefix(version),
-      distTag: tag || 'latest',
-    };
-  }
-
-  const cleanBase = stripVersionPrefix(baseVersion).split('-')[0];
-  const shortSha = (commitSha || 'local').slice(0, 7).toLowerCase().replace(/[^0-9a-z]/g, '') || 'local';
-  const runId = String(pipelineIid || jobId || Date.now()).replace(/[^0-9A-Za-z-]/g, '');
-  const resolved = version ? stripVersionPrefix(version) : `${cleanBase}-dev.${runId}.${shortSha}`;
-
-  return {
-    version: resolved,
-    distTag: tag || 'dev',
-  };
+  const resolved = stripVersionPrefix(version);
+  return { version: resolved, distTag: tag || (resolved.includes('-') ? 'next' : 'latest') };
 }
-
-export const NPM_REGISTRY_URL = 'https://registry.npmjs.org/';
 
 /**
- * Where a target publishes and with which credentials. `gitlab` takes every version (dev and prod);
- * `npm` is the public registry, so it only takes releases and publishes scoped packages as public.
+ * How npm authenticates: a token written to a temporary .npmrc, or the GitHub Actions OIDC
+ * exchange that the npm CLI performs on its own.
  */
-export function resolvePublishTarget({ target = 'gitlab', mode = 'dev', registryUrl = '', token = '', dryRun = false, env = process.env } = {}) {
-  if (target === 'gitlab') {
-    const apiUrl = env.CI_API_V4_URL || 'https://gitlab.komerce.id/api/v4';
-    const projectId = env.CI_PROJECT_ID || (dryRun ? '0' : '');
-    const resolvedRegistry = registryUrl || (projectId ? `${apiUrl}/projects/${projectId}/packages/npm/` : '');
-    const resolvedToken = token || env.CI_JOB_TOKEN || env.GITLAB_NPM_TOKEN || (dryRun ? 'dry-run-token' : '');
-    if (!resolvedRegistry) throw new Error('Missing CI_PROJECT_ID or --registry for GitLab npm Package Registry.');
-    if (!resolvedToken) throw new Error('Missing CI_JOB_TOKEN or GITLAB_NPM_TOKEN for publishing.');
-    return { registryUrl: resolvedRegistry, token: resolvedToken, publishArgs: [] };
-  }
-  if (target === 'npm') {
-    if (mode !== 'prod') throw new Error('The npm target publishes releases only; use --mode prod with a version.');
-    const resolvedToken = token || env.NPM_TOKEN || (dryRun ? 'dry-run-token' : '');
-    if (!resolvedToken) throw new Error('Missing NPM_TOKEN for publishing to npm.');
-    return { registryUrl: registryUrl || NPM_REGISTRY_URL, token: resolvedToken, publishArgs: ['--access', 'public'] };
-  }
-  throw new Error(`Unsupported publish target "${target}". Expected "gitlab" or "npm".`);
+export function resolveAuth({ token = '', dryRun = false, env = process.env } = {}) {
+  const resolvedToken = token || env.NPM_TOKEN || '';
+  if (resolvedToken) return { kind: 'token', token: resolvedToken };
+  if (env.ACTIONS_ID_TOKEN_REQUEST_URL) return { kind: 'oidc' };
+  if (dryRun) return { kind: 'none' };
+  throw new Error('No npm credentials: run in GitHub Actions with `id-token: write` (trusted publishing) or set NPM_TOKEN.');
 }
 
-export function buildNpmrcContent({ registryUrl, token }) {
-  if (!registryUrl) throw new Error('Missing npm registry URL.');
+export function buildNpmrcContent({ registryUrl = NPM_REGISTRY_URL, token }) {
   if (!token) throw new Error('Missing npm auth token.');
   const normalized = registryUrl.endsWith('/') ? registryUrl : `${registryUrl}/`;
   const authPath = normalized.replace(/^https?:/, '');
-  return `@komerce-design:registry=${normalized}\n${authPath}:_authToken=${token}\n`;
+  return `registry=${normalized}\n${authPath}:_authToken=${token}\n`;
 }
 
-export async function createTempNpmrc({ registryUrl, token, tmpDir = os.tmpdir() }) {
+export async function createTempNpmrc({ token, tmpDir = os.tmpdir() }) {
   const filename = `komerce-publish-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.npmrc`;
   const npmrcPath = path.join(tmpDir, filename);
-  const content = buildNpmrcContent({ registryUrl, token });
-  await fs.writeFile(npmrcPath, content, { encoding: 'utf-8', mode: 0o600 });
+  await fs.writeFile(npmrcPath, buildNpmrcContent({ token }), { encoding: 'utf-8', mode: 0o600 });
   return {
     npmrcPath,
     cleanup: () => fs.rm(npmrcPath, { force: true }),
   };
 }
 
-export function parseArgs(argv) {
+export function parseArgs(argv, env = process.env) {
   const opts = {
-    target: 'gitlab',
-    mode: 'dev',
-    version: process.env.RELEASE_VERSION || process.env.CI_COMMIT_TAG || '',
+    version: env.RELEASE_VERSION || (env.GITHUB_REF_TYPE === 'tag' ? env.GITHUB_REF_NAME : '') || '',
     tag: '',
-    registryUrl: '',
     dryRun: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--target' && argv[i + 1]) opts.target = argv[++i];
-    else if (arg === '--mode' && argv[i + 1]) opts.mode = argv[++i];
-    else if (arg === '--version' && argv[i + 1]) opts.version = argv[++i];
+    if (arg === '--version' && argv[i + 1]) opts.version = argv[++i];
     else if (arg === '--tag' && argv[i + 1]) opts.tag = argv[++i];
-    else if (arg === '--registry' && argv[i + 1]) opts.registryUrl = argv[++i];
     else if (arg === '--dry-run') opts.dryRun = true;
+    else throw new Error(`Unknown argument "${arg}".`);
   }
   return opts;
 }
@@ -127,10 +92,13 @@ function defaultExecRunner(cmd, args, options) {
   });
 }
 
-/** True when `name@version` already exists in the registry the env's .npmrc points at. */
+/** True when `name@version` already exists on npmjs.com. */
 function defaultIsPublished(name, version, options) {
   try {
-    const out = execFileSync('npm', ['view', `${name}@${version}`, 'version'], { ...options, stdio: ['ignore', 'pipe', 'ignore'] });
+    const out = execFileSync('npm', ['view', `${name}@${version}`, 'version', '--registry', NPM_REGISTRY_URL], {
+      ...options,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
     return String(out).trim() === version;
   } catch {
     return false;
@@ -139,34 +107,27 @@ function defaultIsPublished(name, version, options) {
 
 export async function publishPackages({
   rootDir = DEFAULT_ROOT_DIR,
-  target = 'gitlab',
-  mode = 'dev',
   version = '',
   tag = '',
-  registryUrl = '',
   token = '',
   dryRun = false,
-  pipelineIid = process.env.CI_PIPELINE_IID || '',
-  commitSha = process.env.CI_COMMIT_SHORT_SHA || process.env.CI_COMMIT_SHA || '',
-  jobId = process.env.CI_JOB_ID || '',
   execRunner = defaultExecRunner,
   isPublished = defaultIsPublished,
   tmpDir = os.tmpdir(),
   env = process.env,
 } = {}) {
-  const resolved = resolvePublishTarget({ target, mode, registryUrl, token, dryRun, env });
+  const release = resolveRelease({ version, tag });
+  const auth = resolveAuth({ token, dryRun, env });
 
   const licenseSrc = path.join(rootDir, 'LICENSE');
   const hasLicense = await fs.access(licenseSrc).then(() => true).catch(() => false);
-  const { npmrcPath, cleanup } = await createTempNpmrc({
-    registryUrl: resolved.registryUrl,
-    token: resolved.token,
-    tmpDir,
-  });
+  const npmrc = auth.kind === 'token' ? await createTempNpmrc({ token: auth.token, tmpDir }) : null;
+  const npmEnv = npmrc ? { ...env, NPM_CONFIG_USERCONFIG: npmrc.npmrcPath, npm_config_userconfig: npmrc.npmrcPath } : env;
 
-  const resolvedRunId = pipelineIid || jobId || String(Date.now());
   const published = [];
   try {
+    // Sequential on purpose: each package.json is rewritten, published, then restored before the next.
+    /* oxlint-disable no-await-in-loop */
     for (const pkg of PACKAGES) {
       const pkgDir = path.join(rootDir, 'library', pkg);
       const pkgJsonPath = path.join(pkgDir, 'package.json');
@@ -175,21 +136,10 @@ export async function publishPackages({
 
       try {
         const parsed = JSON.parse(originalRaw);
-        const release = resolvePublishConfig({
-          mode,
-          version,
-          tag,
-          baseVersion: parsed.version || '0.1.0',
-          pipelineIid: resolvedRunId,
-          commitSha,
-          jobId,
-        });
-
-        const npmEnv = { ...env, NPM_CONFIG_USERCONFIG: npmrcPath, npm_config_userconfig: npmrcPath };
-        // A release re-run after a partial failure skips what already went out; dev versions are unique per run.
-        if (mode === 'prod' && !dryRun && isPublished(parsed.name, release.version, { cwd: pkgDir, env: npmEnv })) {
-          console.log(`[publish:${target}] ${parsed.name}@${release.version} is already published, skipping`);
-          published.push({ name: parsed.name, version: release.version, distTag: release.distTag, skipped: true });
+        // A release re-run after a partial failure skips what already went out.
+        if (!dryRun && isPublished(parsed.name, release.version, { cwd: pkgDir, env: npmEnv })) {
+          console.log(`[publish] ${parsed.name}@${release.version} is already published, skipping`);
+          published.push({ name: parsed.name, ...release, skipped: true });
           continue;
         }
 
@@ -197,20 +147,21 @@ export async function publishPackages({
         await fs.writeFile(pkgJsonPath, JSON.stringify(parsed, null, 2) + '\n', 'utf-8');
         if (hasLicense) await fs.copyFile(licenseSrc, pkgLicense);
 
-        const pnpmArgs = ['publish', '--no-git-checks', '--tag', release.distTag, ...resolved.publishArgs];
-        if (dryRun) pnpmArgs.push('--dry-run');
+        const npmArgs = ['publish', '--access', 'public', '--tag', release.distTag, '--registry', NPM_REGISTRY_URL];
+        if (dryRun) npmArgs.push('--dry-run');
 
-        execRunner('pnpm', pnpmArgs, { cwd: pkgDir, env: npmEnv });
+        execRunner('npm', npmArgs, { cwd: pkgDir, env: npmEnv });
 
-        published.push({ name: parsed.name, version: release.version, distTag: release.distTag });
-        console.log(`[publish:${target}] ${dryRun ? '[dry-run] ' : ''}Published ${parsed.name}@${release.version} (tag: ${release.distTag})`);
+        published.push({ name: parsed.name, ...release });
+        console.log(`[publish] ${dryRun ? '[dry-run] ' : ''}Published ${parsed.name}@${release.version} (tag: ${release.distTag}, auth: ${auth.kind})`);
       } finally {
         await fs.writeFile(pkgJsonPath, originalRaw, 'utf-8');
         await fs.rm(pkgLicense, { force: true });
       }
     }
+    /* oxlint-enable no-await-in-loop */
   } finally {
-    await cleanup();
+    await npmrc?.cleanup();
   }
 
   return published;
@@ -218,9 +169,11 @@ export async function publishPackages({
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const opts = parseArgs(process.argv.slice(2));
-  publishPackages(opts).catch((err) => {
-    console.error(`[publish:${opts.target}] Error:`, err?.message || err);
+  try {
+    const opts = parseArgs(process.argv.slice(2));
+    await publishPackages(opts);
+  } catch (err) {
+    console.error('[publish] Error:', err?.message || err);
     process.exit(1);
-  });
+  }
 }

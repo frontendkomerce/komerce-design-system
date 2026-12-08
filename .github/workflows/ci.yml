@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Gate 1 (`make check`), plus the six packages packed as tarballs so a consumer app can try a
+  # PR build without publishing it: `pnpm add ./komerce-design-react-0.1.0.tgz`.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version from "packageManager" in package.json
+        with:
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Pack library/*
+        run: |
+          mkdir -p packs
+          for pkg in library/*/; do (cd "$pkg" && pnpm pack --pack-destination "$GITHUB_WORKSPACE/packs"); done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: packs/*.tgz
+          retention-days: 14
+
+  # Gate 2 (`make audit`) and the browser suites: docs build, axe-core, Angular browser tests,
+  # Playwright e2e for all five frameworks, then the behaviour check that reads the e2e status.
+  docs:
+    runs-on: ubuntu-latest
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: $CHROME_BIN --version
+      - run: pnpm build
+      - run: pnpm docs:build
+      - run: node scripts/a11y-audit.mjs --enforce
+      - run: node --test scripts/angular-*.test.mjs
+      - run: for fw in react vue3 vue2 svelte angular; do FRAMEWORK=$fw pnpm e2e || exit 1; done
+      - run: pnpm --filter @komerce-design/docs-content check:behaviors
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: docs
+          path: apps/docs-*/dist
+          retention-days: 7

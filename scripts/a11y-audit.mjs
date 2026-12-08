@@ -114,7 +114,8 @@ function cdpSocket(wsUrl) {
     if (msg.id && pending.has(msg.id)) {
       const p = pending.get(msg.id);
       pending.delete(msg.id);
-      msg.error ? p.rej(new Error(msg.error.message)) : p.res(msg.result);
+      if (msg.error) p.rej(new Error(msg.error.message));
+      else p.res(msg.result);
     } else if (msg.method) {
       for (let i = events.length - 1; i >= 0; i--) {
         if (events[i].method === msg.method) events.splice(i, 1)[0].res(msg.params);
@@ -176,21 +177,35 @@ function auditExpression(axeSource) {
   })()`;
 }
 
+async function auditPage(port, url, label, axeSource) {
+  let tab;
+  try {
+    tab = await openTab(port, url, { component: label });
+    await sleep(AUDIT_SETTLE_MS);
+    return await tab.evaluate(auditExpression(axeSource), label);
+  } catch (err) {
+    return { error: String(err.message || err) };
+  } finally {
+    await tab?.close();
+  }
+}
+
+// A CDP timeout on a page that otherwise audits in under a second was seen twice in about 2,000 page
+// audits (different components, never reproduced alone). The page gets one fresh tab before it counts as
+// blocking, so a component that really hangs still fails, and the retry stays visible in the report.
+const isCdpTimeout = (r) => typeof r.error === 'string' && r.error.startsWith('CDP timed out');
+
 async function auditComponent(port, origin, { slug, name }, axeSource) {
   const out = {};
+  // One tab at a time on purpose: parallel pages would compete for the CPU and skew the audit.
+  /* oxlint-disable no-await-in-loop */
   for (const fw of FRAMEWORKS) {
-    let tab;
     const url = `${origin}/${fw.id}/components/${slug}`;
-    try {
-      tab = await openTab(port, url, { component: `${name}/${fw.id}` });
-      await sleep(AUDIT_SETTLE_MS);
-      out[fw.label] = await tab.evaluate(auditExpression(axeSource), `${name}/${fw.id}`);
-    } catch (err) {
-      out[fw.label] = { error: String(err.message || err) };
-    } finally {
-      await tab?.close();
-    }
+    const label = `${name}/${fw.id}`;
+    const first = await auditPage(port, url, label, axeSource);
+    out[fw.label] = isCdpTimeout(first) ? { ...(await auditPage(port, url, label, axeSource)), retriedAfter: first.error } : first;
   }
+  /* oxlint-enable no-await-in-loop */
   return { [name]: out };
 }
 
@@ -199,6 +214,7 @@ function summarize(results) {
   const lines = [];
   for (const [name, byFw] of Object.entries(results)) {
     for (const [fw, r] of Object.entries(byFw)) {
+      if (r.retriedAfter) lines.push(`retry    ${name} [${fw}] after: ${r.retriedAfter}`);
       if (r.error) { blocking += 1; lines.push(`ERROR ${name} [${fw}]: ${r.error}`); continue; }
       for (const v of r.violations || []) {
         const reportOnly = REPORT_ONLY_RULES.has(v.id);
@@ -225,6 +241,7 @@ async function main() {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const results = {};
   try {
+    // oxlint-disable-next-line no-await-in-loop -- components share one Chrome, audited one after another
     for (const p of componentPages(filter)) Object.assign(results, await auditComponent(chrome.port, origin, p, axeSource));
   } finally {
     await chrome.stop();

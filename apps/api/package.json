@@ -10,8 +10,7 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.js",
-    "start": "node dist/cli.js"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@komerce-design/contracts": "workspace:*",

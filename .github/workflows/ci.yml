@@ -42,6 +42,7 @@ jobs:
   # Gate 2 (`make audit`) and the browser suites: docs build, axe-core, Angular browser tests,
   # Playwright e2e for all five frameworks, then the behaviour check that reads the e2e status.
   docs:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     env:
       CHROME_BIN: /usr/bin/google-chrome

@@ -29,4 +29,4 @@ The workflow consists of four stages:
 4. **Local Review & Targeted Regeneration (`apps/docs-*` & `pnpm komerce regen`)**:
    - **Live Multi-Framework Preview (`make docs-build && make docs-view`)**: Inspect all 5 native framework docs apps side-by-side at `http://127.0.0.1:4326`.
    - **Instant CLI Revision**: Run `pnpm komerce regen <Component> "<notes>"` to re-author a single component in-place and recompile `library/*`.
-   - **VCS-Agnostic Git Push**: Commit `src/*` and push to GitHub (`github.com/dwlhm/supernova`).
+   - **VCS-Agnostic Git Push**: Commit `src/*` and push to GitHub (`github.com/frontendkomerce/komerce-design-system`).

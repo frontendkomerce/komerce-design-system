@@ -59,8 +59,8 @@ New maintainer? Start with [CONTRIBUTING.md](CONTRIBUTING.md). Releasing and the
 ### Step 1: Install & Initial Build
 
 ```bash
-git clone git@github.com:dwlhm/supernova.git
-cd supernova
+git clone git@github.com:frontendkomerce/komerce-design-system.git
+cd komerce-design-system
 make install
 cp .env.example .env
 make build

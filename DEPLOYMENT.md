@@ -35,19 +35,20 @@ The `version` in `library/*/package.json` is only a base. The publish script wri
 | Workflow | Job | Runs on | Does |
 | --- | --- | --- | --- |
 | `ci.yml` | `check` | PRs, pushes to `main` | `pnpm build`, `typecheck`, `test` (= `make check`), then packs `library/*` into the `packages` artifact |
-| `ci.yml` | `docs` | PRs, pushes to `main` | `pnpm docs:build`, the axe-core a11y gate, Angular browser tests, Playwright e2e for all five frameworks, `check:behaviors`; uploads `apps/docs-*/dist` as the `docs` artifact (7 days) |
+| `ci.yml` | `docs` | PRs only | `pnpm docs:build`, the axe-core a11y gate, Angular browser tests, Playwright e2e for all five frameworks, `check:behaviors`; uploads `apps/docs-*/dist` as the `docs` artifact (7 days) |
 | `release.yml` | `publish` | tags `v*.*.*`, after approval of the `npm` environment | install, build, typecheck, test, then `node scripts/publish.mjs` |
 
 `release.yml` re-runs the full check on the tagged commit instead of trusting an earlier run.
 
 ## One-time setup: GitHub
 
-Repository: `github.com/dwlhm/supernova` (private). Settings below are in the repository's **Settings**.
+Repository: `github.com/frontendkomerce/komerce-design-system` (public). Settings below are in the repository's **Settings**.
 
 1. **Actions → General**: allow GitHub Actions, and leave *Workflow permissions* on *Read repository contents*. The workflows ask for anything more themselves (`id-token: write` in `release.yml`).
 2. **Rules → Rulesets → New branch ruleset** for `main`:
    - require a pull request before merging;
    - require the status check `check`;
+   - require branches to be up to date before merging (`docs` does not run again on `main`);
    - block force pushes.
    Add `docs` as a required check once its runtime is known; until then it runs on every PR but does not block.
 3. **Rules → Rulesets → New tag ruleset** for `v*`: restrict creation, update and deletion to the release owners. Pushing a tag is what starts a release.
@@ -55,7 +56,7 @@ Repository: `github.com/dwlhm/supernova` (private). Settings below are in the re
    - *Required reviewers*: the release owners;
    - *Deployment branches and tags*: selected tags only, pattern `v*`.
    The name has to match `environment: npm` in `release.yml` and the trusted publisher settings on npm.
-5. Actions minutes: private repositories spend the account's included GitHub-hosted runner minutes. Self-hosted runners are not an option for publishing, because npm trusted publishing supports GitHub-hosted runners only.
+5. Runners: standard GitHub-hosted runners are free for public repositories. Self-hosted runners are not an option for publishing, because npm trusted publishing supports GitHub-hosted runners only.
 
 ## One-time setup: npmjs.com
 
@@ -75,8 +76,8 @@ The packages do not exist on npm yet, and a trusted publisher is configured from
 
    | Field | Value |
    | --- | --- |
-   | Organization or user | `dwlhm` |
-   | Repository | `supernova` |
+   | Organization or user | `frontendkomerce` |
+   | Repository | `komerce-design-system` |
    | Workflow filename | `release.yml` |
    | Environment | `npm` |
 
@@ -85,7 +86,7 @@ The packages do not exist on npm yet, and a trusted publisher is configured from
 3. Release, then confirm the job log shows `auth: oidc`.
 4. For each package, set **Settings → Publishing access** to *Require two-factor authentication and disallow tokens*. Trusted publishing keeps working, because it does not use a token.
 
-Trusted publishing matches `repository.url` in each `library/*/package.json` (`git+https://github.com/dwlhm/supernova.git`) against the workflow's repository. Moving the repository means updating those six files and recreating all six trusted publishers. npm does not generate provenance attestations for private repositories, so the packages ship without them.
+Trusted publishing matches `repository.url` in each `library/*/package.json` (`git+https://github.com/frontendkomerce/komerce-design-system.git`) against the workflow's repository. Moving the repository means updating those six files and recreating all six trusted publishers. Because the repository and packages are public, releases published through trusted publishing get provenance attestations automatically; the first, token-based release ships without them.
 
 ## Releasing
 

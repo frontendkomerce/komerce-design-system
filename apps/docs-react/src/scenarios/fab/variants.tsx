@@ -1,5 +1,5 @@
 import React from 'react';
-import { FAB } from '@komerce-design/react';
+import { FAB } from '@km-design-system/react';
 
 export default function ReactFabVariantsScenario() {
   return (

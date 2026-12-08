@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IconPlaceholderModule, MenuItemModule, MenuModule } from '@komerce-design/angular';
+import { IconPlaceholderModule, MenuItemModule, MenuModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-menu-item-basic',

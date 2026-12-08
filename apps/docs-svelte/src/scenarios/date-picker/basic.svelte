@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DatePicker } from '@komerce-design/svelte';
+  import { DatePicker } from '@km-design-system/svelte';
 
   let date = $state('');
 </script>

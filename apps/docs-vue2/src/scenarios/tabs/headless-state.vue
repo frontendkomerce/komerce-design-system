@@ -1,5 +1,5 @@
 <script>
-import { Button, createTabsState } from '@komerce-design/vue2';
+import { Button, createTabsState } from '@km-design-system/vue2';
 
 const TABS = [
   { id: 'ringkasan', label: 'Ringkasan', detail: 'Ringkasan harian: 240 paket siap dijemput kurir.' },

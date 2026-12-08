@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Chart, ChartBar, ChartHorizontalBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/react';
+import { Chart, ChartBar, ChartHorizontalBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/react';
 
 const STACKED_DATA = [
   { label: 'Sen', values: [60, 45, 30] },

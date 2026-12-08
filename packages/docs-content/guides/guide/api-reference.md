@@ -1,6 +1,6 @@
 # CLI & HTTP API Reference
 
-Komerce Design (`apps/api` — `@komerce-design/api`) provides the **in-process Local CLI** and a loopback HTTP receiver (`pnpm komerce listen` on `127.0.0.1:8080`) for the Figma Desktop plugin. Standalone remote server mode (`make run`) is deprecated.
+Komerce Design (`apps/api` — `@km-design-system/api`) provides the **in-process Local CLI** and a loopback HTTP receiver (`pnpm komerce listen` on `127.0.0.1:8080`) for the Figma Desktop plugin. Standalone remote server mode (`make run`) is deprecated.
 
 ## Local CLI Commands
 

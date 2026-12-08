@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { Button, InputText, createFormController } from '@komerce-design/svelte';
+  import { Button, InputText, createFormController } from '@km-design-system/svelte';
 
   const form = createFormController({
     initialValues: {

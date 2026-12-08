@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { IconPlaceholder, Menu, MenuAction, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@komerce-design/svelte';
+  import { IconPlaceholder, Menu, MenuAction, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@km-design-system/svelte';
 
   let active = $state('variants');
   let level1 = $state(true);

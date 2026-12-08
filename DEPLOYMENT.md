@@ -1,12 +1,12 @@
 # Deployment & Release Guide
 
-How the `@komerce-design/*` packages are verified and published, and what has to be set up on GitHub and npmjs.com for that to work. Audience: release owners and whoever administers the repository. Day-to-day development lives in [CONTRIBUTING.md](CONTRIBUTING.md); component authoring in [AGENTS.md](AGENTS.md).
+How the `@km-design-system/*` packages are verified and published, and what has to be set up on GitHub and npmjs.com for that to work. Audience: release owners and whoever administers the repository. Day-to-day development lives in [CONTRIBUTING.md](CONTRIBUTING.md); component authoring in [AGENTS.md](AGENTS.md).
 
 ## What ships
 
 Six public npm packages, built from `library/*` (see `PACKAGES` in [`scripts/publish.mjs`](scripts/publish.mjs)):
 
-`@komerce-design/tokens` · `react` · `vue3` · `svelte` · `vue2` · `angular`
+`@km-design-system/tokens` · `react` · `vue3` · `svelte` · `vue2` · `angular`
 
 | Where | When | Version |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Six public npm packages, built from `library/*` (see `PACKAGES` in [`scripts/pub
 Nothing but tagged releases goes to npm: npm versions cannot be reused once published, so PR builds stay as artifacts. To try one in a consumer app, download the `packages` artifact from the PR's CI run and install the tarballs:
 
 ```bash
-pnpm add ./komerce-design-tokens-0.1.0.tgz ./komerce-design-react-0.1.0.tgz
+pnpm add ./km-design-system-tokens-0.1.0.tgz ./km-design-system-react-0.1.0.tgz
 ```
 
 The `version` in `library/*/package.json` is only a base. The publish script writes the release version into each `package.json`, publishes, and restores the file, so release versions never get committed.
@@ -64,8 +64,8 @@ The packages do not exist on npm yet, and a trusted publisher is configured from
 
 **Before the first release**
 
-1. Create the npm organization `komerce-design` (the package scope), or confirm who owns it, and add the release owners as members.
-2. Create a granular access token with *Read and write* on the `@komerce-design` scope and *Bypass 2FA* enabled.
+1. Create the npm organization `km-design-system` (the package scope), or confirm who owns it, and add the release owners as members.
+2. Create a granular access token with *Read and write* on the `@km-design-system` scope and *Bypass 2FA* enabled.
 3. In GitHub, **Environments → `npm` → Environment secrets**, add it as `NPM_TOKEN`.
 
 **First release**: follow [Releasing](#releasing). `scripts/publish.mjs` uses `NPM_TOKEN` when it is set.
@@ -98,9 +98,9 @@ Trusted publishing matches `repository.url` in each `library/*/package.json` (`g
    git push origin v1.2.0
    ```
 3. In **Actions → Release**, approve the `npm` environment. The job checks the tagged commit again and publishes `1.2.0` to npm as `latest`.
-4. Check the result: `npm view @komerce-design/react version`.
+4. Check the result: `npm view @km-design-system/react version`.
 
-A tag such as `v1.2.0-rc.1` publishes a prerelease on the `next` dist-tag, so `pnpm add @komerce-design/react` keeps resolving to the last stable release.
+A tag such as `v1.2.0-rc.1` publishes a prerelease on the `next` dist-tag, so `pnpm add @km-design-system/react` keeps resolving to the last stable release.
 
 Re-running a failed release job is safe: versions already on npm are skipped, so a run that stopped halfway finishes the remaining packages.
 
@@ -116,7 +116,7 @@ node scripts/publish.mjs --version v1.2.0 --dry-run
 ## Installing the packages (consumers)
 
 ```bash
-pnpm add @komerce-design/tokens @komerce-design/react
+pnpm add @km-design-system/tokens @km-design-system/react
 ```
 
 No token or `.npmrc` is needed. The consumer guide is `packages/docs-content/guides/guide/getting-started.md`.

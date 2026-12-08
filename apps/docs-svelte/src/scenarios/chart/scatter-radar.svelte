@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, ChartScatter, ChartRadar, Tooltip, createTooltipController } from '@komerce-design/svelte';
+  import { Chart, ChartScatter, ChartRadar, Tooltip, createTooltipController } from '@km-design-system/svelte';
 
   const scatterData = [
     { label: 'Gudang A', x: 20, y: 45, series: 0 },

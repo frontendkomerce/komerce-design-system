@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { List, ListItem, Button } from '@komerce-design/vue3';
+import { List, ListItem, Button } from '@km-design-system/vue3';
 
 const modes = [
   { id: 'decimal', label: '1, 2, 3 (Decimal)', ordered: true },

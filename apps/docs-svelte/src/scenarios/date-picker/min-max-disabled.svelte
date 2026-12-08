@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DatePicker, type DisabledDateContext } from '@komerce-design/svelte';
+  import { DatePicker, type DisabledDateContext } from '@km-design-system/svelte';
 
   let futureDate = $state('2026-08-18');
   let pastDate = $state('2026-08-14');

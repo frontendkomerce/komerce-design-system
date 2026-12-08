@@ -6,7 +6,7 @@ import {
   TabItem, Tabs, Topbar, TopbarContent, TopbarTrigger,
   createOverlayController, handleGroupKeyDown,
   type FloatingPlacement, type OverlayToastType,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 import { ToastAndOverlaySection } from './sections/ToastAndOverlaySection';
 import { HeadlessFormSection } from './sections/HeadlessFormSection';
 import { HeadlessTableSection } from './sections/HeadlessTableSection';
@@ -78,7 +78,7 @@ function AppSidebar(props: {
           {sidebarExpanded && (
             <div className="flex flex-col">
               <span className="text-sm font-bold leading-tight text-foreground-default">Komerce Design</span>
-              <span className="text-[11px] text-foreground-muted">@komerce-design/react</span>
+              <span className="text-[11px] text-foreground-muted">@km-design-system/react</span>
             </div>
           )}
         </div>
@@ -190,7 +190,7 @@ export function App() {
           <header className="flex flex-col gap-5 border-b border-border-default pb-6">
             <Breadcrumb ariaLabel="Page hierarchy">
               <BreadcrumbItem href="#workspace">Komerce Workspace</BreadcrumbItem>
-              {!shell.breadcrumbExpanded ? <BreadcrumbEllipsis onClick={() => setShell((s) => ({ ...s, breadcrumbExpanded: true }))} /> : <BreadcrumbItem href="#react">@komerce-design/react</BreadcrumbItem>}
+              {!shell.breadcrumbExpanded ? <BreadcrumbEllipsis onClick={() => setShell((s) => ({ ...s, breadcrumbExpanded: true }))} /> : <BreadcrumbItem href="#react">@km-design-system/react</BreadcrumbItem>}
               <BreadcrumbItem current isLast>{activeMeta.label}</BreadcrumbItem>
             </Breadcrumb>
             <div>

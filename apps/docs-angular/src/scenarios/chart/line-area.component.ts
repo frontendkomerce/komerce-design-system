@@ -8,7 +8,7 @@ import {
   TooltipModule,
   createTooltipController,
   toggleListItem,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-chart-line-area',

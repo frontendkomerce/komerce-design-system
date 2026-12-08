@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/contracts",
+  "name": "@km-design-system/contracts",
   "version": "0.1.0",
   "type": "module",
   "main": "dist/index.js",

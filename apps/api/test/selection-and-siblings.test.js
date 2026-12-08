@@ -44,7 +44,7 @@ async function waitTerminal(svc, jobId) {
   throw new Error('job never reached a terminal state');
 }
 
-describe('selectedComponents & derived siblings (@komerce-design/api)', () => {
+describe('selectedComponents & derived siblings (@km-design-system/api)', () => {
   it('rejects selected names that are not components of the document', async () => {
     const { svc, cleanup } = makeService(recordingAuthor());
     await assert.rejects(
@@ -96,7 +96,7 @@ describe('selectedComponents & derived siblings (@komerce-design/api)', () => {
   });
 });
 
-describe('repair loop (@komerce-design/api)', () => {
+describe('repair loop (@km-design-system/api)', () => {
   it('passes failed sibling drafts to the next attempt', async () => {
     const calls = [];
     const author = {

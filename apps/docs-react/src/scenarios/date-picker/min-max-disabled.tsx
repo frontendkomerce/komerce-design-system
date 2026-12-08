@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DatePicker, type DisabledDateContext } from '@komerce-design/react';
+import { DatePicker, type DisabledDateContext } from '@km-design-system/react';
 
 export default function ReactDatePickerMinMaxDisabledScenario() {
   const [futureDate, setFutureDate] = useState('2026-08-18');

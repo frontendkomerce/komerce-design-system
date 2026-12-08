@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Chart, ChartPie, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/react';
+import { Chart, ChartPie, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/react';
 
 const PIE_DATA = [
   { label: 'Express', value: 45 },

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/react';
+import { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/react';
 
 const DATA = [
   { label: 'Sen', value: 120 },

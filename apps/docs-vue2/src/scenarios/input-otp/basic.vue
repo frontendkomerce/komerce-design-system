@@ -1,5 +1,5 @@
 <script>
-import { InputOTP } from '@komerce-design/vue2';
+import { InputOTP } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2InputOTPBasicScenario',

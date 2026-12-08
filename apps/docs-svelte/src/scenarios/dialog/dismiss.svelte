@@ -8,7 +8,7 @@
     DialogClose,
     Button,
     SwitchButton,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 
   let open = $state(false);
   let closeOnBackdropClick = $state(false);

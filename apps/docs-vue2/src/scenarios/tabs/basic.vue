@@ -1,5 +1,5 @@
 <script>
-import { TabItem, TabPanel, Tabs } from '@komerce-design/vue2';
+import { TabItem, TabPanel, Tabs } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2TabsBasicScenario',

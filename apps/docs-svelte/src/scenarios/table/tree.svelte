@@ -13,7 +13,7 @@
     TableBodyCell,
     TableExpandCell,
     TableCellValue,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 
   interface RegionNode {
     id: string;

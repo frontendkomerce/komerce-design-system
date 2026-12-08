@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { InputDropdownItemModule, InputDropdownModule } from '@komerce-design/angular';
+import { InputDropdownItemModule, InputDropdownModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-input-dropdown-basic',

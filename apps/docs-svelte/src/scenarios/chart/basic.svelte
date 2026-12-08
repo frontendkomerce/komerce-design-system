@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/svelte';
+  import { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/svelte';
 
   const data = [
     { label: 'Sen', value: 120 },

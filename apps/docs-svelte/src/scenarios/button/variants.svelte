@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from '@komerce-design/svelte';
+  import { Button } from '@km-design-system/svelte';
 </script>
 
 <div data-testid="scenario-button-variants" class="kd:flex kd:flex-wrap kd:items-center kd:gap-3">

@@ -1,5 +1,5 @@
 <script>
-import { DatePicker, SwitchButton } from '@komerce-design/vue2';
+import { DatePicker, SwitchButton } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2DatePickerCustomFormatTimeScenario',

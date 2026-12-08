@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { RadioButton } from '@komerce-design/svelte';
+  import { RadioButton } from '@km-design-system/svelte';
 
   let courier = $state('jne');
 </script>

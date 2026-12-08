@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChartLine, Tooltip, createTooltipController } from '@komerce-design/svelte';
+  import { ChartLine, Tooltip, createTooltipController } from '@km-design-system/svelte';
 
   const DATA = [
     { label: 'Jan', values: [2400000, 1800000] },

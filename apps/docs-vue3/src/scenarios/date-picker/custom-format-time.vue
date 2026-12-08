@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { DatePicker, SwitchButton } from '@komerce-design/vue3';
+import { DatePicker, SwitchButton } from '@km-design-system/vue3';
 
 const date = ref('2026-08-17');
 const compactFormat = ref(false);

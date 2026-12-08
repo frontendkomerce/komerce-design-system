@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SwitchButton } from '@komerce-design/svelte';
+  import { SwitchButton } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:flex kd:flex-col kd:gap-4">

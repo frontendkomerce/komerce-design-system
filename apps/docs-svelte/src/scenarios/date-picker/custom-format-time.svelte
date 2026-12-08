@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DatePicker, SwitchButton, type DatePickerFormatArg } from '@komerce-design/svelte';
+  import { DatePicker, SwitchButton, type DatePickerFormatArg } from '@km-design-system/svelte';
 
   let date = $state('2026-08-17');
   let compactFormat = $state(false);

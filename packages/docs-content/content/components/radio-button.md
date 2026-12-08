@@ -21,7 +21,7 @@ Gunakan prop `size` (`small`, `medium`, `large`) untuk menyesuaikan skala visual
 
 ## Referensi API
 
-Tabel di bawah dihasilkan langsung dari tipe publik paket `@komerce-design/<fw>` (`library/<fw>/dist`) beserta deskripsi tiap prop.
+Tabel di bawah dihasilkan langsung dari tipe publik paket `@km-design-system/<fw>` (`library/<fw>/dist`) beserta deskripsi tiap prop.
 
 ::api{component="RadioButton"}
 

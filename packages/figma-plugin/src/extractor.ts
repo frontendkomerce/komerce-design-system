@@ -7,7 +7,7 @@ import type {
   FigmaEffect,
   FigmaLayout,
   FigmaPaint,
-} from '@komerce-design/contracts';
+} from '@km-design-system/contracts';
 
 /**
  * Converts a Figma RGB/RGBA color object to standard rgba string.

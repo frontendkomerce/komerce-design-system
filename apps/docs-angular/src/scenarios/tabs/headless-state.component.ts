@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { ButtonModule, createTabsState } from '@komerce-design/angular';
+import { ButtonModule, createTabsState } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-tabs-headless-state',

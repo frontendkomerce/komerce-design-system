@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TabItem, TabPanel, Tabs } from '@komerce-design/react';
+import { TabItem, TabPanel, Tabs } from '@km-design-system/react';
 
 export default function ReactTabsBasicScenario() {
   const [tab, setTab] = useState<'semua' | 'dikirim' | 'selesai'>('semua');

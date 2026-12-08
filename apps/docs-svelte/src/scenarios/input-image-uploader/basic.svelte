@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InputImageUploader } from '@komerce-design/svelte';
+  import { InputImageUploader } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:max-w-md">

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { PaginationModule } from '@komerce-design/angular';
+import { PaginationModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-pagination-basic',

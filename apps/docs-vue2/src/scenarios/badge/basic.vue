@@ -1,5 +1,5 @@
 <script>
-import { Badge } from '@komerce-design/vue2';
+import { Badge } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2BadgeBasicScenario',

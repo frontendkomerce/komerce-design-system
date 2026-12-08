@@ -1,5 +1,5 @@
 <script setup>
-import { Divider } from '@komerce-design/vue3';
+import { Divider } from '@km-design-system/vue3';
 </script>
 
 <template>

@@ -14,7 +14,7 @@ Komponen `Toaster` dan fungsi imperatif `toast()` (serta primitif `Toast` dan `T
 Pasang `<Toaster />` satu kali di root aplikasi, lalu panggil `toast()` atau `toast.success()` / `toast.info()` / `toast.warning()` / `toast.error()` dari mana saja:
 
 ```tsx
-import { Button, Toaster, toast } from '@komerce-design/react';
+import { Button, Toaster, toast } from '@km-design-system/react';
 
 export function App() {
   return (

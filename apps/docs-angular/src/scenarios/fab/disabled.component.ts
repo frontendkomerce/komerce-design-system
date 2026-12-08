@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FABModule } from '@komerce-design/angular';
+import { FABModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-fab-disabled',

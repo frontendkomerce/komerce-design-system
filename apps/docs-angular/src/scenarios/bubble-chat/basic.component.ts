@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { BubbleChatModule } from '@komerce-design/angular';
+import { BubbleChatModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-bubble-chat-basic',

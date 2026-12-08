@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/docs-vue2",
+  "name": "@km-design-system/docs-vue2",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,9 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@komerce-design/docs-content": "workspace:*",
-    "@komerce-design/tokens": "workspace:*",
-    "@komerce-design/vue2": "workspace:*",
+    "@km-design-system/docs-content": "workspace:*",
+    "@km-design-system/tokens": "workspace:*",
+    "@km-design-system/vue2": "workspace:*",
     "vue": "2.7.16"
   },
   "devDependencies": {

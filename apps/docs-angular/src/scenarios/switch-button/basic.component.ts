@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { SwitchButtonModule } from '@komerce-design/angular';
+import { SwitchButtonModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-switch-button-basic',

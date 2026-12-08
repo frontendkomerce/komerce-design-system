@@ -18,7 +18,7 @@ import {
   SwitchButtonModule,
   TimePickerModule,
   createFormController,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 const COURIERS = [
   { id: 'jne', label: 'JNE Reguler' },

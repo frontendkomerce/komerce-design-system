@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '@komerce-design/react';
+import { Button } from '@km-design-system/react';
 
 export default function ReactButtonVariantsScenario() {
   return (

@@ -4,7 +4,7 @@ import {
   Badge, Button, Checkbox, FLOATING_PLACEMENTS, IconTruckDelivery,
   Progressbar, SwitchButton, Toast, ToastViewport, Tooltip, parseFloatingPlacement,
   type FloatingPlacement, type OverlayToastType,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 import type { OverlayInstance, RichToastMeta } from '../OverlayHosts';
 import { CodeShowcaseCard } from '../components/CodeShowcaseCard';
 import { buildOverlayCodeSnippet } from '../snippets/overlayCodeSnippet';

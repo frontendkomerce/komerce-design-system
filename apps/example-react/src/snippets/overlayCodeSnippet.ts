@@ -1,4 +1,4 @@
-import type { FloatingPlacement, OverlayToastType } from '@komerce-design/react';
+import type { FloatingPlacement, OverlayToastType } from '@km-design-system/react';
 
 export interface OverlaySnippetOptions {
   placement: FloatingPlacement;
@@ -15,7 +15,7 @@ import {
   Dialog, Button, FLOATING_PLACEMENTS, IconTruckDelivery, Progressbar,
   Toast, ToastViewport, computeDeckOffset, computeStackOffset, computeStackTrackHeight,
   createOverlayController, groupByKey, parseFloatingPlacement, type FloatingPlacement,
-} from '@komerce-design/react';`;
+} from '@km-design-system/react';`;
 
 function buildTriggerBlock(opts: OverlaySnippetOptions): string {
   return `      <Button

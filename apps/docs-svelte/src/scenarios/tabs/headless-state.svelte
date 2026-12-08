@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, createTabsState } from '@komerce-design/svelte';
+  import { Button, createTabsState } from '@km-design-system/svelte';
 
   const TABS = [
     { id: 'ringkasan', label: 'Ringkasan', detail: 'Ringkasan harian: 240 paket siap dijemput kurir.' },

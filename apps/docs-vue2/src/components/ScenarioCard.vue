@@ -1,5 +1,5 @@
 <script>
-import { toAnchorId, withDocsBase } from '@komerce-design/docs-content/shell';
+import { toAnchorId, withDocsBase } from '@km-design-system/docs-content/shell';
 
 export default {
   name: 'DocsVue2ScenarioCard',

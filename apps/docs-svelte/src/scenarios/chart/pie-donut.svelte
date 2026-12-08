@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, ChartPie, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/svelte';
+  import { Chart, ChartPie, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/svelte';
 
   const pieData = [
     { label: 'Express', value: 45 },

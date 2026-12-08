@@ -8,7 +8,7 @@ import {
   DialogCloseModule,
   ButtonModule,
   SwitchButtonModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-dialog-dismiss',

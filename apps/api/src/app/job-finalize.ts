@@ -1,7 +1,7 @@
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { getUtilsSource } from '@komerce-design/mitosis-compiler';
+import { getUtilsSource } from '@km-design-system/mitosis-compiler';
 import { artifactPath, normalizeGroup } from '../domain/artifact-path.js';
 import {
   DomainError,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Toggle } from '@komerce-design/svelte';
+  import { Toggle } from '@km-design-system/svelte';
 
   let pressed = $state(false);
 </script>

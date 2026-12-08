@@ -9,7 +9,7 @@ import {
   DialogClose,
   Button,
   SwitchButton,
-} from '@komerce-design/vue3';
+} from '@km-design-system/vue3';
 
 const open = ref(false);
 const closeOnBackdropClick = ref(false);

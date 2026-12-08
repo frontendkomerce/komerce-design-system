@@ -1,5 +1,5 @@
 <script>
-import { Spinner } from '@komerce-design/vue2';
+import { Spinner } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2SpinnerBasicScenario',

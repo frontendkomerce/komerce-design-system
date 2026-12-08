@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ToastModule } from '@komerce-design/angular';
+import { ToastModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-toast-variants',

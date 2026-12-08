@@ -11,7 +11,7 @@ import {
   TableModule,
   TableNoBodyCellModule,
   TableNoHeaderCellModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-table-basic',

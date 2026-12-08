@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, InputText, useForm } from '@komerce-design/react';
+import { Button, InputText, useForm } from '@km-design-system/react';
 
 export default function ReactFormBasicScenario() {
   const [status, setStatus] = useState('Belum dikirim');

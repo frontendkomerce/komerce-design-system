@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { Divider } from '@komerce-design/react';
-import { groupSidebarItems, withDocsBase } from '@komerce-design/docs-content/shell';
+import { Divider } from '@km-design-system/react';
+import { groupSidebarItems, withDocsBase } from '@km-design-system/docs-content/shell';
 import type { DocsIndexEntry } from 'virtual:docs-content';
 
 export interface DocsSidebarProps {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Slider } from '@komerce-design/react';
+import { Slider } from '@km-design-system/react';
 
 export default function ReactSliderBasicScenario() {
   const [value, setValue] = useState(50);

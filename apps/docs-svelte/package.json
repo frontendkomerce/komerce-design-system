@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/docs-svelte",
+  "name": "@km-design-system/docs-svelte",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,9 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@komerce-design/docs-content": "workspace:*",
-    "@komerce-design/svelte": "workspace:*",
-    "@komerce-design/tokens": "workspace:*",
+    "@km-design-system/docs-content": "workspace:*",
+    "@km-design-system/svelte": "workspace:*",
+    "@km-design-system/tokens": "workspace:*",
     "svelte": "5.57.3"
   },
   "devDependencies": {

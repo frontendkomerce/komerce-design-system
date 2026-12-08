@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Button, DatePicker } from '@komerce-design/vue3';
+import { Button, DatePicker } from '@km-design-system/vue3';
 
 const range = ref('2026-08-10 – 2026-08-17');
 </script>

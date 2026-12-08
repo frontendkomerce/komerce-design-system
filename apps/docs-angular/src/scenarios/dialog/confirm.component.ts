@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { DialogModule, ButtonModule } from '@komerce-design/angular';
+import { DialogModule, ButtonModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-dialog-confirm',

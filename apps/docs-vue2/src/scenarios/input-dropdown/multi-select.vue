@@ -1,5 +1,5 @@
 <script>
-import { InputDropdown, InputDropdownItem, getDropdownOptions } from '@komerce-design/vue2';
+import { InputDropdown, InputDropdownItem, getDropdownOptions } from '@km-design-system/vue2';
 
 const COURIERS = [
   { value: 'jne', label: 'JNE Express' },

@@ -7,7 +7,7 @@ import {
   ListItemDescriptionModule,
   ListItemTrailingModule,
   BadgeModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-list-item-custom',

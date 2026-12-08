@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { InputText, createFormController, useFormField } from '@komerce-design/react';
+import { InputText, createFormController, useFormField } from '@km-design-system/react';
 
 type IsolationValues = { shopName: string; city: string };
 

@@ -1,5 +1,5 @@
 <script>
-import { Button, DatePicker, parseDateInput } from '@komerce-design/vue2';
+import { Button, DatePicker, parseDateInput } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2DatePickerNaturalLanguageScenario',

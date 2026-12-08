@@ -1,5 +1,5 @@
 <script>
-import { Chart, ChartLine, ChartLegend, ChartLegendItem, Tooltip, createTooltipController, toggleListItem } from '@komerce-design/vue2';
+import { Chart, ChartLine, ChartLegend, ChartLegendItem, Tooltip, createTooltipController, toggleListItem } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2ChartLineAreaScenario',

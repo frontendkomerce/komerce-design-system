@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { ToggleGroupModule, ToggleModule } from '@komerce-design/angular';
+import { ToggleGroupModule, ToggleModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-toggle-group-basic',

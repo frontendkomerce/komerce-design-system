@@ -1,5 +1,5 @@
 import React from 'react';
-import { BubbleChat } from '@komerce-design/react';
+import { BubbleChat } from '@km-design-system/react';
 
 export default function ReactBubbleChatBasicScenario() {
   return (

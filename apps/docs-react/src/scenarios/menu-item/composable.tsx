@@ -9,7 +9,7 @@ import {
   MenuSub,
   MenuSubButton,
   MenuSubItem,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 export default function ReactMenuItemComposableScenario() {
   const [active, setActive] = useState('variants');

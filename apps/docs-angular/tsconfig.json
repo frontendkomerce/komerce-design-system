@@ -4,7 +4,7 @@
     "baseUrl": "./",
     "paths": {
       "@angular/*": ["./node_modules/@angular/*"],
-      "@komerce-design/docs-content/*": ["./node_modules/@komerce-design/docs-content/dist/*"]
+      "@km-design-system/docs-content/*": ["./node_modules/@km-design-system/docs-content/dist/*"]
     },
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,

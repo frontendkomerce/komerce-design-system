@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/example-react",
+  "name": "@km-design-system/example-react",
   "version": "0.1.0",
   "private": true,
   "description": "Standalone React 19 + Tailwind CSS v4 example application showcasing all 36 Komerce Design System component families and headless controllers",
@@ -13,8 +13,8 @@
     "test": "node --test test/example-react.test.mjs"
   },
   "dependencies": {
-    "@komerce-design/react": "workspace:*",
-    "@komerce-design/tokens": "workspace:*",
+    "@km-design-system/react": "workspace:*",
+    "@km-design-system/tokens": "workspace:*",
     "clsx": "^2.1.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -22,7 +22,7 @@
     "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
-    "@komerce-design/mitosis-compiler": "workspace:*",
+    "@km-design-system/mitosis-compiler": "workspace:*",
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

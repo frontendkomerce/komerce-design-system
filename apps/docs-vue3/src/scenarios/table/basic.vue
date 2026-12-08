@@ -11,7 +11,7 @@ import {
   TableHeaderRow,
   TableNoBodyCell,
   TableNoHeaderCell,
-} from '@komerce-design/vue3';
+} from '@km-design-system/vue3';
 
 const orders = [
   { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badgeStatus: 'success', amountText: 'Rp 450.000' },

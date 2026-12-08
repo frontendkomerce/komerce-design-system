@@ -1,5 +1,5 @@
 <script setup>
-import { Spinner } from '@komerce-design/vue3';
+import { Spinner } from '@km-design-system/vue3';
 </script>
 
 <template>

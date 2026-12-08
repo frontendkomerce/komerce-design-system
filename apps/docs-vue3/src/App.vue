@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import {
   Badge,
   Divider,
-} from '@komerce-design/vue3';
+} from '@km-design-system/vue3';
 import {
   FRAMEWORKS,
   applyDocsTheme,
@@ -21,7 +21,7 @@ import {
   parseDocsRoute,
   toAnchorId,
   withDocsBase,
-} from '@komerce-design/docs-content/shell';
+} from '@km-design-system/docs-content/shell';
 import docsData from 'virtual:docs-content-vue3';
 import { SCENARIO_MAP } from './scenarios/registry.js';
 
@@ -246,7 +246,7 @@ function getStatusEntries(slug) {
               Dokumentasi interaktif yang dijalankan langsung di runtime Vue 3 tanpa
               <code class="docs-inline-code">iframe</code>. Setiap contoh kode dibaca langsung dari
               skenario asli dan diuji dengan paket hasil build
-              <code class="docs-inline-code">@komerce-design/vue3</code>.
+              <code class="docs-inline-code">@km-design-system/vue3</code>.
             </p>
             <div class="docs-hero-actions">
               <a
@@ -254,7 +254,7 @@ function getStatusEntries(slug) {
                 class="docs-home-cta"
                 @click="handleNavigate(withDocsBase('/vue3/components/' + (docsData.indexList?.[0]?.slug || 'button')), $event)"
               >Mulai dari {{ docsData.indexList?.[0]?.title || 'Button' }} →</a>
-              <code class="docs-install-pill">pnpm add @komerce-design/vue3</code>
+              <code class="docs-install-pill">pnpm add @km-design-system/vue3</code>
               <a :href="withDocsBase('/guides/getting-started')" class="docs-fullscreen-link">Panduan Instalasi →</a>
             </div>
           </section>

@@ -13,7 +13,7 @@ import {
 } from '../dist/index.js';
 import { invokeRouter, waitForJobCompletion } from './helpers.js';
 
-describe('Service & HTTP Router End-to-End (@komerce-design/api)', () => {
+describe('Service & HTTP Router End-to-End (@km-design-system/api)', () => {
   it('handles health check, auth guard, extraction job, ZIP download, and incremental sync', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'komerce-api-test-'));
     const store = new MemStore();

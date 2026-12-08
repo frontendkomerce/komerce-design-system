@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FAB } from '@komerce-design/react';
+import { FAB } from '@km-design-system/react';
 
 export default function ReactFabBasicScenario() {
   const [count, setCount] = useState(0);

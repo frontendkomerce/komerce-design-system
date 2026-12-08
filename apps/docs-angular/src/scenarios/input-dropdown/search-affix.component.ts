@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { InputDropdownItemModule, InputDropdownModule, getDropdownOptions } from '@komerce-design/angular';
+import { InputDropdownItemModule, InputDropdownModule, getDropdownOptions } from '@km-design-system/angular';
 
 const WAREHOUSES = [
   { value: 'jkt', label: 'Jakarta Barat — Hub Utama' },

@@ -14,7 +14,7 @@ export const FRAMEWORKS = [
 ];
 
 function countComponentProps(rawCode) {
-  const importMatch = rawCode.match(/import\s+\{([^}]+)\}\s+from\s+['"]@komerce-design\/vue2['"]/);
+  const importMatch = rawCode.match(/import\s+\{([^}]+)\}\s+from\s+['"]@km-design-system\/vue2['"]/);
   if (!importMatch) return 0;
   const imported = importMatch[1]
     .split(',')

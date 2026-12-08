@@ -9,7 +9,7 @@ import {
   DialogClose,
   Button,
   InputText,
-} from '@komerce-design/vue3';
+} from '@km-design-system/vue3';
 
 const open = ref(false);
 const name = ref('Budi Santoso');

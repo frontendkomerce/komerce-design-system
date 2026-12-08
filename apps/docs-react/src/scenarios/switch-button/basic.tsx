@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SwitchButton } from '@komerce-design/react';
+import { SwitchButton } from '@km-design-system/react';
 
 export default function ReactSwitchButtonBasicScenario() {
   const [enabled, setEnabled] = useState(false);

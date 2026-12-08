@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox } from '@komerce-design/svelte';
+  import { Checkbox } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:flex kd:flex-col kd:gap-4">

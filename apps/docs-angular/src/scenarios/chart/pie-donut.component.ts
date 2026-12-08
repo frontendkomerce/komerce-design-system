@@ -6,7 +6,7 @@ import {
   ChartPieModule,
   TooltipModule,
   createTooltipController,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-chart-pie-donut',

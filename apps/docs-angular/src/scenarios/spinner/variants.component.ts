@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { SpinnerModule } from '@komerce-design/angular';
+import { SpinnerModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-spinner-variants',

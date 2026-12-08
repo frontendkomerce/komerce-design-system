@@ -1,5 +1,5 @@
 <script>
-import { Button, DatePicker } from '@komerce-design/vue2';
+import { Button, DatePicker } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2DatePickerRangeScenario',

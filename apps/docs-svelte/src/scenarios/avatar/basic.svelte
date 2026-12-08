@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Avatar } from '@komerce-design/svelte';
+  import { Avatar } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-4">

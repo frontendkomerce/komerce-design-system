@@ -1,4 +1,4 @@
-import type { FloatingPlacement } from '@komerce-design/react';
+import type { FloatingPlacement } from '@km-design-system/react';
 
 export interface FlowsSnippetOptions {
   fabPlacement: FloatingPlacement;
@@ -14,7 +14,7 @@ function buildFlowsImportsAndSteps(): string {
     `  BubbleChat, BubbleChatMedia, BubbleChatFile, BubbleChatFooter,`,
     `  FLOATING_PLACEMENTS, parseFloatingPlacement, getStepperStepState, handleGroupKeyDown,`,
     `  type FloatingPlacement,`,
-    `} from '@komerce-design/react';`,
+    `} from '@km-design-system/react';`,
     ``,
     `const STEPS = [`,
     `  { title: 'Order Dibuat', subtitle: 'Validasi alamat & COD' },`,

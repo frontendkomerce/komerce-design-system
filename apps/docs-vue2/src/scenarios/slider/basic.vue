@@ -1,5 +1,5 @@
 <script>
-import { Slider } from '@komerce-design/vue2';
+import { Slider } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2SliderBasicScenario',

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ListModule, ListItemModule, ButtonModule, ListMarkerType } from '@komerce-design/angular';
+import { ListModule, ListItemModule, ButtonModule, ListMarkerType } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-list-item-markers',

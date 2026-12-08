@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Toggle } from '@komerce-design/svelte';
+  import { Toggle } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:flex kd:flex-wrap kd:items-center kd:gap-4">

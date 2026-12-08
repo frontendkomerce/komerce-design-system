@@ -1,5 +1,5 @@
 <script setup>
-import { Toggle } from '@komerce-design/vue3';
+import { Toggle } from '@km-design-system/vue3';
 </script>
 
 <template>

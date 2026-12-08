@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Checkbox } from '@komerce-design/react';
+import { Checkbox } from '@km-design-system/react';
 
 export default function ReactCheckboxIndeterminateScenario() {
   const [items, setItems] = useState([true, false]);

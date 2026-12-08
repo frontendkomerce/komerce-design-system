@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DatePicker, SwitchButton, type DatePickerFormatArg } from '@komerce-design/react';
+import { DatePicker, SwitchButton, type DatePickerFormatArg } from '@km-design-system/react';
 
 export default function ReactDatePickerCustomFormatTimeScenario() {
   const [date, setDate] = useState('2026-08-17');

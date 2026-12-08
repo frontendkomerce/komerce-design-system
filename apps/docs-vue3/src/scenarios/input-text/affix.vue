@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { InputText } from '@komerce-design/vue3';
+import { InputText } from '@km-design-system/vue3';
 
 const price = ref('150000');
 const phone = ref('81234567890');

@@ -7,7 +7,7 @@
     getInitialTheme,
     getTopNavLinks,
     withDocsBase,
-  } from '@komerce-design/docs-content/shell';
+  } from '@km-design-system/docs-content/shell';
 
   let { subpath = '' }: { subpath?: string; onNavigate?: (href: string, e: MouseEvent) => void } = $props();
   const fw = 'svelte';

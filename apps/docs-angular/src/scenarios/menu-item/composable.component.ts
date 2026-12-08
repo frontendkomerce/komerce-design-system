@@ -10,7 +10,7 @@ import {
   MenuSubButtonModule,
   MenuSubItemModule,
   MenuSubModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-menu-item-composable',

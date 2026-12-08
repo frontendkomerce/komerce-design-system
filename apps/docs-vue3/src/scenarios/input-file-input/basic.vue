@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { InputFileInput } from '@komerce-design/vue3';
+import { InputFileInput } from '@km-design-system/vue3';
 
 const fileName = ref('');
 </script>

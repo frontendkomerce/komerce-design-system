@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Slider } from '@komerce-design/svelte';
+  import { Slider } from '@km-design-system/svelte';
 
   let value = $state(50);
 </script>

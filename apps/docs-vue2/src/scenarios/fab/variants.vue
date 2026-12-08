@@ -1,5 +1,5 @@
 <script>
-import { FAB } from '@komerce-design/vue2';
+import { FAB } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2FabVariantsScenario',

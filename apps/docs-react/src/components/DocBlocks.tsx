@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Badge } from '@komerce-design/react';
+import { Badge } from '@km-design-system/react';
 import {
   bindTocScrollSpy,
   buildComponentToc,
   toAnchorId,
-} from '@komerce-design/docs-content/shell';
+} from '@km-design-system/docs-content/shell';
 import type { DocsBlock, DocsPageData } from 'virtual:docs-content';
 import { SCENARIO_MAP } from '../lib/router';
 import { ScenarioBlock } from './ScenarioBlock';

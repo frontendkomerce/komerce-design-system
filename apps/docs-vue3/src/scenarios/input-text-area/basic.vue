@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { InputTextArea } from '@komerce-design/vue3';
+import { InputTextArea } from '@km-design-system/vue3';
 
 const note = ref('');
 </script>

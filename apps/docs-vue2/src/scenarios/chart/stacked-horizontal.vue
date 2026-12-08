@@ -1,5 +1,5 @@
 <script>
-import { Chart, ChartBar, ChartHorizontalBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/vue2';
+import { Chart, ChartBar, ChartHorizontalBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2ChartStackedHorizontalScenario',

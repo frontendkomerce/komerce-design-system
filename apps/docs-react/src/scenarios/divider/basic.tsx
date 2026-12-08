@@ -1,5 +1,5 @@
 import React from 'react';
-import { Divider } from '@komerce-design/react';
+import { Divider } from '@km-design-system/react';
 
 export default function ReactDividerBasicScenario() {
   return (

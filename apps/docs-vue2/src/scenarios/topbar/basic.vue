@@ -1,5 +1,5 @@
 <script>
-import { Badge, Topbar, TopbarContent, TopbarTrigger } from '@komerce-design/vue2';
+import { Badge, Topbar, TopbarContent, TopbarTrigger } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2TopbarBasicScenario',

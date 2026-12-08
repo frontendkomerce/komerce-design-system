@@ -1,5 +1,5 @@
 import React from 'react';
-import { Checkbox } from '@komerce-design/react';
+import { Checkbox } from '@km-design-system/react';
 
 export default function ReactCheckboxStatesScenario() {
   return (

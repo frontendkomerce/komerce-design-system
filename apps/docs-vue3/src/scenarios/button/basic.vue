@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Button } from '@komerce-design/vue3';
+import { Button } from '@km-design-system/vue3';
 
 const count = ref(0);
 

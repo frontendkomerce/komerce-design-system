@@ -16,7 +16,7 @@ import {
   ChartWaterfall,
   ChartLegend,
   ChartLegendItem,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 // 1. Bar & 2. Stacked Bar (pass stacked={true} and multi-value rows)
 <Chart title="Revenue Overview" description="Weekly revenue breakdown by day">
@@ -171,7 +171,7 @@ You can customize or disable the tooltip and value formatting at both the chart 
 
 ## Headless Chart Utilities (\`utils\` / \`core-chart\`)
 
-All chart geometry, scaling, and coordinate calculations are exported as pure, SSR-safe TypeScript functions from \`@komerce-design/{react,vue3,svelte,vue2,angular}\` (see the full [Headless Chart Engine Guide](/core/headless-chart)):
+All chart geometry, scaling, and coordinate calculations are exported as pure, SSR-safe TypeScript functions from \`@km-design-system/{react,vue3,svelte,vue2,angular}\` (see the full [Headless Chart Engine Guide](/core/headless-chart)):
 
 | Helper Function | Signature | Description |
 | :--- | :--- | :--- |
@@ -194,7 +194,7 @@ import {
   getChartRadarState,
   getChartWaterfallState,
   scaleLinear,
-} from '@komerce-design/react'; // or './utils'
+} from '@km-design-system/react'; // or './utils'
 
 const barState = getChartBarState([{ label: 'Mon', values: [50, 35, 35] }], 'bg-chart-series-1', true, 200);
 // barState.rows[0].height -> '60%'
@@ -214,7 +214,7 @@ export const TABLE_HEADLESS_DOC = `## Headless Table Controller (\`createTableCo
 \`Table\`, \`TableHeaderCell\`, \`TableCheckboxHeaderCell\`, \`TableBodyRow\`, \`TableCheckboxBodyCell\`, and \`Pagination\` integrate plug-and-play with \`createTableController\` for reactive search, tri-state sorting (\`'asc' | 'desc' | 'none'\`), page-scoped checkbox selection with \`indeterminate\` state, and pagination across all 5 frameworks. See the full [Headless Table Controller Guide & Live Playground](/core/headless-table).
 
 \`\`\`tsx
-import { createTableController, Table, TableHeaderRow, TableHeaderCell, TableCheckboxHeaderCell, TableBodyRow, TableCheckboxBodyCell, Pagination } from '@komerce-design/react';
+import { createTableController, Table, TableHeaderRow, TableHeaderCell, TableCheckboxHeaderCell, TableBodyRow, TableCheckboxBodyCell, Pagination } from '@km-design-system/react';
 
 const table = createTableController({ rows: orders, getRowId: (r) => r.id, searchKeys: ['customer', 'email'] });
 // Bind directly:

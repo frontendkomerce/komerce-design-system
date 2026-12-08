@@ -7,7 +7,7 @@ import {
   SidebarModule,
   SidebarNavModule,
   SidebarSectionModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-sidebar-basic',

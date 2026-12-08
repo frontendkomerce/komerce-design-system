@@ -1,5 +1,5 @@
 import React from 'react';
-import { Avatar } from '@komerce-design/react';
+import { Avatar } from '@km-design-system/react';
 
 export default function ReactAvatarBasicScenario() {
   return (

@@ -1,5 +1,5 @@
 <script>
-import { Button, TimePicker } from '@komerce-design/vue2';
+import { Button, TimePicker } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2TimePickerRangeScenario',

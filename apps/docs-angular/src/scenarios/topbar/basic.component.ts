@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { BadgeModule, TopbarContentModule, TopbarModule, TopbarTriggerModule } from '@komerce-design/angular';
+import { BadgeModule, TopbarContentModule, TopbarModule, TopbarTriggerModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-topbar-basic',

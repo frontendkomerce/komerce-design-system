@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Stepper, StepperItem } from '@komerce-design/react';
+import { Stepper, StepperItem } from '@km-design-system/react';
 
 const STEPS = ['Data Pengirim', 'Alamat Tujuan', 'Konfirmasi'] as const;
 

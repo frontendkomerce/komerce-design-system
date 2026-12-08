@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { buildComponentBlueprint, type ComponentBlueprint } from '@komerce-design/mitosis-author';
+import { buildComponentBlueprint, type ComponentBlueprint } from '@km-design-system/mitosis-author';
 import { GROUP_COMPONENTS, GROUP_EXAMPLES, GROUP_ICONS } from '../domain/artifact-path.js';
 import { loadProjectKnowledge } from '../domain/knowledge-base.js';
 import {

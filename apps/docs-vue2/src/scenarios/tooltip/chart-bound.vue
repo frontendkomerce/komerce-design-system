@@ -1,5 +1,5 @@
 <script>
-import { ChartLine, Tooltip, createTooltipController } from '@komerce-design/vue2';
+import { ChartLine, Tooltip, createTooltipController } from '@km-design-system/vue2';
 
 const DATA = [
   { label: 'Jan', values: [2400000, 1800000] },

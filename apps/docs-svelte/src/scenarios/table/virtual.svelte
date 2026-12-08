@@ -12,7 +12,7 @@
     TableBodyRow,
     TableBodyCell,
     TableVirtualSpacer,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 
   function createBatch(start: number, count: number) {
     return Array.from({ length: count }, (_, i) => {

@@ -1,5 +1,5 @@
 <script>
-import { BubbleChat } from '@komerce-design/vue2';
+import { BubbleChat } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2BubbleChatBasicScenario',

@@ -1,5 +1,5 @@
 <script>
-import { TimePicker } from '@komerce-design/vue2';
+import { TimePicker } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2TimePickerMinMaxDisabledScenario',

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Button, DatePicker, parseDateInput } from '@komerce-design/vue3';
+import { Button, DatePicker, parseDateInput } from '@km-design-system/vue3';
 
 const PRESETS = ['hari ini', 'besok', '3 hari lagi', 'next friday', '17 Agustus 2026'];
 const date = ref('2026-08-17');

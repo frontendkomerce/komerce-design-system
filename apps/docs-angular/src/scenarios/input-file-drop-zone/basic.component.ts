@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { InputFileDropZoneModule } from '@komerce-design/angular';
+import { InputFileDropZoneModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-input-file-drop-zone-basic',

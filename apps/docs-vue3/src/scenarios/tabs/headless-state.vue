@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Button, createTabsState } from '@komerce-design/vue3';
+import { Button, createTabsState } from '@km-design-system/vue3';
 
 const TABS = [
   { id: 'ringkasan', label: 'Ringkasan', detail: 'Ringkasan harian: 240 paket siap dijemput kurir.' },

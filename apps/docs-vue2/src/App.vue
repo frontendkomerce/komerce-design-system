@@ -1,5 +1,5 @@
 <script>
-import { Badge, Divider } from '@komerce-design/vue2';
+import { Badge, Divider } from '@km-design-system/vue2';
 import {
   FRAMEWORKS,
   applyDocsTheme,
@@ -12,7 +12,7 @@ import {
   isSpaNavigationEvent,
   parseDocsRoute,
   withDocsBase,
-} from '@komerce-design/docs-content/shell';
+} from '@km-design-system/docs-content/shell';
 import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
 import { SCENARIO_MAP } from './router';
 import ComponentPage from './components/ComponentPage.vue';
@@ -192,7 +192,7 @@ export default {
               Dokumentasi interaktif yang dijalankan langsung di runtime Vue 2.7 tanpa
               <code class="docs-inline-code">iframe</code>. Setiap contoh kode dibaca langsung dari
               skenario asli dan diuji dengan paket hasil build
-              <code class="docs-inline-code">@komerce-design/vue2</code>.
+              <code class="docs-inline-code">@km-design-system/vue2</code>.
             </p>
             <div class="docs-hero-actions">
               <a
@@ -200,7 +200,7 @@ export default {
                 class="docs-home-cta"
                 @click="handleNavigate(withBase('/vue2/components/' + (docsIndex[0] ? docsIndex[0].slug : 'button')), $event)"
               >Mulai dari {{ docsIndex[0] ? docsIndex[0].title : 'Button' }} →</a>
-              <code class="docs-install-pill">pnpm add @komerce-design/vue2</code>
+              <code class="docs-install-pill">pnpm add @km-design-system/vue2</code>
               <a :href="withBase('/guides/getting-started')" class="docs-fullscreen-link">Panduan Instalasi →</a>
             </div>
           </section>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TimePicker, type DisabledTimeContext } from '@komerce-design/react';
+import { TimePicker, type DisabledTimeContext } from '@km-design-system/react';
 
 export default function ReactTimePickerMinMaxDisabledScenario() {
   const [singleTime, setSingleTime] = useState('10:00');

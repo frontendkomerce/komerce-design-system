@@ -281,7 +281,7 @@ export function renderPickerHtml(appDists = APP_DISTS, { basePath = '' } = {}) {
     {
       title: 'Panduan Mulai & Instalasi',
       badge: 'Setup',
-      desc: 'Instalasi paket @komerce-design/* dari npm, setup CSS, dan contoh pertama di 5 framework.',
+      desc: 'Instalasi paket @km-design-system/* dari npm, setup CSS, dan contoh pertama di 5 framework.',
       href: withBase(base, '/guides/getting-started'),
       cta: 'Baca Panduan →',
     },
@@ -346,7 +346,7 @@ export function renderPickerHtml(appDists = APP_DISTS, { basePath = '' } = {}) {
         <div class="docs-hero-actions">
           <a href="${withBase(base, '/guides/getting-started')}" class="docs-home-cta">Mulai Cepat →</a>
           <a href="${withBase(base, '/react/components/button')}" class="docs-btn-secondary">Jelajahi Komponen (React)</a>
-          <code class="docs-install-pill">pnpm add @komerce-design/react</code>
+          <code class="docs-install-pill">pnpm add @km-design-system/react</code>
           <a href="${withBase(base, '/guides/getting-started')}" class="docs-fullscreen-link">Panduan Instalasi →</a>
         </div>
       </section>
@@ -614,9 +614,9 @@ Seluruh komponen Komerce Design System membaca variabel CSS semantik dari Figma 
 
 | Kebutuhan Anda | Yang Perlu Di-import | Cara Pakai |
 |---|---|---|
-| **Hanya pakai komponen DS** (rekomendasi) | \`@komerce-design/<fw>/styles.css\` | Sudah termasuk seluruh token \`--kd-*\` dan utility \`kd:\`. **Zero setup.** |
+| **Hanya pakai komponen DS** (rekomendasi) | \`@km-design-system/<fw>/styles.css\` | Sudah termasuk seluruh token \`--kd-*\` dan utility \`kd:\`. **Zero setup.** |
 | **Ganti warna tema / sub-brand** | Tidak perlu paket tambahan | Override variabel \`--kd-color-*\` di CSS root atau container wrapper. |
-| **Pakai token di markup HTML/JSX sendiri** | \`@komerce-design/tokens\` | Impor \`tokens.css\` & \`theme.css\` untuk Tailwind v4, atau \`tokens\` di JS/TS. |
+| **Pakai token di markup HTML/JSX sendiri** | \`@km-design-system/tokens\` | Impor \`tokens.css\` & \`theme.css\` untuk Tailwind v4, atau \`tokens\` di JS/TS. |
 
 ::: tip Aman Dipakai Bersama shadcn/ui & Tailwind Lama
 Token yang berpotensi bentrok dengan variabel **shadcn/ui** atau skala radius Tailwind v4 sudah diberi namespace \`kd-\` (contoh: \`--kd-color-kd-primary-foreground\` dan \`--kd-radius-kd-md\`). Seluruh utility internal juga memakai prefix \`kd:\` sehingga aman di aplikasi Bootstrap maupun Tailwind v3/v4.
@@ -643,16 +643,16 @@ Anda bisa mengubah warna utama komponen (seperti \`Button\`, \`SwitchButton\`, \
 </Button>
 \`\`\`
 
-\`\`\`css [Tailwind v4 (@komerce-design/tokens)]
+\`\`\`css [Tailwind v4 (@km-design-system/tokens)]
 /* src/styles/main.css — pakai token DS di markup aplikasi Anda sendiri */
 @import "tailwindcss";
-@import "@komerce-design/tokens/tokens.css";
-@import "@komerce-design/tokens/theme.css";
-@import "@komerce-design/react/styles.css";
+@import "@km-design-system/tokens/tokens.css";
+@import "@km-design-system/tokens/theme.css";
+@import "@km-design-system/react/styles.css";
 \`\`\`
 
 \`\`\`ts [JavaScript / TypeScript & Dark Mode]
-import { tokens } from '@komerce-design/tokens';
+import { tokens } from '@km-design-system/tokens';
 
 // Pakai nilai token langsung di konfigurasi chart / canvas
 const primaryColor = tokens['color-primary-default'];
@@ -809,7 +809,7 @@ async function renderTokensBody(rawCssFile = tokensRawCssPath) {
     <div class="docs-page">
       <section class="docs-hero">
         <div class="docs-meta-row">
-          <span class="docs-picker-badge">@komerce-design/tokens</span>
+          <span class="docs-picker-badge">@km-design-system/tokens</span>
           <span class="docs-picker-badge">Light &amp; Dark Mode</span>
           <span class="docs-picker-badge">Sinkron Figma</span>
         </div>

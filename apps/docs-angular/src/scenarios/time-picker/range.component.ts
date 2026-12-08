@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ButtonModule, TimePickerModule } from '@komerce-design/angular';
+import { ButtonModule, TimePickerModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-time-picker-range',

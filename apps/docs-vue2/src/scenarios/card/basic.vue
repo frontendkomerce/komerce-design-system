@@ -1,5 +1,5 @@
 <script>
-import { Button, Card, CardFooter, CardHeader } from '@komerce-design/vue2';
+import { Button, Card, CardFooter, CardHeader } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2CardBasicScenario',

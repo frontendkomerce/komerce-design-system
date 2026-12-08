@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Badge, Button } from '@komerce-design/react';
+import { Badge, Button } from '@km-design-system/react';
 
 export interface CodeShowcaseCardProps {
   title: string;

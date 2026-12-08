@@ -3,7 +3,7 @@ import {
   DatePickerModule,
   SwitchButtonModule,
   type DatePickerFormatArg,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-date-picker-custom-format-time',

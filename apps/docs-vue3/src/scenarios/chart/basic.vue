@@ -1,5 +1,5 @@
 <script setup>
-import { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/vue3';
+import { Chart, ChartBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/vue3';
 
 const data = [
   { label: 'Sen', value: 120 },

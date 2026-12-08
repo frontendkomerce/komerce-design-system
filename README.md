@@ -1,6 +1,6 @@
 # Komerce Design System (`komerce-design`)
 
-Komerce Design turns Figma design tokens and component specs into a reviewable, multi-framework design system. An LLM authors universal Mitosis components (`src/components/*.lite.tsx`). A deterministic compiler checks each one against React, Vue 3, Svelte, Vue 2 and Angular, and outputs standalone framework packages under `library/*` directly in your local workspace—ready to commit, and published to npm as `@komerce-design/*`.
+Komerce Design turns Figma design tokens and component specs into a reviewable, multi-framework design system. An LLM authors universal Mitosis components (`src/components/*.lite.tsx`). A deterministic compiler checks each one against React, Vue 3, Svelte, Vue 2 and Angular, and outputs standalone framework packages under `library/*` directly in your local workspace—ready to commit, and published to npm as `@km-design-system/*`.
 
 New maintainer? Start with [CONTRIBUTING.md](CONTRIBUTING.md). Releasing and the GitHub/npm setup are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -33,7 +33,7 @@ New maintainer? Start with [CONTRIBUTING.md](CONTRIBUTING.md). Releasing and the
 | Path | Description |
 | --- | --- |
 | `src/` | **Single Source of Truth**: universal Mitosis components (`src/components/*.lite.tsx`), icons (`src/icons/*.lite.tsx`), composition examples (`src/examples/*.lite.tsx`), and tokens (`src/tokens/*`) |
-| `library/` | **Generated Multi-Framework Packages**: `@komerce-design/tokens`, `@komerce-design/react`, `@komerce-design/vue3`, `@komerce-design/svelte`, `@komerce-design/vue2`, and `@komerce-design/angular` |
+| `library/` | **Generated Multi-Framework Packages**: `@km-design-system/tokens`, `@km-design-system/react`, `@km-design-system/vue3`, `@km-design-system/svelte`, `@km-design-system/vue2`, and `@km-design-system/angular` |
 | `apps/api` | Local CLI (`pnpm komerce sync`, `regen`, `inspect`, `build`, `listen`) and Figma loopback receiver (remote server mode deprecated) |
 | `apps/docs-{react,vue3,vue2,svelte,angular}` | Native 5-framework docs & live preview apps |
 | `apps/docs-serve` | Unified static server & guide shell (`http://127.0.0.1:4326`) for all 5 framework docs apps |
@@ -140,12 +140,12 @@ All compiled outputs live in standalone workspace packages under `library/*`:
 
 | Package | Path | Description |
 | --- | --- | --- |
-| `@komerce-design/tokens` | `library/tokens` | CSS variables (`tokens.css`), Tailwind v4 `@theme` (`theme.css`), TS tokens |
-| `@komerce-design/react` | `library/react` | React `.tsx` components + `utils.ts` |
-| `@komerce-design/vue3` | `library/vue3` | Vue 3 `<script setup lang="ts">` SFCs |
-| `@komerce-design/svelte` | `library/svelte` | Svelte components |
-| `@komerce-design/vue2` | `library/vue2` | Vue 2 Options API SFCs |
-| `@komerce-design/angular` | `library/angular` | Angular `@Component` (`kd-*` selector) + `@NgModule` |
+| `@km-design-system/tokens` | `library/tokens` | CSS variables (`tokens.css`), Tailwind v4 `@theme` (`theme.css`), TS tokens |
+| `@km-design-system/react` | `library/react` | React `.tsx` components + `utils.ts` |
+| `@km-design-system/vue3` | `library/vue3` | Vue 3 `<script setup lang="ts">` SFCs |
+| `@km-design-system/svelte` | `library/svelte` | Svelte components |
+| `@km-design-system/vue2` | `library/vue2` | Vue 2 Options API SFCs |
+| `@km-design-system/angular` | `library/angular` | Angular `@Component` (`kd-*` selector) + `@NgModule` |
 
 To recompile `library/*` manually after hand-editing any file in `src/*`:
 

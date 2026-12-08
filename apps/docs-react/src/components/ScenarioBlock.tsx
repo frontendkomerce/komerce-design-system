@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { toAnchorId, withDocsBase } from '@komerce-design/docs-content/shell';
+import { toAnchorId, withDocsBase } from '@km-design-system/docs-content/shell';
 import type { ScenarioEntry } from '../lib/router';
 
 export interface ScenarioBlockProps {

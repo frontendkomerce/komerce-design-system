@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InputText } from '@komerce-design/svelte';
+  import { InputText } from '@km-design-system/svelte';
 
   let price = $state('150000');
   let phone = $state('81234567890');

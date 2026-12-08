@@ -1,12 +1,12 @@
 # Date, Overlay & Accessibility Primitives (`core-date`, `core-overlay`, `core-tooltip`, `core-toaster`, `core-a11y`)
 
-Seluruh paket `@komerce-design/{react,vue3,svelte,vue2,angular}` dibangun di atas **3-Tier Pure Headless Architecture**:
+Seluruh paket `@km-design-system/{react,vue3,svelte,vue2,angular}` dibangun di atas **3-Tier Pure Headless Architecture**:
 
 1. **Tier 1 (`core-*.ts`)**: Fungsi TypeScript murni untuk state, kalkulasi geometri/tanggal, manajemen overlay/tooltip, dan atribut WAI-ARIA 1.2 — **100% SSR-safe**, **0% CSS/Tailwind**, dan **0 hardcoded dummy data**.
 2. **Tier 2 (`adapter-*.ts`, `runtime-*.ts` & `bindControllerProps`)**: Adapter reaktivitas native masing-masing framework (React `useSyncExternalStore`, Vue 3 `shallowRef` + `onScopeDispose`, Svelte reactive stores, Vue 2 `Vue.observable`, Angular `@Input`/`@Output`) serta jembatan sinkronisasi controlled/uncontrolled props (`bindControllerProps`).
 3. **Tier 3 (`src/components/*.lite.tsx`)**: Komponen UI deklaratif berukuran ringkas ($\le 80$ baris) yang memetakan Design Tokens ke struktur DOM.
 
-Halaman ini mendokumentasikan primitif Tier 1 & Tier 2 untuk **Date & Calendar (`core-date`)**, **Overlay, Dialog, Tooltip & Toaster Controller (`core-overlay`, `core-tooltip`, `core-toaster`, `useOverlay`, `createTooltipController`)**, **Tabs & Roving Keyboard Focus (`core-a11y`)**, serta **Controllable State & Class Utilities** yang dapat Anda impor langsung dari `@komerce-design/*`.
+Halaman ini mendokumentasikan primitif Tier 1 & Tier 2 untuk **Date & Calendar (`core-date`)**, **Overlay, Dialog, Tooltip & Toaster Controller (`core-overlay`, `core-tooltip`, `core-toaster`, `useOverlay`, `createTooltipController`)**, **Tabs & Roving Keyboard Focus (`core-a11y`)**, serta **Controllable State & Class Utilities** yang dapat Anda impor langsung dari `@km-design-system/*`.
 
 ---
 
@@ -32,7 +32,7 @@ import {
   parseTimeInput,
   buildCalendarPanel,
   createDatePickerFormatArg,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 // 1. Parse ekspresi bahasa alami Indonesia / Inggris dengan referensi today opsional
 const parsed = parseDateInput('3 hari lagi', 2026, 8, '2026-08-01');
@@ -77,7 +77,7 @@ export interface DatePickerValueContext {
 
 ```tsx [React]
 import React, { useState } from 'react';
-import { DatePicker, TimePicker, type DatePickerFormatArg } from '@komerce-design/react';
+import { DatePicker, TimePicker, type DatePickerFormatArg } from '@km-design-system/react';
 
 export function ShippingSchedulePicker() {
   const [pickupDate, setPickupDate] = useState('2026-08-17');
@@ -125,7 +125,7 @@ export function ShippingSchedulePicker() {
 ```vue [Vue 3]
 <script setup lang="ts">
 import { ref } from 'vue';
-import { DatePicker, TimePicker, type DatePickerFormatArg } from '@komerce-design/vue3';
+import { DatePicker, TimePicker, type DatePickerFormatArg } from '@km-design-system/vue3';
 
 const pickupDate = ref('2026-08-17');
 const pickupTime = ref('14:30');
@@ -173,7 +173,7 @@ const formatHint = (d: DatePickerFormatArg) =>
 
 ```svelte [Svelte]
 <script lang="ts">
-  import { DatePicker, TimePicker, type DatePickerFormatArg } from '@komerce-design/svelte';
+  import { DatePicker, TimePicker, type DatePickerFormatArg } from '@km-design-system/svelte';
 
   let pickupDate = $state('2026-08-17');
   let pickupTime = $state('14:30');
@@ -216,7 +216,7 @@ const formatHint = (d: DatePickerFormatArg) =>
 
 ```vue [Vue 2]
 <script>
-import { DatePicker, TimePicker } from '@komerce-design/vue2';
+import { DatePicker, TimePicker } from '@km-design-system/vue2';
 
 export default {
   components: { DatePicker, TimePicker },
@@ -273,7 +273,7 @@ export default {
 
 ```ts [Angular]
 import { Component } from '@angular/core';
-import { DatePickerModule, TimePickerModule, type DatePickerFormatArg } from '@komerce-design/angular';
+import { DatePickerModule, TimePickerModule, type DatePickerFormatArg } from '@km-design-system/angular';
 
 @Component({
   selector: 'app-shipping-schedule-picker',
@@ -390,7 +390,7 @@ Seluruh komponen overlay (`Dialog`, `Tooltip`, `Toast`, `Toaster`) dan grup navi
 
 ```tsx [React]
 import React, { useMemo, useSyncExternalStore } from 'react';
-import { ChartLine, Tooltip, Button, createTooltipController } from '@komerce-design/react';
+import { ChartLine, Tooltip, Button, createTooltipController } from '@km-design-system/react';
 
 interface MetricTip {
   label: string;
@@ -463,7 +463,7 @@ export function SharedTooltipDemo() {
 ```vue [Vue 3]
 <script setup lang="ts">
 import { onBeforeUnmount, shallowRef } from 'vue';
-import { ChartLine, Tooltip, createTooltipController } from '@komerce-design/vue3';
+import { ChartLine, Tooltip, createTooltipController } from '@km-design-system/vue3';
 
 const CHART_DATA = [
   { label: 'Jan', values: [2400000, 1800000] },
@@ -519,7 +519,7 @@ onBeforeUnmount(unsub);
 
 ```svelte [Svelte]
 <script lang="ts">
-  import { ChartLine, Tooltip, createTooltipController } from '@komerce-design/svelte';
+  import { ChartLine, Tooltip, createTooltipController } from '@km-design-system/svelte';
 
   const CHART_DATA = [
     { label: 'Jan', values: [2400000, 1800000] },
@@ -560,7 +560,7 @@ onBeforeUnmount(unsub);
 
 ```vue [Vue 2]
 <script>
-import { ChartLine, Tooltip, createTooltipController } from '@komerce-design/vue2';
+import { ChartLine, Tooltip, createTooltipController } from '@km-design-system/vue2';
 
 export default {
   components: { ChartLine, Tooltip },
@@ -617,7 +617,7 @@ export default {
 ```ts [Angular]
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy } from '@angular/core';
-import { ChartLineModule, TooltipModule, createTooltipController } from '@komerce-design/angular';
+import { ChartLineModule, TooltipModule, createTooltipController } from '@km-design-system/angular';
 
 @Component({
   selector: 'app-shared-tooltip-demo',
@@ -681,7 +681,7 @@ Anda dapat menggunakan komponen `<Tabs>`, `<TabItem>`, dan `<TabPanel>` (yang se
 
 ```tsx [React]
 import React, { useState } from 'react';
-import { createTabsState } from '@komerce-design/react';
+import { createTabsState } from '@km-design-system/react';
 
 const TABS = [
   { id: 'ringkasan', label: 'Ringkasan', content: 'Total 240 paket siap dikirim hari ini.' },
@@ -724,7 +724,7 @@ export function HeadlessTabsDemo() {
 ```vue [Vue 3]
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { createTabsState } from '@komerce-design/vue3';
+import { createTabsState } from '@km-design-system/vue3';
 
 const TABS = [
   { id: 'ringkasan', label: 'Ringkasan', content: 'Total 240 paket siap dikirim hari ini.' },
@@ -777,7 +777,7 @@ const tabsState = computed(() =>
 
 ```svelte [Svelte]
 <script lang="ts">
-  import { createTabsState } from '@komerce-design/svelte';
+  import { createTabsState } from '@km-design-system/svelte';
 
   const TABS = [
     { id: 'ringkasan', label: 'Ringkasan', content: 'Total 240 paket siap dikirim hari ini.' },
@@ -825,7 +825,7 @@ const tabsState = computed(() =>
 
 ```vue [Vue 2]
 <script>
-import { createTabsState } from '@komerce-design/vue2';
+import { createTabsState } from '@km-design-system/vue2';
 
 const TABS = [
   { id: 'ringkasan', label: 'Ringkasan', content: 'Total 240 paket siap dikirim hari ini.' },
@@ -888,7 +888,7 @@ export default {
 ```ts [Angular]
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { createTabsState } from '@komerce-design/angular';
+import { createTabsState } from '@km-design-system/angular';
 
 @Component({
   selector: 'app-headless-tabs-demo',
@@ -968,7 +968,7 @@ Komerce Design System menyediakan 3 tingkat ergonomi untuk mengelola **Toast** (
 
 1. **Global Singleton (`toast` + `<Toaster />`)**: Pasang `<Toaster />` sekali di root aplikasi dan panggil `toast.success(...)`, `toast.error(...)`, `toast.promise(...)`, atau `toast.dismissAll()` dari mana saja.
 2. **Isolated Controller (`createOverlayController`)**: Instansiasi antrean toast dan state dialog terisolasi (SSR-safe, multi-instance) dengan opsi `maxToasts`, `defaultDuration`, `defaultPlacement`, `defaultShowClose`, dan `defaultTimestamp?: string | (() => string)` (default `''` — tidak memaksakan timestamp teks baku kecuali Anda memasoknya). Mendukung `overlay.confirm({ heading, description, destructive })` berbasis `Promise<boolean>` yang otomatis mengunci `preventClose: true` selama `onConfirm` async berjalan.
-3. **Reactive Runtime Hook (`useOverlay`)**: Tersedia di `@komerce-design/{react,vue3,vue2}` untuk mengikat state reaktif `toast`, `queue`, dan `dialog` langsung ke siklus hidup komponen (otomatis `dispose()` saat unmount bila controller dibuat di dalam `useOverlay(options)`):
+3. **Reactive Runtime Hook (`useOverlay`)**: Tersedia di `@km-design-system/{react,vue3,vue2}` untuk mengikat state reaktif `toast`, `queue`, dan `dialog` langsung ke siklus hidup komponen (otomatis `dispose()` saat unmount bila controller dibuat di dalam `useOverlay(options)`):
    - **React (`useOverlay`)**: Berbasis `useSyncExternalStore`, mengembalikan `{ controller, toast, queue, dialog, notify, info, success, warning, error, promise, dismissToast, dismissAllToasts, pauseToast, resumeToast, triggerToastAction, openDialog, closeDialog, confirmDialog, confirm, bindToast, bindDialog, setToastPlacement, getToastPlacement }`.
    - **Vue 3 (`useOverlay`)**: Berbasis `shallowRef` + `onScopeDispose`, mengembalikan `toast` (`ShallowRef<OverlayToastEntry>`), `queue` (`ShallowRef<readonly OverlayToastEntry[]>`), `dialog` (`ShallowRef<OverlayDialogState>`), beserta seluruh method controller.
    - **Vue 2 (`useOverlay`)**: Berbasis `Vue.observable` tanpa mixin, mengembalikan `{ controller, state, toast, queue, dialog, dispose, ...methods }` yang langsung memicu re-render template Vue 2.7.
@@ -996,7 +996,7 @@ Komerce Design System menyediakan 3 tingkat ergonomi untuk mengelola **Toast** (
 
 ```tsx [React]
 import React from 'react';
-import { useOverlay, Toaster, Dialog, Button } from '@komerce-design/react';
+import { useOverlay, Toaster, Dialog, Button } from '@km-design-system/react';
 
 export function OrderBatchActions() {
   const overlay = useOverlay({
@@ -1039,7 +1039,7 @@ export function OrderBatchActions() {
 
 ```vue [Vue 3]
 <script setup lang="ts">
-import { useOverlay, Toaster, Dialog, Button } from '@komerce-design/vue3';
+import { useOverlay, Toaster, Dialog, Button } from '@km-design-system/vue3';
 
 const overlay = useOverlay({
   defaultPlacement: 'top-right',
@@ -1081,7 +1081,7 @@ async function handleCancelBatch() {
 ```svelte [Svelte]
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { createOverlayController, Toaster, Dialog, Button } from '@komerce-design/svelte';
+  import { createOverlayController, Toaster, Dialog, Button } from '@km-design-system/svelte';
 
   const overlay = createOverlayController({
     defaultPlacement: 'top-right',
@@ -1123,7 +1123,7 @@ async function handleCancelBatch() {
 
 ```vue [Vue 2]
 <script>
-import { useOverlay, Toaster, Dialog, Button } from '@komerce-design/vue2';
+import { useOverlay, Toaster, Dialog, Button } from '@km-design-system/vue2';
 
 export default {
   components: { Toaster, Dialog, Button },
@@ -1180,7 +1180,7 @@ import {
   DialogModule,
   ToasterModule,
   createOverlayController,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 @Component({
   selector: 'app-order-batch-actions',

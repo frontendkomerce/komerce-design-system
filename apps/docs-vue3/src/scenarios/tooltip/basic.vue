@@ -1,5 +1,5 @@
 <script setup>
-import { Button, Tooltip } from '@komerce-design/vue3';
+import { Button, Tooltip } from '@km-design-system/vue3';
 </script>
 
 <template>

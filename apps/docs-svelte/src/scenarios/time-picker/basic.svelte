@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { TimePicker } from '@komerce-design/svelte';
+  import { TimePicker } from '@km-design-system/svelte';
 
   let time = $state('');
 </script>

@@ -2,9 +2,9 @@
 @import "tailwindcss";
 @source "../../../src";
 @source "./";
-@import "@komerce-design/tokens/theme.css";
-@import "@komerce-design/tokens/tokens.css";
-@import "@komerce-design/react/styles.css";
+@import "@km-design-system/tokens/theme.css";
+@import "@km-design-system/tokens/tokens.css";
+@import "@km-design-system/react/styles.css";
 
 html,
 body {

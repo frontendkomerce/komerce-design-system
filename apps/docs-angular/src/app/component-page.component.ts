@@ -7,7 +7,7 @@ import {
   getStatusEntries,
   toAnchorId,
   withDocsBase,
-} from '@komerce-design/docs-content/shell';
+} from '@km-design-system/docs-content/shell';
 import { DocsPageData } from '../generated/docs-content';
 import { SCENARIO_MAP, ScenarioMeta } from './router';
 

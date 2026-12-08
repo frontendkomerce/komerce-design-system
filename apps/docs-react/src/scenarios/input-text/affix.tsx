@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { InputText } from '@komerce-design/react';
+import { InputText } from '@km-design-system/react';
 
 export default function ReactInputTextAffixScenario() {
   const [price, setPrice] = useState('150000');

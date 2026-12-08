@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/mitosis-author",
+  "name": "@km-design-system/mitosis-author",
   "version": "0.1.0",
   "type": "module",
   "bin": "./dist/cli.js",
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^1.1.9",
-    "@komerce-design/mitosis-compiler": "workspace:*",
+    "@km-design-system/mitosis-compiler": "workspace:*",
     "ai": "^4.1.45",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.0",

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ButtonModule, ToasterModule, toast } from '@komerce-design/angular';
+import { ButtonModule, ToasterModule, toast } from '@km-design-system/angular';
 
 const TYPES = ['success', 'info', 'warning', 'error'] as const;
 

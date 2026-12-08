@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Breadcrumb, BreadcrumbItem } from '@komerce-design/svelte';
+  import { Breadcrumb, BreadcrumbItem } from '@km-design-system/svelte';
 </script>
 
 <Breadcrumb ariaLabel="Jejak navigasi produk">

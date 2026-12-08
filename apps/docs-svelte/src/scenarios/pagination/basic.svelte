@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Pagination } from '@komerce-design/svelte';
+  import { Pagination } from '@km-design-system/svelte';
 
   let page = $state(1);
 </script>

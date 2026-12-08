@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { List, ListItem, ListItemTitle, ListItemTrailing } from '@komerce-design/svelte';
+  import { List, ListItem, ListItemTitle, ListItemTrailing } from '@km-design-system/svelte';
 </script>
 
 <List gap="sm" className="kd:max-w-sm">

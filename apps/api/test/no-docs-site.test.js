@@ -13,7 +13,7 @@ async function waitTerminal(svc, jobId, attemptsLeft = 200) {
   return waitTerminal(svc, jobId, attemptsLeft - 1);
 }
 
-describe('local sync writes no docs site (@komerce-design/api)', () => {
+describe('local sync writes no docs site (@km-design-system/api)', () => {
   it('a default `komerce sync` leaves apps/docs alone and emits no docs artifacts', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'supernova-no-docs-'));
     fs.writeFileSync(path.join(root, 'pnpm-workspace.yaml'), 'packages: []\n');

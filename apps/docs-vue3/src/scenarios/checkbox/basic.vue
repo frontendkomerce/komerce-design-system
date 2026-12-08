@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Checkbox } from '@komerce-design/vue3';
+import { Checkbox } from '@km-design-system/vue3';
 
 const checked = ref(false);
 </script>

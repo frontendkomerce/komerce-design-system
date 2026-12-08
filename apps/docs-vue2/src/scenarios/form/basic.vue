@@ -1,5 +1,5 @@
 <script>
-import { Button, InputText, useForm } from '@komerce-design/vue2';
+import { Button, InputText, useForm } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2FormBasicScenario',

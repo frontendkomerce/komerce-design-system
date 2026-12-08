@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, DatePicker } from '@komerce-design/svelte';
+  import { Button, DatePicker } from '@km-design-system/svelte';
 
   let range = $state('2026-08-10 – 2026-08-17');
 </script>

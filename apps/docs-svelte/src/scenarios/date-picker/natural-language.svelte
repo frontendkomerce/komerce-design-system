@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, DatePicker, parseDateInput } from '@komerce-design/svelte';
+  import { Button, DatePicker, parseDateInput } from '@km-design-system/svelte';
 
   const PRESETS = ['hari ini', 'besok', '3 hari lagi', 'next friday', '17 Agustus 2026'] as const;
   let date = $state('2026-08-17');

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Tooltip } from '@komerce-design/react';
+import { Button, Tooltip } from '@km-design-system/react';
 
 export default function ReactTooltipPositionsScenario() {
   return (

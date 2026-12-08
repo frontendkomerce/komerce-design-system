@@ -1,5 +1,5 @@
 import React, { useMemo, useSyncExternalStore } from 'react';
-import { ChartLine, Tooltip, createTooltipController } from '@komerce-design/react';
+import { ChartLine, Tooltip, createTooltipController } from '@km-design-system/react';
 
 const DATA = [
   { label: 'Jan', values: [2400000, 1800000] },

@@ -1,5 +1,5 @@
 <script setup>
-import { InputMultipleFileUpload, InputMultipleFileUploadItem } from '@komerce-design/vue3';
+import { InputMultipleFileUpload, InputMultipleFileUploadItem } from '@km-design-system/vue3';
 </script>
 
 <template>

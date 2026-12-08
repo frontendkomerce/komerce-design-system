@@ -1,6 +1,6 @@
 # Headless Chart Engine (`getChart*State` & SVG Primitives)
 
-Seluruh komponen visualisasi di `@komerce-design/{react,vue3,svelte,vue2,angular}` ditenagai oleh **Headless Chart Engine (`core-chart` & `core-chart-series`)** — kumpulan fungsi TypeScript murni (100% SSR-safe, 0 dependency eksternal, 0% CSS) yang menghitung normalisasi skala, koordinat SVG/DOM, dan pemformatan tooltip.
+Seluruh komponen visualisasi di `@km-design-system/{react,vue3,svelte,vue2,angular}` ditenagai oleh **Headless Chart Engine (`core-chart` & `core-chart-series`)** — kumpulan fungsi TypeScript murni (100% SSR-safe, 0 dependency eksternal, 0% CSS) yang menghitung normalisasi skala, koordinat SVG/DOM, dan pemformatan tooltip.
 
 > **Mencari komponen siap pakai (`<Chart>`, `<ChartBar>`, `<ChartPie>`, dll.)?**  
 > Lihat halaman [Komponen Chart](/components/chart) untuk penggunaan komponen standar dengan preview interaktif. Gunakan halaman ini jika Anda ingin **membangun layout, animasi, atau SVG chart custom sendiri** tanpa menulis ulang matematika skalanya.
@@ -36,7 +36,7 @@ import {
   getChartBarState,
   getChartPieState,
   type ChartTooltipContext,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 const idr = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -126,7 +126,7 @@ export function CustomHeadlessCharts() {
 ```vue [Vue 3]
 <script setup lang="ts">
 import { computed } from 'vue';
-import { getChartBarState, type ChartTooltipContext } from '@komerce-design/vue3';
+import { getChartBarState, type ChartTooltipContext } from '@km-design-system/vue3';
 
 const idr = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -175,7 +175,7 @@ const barState = computed(() =>
 
 ```svelte [Svelte]
 <script lang="ts">
-  import { getChartBarState, type ChartTooltipContext } from '@komerce-design/svelte';
+  import { getChartBarState, type ChartTooltipContext } from '@km-design-system/svelte';
 
   const idr = new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -218,7 +218,7 @@ const barState = computed(() =>
 
 ```vue [Vue 2]
 <script>
-import { getChartBarState } from '@komerce-design/vue2';
+import { getChartBarState } from '@km-design-system/vue2';
 
 export default {
   data() {
@@ -268,7 +268,7 @@ export default {
 
 ```ts [Angular]
 import { Component } from '@angular/core';
-import { getChartBarState, type ChartTooltipContext } from '@komerce-design/angular';
+import { getChartBarState, type ChartTooltipContext } from '@km-design-system/angular';
 
 @Component({
   selector: 'app-headless-bar',
@@ -324,7 +324,7 @@ import {
   muteSeriesValues,
   computeNiceTicks,
   getChartBarState,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 const MULTI_SERIES = [
   { label: 'Sen', values: [50, 35, 25] },
@@ -403,7 +403,7 @@ import {
   scaleBand,
   getSmoothBezierPath,
   getAreaPath,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 const WEEKLY = [
   { day: 'Sen', value: 120 },

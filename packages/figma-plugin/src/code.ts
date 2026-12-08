@@ -1,4 +1,4 @@
-import type { FigmaDocument, FigmaToken, FigmaComponentSpec, FigmaSceneNode, FigmaPaint } from '@komerce-design/contracts';
+import type { FigmaDocument, FigmaToken, FigmaComponentSpec, FigmaSceneNode, FigmaPaint } from '@km-design-system/contracts';
 import {
   extractLayout,
   formatVariableToken,

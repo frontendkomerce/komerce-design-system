@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Chart, ChartGauge, ChartFunnel, ChartWaterfall, Tooltip, createTooltipController } from '@komerce-design/react';
+import { Chart, ChartGauge, ChartFunnel, ChartWaterfall, Tooltip, createTooltipController } from '@km-design-system/react';
 
 const FUNNEL_DATA = [
   { label: 'Kunjungan', value: 12500 },

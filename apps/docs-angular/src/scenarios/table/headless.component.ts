@@ -20,7 +20,7 @@ import {
   TableCellValueModule,
   TableEmptyModule,
   TableLoadingModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 const ORDERS = [
   { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badge: 'success' as const, amount: 450000, amountText: 'Rp 450.000' },

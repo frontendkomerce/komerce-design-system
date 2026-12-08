@@ -1,5 +1,5 @@
 <script>
-import { InputFileInput } from '@komerce-design/vue2';
+import { InputFileInput } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2InputFileInputBasicScenario',

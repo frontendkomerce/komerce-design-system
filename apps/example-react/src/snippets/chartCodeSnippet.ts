@@ -49,7 +49,7 @@ function buildSnippetHeader(comp: string): string {
     `import {`,
     `  Chart, ${comp}, ChartLegend, ChartLegendItem, Tooltip,`,
     `  createTooltipController, toggleListItem, muteSeriesValues, filterActiveSeries, computeNiceTicks,`,
-    `} from '@komerce-design/react';`,
+    `} from '@km-design-system/react';`,
     ``,
     `// Every chart renders an sr-only <ChartDataTable> with its data for screen readers;`,
     `// custom SVG charts can render <ChartDataTable caption="…" data={…} /> themselves.`,

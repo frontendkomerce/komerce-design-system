@@ -7,7 +7,7 @@ import {
   ListItemDescription,
   ListItemTrailing,
   Badge,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 export default function ReactListItemCustomScenario() {
   return (

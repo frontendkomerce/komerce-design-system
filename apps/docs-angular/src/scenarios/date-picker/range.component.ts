@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ButtonModule, DatePickerModule } from '@komerce-design/angular';
+import { ButtonModule, DatePickerModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-date-picker-range',

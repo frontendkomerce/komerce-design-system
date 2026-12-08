@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox } from '@komerce-design/svelte';
+  import { Checkbox } from '@km-design-system/svelte';
 
   let itemA = $state(true);
   let itemB = $state(false);

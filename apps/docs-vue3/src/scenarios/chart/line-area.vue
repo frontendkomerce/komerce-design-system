@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Chart, ChartLine, ChartLegend, ChartLegendItem, Tooltip, createTooltipController, toggleListItem } from '@komerce-design/vue3';
+import { Chart, ChartLine, ChartLegend, ChartLegendItem, Tooltip, createTooltipController, toggleListItem } from '@km-design-system/vue3';
 
 const series = [
   { name: 'Pendapatan', color: '#08A0F7' },

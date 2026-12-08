@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InputFileInput } from '@komerce-design/svelte';
+  import { InputFileInput } from '@km-design-system/svelte';
 
   let fileName = $state('');
 </script>

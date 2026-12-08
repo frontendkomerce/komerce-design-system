@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   Badge, Button, Table, TableBody, TableBodyCell, TableBodyRow,
   TableHeader, TableHeaderCell, TableHeaderRow, TableVirtualSpacer, getVirtualWindow,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 const TOTAL_VIRTUAL_ROWS = 10_000;
 const VIEWPORT_HEIGHT = 384;

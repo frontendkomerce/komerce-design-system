@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spinner } from '@komerce-design/react';
+import { Spinner } from '@km-design-system/react';
 
 export default function ReactSpinnerBasicScenario() {
   return (

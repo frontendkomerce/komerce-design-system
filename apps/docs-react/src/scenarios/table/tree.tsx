@@ -12,7 +12,7 @@ import {
   TableBodyCell,
   TableExpandCell,
   TableCellValue,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 interface RegionNode {
   id: string;

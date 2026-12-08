@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { SliderModule } from '@komerce-design/angular';
+import { SliderModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-slider-basic',

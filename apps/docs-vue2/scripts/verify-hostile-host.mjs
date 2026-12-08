@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * V0 Phase 2 Hostile-Host Computed Style Verifier (All 85 Public Components):
- * Builds apps/docs-vue2 against @komerce-design/vue2 + @komerce-design/vue2/styles.css,
+ * Builds apps/docs-vue2 against @km-design-system/vue2 + @km-design-system/vue2/styles.css,
  * serves /vue2/probe/clean and /vue2/probe/hostile in headless Chrome, verifies all 85
  * public components mount with [data-kd] roots, and compares computed styles + bounding boxes
  * of every element inside every [data-kd] root (including portaled AlertDialog on document.body).
@@ -31,7 +31,7 @@ const EXPECTED_COMPONENTS = [
   ...fs.readdirSync(path.join(repoRoot, 'src/icons')).filter((f) => f.endsWith('.lite.tsx')).map((f) => f.replace(/\.lite\.tsx$/, '')),
 ].sort();
 
-// Build docs-vue2 using the real @komerce-design/vue2 package and @komerce-design/vue2/styles.css
+// Build docs-vue2 using the real @km-design-system/vue2 package and @km-design-system/vue2/styles.css
 execFileSync('pnpm', ['--dir', appDir, 'build'], { stdio: 'inherit' });
 
 function startServer() {

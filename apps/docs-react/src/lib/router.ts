@@ -35,7 +35,7 @@ export const FRAMEWORKS = [
 ] as const;
 
 function countComponentProps(rawCode: string): number {
-  const importMatch = rawCode.match(/import\s+\{([^}]+)\}\s+from\s+['"]@komerce-design\/react['"]/);
+  const importMatch = rawCode.match(/import\s+\{([^}]+)\}\s+from\s+['"]@km-design-system\/react['"]/);
   if (!importMatch) return 0;
   const imported = importMatch[1]
     .split(',')

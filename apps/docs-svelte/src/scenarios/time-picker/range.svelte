@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, TimePicker } from '@komerce-design/svelte';
+  import { Button, TimePicker } from '@km-design-system/svelte';
 
   let range = $state('09:00 – 17:00');
   let range12h = $state('09:00 AM – 05:00 PM');

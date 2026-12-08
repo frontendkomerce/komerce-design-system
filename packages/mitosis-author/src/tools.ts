@@ -6,7 +6,7 @@ import {
   compileMitosis,
   normalizeMitosisSource,
   COMPONENT_NAME_PATTERN,
-} from '@komerce-design/mitosis-compiler';
+} from '@km-design-system/mitosis-compiler';
 import {
   executeReadComponentDetails,
   findFileRecursive,

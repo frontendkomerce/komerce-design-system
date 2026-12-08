@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Chart, ChartBar, ChartLine, Tooltip, createTooltipController } from '@komerce-design/react';
+import { Chart, ChartBar, ChartLine, Tooltip, createTooltipController } from '@km-design-system/react';
 
 const ZOOM_DATA = [
   { label: 'D1', value: 85 },

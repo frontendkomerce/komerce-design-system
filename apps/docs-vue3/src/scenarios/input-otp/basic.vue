@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { InputOTP } from '@komerce-design/vue3';
+import { InputOTP } from '@km-design-system/vue3';
 
 const code = ref('');
 </script>

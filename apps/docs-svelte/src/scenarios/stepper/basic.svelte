@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Stepper, StepperItem } from '@komerce-design/svelte';
+  import { Stepper, StepperItem } from '@km-design-system/svelte';
 
   const steps = ['Data Pengirim', 'Alamat Tujuan', 'Konfirmasi'];
   let active = $state(1);

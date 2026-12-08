@@ -1,4 +1,4 @@
-import { createFormController } from '@komerce-design/react/utils.js';
+import { createFormController } from '@km-design-system/react/utils.js';
 
 export interface ShipmentFormValues {
   username: string;

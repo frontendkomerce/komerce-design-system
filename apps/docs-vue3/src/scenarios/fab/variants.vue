@@ -1,5 +1,5 @@
 <script setup>
-import { FAB } from '@komerce-design/vue3';
+import { FAB } from '@km-design-system/vue3';
 </script>
 
 <template>

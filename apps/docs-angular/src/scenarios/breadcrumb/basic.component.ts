@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { BreadcrumbItemModule, BreadcrumbModule } from '@komerce-design/angular';
+import { BreadcrumbItemModule, BreadcrumbModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-breadcrumb-basic',

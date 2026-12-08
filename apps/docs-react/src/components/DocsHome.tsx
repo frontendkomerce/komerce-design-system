@@ -1,6 +1,6 @@
 import React from 'react';
-import { Badge } from '@komerce-design/react';
-import { withDocsBase } from '@komerce-design/docs-content/shell';
+import { Badge } from '@km-design-system/react';
+import { withDocsBase } from '@km-design-system/docs-content/shell';
 import type { DocsIndexEntry } from 'virtual:docs-content';
 
 export interface DocsHomeProps {
@@ -25,7 +25,7 @@ export function DocsHome({ items, onNavigate }: DocsHomeProps) {
           Dokumentasi interaktif yang dijalankan langsung di runtime React 19 tanpa{' '}
           <code className="docs-inline-code">iframe</code>. Setiap contoh kode dibaca langsung dari
           skenario asli dan diuji dengan paket hasil build{' '}
-          <code className="docs-inline-code">@komerce-design/react</code>.
+          <code className="docs-inline-code">@km-design-system/react</code>.
         </p>
         <div className="docs-hero-actions">
           <a
@@ -35,7 +35,7 @@ export function DocsHome({ items, onNavigate }: DocsHomeProps) {
           >
             Mulai dari {items[0]?.title || 'Button'} →
           </a>
-          <code className="docs-install-pill">pnpm add @komerce-design/react</code>
+          <code className="docs-install-pill">pnpm add @km-design-system/react</code>
           <a href={withDocsBase('/guides/getting-started')} className="docs-fullscreen-link">
             Panduan Instalasi →
           </a>

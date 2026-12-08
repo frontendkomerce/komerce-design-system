@@ -12,7 +12,7 @@ import {
   TableBodyRowModule,
   TableBodyCellModule,
   TableVirtualSpacerModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 function createBatch(start: number, count: number) {
   return Array.from({ length: count }, (_, i) => {

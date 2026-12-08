@@ -18,7 +18,7 @@ import {
   SwitchButton,
   TimePicker,
   useForm,
-} from '@komerce-design/vue3';
+} from '@km-design-system/vue3';
 
 const COURIERS = [
   { id: 'jne', label: 'JNE Reguler' },

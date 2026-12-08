@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Toaster, toast } from '@komerce-design/svelte';
+  import { Button, Toaster, toast } from '@km-design-system/svelte';
 
   const TYPES = ['success', 'info', 'warning', 'error'] as const;
   let seq = 0;

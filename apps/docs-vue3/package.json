@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/docs-vue3",
+  "name": "@km-design-system/docs-vue3",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,9 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@komerce-design/docs-content": "workspace:*",
-    "@komerce-design/tokens": "workspace:*",
-    "@komerce-design/vue3": "workspace:*",
+    "@km-design-system/docs-content": "workspace:*",
+    "@km-design-system/tokens": "workspace:*",
+    "@km-design-system/vue3": "workspace:*",
     "vue": "3.5.43"
   },
   "devDependencies": {

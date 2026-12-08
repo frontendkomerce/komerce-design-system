@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TimePickerModule } from '@komerce-design/angular';
+import { TimePickerModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-time-picker-basic',

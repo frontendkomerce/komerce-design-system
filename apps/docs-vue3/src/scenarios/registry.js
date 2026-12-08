@@ -14,7 +14,7 @@ export const FRAMEWORKS = [
 ];
 
 function countLibraryProps(source) {
-  const importMatch = source.match(/import\s+\{([^}]+)\}\s+from\s+['"]@komerce-design\/vue3['"]/);
+  const importMatch = source.match(/import\s+\{([^}]+)\}\s+from\s+['"]@km-design-system\/vue3['"]/);
   if (!importMatch) return 0;
   const imported = importMatch[1]
     .split(',')

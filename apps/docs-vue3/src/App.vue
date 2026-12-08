@@ -253,7 +253,7 @@ function getStatusEntries(slug) {
                 @click="handleNavigate('/vue3/components/' + (docsData.indexList?.[0]?.slug || 'button'), $event)"
               >Mulai dari {{ docsData.indexList?.[0]?.title || 'Button' }} →</a>
               <code class="docs-install-pill">pnpm add @komerce-design/vue3</code>
-              <a href="/guides/getting-started" class="docs-fullscreen-link">Setup Registry GitLab →</a>
+              <a href="/guides/getting-started" class="docs-fullscreen-link">Panduan Instalasi →</a>
             </div>
           </section>
 

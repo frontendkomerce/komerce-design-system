@@ -1,129 +1,139 @@
 # Deployment & Release Guide
 
-How to build, verify and publish the `@komerce-design/*` packages. Audience: DevOps and release owners. Day-to-day authoring (Figma sync, components) lives in [README.md](README.md) and [AGENTS.md](AGENTS.md).
+How the `@komerce-design/*` packages are verified and published, and what has to be set up on GitHub and npmjs.com for that to work. Audience: release owners and whoever administers the repository. Day-to-day development lives in [CONTRIBUTING.md](CONTRIBUTING.md); component authoring in [AGENTS.md](AGENTS.md).
 
 ## What ships
 
-Six npm packages, built from `library/*` (see `PACKAGES` in [`scripts/publish.mjs`](scripts/publish.mjs)):
+Six public npm packages, built from `library/*` (see `PACKAGES` in [`scripts/publish.mjs`](scripts/publish.mjs)):
 
 `@komerce-design/tokens` · `react` · `vue3` · `svelte` · `vue2` · `angular`
 
-They are published to two registries:
-
-| Registry | When | Versions |
+| Where | When | Version |
 | --- | --- | --- |
-| GitLab Package Registry (project-level) | automatically, by CI | dev builds (`dev` dist-tag) and releases (`latest`) |
-| npmjs.com (public) | manually, after a release is in GitLab | releases only (`latest`) |
+| npmjs.com | a `vX.Y.Z` tag is pushed and a release owner approves the `npm` environment | `X.Y.Z` on `latest`; a prerelease (`X.Y.Z-rc.N`) on `next` |
+| GitHub Actions artifact `packages` | every PR and every push to `main` | the base version in `library/*/package.json`, as `.tgz` files, kept 14 days |
 
-The `version` in `library/*/package.json` is only a base. The publish script writes the real version into each `package.json`, publishes, and restores the file, so release versions never get committed.
+Nothing but tagged releases goes to npm: npm versions cannot be reused once published, so PR builds stay as artifacts. To try one in a consumer app, download the `packages` artifact from the PR's CI run and install the tarballs:
+
+```bash
+pnpm add ./komerce-design-tokens-0.1.0.tgz ./komerce-design-react-0.1.0.tgz
+```
+
+The `version` in `library/*/package.json` is only a base. The publish script writes the release version into each `package.json`, publishes, and restores the file, so release versions never get committed.
 
 ## Requirements
 
 | Tool | Version | Source of truth |
 | --- | --- | --- |
-| Node.js | 22 or newer | `engines` in `package.json`; CI image `node:22-bookworm-slim` |
-| pnpm | 10.34.5 | `packageManager` in `package.json`; `corepack enable` picks it up |
-| Chrome / Chromium | any recent | only for the a11y audit, browser tests and e2e (`make audit`, `make test-browser`, `make e2e`); set `CHROME_BIN` |
+| Node.js | 22 or newer | `engines` in `package.json`; CI uses `actions/setup-node` with `node-version: 22` |
+| pnpm | 10.34.5 | `packageManager` in `package.json`; `pnpm/action-setup` and `corepack` both read it |
+| npm | 11.5.1 or newer, for publishing only | npm trusted publishing; `release.yml` installs `npm@11.21.3` |
+| Chrome | any recent | the a11y audit, Angular browser tests and e2e; set `CHROME_BIN` (CI: `/usr/bin/google-chrome`) |
 
-Local development uses the Nix dev shell (`direnv`). CI does not need Nix.
+## Workflows (`.github/workflows`)
 
-## Commands
-
-| Command | What it does |
-| --- | --- |
-| `pnpm install --frozen-lockfile` | install exactly what `pnpm-lock.yaml` pins |
-| `pnpm build` | build the compiler and toolchain, then compile `library/*` |
-| `pnpm typecheck` · `pnpm test` | typecheck and test every package, plus the size budget |
-| `pnpm docs:build` | build the docs content and the 5 framework docs apps into `apps/docs-*/dist` |
-| `node scripts/a11y-audit.mjs --enforce` | axe-core a11y gate over the built docs (needs Chrome) |
-| `node --test scripts/angular-*.test.mjs` | Angular components rendered in headless Chrome (needs `pnpm build` and Chrome) |
-| `FRAMEWORK=<fw> pnpm e2e` | Playwright end-to-end specs over the built docs for one framework (needs `pnpm docs:build` and Chrome) |
-| `node scripts/publish.mjs --target <gitlab\|npm> --mode <dev\|prod> [--version vX.Y.Z] [--dry-run]` | publish the six packages |
-| `node scripts/cleanup-gitlab-packages.mjs` | keep only the newest dev versions in the GitLab registry |
-
-The Makefile wraps the same commands for local use: `make check` (build, typecheck, test), `make docs-build`, `make audit`, `make test-browser`, `make e2e`, `make docs-view` (serves the docs on `http://127.0.0.1:4326`).
-
-## CI pipeline (`.gitlab-ci.yml`)
-
-| Stage | Job | Runs on | Does |
+| Workflow | Job | Runs on | Does |
 | --- | --- | --- | --- |
-| verify | `check` | MRs, `development`, `main`, `v*` tags | build, typecheck, test; keeps `library/*/dist` as an artifact |
-| verify | `docs` | same | builds the docs; keeps `apps/docs-*/dist` for 7 days |
-| verify | `audit` | MRs, `development`, `main` (manual, may fail) | installs Chromium, builds the docs, runs the a11y gate, the Angular browser tests and the e2e specs for all five frameworks |
-| publish | `publish:dev` | `development` (auto); MRs (manual) | GitLab registry, version `<base>-dev.<pipeline iid>.<sha>`, dist-tag `dev` |
-| publish | `publish:prod` | tags `vX.Y.Z` | GitLab registry, version `X.Y.Z`, dist-tag `latest` |
-| publish | `publish:npm` | tags `vX.Y.Z` (manual) | npmjs.com, version `X.Y.Z`, public, after `publish:prod` succeeded |
-| cleanup | `cleanup:dev` | after `publish:dev` | deletes dev versions beyond `KEEP_DEV_VERSIONS` |
+| `ci.yml` | `check` | PRs, pushes to `main` | `pnpm build`, `typecheck`, `test` (= `make check`), then packs `library/*` into the `packages` artifact |
+| `ci.yml` | `docs` | PRs, pushes to `main` | `pnpm docs:build`, the axe-core a11y gate, Angular browser tests, Playwright e2e for all five frameworks, `check:behaviors`; uploads `apps/docs-*/dist` as the `docs` artifact (7 days) |
+| `release.yml` | `publish` | tags `v*.*.*`, after approval of the `npm` environment | install, build, typecheck, test, then `node scripts/publish.mjs` |
 
-## CI/CD variables
+`release.yml` re-runs the full check on the tagged commit instead of trusting an earlier run.
 
-Set these in GitLab under **Settings → CI/CD → Variables**. Mark tokens as *Masked*, and set *Protected* on the ones only tag pipelines need.
+## One-time setup: GitHub
 
-| Variable | Needed by | Value | Notes |
-| --- | --- | --- | --- |
-| `CI_JOB_TOKEN`, `CI_PROJECT_ID`, `CI_API_V4_URL` | publish to GitLab | provided by GitLab | nothing to set |
-| `NPM_TOKEN` | `publish:npm` | npm granular access token with *Read and write* on the `@komerce-design` scope | Protected + Masked. Max lifetime is 90 days, so schedule a rotation (see below) |
-| `GITLAB_CLEANUP_TOKEN` | `cleanup:dev` | project or group access token, `api` scope, role allowed to delete packages | Without it the job logs a skip and succeeds |
-| `KEEP_DEV_VERSIONS` | `cleanup:dev` | number, default `5` | dev versions kept per package |
-| `GITLAB_NPM_TOKEN` | manual publish outside CI | personal or project token with `write_package_registry` | fallback when `CI_JOB_TOKEN` is absent |
+Repository: `github.com/dwlhm/supernova` (private). Settings below are in the repository's **Settings**.
+
+1. **Actions → General**: allow GitHub Actions, and leave *Workflow permissions* on *Read repository contents*. The workflows ask for anything more themselves (`id-token: write` in `release.yml`).
+2. **Rules → Rulesets → New branch ruleset** for `main`:
+   - require a pull request before merging;
+   - require the status check `check`;
+   - block force pushes.
+   Add `docs` as a required check once its runtime is known; until then it runs on every PR but does not block.
+3. **Rules → Rulesets → New tag ruleset** for `v*`: restrict creation, update and deletion to the release owners. Pushing a tag is what starts a release.
+4. **Environments → New environment** named exactly `npm`:
+   - *Required reviewers*: the release owners;
+   - *Deployment branches and tags*: selected tags only, pattern `v*`.
+   The name has to match `environment: npm` in `release.yml` and the trusted publisher settings on npm.
+5. Actions minutes: private repositories spend the account's included GitHub-hosted runner minutes. Self-hosted runners are not an option for publishing, because npm trusted publishing supports GitHub-hosted runners only.
+
+## One-time setup: npmjs.com
+
+The packages do not exist on npm yet, and a trusted publisher is configured from a package's own settings page. So the first release uses a token; every release after it uses trusted publishing (OIDC) with no secret at all.
+
+**Before the first release**
+
+1. Create the npm organization `komerce-design` (the package scope), or confirm who owns it, and add the release owners as members.
+2. Create a granular access token with *Read and write* on the `@komerce-design` scope and *Bypass 2FA* enabled.
+3. In GitHub, **Environments → `npm` → Environment secrets**, add it as `NPM_TOKEN`.
+
+**First release**: follow [Releasing](#releasing). `scripts/publish.mjs` uses `NPM_TOKEN` when it is set.
+
+**Switch to trusted publishing** right before the second release. A new trusted publisher configuration expires if it is not used for a successful publish within 2 days.
+
+1. For each of the six packages, open **Settings → Trusted publishing → GitHub Actions** and enter:
+
+   | Field | Value |
+   | --- | --- |
+   | Organization or user | `dwlhm` |
+   | Repository | `supernova` |
+   | Workflow filename | `release.yml` |
+   | Environment | `npm` |
+
+   Under the allowed actions, allow direct `npm publish`. The script runs `npm publish`, and configurations created after 3 Sep 2026 only allow `npm stage publish` by default. Fields are case-sensitive, and an existing configuration cannot be edited, only deleted and recreated.
+2. Delete the `NPM_TOKEN` environment secret and revoke the token on npmjs.com. Without it, `scripts/publish.mjs` falls back to OIDC.
+3. Release, then confirm the job log shows `auth: oidc`.
+4. For each package, set **Settings → Publishing access** to *Require two-factor authentication and disallow tokens*. Trusted publishing keeps working, because it does not use a token.
+
+Trusted publishing matches `repository.url` in each `library/*/package.json` (`git+https://github.com/dwlhm/supernova.git`) against the workflow's repository. Moving the repository means updating those six files and recreating all six trusted publishers. npm does not generate provenance attestations for private repositories, so the packages ship without them.
 
 ## Releasing
 
-1. Merge into `development`. CI publishes a dev build to the GitLab registry under the `dev` dist-tag. Consumers test it with `pnpm add @komerce-design/react@dev`.
-2. When `development` is ready, merge it into `main`.
-3. Tag the release on `main` and push the tag:
+1. Merge the changes into `main` through a PR, with `check` green.
+2. Tag the release on `main` and push the tag:
    ```bash
+   git switch main && git pull
    git tag v1.2.0
    git push origin v1.2.0
    ```
-   `check` and `docs` run first, then `publish:prod` publishes `1.2.0` to the GitLab registry as `latest`.
-4. To ship the same version publicly, open the tag pipeline and run the manual `publish:npm` job.
+3. In **Actions → Release**, approve the `npm` environment. The job checks the tagged commit again and publishes `1.2.0` to npm as `latest`.
+4. Check the result: `npm view @komerce-design/react version`.
 
-Re-running a failed release job is safe. Versions that already exist in the registry are skipped, so a run that stopped halfway finishes the remaining packages.
+A tag such as `v1.2.0-rc.1` publishes a prerelease on the `next` dist-tag, so `pnpm add @komerce-design/react` keeps resolving to the last stable release.
+
+Re-running a failed release job is safe: versions already on npm are skipped, so a run that stopped halfway finishes the remaining packages.
 
 ### Dry run before tagging
 
 ```bash
 pnpm build
-node scripts/publish.mjs --target gitlab --mode prod --version v1.2.0 --dry-run
-node scripts/publish.mjs --target npm    --mode prod --version v1.2.0 --dry-run
+node scripts/publish.mjs --version v1.2.0 --dry-run
 ```
 
-`--dry-run` packs every package without uploading anything and needs no token.
-
-## One-time setup for npmjs.com
-
-1. Create the npm organization `komerce-design` (the package scope) or confirm who owns it, and add the release owners as members.
-2. Decide the 2FA policy under the package settings. Publishing from CI needs a granular token with **Bypass 2FA** enabled, so do not choose the setting that disallows tokens.
-3. Create a granular access token: *Packages and scopes* → *Read and write* → `@komerce-design`. Store it as `NPM_TOKEN` (see the table above).
-4. Put a calendar reminder before the token expires. npm caps write tokens at 90 days, and trusted publishing (OIDC) is documented only for GitLab.com, not for self-managed GitLab such as `gitlab.komerce.id`.
+`--dry-run` packs every package without uploading anything and needs no credentials.
 
 ## Installing the packages (consumers)
-
-**From npmjs.com:** no setup needed.
 
 ```bash
 pnpm add @komerce-design/tokens @komerce-design/react
 ```
 
-**From the GitLab registry** (dev builds, or before a release reaches npm), add a project `.npmrc`:
+No token or `.npmrc` is needed. The consumer guide is `packages/docs-content/guides/guide/getting-started.md`.
 
-```ini
-@komerce-design:registry=https://gitlab.komerce.id/api/v4/projects/<PROJECT_ID>/packages/npm/
-//gitlab.komerce.id/api/v4/projects/<PROJECT_ID>/packages/npm/:_authToken=${GITLAB_NPM_TOKEN}
-```
+## Recurring work
 
-`<PROJECT_ID>` is shown under the project name on the GitLab project page. `GITLAB_NPM_TOKEN` needs `read_package_registry` (a deploy token works). Keep the token in the environment, never in the committed `.npmrc`.
-
-Use one registry per project. The `@komerce-design:registry` line sends every `@komerce-design/*` package to that registry.
+| What | When |
+| --- | --- |
+| Review who is in the `npm` environment's reviewers, the `v*` tag ruleset and the npm organization | when someone joins or leaves the release owners |
+| Bump `npm@11.21.3` in `release.yml` | when trusted publishing needs a newer npm, or with other dependency updates |
+| Bump the pinned action majors (`actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `actions/upload-artifact@v7`) | when GitHub deprecates the runtime they use |
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `The npm target publishes releases only` | `--target npm` with `--mode dev` | dev builds go to GitLab only |
-| `Missing NPM_TOKEN for publishing to npm` | variable missing, or not available on this ref | `NPM_TOKEN` is Protected: protect the `v*` tags too (**Settings → Repository → Protected tags**) |
-| `403` or `E401` from npm | token expired or lacks the scope | rotate `NPM_TOKEN` |
-| `Missing CI_PROJECT_ID or --registry` | publishing to GitLab outside CI | pass `--registry <project registry URL>` and set `GITLAB_NPM_TOKEN` |
-| `cleanup:dev` says it skipped | `GITLAB_CLEANUP_TOKEN` not set | add the token if old dev versions should be deleted |
-| `STOP: Chrome not found` in `audit` | Chromium missing | the job installs it with apt; locally set `CHROME_BIN` |
+| `No npm credentials: run in GitHub Actions with id-token: write …` | no `NPM_TOKEN` and no OIDC environment | publish from `release.yml`, or set `NPM_TOKEN` for a manual first publish |
+| `Publishing requires --version, RELEASE_VERSION, or a v* tag` | the script ran without a version | pass `--version vX.Y.Z`; in CI it reads the pushed tag |
+| npm `E404` / `E403` on publish under OIDC | the trusted publisher does not match the run, or does not allow `npm publish` | compare owner, repository, `release.yml`, environment `npm` and `repository.url` exactly, then recreate the configuration |
+| The release job waits forever | nobody approved the `npm` environment | a required reviewer approves it in the run page |
+| `STOP: Chrome not found at …` in `docs` | `CHROME_BIN` points at a missing binary | the runner image ships `/usr/bin/google-chrome`; locally set `CHROME_BIN` |

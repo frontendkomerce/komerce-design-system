@@ -36,7 +36,7 @@ export function DocsHome({ items, onNavigate }: DocsHomeProps) {
           </a>
           <code className="docs-install-pill">pnpm add @komerce-design/react</code>
           <a href="/guides/getting-started" className="docs-fullscreen-link">
-            Setup Registry GitLab →
+            Panduan Instalasi →
           </a>
         </div>
       </section>

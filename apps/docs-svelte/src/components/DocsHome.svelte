@@ -38,7 +38,7 @@
       </a>
       <code class="docs-install-pill">pnpm add @komerce-design/svelte</code>
       <a href="/guides/getting-started" class="docs-fullscreen-link">
-        Setup Registry GitLab →
+        Panduan Instalasi →
       </a>
     </div>
   </section>

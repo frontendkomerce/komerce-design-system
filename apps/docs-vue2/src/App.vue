@@ -196,7 +196,7 @@ export default {
                 @click="handleNavigate('/vue2/components/' + (docsIndex[0] ? docsIndex[0].slug : 'button'), $event)"
               >Mulai dari {{ docsIndex[0] ? docsIndex[0].title : 'Button' }} →</a>
               <code class="docs-install-pill">pnpm add @komerce-design/vue2</code>
-              <a href="/guides/getting-started" class="docs-fullscreen-link">Setup Registry GitLab →</a>
+              <a href="/guides/getting-started" class="docs-fullscreen-link">Panduan Instalasi →</a>
             </div>
           </section>
 

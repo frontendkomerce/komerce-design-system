@@ -1,6 +1,8 @@
 # Komerce Design System (`komerce-design`)
 
-Komerce Design turns Figma design tokens and component specs into a reviewable, multi-framework design system. An LLM authors universal Mitosis components (`src/components/*.lite.tsx`). A deterministic compiler checks each one against React, Vue 3, Svelte, Vue 2 and Angular, and outputs standalone framework packages under `library/*` directly in your local workspace—ready to commit and push to **GitLab**, **GitHub**, or any Git remote.
+Komerce Design turns Figma design tokens and component specs into a reviewable, multi-framework design system. An LLM authors universal Mitosis components (`src/components/*.lite.tsx`). A deterministic compiler checks each one against React, Vue 3, Svelte, Vue 2 and Angular, and outputs standalone framework packages under `library/*` directly in your local workspace—ready to commit, and published to npm as `@komerce-design/*`.
+
+New maintainer? Start with [CONTRIBUTING.md](CONTRIBUTING.md). Releasing and the GitHub/npm setup are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Local-First Pipeline
 
@@ -22,7 +24,7 @@ Komerce Design turns Figma design tokens and component specs into a reviewable, 
 [ Local Working Tree (`src/*`, `library/*`, `apps/docs-*`) ]
           ├─► 6. Writes universal `.lite.tsx` & tokens to `src/*`
           ├─► 7. Compiles standalone packages into `library/{tokens,react,vue3,svelte,vue2,angular}`
-          ├─► 8. Live 5-framework docs & preview at `make docs-view` / `make review` (`http://127.0.0.1:4326`)
+          ├─► 8. Live 5-framework docs & preview at `make docs-view` (`http://127.0.0.1:4326`)
           └─► 9. Targeted revisions via `pnpm komerce regen <Component> "<notes>"`
 ```
 
@@ -57,8 +59,8 @@ Komerce Design turns Figma design tokens and component specs into a reviewable, 
 ### Step 1: Install & Initial Build
 
 ```bash
-git clone https://github.com/dwlhm/komerce-design.git
-cd komerce-design
+git clone git@github.com:dwlhm/supernova.git
+cd supernova
 make install
 cp .env.example .env
 make build
@@ -111,7 +113,7 @@ Build and start the unified 5-framework docs & preview server:
 
 ```bash
 make docs-build && make docs-view
-# Or: make review (starts http://127.0.0.1:4326)
+# Serves http://127.0.0.1:4326
 ```
 
 1. Browse component pages and guides across **React, Vue 3, Svelte, Vue 2, and Angular** side-by-side (`http://127.0.0.1:4326`).
@@ -132,7 +134,7 @@ make docs-build && make docs-view
      ```
      Applies **Base-First surgical edits** to the component family, records the rule in `src/knowledge.json`, and recompiles `library/*`.
 
-### Step 5: Consume `library/*` Packages & Push to GitLab / GitHub
+### Step 5: Consume `library/*` Packages & Open a Pull Request
 
 All compiled outputs live in standalone workspace packages under `library/*`:
 
@@ -151,9 +153,9 @@ To recompile `library/*` manually after hand-editing any file in `src/*`:
 make compile   # or: pnpm compile:library
 ```
 
-Publishing these packages to the GitLab registry and npmjs.com, plus the CI variables DevOps needs to set, is covered in [DEPLOYMENT.md](DEPLOYMENT.md).
+Publishing these packages to npmjs.com, and the GitHub and npm settings it needs, is covered in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-Once your review is complete, commit and push to **GitLab**, **GitHub**, or any Git remote using standard Git:
+Once your review is complete, commit on a branch and open a pull request against `main`:
 
 ```bash
 git checkout -b feat/update-design-system
@@ -176,9 +178,11 @@ git push origin feat/update-design-system
 | `pnpm komerce listen` | Start loopback HTTP receiver on `127.0.0.1:8080` for 1-click Figma plugin sync |
 | `make compile` | Compile `src/{components,icons}/*.lite.tsx` and `src/tokens/*` into `library/*` |
 | `make docs-build` | Build `packages/docs-content` and all 5 framework docs apps (`apps/docs-*`) |
-| `make docs-view` / `make review` | Start unified 5-framework docs & preview server (`http://127.0.0.1:4326`) |
+| `make docs-view` | Start unified 5-framework docs & preview server (`http://127.0.0.1:4326`) |
 | `make check` | Build all packages, compile `library/*`, typecheck, and run all test suites |
 | `make audit` | Accessibility gate: axe-core in headless Chrome over the built docs for all 5 frameworks (`scripts/a11y-audit.mjs`); fails on serious/critical findings (`color-contrast` is report-only). `make audit ARGS="--components Button,Tabs"` narrows it |
+
+All Make targets, and when each gate is required, are listed in [CONTRIBUTING.md](CONTRIBUTING.md#6-make-targets).
 
 ## Environment Variables (`.env`)
 

@@ -1,74 +1,13 @@
 # Panduan Mulai & Instalasi
 
-Pasang dan gunakan komponen `@komerce-design/*` di aplikasi **React**, **Vue 3**, **Svelte 5**, **Vue 2**, maupun **Angular** dalam 3 langkah:
+Pasang dan gunakan komponen `@komerce-design/*` di aplikasi **React**, **Vue 3**, **Svelte 5**, **Vue 2**, maupun **Angular** dalam 2 langkah:
 
-1. **Siapkan Token & `.npmrc`** — agar `pnpm`/`npm` bisa mengunduh paket dari GitLab Registry internal Komerce.
-2. **Install Paket & Import `styles.css`** — cukup satu paket framework dan satu baris import CSS (tanpa perlu setup Tailwind).
-3. **Pakai Komponen** — langsung gunakan komponen UI, atau gabungkan dengan headless controller untuk form, tabel, dan chart.
-
----
-
-## 1. Siapkan Token & `.npmrc`
-
-Paket `@komerce-design/*` dipublikasikan ke **GitLab Package Registry internal** (`gitlab.komerce.id`), bukan ke `npmjs.org` publik. Karena itu, `pnpm`/`npm` perlu tahu alamat registry dan token aksesnya.
-
-### A. Cara Mendapatkan `GITLAB_NPM_TOKEN`
-
-Pilih cara sesuai lingkungan Anda:
-
-::: code-group
-
-```text [Laptop / Lokal (Personal Access Token)]
-1. Login ke https://gitlab.komerce.id
-2. Klik avatar profil Anda -> Preferences (atau Edit profile)
-3. Buka menu Access Tokens di sidebar kiri -> klik "Add new token"
-4. Isi Token name (mis. "komerce-design-npm") & Expiration date
-5. Pada bagian Select scopes, centang: read_package_registry
-6. Klik "Create personal access token" dan salin token Anda (glpat-...)
-```
-
-```text [CI/CD / Server Build (Deploy Token)]
-1. Buka group/project di https://gitlab.komerce.id -> Settings -> Repository
-2. Expand bagian "Deploy tokens" -> klik "Add token"
-3. Isi nama token & centang scope: read_package_registry
-4. Simpan nilai token ke CI/CD Variables dengan key: GITLAB_NPM_TOKEN
-   (Jika build berjalan di GitLab CI pada group yang sama, CI_JOB_TOKEN juga dapat digunakan)
-```
-
-:::
-
-### B. Konfigurasi `.npmrc`
-
-Ganti `<PROJECT_ID>` dengan ID project `frontend/komerce-design-component` di GitLab, lalu pilih salah satu cara di bawah:
-
-::: code-group
-
-```ini [Di Root Proyek (.npmrc)]
-# Aman untuk di-commit ke repo tim (token dibaca dari environment variable)
-@komerce-design:registry=https://gitlab.komerce.id/api/v4/projects/<PROJECT_ID>/packages/npm/
-//gitlab.komerce.id/api/v4/projects/<PROJECT_ID>/packages/npm/:_authToken=${GITLAB_NPM_TOKEN}
-```
-
-```bash [Set Token di Terminal / ~/.zshrc]
-# Jalankan di terminal sebelum `pnpm add`, atau simpan permanen di ~/.zshrc / ~/.bashrc
-export GITLAB_NPM_TOKEN="glpat-xxxxxxxxxxxxxxxxxxxx"
-```
-
-```ini [Sekali di Laptop (~/.npmrc)]
-# Alternatif praktis: simpan langsung di ~/.npmrc agar berlaku untuk semua proyek lokal
-@komerce-design:registry=https://gitlab.komerce.id/api/v4/projects/<PROJECT_ID>/packages/npm/
-//gitlab.komerce.id/api/v4/projects/<PROJECT_ID>/packages/npm/:_authToken=glpat-xxxxxxxxxxxxxxxxxxxx
-```
-
-:::
-
-::: warning Jangan Commit Token Asli ke Git
-Jika memakai `.npmrc` di dalam folder proyek, **selalu** gunakan placeholder `${GITLAB_NPM_TOKEN}` — jangan menuliskan nilai `glpat-...` secara langsung di file yang ter-commit.
-:::
+1. **Install Paket & Import `styles.css`** — cukup satu paket framework dan satu baris import CSS (tanpa perlu setup Tailwind). Paket dipublikasikan di `npmjs.com`, jadi tidak perlu token atau `.npmrc`.
+2. **Pakai Komponen** — langsung gunakan komponen UI, atau gabungkan dengan headless controller untuk form, tabel, dan chart.
 
 ---
 
-## 2. Install Paket & Import Stylesheet
+## 1. Install Paket & Import Stylesheet
 
 ### A. Pasang Paket Sesuai Framework
 
@@ -118,7 +57,7 @@ import '@komerce-design/react/fonts.css';
 
 ---
 
-## 3. Contoh Pertama di 5 Framework
+## 2. Contoh Pertama di 5 Framework
 
 ::: code-group
 
@@ -227,7 +166,7 @@ export class AppModule {}
 
 ---
 
-## 4. Dark Mode, Tokens & Integrasi Tailwind / shadcn/ui
+## 3. Dark Mode, Tokens & Integrasi Tailwind / shadcn/ui
 
 ### A. Mengaktifkan Dark Mode
 
@@ -254,7 +193,7 @@ Token yang berpotensi bentrok dengan `shadcn/ui` atau skala radius Tailwind v4 s
 
 ---
 
-## 5. Memilih Level Penggunaan
+## 4. Memilih Level Penggunaan
 
 | Level | Kapan Dipakai | Contoh |
 | :--- | :--- | :--- |

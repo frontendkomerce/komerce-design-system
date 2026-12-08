@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, createTabsState } from '@komerce-design/react';
+import { Button, createTabsState } from '@km-design-system/react';
 
 const TABS = [
   { id: 'ringkasan', label: 'Ringkasan', detail: 'Ringkasan harian: 240 paket siap dijemput kurir.' },

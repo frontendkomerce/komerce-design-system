@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CheckboxModule } from '@komerce-design/angular';
+import { CheckboxModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-checkbox-states',

@@ -22,7 +22,7 @@ test('compile-library.mjs compiles root src/*.lite.tsx into standalone library/*
     stat: await fs.stat(path.join(libraryDir, target, 'dist')),
   })));
   for (const { target, pkgJson, stat } of pkgStats) {
-    assert.equal(pkgJson.name, `@komerce-design/${target}`);
+    assert.equal(pkgJson.name, `@km-design-system/${target}`);
     assert.ok(stat.isDirectory(), `expected library/${target}/dist directory to exist`);
   }
 
@@ -235,7 +235,7 @@ import {
   type DatePickerProps,
   type InputDropdownProps,
   type ToastProps,
-} from "@komerce-design/angular";
+} from "@km-design-system/angular";
 
 @Component({
   selector: "kd-ng14-consumer",
@@ -286,7 +286,7 @@ export class Ng14ConsumerModule {}
           rootDir: tmpDir,
           outDir: path.join(tmpDir, 'out'),
           paths: {
-            '@komerce-design/angular': [path.join(pkgDistDir, 'index.d.ts')],
+            '@km-design-system/angular': [path.join(pkgDistDir, 'index.d.ts')],
             '@angular/core': [ngCore],
             '@angular/common': [ngCommon],
             rxjs: [rxjsDir],

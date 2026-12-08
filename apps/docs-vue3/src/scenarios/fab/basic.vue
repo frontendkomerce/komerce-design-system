@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { FAB } from '@komerce-design/vue3';
+import { FAB } from '@km-design-system/vue3';
 
 const count = ref(0);
 </script>

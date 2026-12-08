@@ -9,7 +9,7 @@ Ask an existing maintainer for:
 | Access | Needed for |
 | --- | --- |
 | Collaborator on `github.com/frontendkomerce/komerce-design-system` (*Write*; *Admin* for whoever manages rulesets and environments) | cloning, PRs |
-| Reviewer on the `npm` GitHub environment and member of the `komerce-design` npm organization | release owners only |
+| Reviewer on the `npm` GitHub environment and member of the `km-design-system` npm organization | release owners only |
 | View access to the Figma file *Design System Komerce* | syncing components and tokens from Figma |
 | A logged-in `agy` CLI, or an OpenAI-compatible endpoint and key | `pnpm komerce sync` and `regen` (LLM authoring); not needed for hand edits |
 

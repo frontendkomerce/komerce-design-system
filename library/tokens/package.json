@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/tokens",
+  "name": "@km-design-system/tokens",
   "version": "0.1.0",
   "description": "Komerce Design System semantic tokens (CSS variables, Tailwind v4 theme, TypeScript constants)",
   "license": "MIT",

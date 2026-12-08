@@ -1,5 +1,5 @@
 import React from 'react';
-import { Toggle } from '@komerce-design/react';
+import { Toggle } from '@km-design-system/react';
 
 export default function ReactToggleSizesScenario() {
   return (

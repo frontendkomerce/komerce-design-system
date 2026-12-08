@@ -7,7 +7,7 @@
     ListItemDescription,
     ListItemTrailing,
     Badge,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 </script>
 
 <div data-testid="scenario-list-item-custom" class="kd:flex kd:max-w-md kd:flex-col kd:gap-2">

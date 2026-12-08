@@ -1,5 +1,5 @@
 <script setup>
-import { Badge } from '@komerce-design/vue3';
+import { Badge } from '@km-design-system/vue3';
 </script>
 
 <template>

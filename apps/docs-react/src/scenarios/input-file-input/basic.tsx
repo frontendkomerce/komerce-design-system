@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { InputFileInput } from '@komerce-design/react';
+import { InputFileInput } from '@km-design-system/react';
 
 export default function ReactInputFileInputBasicScenario() {
   const [fileName, setFileName] = useState('');

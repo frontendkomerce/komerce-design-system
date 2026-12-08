@@ -1,5 +1,5 @@
 <script setup>
-import { Chart, ChartBar, ChartHorizontalBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/vue3';
+import { Chart, ChartBar, ChartHorizontalBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/vue3';
 
 const stackedData = [
   { label: 'Sen', values: [60, 45, 30] },

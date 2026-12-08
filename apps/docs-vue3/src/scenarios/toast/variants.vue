@@ -1,5 +1,5 @@
 <script setup>
-import { Toast } from '@komerce-design/vue3';
+import { Toast } from '@km-design-system/vue3';
 </script>
 
 <template>

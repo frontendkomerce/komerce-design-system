@@ -8,7 +8,7 @@ import {
   MenuSub,
   MenuSubButton,
   MenuSubItem,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 export default function ReactMenuItemHorizontalScenario() {
   const [active, setActive] = useState('overview');

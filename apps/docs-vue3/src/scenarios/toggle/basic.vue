@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Toggle } from '@komerce-design/vue3';
+import { Toggle } from '@km-design-system/vue3';
 
 const pressed = ref(false);
 </script>

@@ -1,5 +1,5 @@
 <script>
-import { InputTextArea } from '@komerce-design/vue2';
+import { InputTextArea } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2InputTextAreaBasicScenario',

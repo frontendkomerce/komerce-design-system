@@ -10,7 +10,7 @@ import {
   TableHeaderRow,
   TableNoBodyCell,
   TableNoHeaderCell,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 const ORDERS = [
   { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badgeStatus: 'success' as const, amountText: 'Rp 450.000' },

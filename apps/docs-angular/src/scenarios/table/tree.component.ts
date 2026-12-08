@@ -13,7 +13,7 @@ import {
   TableBodyCellModule,
   TableExpandCellModule,
   TableCellValueModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 interface RegionNode {
   id: string;

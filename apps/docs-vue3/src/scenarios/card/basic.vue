@@ -1,5 +1,5 @@
 <script setup>
-import { Button, Card, CardFooter, CardHeader } from '@komerce-design/vue3';
+import { Button, Card, CardFooter, CardHeader } from '@km-design-system/vue3';
 </script>
 
 <template>

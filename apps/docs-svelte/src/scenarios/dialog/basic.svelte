@@ -8,7 +8,7 @@
     DialogClose,
     Button,
     InputText,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 
   let open = $state(false);
   let name = $state('Budi Santoso');

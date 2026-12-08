@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { InputDropdown, InputDropdownItem, getDropdownOptions } from '@komerce-design/vue3';
+import { InputDropdown, InputDropdownItem, getDropdownOptions } from '@km-design-system/vue3';
 
 const COURIERS = [
   { value: 'jne', label: 'JNE Express' },

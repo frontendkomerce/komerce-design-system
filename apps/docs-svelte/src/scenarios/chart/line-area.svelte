@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, ChartLine, ChartLegend, ChartLegendItem, Tooltip, createTooltipController, toggleListItem } from '@komerce-design/svelte';
+  import { Chart, ChartLine, ChartLegend, ChartLegendItem, Tooltip, createTooltipController, toggleListItem } from '@km-design-system/svelte';
 
   const series = [
     { name: 'Pendapatan', color: '#08A0F7' },

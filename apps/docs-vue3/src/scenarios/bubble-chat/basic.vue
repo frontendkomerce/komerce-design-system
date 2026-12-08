@@ -1,5 +1,5 @@
 <script setup>
-import { BubbleChat } from '@komerce-design/vue3';
+import { BubbleChat } from '@km-design-system/vue3';
 </script>
 
 <template>

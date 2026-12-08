@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy } from '@angular/core';
-import { ChartLineModule, TooltipModule, createTooltipController } from '@komerce-design/angular';
+import { ChartLineModule, TooltipModule, createTooltipController } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-tooltip-chart-bound',

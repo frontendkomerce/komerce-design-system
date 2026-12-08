@@ -13,7 +13,7 @@ import {
   isSpaNavigationEvent,
   parseDocsRoute,
   withDocsBase,
-} from '@komerce-design/docs-content/shell';
+} from '@km-design-system/docs-content/shell';
 import {
   DOCS_INDEX,
   DOCS_PAGES,

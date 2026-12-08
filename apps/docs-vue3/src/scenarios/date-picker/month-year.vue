@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { DatePicker } from '@komerce-design/vue3';
+import { DatePicker } from '@km-design-system/vue3';
 
 const monthVal = ref('2026-08');
 const yearVal = ref('2026');

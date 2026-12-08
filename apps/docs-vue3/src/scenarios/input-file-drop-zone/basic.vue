@@ -1,5 +1,5 @@
 <script setup>
-import { InputFileDropZone } from '@komerce-design/vue3';
+import { InputFileDropZone } from '@km-design-system/vue3';
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ButtonModule, CardFooterModule, CardHeaderModule, CardModule } from '@komerce-design/angular';
+import { ButtonModule, CardFooterModule, CardHeaderModule, CardModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-card-basic',

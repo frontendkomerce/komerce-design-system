@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { IconPlaceholder, Menu, MenuItem } from '@komerce-design/vue3';
+import { IconPlaceholder, Menu, MenuItem } from '@km-design-system/vue3';
 
 const active = ref('dashboard');
 </script>

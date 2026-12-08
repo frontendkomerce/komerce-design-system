@@ -10,7 +10,7 @@ import {
   TableHeaderCellModule,
   TableBodyRowModule,
   TableBodyCellModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 const INVOICE_ROWS = [
   { id: '1', partner: 'Mitra Bandung', courier: 'JNE Reguler', parcels: 18, feeText: 'Rp 180.000' },

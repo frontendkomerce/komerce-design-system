@@ -1,6 +1,6 @@
 # Headless Form Controller — Arsitektur & Detail Teknis (`core-form`)
 
-`@komerce-design/{react,vue3,svelte,vue2,angular}` menyediakan **Headless Form Controller** (`createFormController`, `fromRules`) beserta reactive adapters (`useForm` & `useFormField` di React, Vue 3, dan Vue 2) yang bekerja *plug-and-play* dengan seluruh **14 komponen form & input** di 5 framework tanpa dependency pihak ketiga.
+`@km-design-system/{react,vue3,svelte,vue2,angular}` menyediakan **Headless Form Controller** (`createFormController`, `fromRules`) beserta reactive adapters (`useForm` & `useFormField` di React, Vue 3, dan Vue 2) yang bekerja *plug-and-play* dengan seluruh **14 komponen form & input** di 5 framework tanpa dependency pihak ketiga.
 
 > **Panduan Implementasi di Project**: Untuk contoh penerapan kasus bisnis (multi-component, multi-page/multi-step wizard, nested & dynamic form, serta validasi lewat API end-to-end) dan playground interaktif 5 framework, lihat halaman komponen [Form](/components/form).
 
@@ -134,7 +134,7 @@ Secara default (`validationMode: 'onTouched'`), controller menerapkan pola **Pun
 
 ## 7. Headless Primitives untuk OTP, Dropdown & File Upload (`core-form` & `core-file`)
 
-Selain `createFormController`, paket `@komerce-design/{react,vue3,svelte,vue2,angular}` juga mengekspor fungsi primitif murni (SSR-safe) untuk membangun input custom:
+Selain `createFormController`, paket `@km-design-system/{react,vue3,svelte,vue2,angular}` juga mengekspor fungsi primitif murni (SSR-safe) untuk membangun input custom:
 
 | Fungsi | Signature | Deskripsi |
 | :--- | :--- | :--- |

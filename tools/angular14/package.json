@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/angular14-toolchain",
+  "name": "@km-design-system/angular14-toolchain",
   "version": "0.1.0",
   "private": true,
   "devDependencies": {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { IconPlaceholder, Menu, MenuItem } from '@komerce-design/svelte';
+  import { IconPlaceholder, Menu, MenuItem } from '@km-design-system/svelte';
 
   let active = $state('dashboard');
 </script>

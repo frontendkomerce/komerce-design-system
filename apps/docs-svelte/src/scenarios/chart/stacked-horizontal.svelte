@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, ChartBar, ChartHorizontalBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/svelte';
+  import { Chart, ChartBar, ChartHorizontalBar, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/svelte';
 
   const stackedData = [
     { label: 'Sen', values: [60, 45, 30] },

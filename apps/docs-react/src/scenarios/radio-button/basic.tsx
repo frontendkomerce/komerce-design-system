@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RadioButton } from '@komerce-design/react';
+import { RadioButton } from '@km-design-system/react';
 
 export default function ReactRadioButtonBasicScenario() {
   const [courier, setCourier] = useState('jne');

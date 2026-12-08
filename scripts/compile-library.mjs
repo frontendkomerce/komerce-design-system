@@ -18,7 +18,7 @@ export const TARGETS = ['react', 'vue3', 'svelte', 'vue2', 'angular'];
 
 async function loadCompiler(rootDir) {
   try {
-    return await import('@komerce-design/mitosis-compiler');
+    return await import('@km-design-system/mitosis-compiler');
   } catch {
     const fallback = path.resolve(rootDir, 'packages/mitosis-compiler/dist/index.js');
     return await import(fallback);

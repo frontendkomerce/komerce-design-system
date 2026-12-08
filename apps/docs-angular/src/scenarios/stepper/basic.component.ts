@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { StepperItemModule, StepperModule } from '@komerce-design/angular';
+import { StepperItemModule, StepperModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-stepper-basic',

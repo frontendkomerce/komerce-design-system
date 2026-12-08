@@ -1,5 +1,5 @@
 <script setup>
-import { Breadcrumb, BreadcrumbItem } from '@komerce-design/vue3';
+import { Breadcrumb, BreadcrumbItem } from '@km-design-system/vue3';
 </script>
 
 <template>

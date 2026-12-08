@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/api",
+  "name": "@km-design-system/api",
   "version": "1.0.0",
   "type": "module",
   "main": "dist/index.js",
@@ -13,9 +13,9 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@komerce-design/contracts": "workspace:*",
-    "@komerce-design/mitosis-author": "workspace:*",
-    "@komerce-design/mitosis-compiler": "workspace:*",
+    "@km-design-system/contracts": "workspace:*",
+    "@km-design-system/mitosis-author": "workspace:*",
+    "@km-design-system/mitosis-compiler": "workspace:*",
     "typescript": "^5.8.2"
   },
   "devDependencies": {

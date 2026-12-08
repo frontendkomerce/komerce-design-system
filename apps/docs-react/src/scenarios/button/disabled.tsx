@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button } from '@komerce-design/react';
+import { Button } from '@km-design-system/react';
 
 export default function ReactButtonDisabledScenario() {
   const [count, setCount] = useState(0);

@@ -5,7 +5,7 @@ import {
   Button, Checkbox, DatePicker, InputDropdown, InputDropdownItem,
   InputOTP, InputText, InputTextArea, RadioButton, Slider, SwitchButton,
   createFormController, getDropdownOptions,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 const COURIER_OPTIONS = [
   { label: 'JNE Reguler (Estimasi 2-3 Hari)', value: 'jne-reg' },
@@ -101,7 +101,7 @@ const DOCUMENT_UPLOADS_SNIPPET = `import React, { useState } from 'react';
 import {
   Badge, InputFileDropZone, InputFileInput, InputImageUploader,
   InputMultipleFileUpload, InputMultipleFileUploadItem, getFileState,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 export function DocumentUploadsExample({ form }: { form: any }) {
   const [files, setFiles] = useState([

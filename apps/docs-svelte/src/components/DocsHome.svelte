@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Badge } from '@komerce-design/svelte';
-  import { withDocsBase } from '@komerce-design/docs-content/shell';
+  import { Badge } from '@km-design-system/svelte';
+  import { withDocsBase } from '@km-design-system/docs-content/shell';
   import type { DocsIndexEntry } from 'virtual:docs-content';
 
   let {
@@ -27,7 +27,7 @@
       Dokumentasi interaktif yang dijalankan langsung di runtime Svelte 5 tanpa
       <code class="docs-inline-code">iframe</code>. Setiap contoh kode dibaca langsung dari
       skenario asli dan diuji dengan paket hasil build
-      <code class="docs-inline-code">@komerce-design/svelte</code>.
+      <code class="docs-inline-code">@km-design-system/svelte</code>.
     </p>
     <div class="docs-hero-actions">
       <a
@@ -37,7 +37,7 @@
       >
         Mulai dari {items[0]?.title || 'Button'} →
       </a>
-      <code class="docs-install-pill">pnpm add @komerce-design/svelte</code>
+      <code class="docs-install-pill">pnpm add @km-design-system/svelte</code>
       <a href={withDocsBase('/guides/getting-started')} class="docs-fullscreen-link">
         Panduan Instalasi →
       </a>

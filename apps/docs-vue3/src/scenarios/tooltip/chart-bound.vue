@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, shallowRef } from 'vue';
-import { ChartLine, Tooltip, createTooltipController } from '@komerce-design/vue3';
+import { ChartLine, Tooltip, createTooltipController } from '@km-design-system/vue3';
 
 const DATA = [
   { label: 'Jan', values: [2400000, 1800000] },

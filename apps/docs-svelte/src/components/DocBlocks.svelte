@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Badge } from '@komerce-design/svelte';
+  import { Badge } from '@km-design-system/svelte';
   import {
     bindTocScrollSpy,
     buildComponentToc,
     toAnchorId,
-  } from '@komerce-design/docs-content/shell';
+  } from '@km-design-system/docs-content/shell';
   import type { DocsPageData } from 'virtual:docs-content';
   import { SCENARIO_MAP } from '../lib/router';
   import ScenarioBlock from './ScenarioBlock.svelte';

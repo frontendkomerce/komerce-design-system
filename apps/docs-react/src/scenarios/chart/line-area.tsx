@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Chart, ChartLine, ChartLegend, ChartLegendItem, Tooltip, createTooltipController, toggleListItem } from '@komerce-design/react';
+import { Chart, ChartLine, ChartLegend, ChartLegendItem, Tooltip, createTooltipController, toggleListItem } from '@km-design-system/react';
 
 const SERIES = [
   { name: 'Pendapatan', color: '#08A0F7' },

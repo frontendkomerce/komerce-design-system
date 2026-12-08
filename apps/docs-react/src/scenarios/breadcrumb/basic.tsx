@@ -1,5 +1,5 @@
 import React from 'react';
-import { Breadcrumb, BreadcrumbItem } from '@komerce-design/react';
+import { Breadcrumb, BreadcrumbItem } from '@km-design-system/react';
 
 export default function ReactBreadcrumbBasicScenario() {
   return (

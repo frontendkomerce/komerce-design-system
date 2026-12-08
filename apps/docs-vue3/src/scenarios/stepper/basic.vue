@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Stepper, StepperItem } from '@komerce-design/vue3';
+import { Stepper, StepperItem } from '@km-design-system/vue3';
 
 const steps = ['Data Pengirim', 'Alamat Tujuan', 'Konfirmasi'];
 const active = ref(1);

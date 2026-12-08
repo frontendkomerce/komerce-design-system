@@ -13,7 +13,7 @@ import {
   TableExpandableRowModule,
   TableCellValueModule,
   BadgeModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 
 const BUNDLES = [
   { id: 'BND-01', customer: 'Budi Santoso', courier: 'JNE Reguler', amount: 'Rp 1.450.000', detail: '2x Sepatu Lari Pro + 1x Kaos Kaki Olahraga (Resi: JNE-882910)' },

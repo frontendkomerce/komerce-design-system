@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, ChartGauge, ChartFunnel, ChartWaterfall, Tooltip, createTooltipController } from '@komerce-design/svelte';
+  import { Chart, ChartGauge, ChartFunnel, ChartWaterfall, Tooltip, createTooltipController } from '@km-design-system/svelte';
 
   const funnelData = [
     { label: 'Kunjungan', value: 12500 },

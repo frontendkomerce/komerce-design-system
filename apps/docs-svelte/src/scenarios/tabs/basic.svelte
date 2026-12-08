@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { TabItem, TabPanel, Tabs } from '@komerce-design/svelte';
+  import { TabItem, TabPanel, Tabs } from '@km-design-system/svelte';
 
   let tab = $state<'semua' | 'dikirim' | 'selesai'>('semua');
 </script>

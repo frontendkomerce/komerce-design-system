@@ -5,7 +5,7 @@ import {
   TableExpandableRow, TableExpandCell, TableFooter, TableHeader, TableHeaderCell, TableHeaderRow,
   TableLoading, TableNoBodyCell, TableNoHeaderCell,
   createTableController, filterByCriteria, retainValidIds,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 import type { OverlayInstance } from '../OverlayHosts';
 import { CodeShowcaseCard } from '../components/CodeShowcaseCard';
 import { buildTableCodeSnippet, type TableViewMode } from '../snippets/tableCodeSnippet';

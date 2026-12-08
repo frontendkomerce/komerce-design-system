@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Divider } from '@komerce-design/svelte';
+  import { Divider } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:flex kd:flex-col kd:gap-4">

@@ -1,6 +1,6 @@
 # Headless Table Controller (`useTable` & `createTableController`)
 
-`@komerce-design/{react,vue3,svelte,vue2,angular}` menyediakan **Headless Table Controller** (`createTableController`), hook reaktif **`useTable`** (untuk React, Vue 3, dan Vue 2.7), serta fungsi-fungsi tabel dan virtualisasi murni (`getTableCellValue`, `sortTableRows`, `paginateTableRows`, `filterTableRows`, `computeTableRowSpans`, `getSelectionState`, `toggleSelection`, `handleTableContainerScroll`, `getVirtualWindow`, `isNearScrollBottom`) yang bekerja secara *plug-and-play* dengan keluarga komponen `Table` di **5 framework**.
+`@km-design-system/{react,vue3,svelte,vue2,angular}` menyediakan **Headless Table Controller** (`createTableController`), hook reaktif **`useTable`** (untuk React, Vue 3, dan Vue 2.7), serta fungsi-fungsi tabel dan virtualisasi murni (`getTableCellValue`, `sortTableRows`, `paginateTableRows`, `filterTableRows`, `computeTableRowSpans`, `getSelectionState`, `toggleSelection`, `handleTableContainerScroll`, `getVirtualWindow`, `isNearScrollBottom`) yang bekerja secara *plug-and-play* dengan keluarga komponen `Table` di **5 framework**.
 
 ::: tip Live Interactive Scenarios (5 Framework)
 Uji langsung seluruh skenario interaktif tabel di runtime native masing-masing framework (tanpa `iframe`):
@@ -51,7 +51,7 @@ Fitur kunci:
 
 ## 2. Contoh Penggunaan `useTable` & `createTableController` di 5 Framework
 
-React, Vue 3, dan Vue 2.7 menyediakan hook **`useTable`** langsung dari root package `@komerce-design/{react,vue3,vue2}` (juga menerima instance `createTableController` jika dibuat di luar komponen). Svelte 5 dan Angular 14 menggunakan `createTableController` secara langsung:
+React, Vue 3, dan Vue 2.7 menyediakan hook **`useTable`** langsung dari root package `@km-design-system/{react,vue3,vue2}` (juga menerima instance `createTableController` jika dibuat di luar komponen). Svelte 5 dan Angular 14 menggunakan `createTableController` secara langsung:
 
 ::: code-group
 
@@ -74,7 +74,7 @@ import {
   TableCellValue,
   TableEmpty,
   Pagination,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 interface Order {
   id: string;
@@ -175,7 +175,7 @@ import {
   TableCellValue,
   TableEmpty,
   Pagination,
-} from '@komerce-design/vue3';
+} from '@km-design-system/vue3';
 
 const { state: snap, ...table } = useTable({
   rows: [
@@ -246,7 +246,7 @@ import {
   TableCellValue,
   TableEmpty,
   Pagination,
-} from '@komerce-design/vue2';
+} from '@km-design-system/vue2';
 
 export default {
   components: {
@@ -324,7 +324,7 @@ export default {
     TableCellValue,
     TableEmpty,
     Pagination,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 
   const table = createTableController({
     rows: [
@@ -378,7 +378,7 @@ export default {
 
 ```ts [Angular]
 import { Component, OnDestroy } from '@angular/core';
-import { createTableController } from '@komerce-design/angular';
+import { createTableController } from '@km-design-system/angular';
 
 @Component({
   selector: 'app-orders-table',
@@ -479,7 +479,7 @@ import {
   TableBodyRow,
   TableBodyCell,
   TableExpandCell,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 interface RegionNode {
   id: string;
@@ -730,7 +730,7 @@ Saat data sedang diambil dari jaringan, render `<TableLoading colSpan={5} label=
 
 ## 5. Pure Functional Table & Virtualization Helpers (`core-table.ts` & `core-virtual.ts`)
 
-Bagi aplikasi yang menggunakan state eksternal (seperti URL query params, Redux/Pinia, atau server-side pagination) maupun komponen virtual list kustom, seluruh fungsi murni di `core-table.ts` dan `core-virtual.ts` diekspor langsung dari `@komerce-design/{react,vue3,vue2,svelte,angular}`:
+Bagi aplikasi yang menggunakan state eksternal (seperti URL query params, Redux/Pinia, atau server-side pagination) maupun komponen virtual list kustom, seluruh fungsi murni di `core-table.ts` dan `core-virtual.ts` diekspor langsung dari `@km-design-system/{react,vue3,vue2,svelte,angular}`:
 
 | Helper Function | Signature | Description |
 | :--- | :--- | :--- |
@@ -753,7 +753,7 @@ import {
   computeTableRowSpans,
   getVirtualWindow,
   isNearScrollBottom,
-} from '@komerce-design/react'; // atau vue3, vue2, svelte, angular
+} from '@km-design-system/react'; // atau vue3, vue2, svelte, angular
 
 // 1. Nested path access dengan getTableCellValue
 const city = getTableCellValue({ partner: { address: { city: 'Bandung' } } }, 'partner.address.city');

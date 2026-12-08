@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { InputText, createFormController, useFormField } from '@komerce-design/vue3';
+import { InputText, createFormController, useFormField } from '@km-design-system/vue3';
 
 const controller = createFormController({ initialValues: { shopName: '', city: '' } });
 onBeforeUnmount(() => controller.dispose());

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, ChartBar, ChartLine, Tooltip, createTooltipController } from '@komerce-design/svelte';
+  import { Chart, ChartBar, ChartLine, Tooltip, createTooltipController } from '@km-design-system/svelte';
 
   const zoomData = [
     { label: 'D1', value: 85 },

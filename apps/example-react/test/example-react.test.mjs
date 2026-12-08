@@ -30,12 +30,12 @@ async function readAllReactExampleSources() {
   return contents.join('\n');
 }
 
-test('example-react imports and demonstrates every single component from @komerce-design/react (including ToastViewport)', async () => {
+test('example-react imports and demonstrates every single component from @km-design-system/react (including ToastViewport)', async () => {
   const indexPath = path.join(rootDir, 'library/react/dist/index.js');
   const indexContent = await fs.readFile(indexPath, 'utf-8');
   const exportedNames = [...indexContent.matchAll(/export \{ default as (\w+) \}/g)].map((m) => m[1]);
   assert.ok(exportedNames.length >= 79, `expected >= 79 exported components, got ${exportedNames.length}`);
-  assert.ok(exportedNames.includes('ToastViewport'), 'expected ToastViewport to be exported from @komerce-design/react');
+  assert.ok(exportedNames.includes('ToastViewport'), 'expected ToastViewport to be exported from @km-design-system/react');
 
   const combinedSource = await readAllReactExampleSources();
   const missing = exportedNames.filter((name) => !new RegExp(`\\b${name}\\b`).test(combinedSource));
@@ -82,7 +82,7 @@ test('example-react headless controllers handle dirty state, rapid abort, placem
     bindControllerProps,
     inputTextController,
     handleTextInput,
-  } = await import('@komerce-design/react/utils.js');
+  } = await import('@km-design-system/react/utils.js');
 
   const logs = [];
   const form = createShipmentForm((entry) => logs.push(entry));

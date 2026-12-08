@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Progressbar } from '@komerce-design/svelte';
+  import { Button, Progressbar } from '@km-design-system/svelte';
 
   let value = $state(40);
 </script>

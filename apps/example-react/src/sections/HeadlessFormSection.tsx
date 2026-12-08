@@ -3,7 +3,7 @@ import {
   Badge, Button, Checkbox, DatePicker, InputDropdown, InputDropdownItem,
   InputOTP, InputText, InputTextArea, RadioButton, Slider, SwitchButton,
   TabItem, TabPanel, Tabs, TimePicker, getDropdownOptions, useFormField,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 import { CodeShowcaseCard } from '../components/CodeShowcaseCard';
 import { useRenderCount } from '../components/RerenderMonitor';
 import { buildFormCodeSnippet } from '../snippets/formCodeSnippet';

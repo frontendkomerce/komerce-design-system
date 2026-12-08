@@ -18,7 +18,7 @@
     SwitchButton,
     TimePicker,
     createFormController,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 
   const COURIERS = [
     { id: 'jne', label: 'JNE Reguler' },

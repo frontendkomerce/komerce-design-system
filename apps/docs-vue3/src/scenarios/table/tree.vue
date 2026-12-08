@@ -12,7 +12,7 @@ import {
   TableBodyCell,
   TableExpandCell,
   TableCellValue,
-} from '@komerce-design/vue3';
+} from '@km-design-system/vue3';
 
 const REGIONS = [
   {

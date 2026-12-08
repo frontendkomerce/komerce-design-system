@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { IconPlaceholder, Menu, MenuItem } from '@komerce-design/react';
+import { IconPlaceholder, Menu, MenuItem } from '@km-design-system/react';
 
 export default function ReactMenuItemBasicScenario() {
   const [active, setActive] = useState('dashboard');

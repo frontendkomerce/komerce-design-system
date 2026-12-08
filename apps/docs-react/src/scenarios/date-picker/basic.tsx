@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DatePicker } from '@komerce-design/react';
+import { DatePicker } from '@km-design-system/react';
 
 export default function ReactDatePickerBasicScenario() {
   const [date, setDate] = useState('');

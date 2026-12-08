@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Toggle, ToggleGroup } from '@komerce-design/svelte';
+  import { Toggle, ToggleGroup } from '@km-design-system/svelte';
 
   const options = ['Harian', 'Mingguan', 'Bulanan'];
   let period = $state('Harian');

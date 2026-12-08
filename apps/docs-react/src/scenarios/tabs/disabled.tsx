@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TabItem, TabPanel, Tabs } from '@komerce-design/react';
+import { TabItem, TabPanel, Tabs } from '@km-design-system/react';
 
 export default function ReactTabsDisabledScenario() {
   const [tab, setTab] = useState<'reguler' | 'express' | 'luar-negeri' | 'kargo'>('reguler');

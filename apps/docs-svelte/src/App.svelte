@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { isFrameworkHref, isSpaNavigationEvent } from '@komerce-design/docs-content/shell';
+  import { isFrameworkHref, isSpaNavigationEvent } from '@km-design-system/docs-content/shell';
   import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
   import { SCENARIO_MAP, parseRoute } from './lib/router';
   import DocsHeader from './components/DocsHeader.svelte';

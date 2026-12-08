@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { InputImageUploaderModule } from '@komerce-design/angular';
+import { InputImageUploaderModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-input-image-uploader-basic',

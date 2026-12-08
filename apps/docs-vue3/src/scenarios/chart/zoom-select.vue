@@ -1,5 +1,5 @@
 <script setup>
-import { Chart, ChartBar, ChartLine, Tooltip, createTooltipController } from '@komerce-design/vue3';
+import { Chart, ChartBar, ChartLine, Tooltip, createTooltipController } from '@km-design-system/vue3';
 
 const zoomData = [
   { label: 'D1', value: 85 },

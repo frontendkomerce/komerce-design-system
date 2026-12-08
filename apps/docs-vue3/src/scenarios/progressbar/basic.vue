@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Button, Progressbar } from '@komerce-design/vue3';
+import { Button, Progressbar } from '@km-design-system/vue3';
 
 const value = ref(40);
 </script>

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { InputFileInputModule } from '@komerce-design/angular';
+import { InputFileInputModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-input-file-input-basic',

@@ -15,7 +15,7 @@ import {
   TableCellValue, TableCheckboxBodyCell, TableCheckboxHeaderCell, TableEmpty,
   TableHeaderCell, TableHeaderRow, TableNoBodyCell, TableNoHeaderCell,
   createOverlayController, createTableController, filterByCriteria, getVirtualWindow, retainValidIds,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 export function OperationsOrderTable({ initialOrders }: { initialOrders: OrderRow[] }) {
   const [, setTick] = useState(0);

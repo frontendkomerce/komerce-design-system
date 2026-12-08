@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   # Gate 1 (`make check`), plus the six packages packed as tarballs so a consumer app can try a
-  # PR build without publishing it: `pnpm add ./komerce-design-react-0.1.0.tgz`.
+  # PR build without publishing it: `pnpm add ./km-design-system-react-0.1.0.tgz`.
   check:
     runs-on: ubuntu-latest
     steps:
@@ -61,7 +61,7 @@ jobs:
       - run: node scripts/a11y-audit.mjs --enforce
       - run: node --test scripts/angular-*.test.mjs
       - run: for fw in react vue3 vue2 svelte angular; do FRAMEWORK=$fw pnpm e2e || exit 1; done
-      - run: pnpm --filter @komerce-design/docs-content check:behaviors
+      - run: pnpm --filter @km-design-system/docs-content check:behaviors
       - uses: actions/upload-artifact@v7
         if: always()
         with:

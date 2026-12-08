@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FAB } from '@komerce-design/svelte';
+  import { FAB } from '@km-design-system/svelte';
 
   let count = $state(0);
 </script>

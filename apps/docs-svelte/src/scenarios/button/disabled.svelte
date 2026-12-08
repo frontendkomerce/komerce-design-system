@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from '@komerce-design/svelte';
+  import { Button } from '@km-design-system/svelte';
 
   let count = $state(0);
 </script>

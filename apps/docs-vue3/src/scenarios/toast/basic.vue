@@ -1,5 +1,5 @@
 <script setup>
-import { Button, Toaster, toast } from '@komerce-design/vue3';
+import { Button, Toaster, toast } from '@km-design-system/vue3';
 
 const TYPES = ['success', 'info', 'warning', 'error'];
 let seq = 0;

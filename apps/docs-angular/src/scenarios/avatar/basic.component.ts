@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AvatarModule } from '@komerce-design/angular';
+import { AvatarModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-avatar-basic',

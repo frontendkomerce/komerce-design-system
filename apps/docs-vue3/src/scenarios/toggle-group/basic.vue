@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Toggle, ToggleGroup } from '@komerce-design/vue3';
+import { Toggle, ToggleGroup } from '@km-design-system/vue3';
 
 const options = ['Harian', 'Mingguan', 'Bulanan'];
 const period = ref('Harian');

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InputMultipleFileUpload, InputMultipleFileUploadItem } from '@komerce-design/svelte';
+  import { InputMultipleFileUpload, InputMultipleFileUploadItem } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:max-w-md">

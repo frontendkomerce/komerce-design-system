@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Badge, Topbar, TopbarContent, TopbarTrigger } from '@komerce-design/react';
+import { Badge, Topbar, TopbarContent, TopbarTrigger } from '@km-design-system/react';
 
 export default function ReactTopbarBasicScenario() {
   const [toggled, setToggled] = useState(0);

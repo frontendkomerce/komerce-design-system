@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { List, ListItem, Button, type ListMarkerType } from '@komerce-design/react';
+import { List, ListItem, Button, type ListMarkerType } from '@km-design-system/react';
 
 const MODES: Array<{ id: ListMarkerType; label: string; ordered: boolean }> = [
   { id: 'decimal', label: '1, 2, 3 (Decimal)', ordered: true },

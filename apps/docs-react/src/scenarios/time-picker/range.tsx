@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, TimePicker } from '@komerce-design/react';
+import { Button, TimePicker } from '@km-design-system/react';
 
 export default function ReactTimePickerRangeScenario() {
   const [range, setRange] = useState('09:00 – 17:00');

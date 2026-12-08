@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Toast } from '@komerce-design/svelte';
+  import { Toast } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:flex kd:flex-col kd:gap-3">

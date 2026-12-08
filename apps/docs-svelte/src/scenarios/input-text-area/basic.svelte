@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InputTextArea } from '@komerce-design/svelte';
+  import { InputTextArea } from '@km-design-system/svelte';
 
   let note = $state('');
 </script>

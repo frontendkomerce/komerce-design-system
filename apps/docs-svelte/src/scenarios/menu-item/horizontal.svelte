@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { IconPlaceholder, Menu, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@komerce-design/svelte';
+  import { IconPlaceholder, Menu, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@km-design-system/svelte';
 
   let active = $state('overview');
   let open = $state(false);

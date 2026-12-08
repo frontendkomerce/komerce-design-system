@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { InputTextAreaModule } from '@komerce-design/angular';
+import { InputTextAreaModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-input-text-area-basic',

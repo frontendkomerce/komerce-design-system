@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { IconPlaceholder, Menu, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@komerce-design/vue3';
+import { IconPlaceholder, Menu, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@km-design-system/vue3';
 
 const active = ref('overview');
 const open = ref(false);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { InputFileDropZone } from '@komerce-design/react';
+import { InputFileDropZone } from '@km-design-system/react';
 
 export default function ReactInputFileDropZoneBasicScenario() {
   return (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { InputOTP } from '@komerce-design/react';
+import { InputOTP } from '@km-design-system/react';
 
 export default function ReactInputOTPBasicScenario() {
   const [code, setCode] = useState('');

@@ -1,5 +1,5 @@
 <script setup>
-import { InputImageUploader } from '@komerce-design/vue3';
+import { InputImageUploader } from '@km-design-system/vue3';
 </script>
 
 <template>

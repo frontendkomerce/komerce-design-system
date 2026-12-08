@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { InputMultipleFileUploadItemModule, InputMultipleFileUploadModule } from '@komerce-design/angular';
+import { InputMultipleFileUploadItemModule, InputMultipleFileUploadModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-input-multiple-file-upload-basic',

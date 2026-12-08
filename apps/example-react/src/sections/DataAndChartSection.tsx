@@ -8,7 +8,7 @@ import {
   computeNiceTicks, createTooltipController, filterActiveSeries, getChartBarState, getChartLineState,
   getChartPieState, getSmoothBezierPath, muteSeriesValues, scaleBand,
   scaleLinear, toggleListItem,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 import { CodeShowcaseCard } from '../components/CodeShowcaseCard';
 import {
   buildChartCodeSnippet, type ChartMode, type TooltipPos, type ValueFormatPreset,

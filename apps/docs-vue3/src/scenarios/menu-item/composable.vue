@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { IconPlaceholder, Menu, MenuAction, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@komerce-design/vue3';
+import { IconPlaceholder, Menu, MenuAction, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@km-design-system/vue3';
 
 const active = ref('variants');
 const level1 = ref(true);

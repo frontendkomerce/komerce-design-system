@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Card, CardFooter, CardHeader } from '@komerce-design/svelte';
+  import { Button, Card, CardFooter, CardHeader } from '@km-design-system/svelte';
 </script>
 
 <Card className="kd:max-w-sm">

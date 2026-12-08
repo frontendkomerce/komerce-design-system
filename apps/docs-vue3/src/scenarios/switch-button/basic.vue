@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { SwitchButton } from '@komerce-design/vue3';
+import { SwitchButton } from '@km-design-system/vue3';
 
 const enabled = ref(false);
 </script>

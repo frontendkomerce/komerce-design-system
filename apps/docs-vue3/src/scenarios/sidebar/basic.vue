@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/vue3';
+import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@km-design-system/vue3';
 
 const expanded = ref(true);
 </script>

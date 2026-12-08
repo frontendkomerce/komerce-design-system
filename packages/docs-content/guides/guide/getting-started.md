@@ -1,6 +1,6 @@
 # Panduan Mulai & Instalasi
 
-Pasang dan gunakan komponen `@komerce-design/*` di aplikasi **React**, **Vue 3**, **Svelte 5**, **Vue 2**, maupun **Angular** dalam 2 langkah:
+Pasang dan gunakan komponen `@km-design-system/*` di aplikasi **React**, **Vue 3**, **Svelte 5**, **Vue 2**, maupun **Angular** dalam 2 langkah:
 
 1. **Install Paket & Import `styles.css`** — cukup satu paket framework dan satu baris import CSS (tanpa perlu setup Tailwind). Paket dipublikasikan di `npmjs.com`, jadi tidak perlu token atau `.npmrc`.
 2. **Pakai Komponen** — langsung gunakan komponen UI, atau gabungkan dengan headless controller untuk form, tabel, dan chart.
@@ -14,29 +14,29 @@ Pasang dan gunakan komponen `@komerce-design/*` di aplikasi **React**, **Vue 3**
 ::: code-group
 
 ```bash [React]
-pnpm add @komerce-design/react
+pnpm add @km-design-system/react
 ```
 
 ```bash [Vue 3]
-pnpm add @komerce-design/vue3
+pnpm add @km-design-system/vue3
 ```
 
 ```bash [Svelte 5]
-pnpm add @komerce-design/svelte
+pnpm add @km-design-system/svelte
 ```
 
 ```bash [Vue 2]
-pnpm add @komerce-design/vue2
+pnpm add @km-design-system/vue2
 ```
 
 ```bash [Angular]
-pnpm add @komerce-design/angular
+pnpm add @km-design-system/angular
 ```
 
 :::
 
-- **Versi stabil (`latest`)**: `pnpm add @komerce-design/<fw>` — untuk produksi.
-- **Versi uji coba (`dev`)**: `pnpm add @komerce-design/<fw>@dev` — build terbaru dari branch `development`.
+- **Versi stabil (`latest`)**: `pnpm add @km-design-system/<fw>` — untuk produksi.
+- **Versi uji coba (`dev`)**: `pnpm add @km-design-system/<fw>@dev` — build terbaru dari branch `development`.
 
 ### B. Import CSS (Zero Setup)
 
@@ -44,14 +44,14 @@ Cukup import `styles.css` satu kali di entrypoint aplikasi Anda (`main.tsx`, `ma
 
 ```ts
 // Wajib: style seluruh komponen + token warna Light/Dark mode
-import '@komerce-design/react/styles.css';
+import '@km-design-system/react/styles.css';
 
 // Opsional: muat font Plus Jakarta Sans (styles.css tidak memuat webfont eksternal)
-import '@komerce-design/react/fonts.css';
+import '@km-design-system/react/fonts.css';
 ```
 
 ::: tip Varian `styles.layer.css` & Override `className`
-- Jika aplikasi Anda sudah memakai Tailwind v4 dan mengatur urutan cascade dengan `@layer`, gunakan `@komerce-design/<fw>/styles.layer.css` (terbungkus `@layer komerce`).
+- Jika aplikasi Anda sudah memakai Tailwind v4 dan mengatur urutan cascade dengan `@layer`, gunakan `@km-design-system/<fw>/styles.layer.css` (terbungkus `@layer komerce`).
 - Semua utility class internal memakai prefix `kd:`. Jika ingin menambah/mengganti style lewat prop `className` / `class`, gunakan prefix `kd:` (contoh: `className="kd:w-full kd:mt-4"`).
 :::
 
@@ -62,7 +62,7 @@ import '@komerce-design/react/fonts.css';
 ::: code-group
 
 ```tsx [React]
-import { Button, Badge } from '@komerce-design/react';
+import { Button, Badge } from '@km-design-system/react';
 
 export function App() {
   return (
@@ -78,7 +78,7 @@ export function App() {
 
 ```vue [Vue 3]
 <script setup lang="ts">
-import { Button, Badge } from '@komerce-design/vue3';
+import { Button, Badge } from '@km-design-system/vue3';
 </script>
 
 <template>
@@ -93,7 +93,7 @@ import { Button, Badge } from '@komerce-design/vue3';
 
 ```svelte [Svelte 5]
 <script lang="ts">
-  import { Button, Badge } from '@komerce-design/svelte';
+  import { Button, Badge } from '@km-design-system/svelte';
 </script>
 
 <div style="display: flex; align-items: center; gap: 12px; padding: 24px">
@@ -106,7 +106,7 @@ import { Button, Badge } from '@komerce-design/vue3';
 
 ```vue [Vue 2]
 <script>
-import { Button, Badge } from '@komerce-design/vue2';
+import { Button, Badge } from '@km-design-system/vue2';
 
 export default {
   components: { Button, Badge },
@@ -128,7 +128,7 @@ export default {
 
 ```ts [Angular]
 import { Component, NgModule } from '@angular/core';
-import { ButtonModule, BadgeModule } from '@komerce-design/angular';
+import { ButtonModule, BadgeModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'app-root',
@@ -178,15 +178,15 @@ document.documentElement.classList.toggle('dark');
 
 ### B. Pakai Token di Markup Sendiri atau Bersama `shadcn/ui`
 
-Jika Anda hanya memakai komponen `@komerce-design/<fw>`, bagian ini **opsional**. Namun jika markup HTML/JSX aplikasi Anda sendiri ingin memakai warna, tipografi, atau radius Komerce (lewat Tailwind v4), pasang `@komerce-design/tokens` lalu import:
+Jika Anda hanya memakai komponen `@km-design-system/<fw>`, bagian ini **opsional**. Namun jika markup HTML/JSX aplikasi Anda sendiri ingin memakai warna, tipografi, atau radius Komerce (lewat Tailwind v4), pasang `@km-design-system/tokens` lalu import:
 
 ```css
 /* src/styles/main.css — urutan bebas, aman bersama shadcn/ui */
 @import "tailwindcss";
 @import "./shadcn-theme.css";
-@import "@komerce-design/tokens/tokens.css";
-@import "@komerce-design/tokens/theme.css";
-@import "@komerce-design/react/styles.css";
+@import "@km-design-system/tokens/tokens.css";
+@import "@km-design-system/tokens/theme.css";
+@import "@km-design-system/react/styles.css";
 ```
 
 Token yang berpotensi bentrok dengan `shadcn/ui` atau skala radius Tailwind v4 sudah memakai namespace `kd-` (`--radius-kd-md`, `--color-kd-primary-foreground`). Lihat detail lengkapnya di [Design Tokens Explorer](/guides/tokens).

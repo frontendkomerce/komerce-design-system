@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Button, Toaster, toast } from '@komerce-design/react';
+import { Button, Toaster, toast } from '@km-design-system/react';
 
 const TYPES = ['success', 'info', 'warning', 'error'] as const;
 

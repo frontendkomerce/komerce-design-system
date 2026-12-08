@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/docs-react",
+  "name": "@km-design-system/docs-react",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@komerce-design/docs-content": "workspace:*",
-    "@komerce-design/react": "workspace:*",
-    "@komerce-design/tokens": "workspace:*",
+    "@km-design-system/docs-content": "workspace:*",
+    "@km-design-system/react": "workspace:*",
+    "@km-design-system/tokens": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

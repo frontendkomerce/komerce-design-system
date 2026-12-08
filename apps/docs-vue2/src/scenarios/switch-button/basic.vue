@@ -1,5 +1,5 @@
 <script>
-import { SwitchButton } from '@komerce-design/vue2';
+import { SwitchButton } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2SwitchButtonBasicScenario',

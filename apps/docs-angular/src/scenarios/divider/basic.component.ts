@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { DividerModule } from '@komerce-design/angular';
+import { DividerModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-divider-basic',

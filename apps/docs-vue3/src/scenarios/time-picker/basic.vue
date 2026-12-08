@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { TimePicker } from '@komerce-design/vue3';
+import { TimePicker } from '@km-design-system/vue3';
 
 const time = ref('');
 </script>

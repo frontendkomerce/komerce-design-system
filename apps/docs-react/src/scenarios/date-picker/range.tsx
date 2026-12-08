@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, DatePicker } from '@komerce-design/react';
+import { Button, DatePicker } from '@km-design-system/react';
 
 export default function ReactDatePickerRangeScenario() {
   const [range, setRange] = useState('2026-08-10 – 2026-08-17');

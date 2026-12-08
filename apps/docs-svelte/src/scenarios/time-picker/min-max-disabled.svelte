@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { TimePicker, type DisabledTimeContext } from '@komerce-design/svelte';
+  import { TimePicker, type DisabledTimeContext } from '@km-design-system/svelte';
 
   let singleTime = $state('10:00');
   let rangeTime = $state('09:00 – 16:00');

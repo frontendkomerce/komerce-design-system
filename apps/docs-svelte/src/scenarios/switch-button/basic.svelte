@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SwitchButton } from '@komerce-design/svelte';
+  import { SwitchButton } from '@km-design-system/svelte';
 
   let enabled = $state(false);
 </script>

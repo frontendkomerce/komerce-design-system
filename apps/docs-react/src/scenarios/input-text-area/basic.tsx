@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { InputTextArea } from '@komerce-design/react';
+import { InputTextArea } from '@km-design-system/react';
 
 export default function ReactInputTextAreaBasicScenario() {
   const [note, setNote] = useState('');

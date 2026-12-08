@@ -1,11 +1,11 @@
 <script>
-import { Badge } from '@komerce-design/vue2';
+import { Badge } from '@km-design-system/vue2';
 import {
   bindTocScrollSpy,
   buildComponentToc,
   getStatusEntries,
   toAnchorId,
-} from '@komerce-design/docs-content/shell';
+} from '@km-design-system/docs-content/shell';
 import { SCENARIO_MAP } from '../router';
 import ScenarioCard from './ScenarioCard.vue';
 

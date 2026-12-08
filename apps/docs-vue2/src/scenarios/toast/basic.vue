@@ -1,5 +1,5 @@
 <script>
-import { Button, Toaster, toast } from '@komerce-design/vue2';
+import { Button, Toaster, toast } from '@km-design-system/vue2';
 
 const TYPES = ['success', 'info', 'warning', 'error'];
 

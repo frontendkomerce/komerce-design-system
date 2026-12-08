@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Card, CardFooter, CardHeader } from '@komerce-design/react';
+import { Button, Card, CardFooter, CardHeader } from '@km-design-system/react';
 
 export default function ReactCardBasicScenario() {
   return (

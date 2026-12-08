@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { RadioButton } from '@komerce-design/vue3';
+import { RadioButton } from '@km-design-system/vue3';
 
 const courier = ref('jne');
 </script>

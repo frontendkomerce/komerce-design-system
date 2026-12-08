@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ButtonModule } from '@komerce-design/angular';
+import { ButtonModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-button-disabled',

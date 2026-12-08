@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TabItemModule, TabPanelModule, TabsModule } from '@komerce-design/angular';
+import { TabItemModule, TabPanelModule, TabsModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-tabs-disabled',

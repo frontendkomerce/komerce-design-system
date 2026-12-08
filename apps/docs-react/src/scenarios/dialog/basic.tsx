@@ -8,7 +8,7 @@ import {
   DialogClose,
   Button,
   InputText,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 export default function ReactDialogBasicScenario() {
   const [open, setOpen] = useState(false);

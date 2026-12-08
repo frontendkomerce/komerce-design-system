@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pagination } from '@komerce-design/react';
+import { Pagination } from '@km-design-system/react';
 
 export default function ReactPaginationBasicScenario() {
   const [page, setPage] = useState(1);

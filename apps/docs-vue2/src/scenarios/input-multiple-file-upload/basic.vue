@@ -1,5 +1,5 @@
 <script>
-import { InputMultipleFileUpload, InputMultipleFileUploadItem } from '@komerce-design/vue2';
+import { InputMultipleFileUpload, InputMultipleFileUploadItem } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2InputMultipleFileUploadBasicScenario',

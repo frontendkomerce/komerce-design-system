@@ -18,7 +18,7 @@ This ensures all `PageNode` objects are fully initialized in memory prior to tra
 
 1. Build the plugin bundle:
    ```bash
-   pnpm --filter @komerce-design/figma-plugin build
+   pnpm --filter @km-design-system/figma-plugin build
    ```
 2. Open Figma Desktop App.
 3. Navigate to **Plugins** -> **Development** -> **Import plugin from manifest...**.

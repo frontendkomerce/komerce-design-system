@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TimePickerModule, type DisabledTimeContext } from '@komerce-design/angular';
+import { TimePickerModule, type DisabledTimeContext } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-time-picker-min-max-disabled',

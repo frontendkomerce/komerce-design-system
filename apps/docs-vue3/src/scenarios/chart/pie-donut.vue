@@ -1,5 +1,5 @@
 <script setup>
-import { Chart, ChartPie, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@komerce-design/vue3';
+import { Chart, ChartPie, ChartLegend, ChartLegendItem, Tooltip, createTooltipController } from '@km-design-system/vue3';
 
 const pieData = [
   { label: 'Express', value: 45 },

@@ -19,12 +19,12 @@ The workflow consists of four stages:
 3. **Multi-Target Compilation & Quality Gate (`packages/mitosis-compiler` & `scripts/compile-library.mjs`)**:
    - Normalizes Mitosis AST patterns, enforces Tier 3 and cross-framework portability rules, and verifies in-memory TypeScript types.
    - Compiles `src/{components,icons}/*.lite.tsx` and copies `src/tokens/*` into standalone workspace packages under `library/*`:
-     - **`@komerce-design/tokens`** (`library/tokens`)
-     - **`@komerce-design/react`** (`library/react` — `.tsx`)
-     - **`@komerce-design/vue3`** (`library/vue3` — Composition API `.vue`)
-     - **`@komerce-design/svelte`** (`library/svelte` — `.svelte`)
-     - **`@komerce-design/vue2`** (`library/vue2` — Options API `.vue`)
-     - **`@komerce-design/angular`** (`library/angular` — `@Component` + `@NgModule` `.ts`)
+     - **`@km-design-system/tokens`** (`library/tokens`)
+     - **`@km-design-system/react`** (`library/react` — `.tsx`)
+     - **`@km-design-system/vue3`** (`library/vue3` — Composition API `.vue`)
+     - **`@km-design-system/svelte`** (`library/svelte` — `.svelte`)
+     - **`@km-design-system/vue2`** (`library/vue2` — Options API `.vue`)
+     - **`@km-design-system/angular`** (`library/angular` — `@Component` + `@NgModule` `.ts`)
 
 4. **Local Review & Targeted Regeneration (`apps/docs-*` & `pnpm komerce regen`)**:
    - **Live Multi-Framework Preview (`make docs-build && make docs-view`)**: Inspect all 5 native framework docs apps side-by-side at `http://127.0.0.1:4326`.

@@ -1,5 +1,5 @@
 <script setup>
-import { Avatar } from '@komerce-design/vue3';
+import { Avatar } from '@km-design-system/vue3';
 </script>
 
 <template>

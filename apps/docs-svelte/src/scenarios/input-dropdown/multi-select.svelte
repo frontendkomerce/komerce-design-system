@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InputDropdown, InputDropdownItem, getDropdownOptions } from '@komerce-design/svelte';
+  import { InputDropdown, InputDropdownItem, getDropdownOptions } from '@km-design-system/svelte';
 
   const COURIERS = [
     { value: 'jne', label: 'JNE Express' },

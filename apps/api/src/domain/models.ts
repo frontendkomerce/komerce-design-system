@@ -26,7 +26,7 @@ import type {
   SyncSummary,
   TaskStatus,
   TokenDiff,
-} from '@komerce-design/contracts';
+} from '@km-design-system/contracts';
 
 export type {
   ApplySyncRequest,

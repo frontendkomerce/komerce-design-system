@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Badge, Topbar, TopbarContent, TopbarTrigger } from '@komerce-design/vue3';
+import { Badge, Topbar, TopbarContent, TopbarTrigger } from '@km-design-system/vue3';
 
 const toggled = ref(0);
 </script>

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { InputOTPModule } from '@komerce-design/angular';
+import { InputOTPModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-input-otp-basic',

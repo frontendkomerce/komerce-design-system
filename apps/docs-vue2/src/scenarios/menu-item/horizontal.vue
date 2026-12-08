@@ -1,5 +1,5 @@
 <script>
-import { IconPlaceholder, Menu, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@komerce-design/vue2';
+import { IconPlaceholder, Menu, MenuBadge, MenuButton, MenuItem, MenuSub, MenuSubButton, MenuSubItem } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2MenuItemHorizontalScenario',

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge, Topbar, TopbarContent, TopbarTrigger } from '@komerce-design/svelte';
+  import { Badge, Topbar, TopbarContent, TopbarTrigger } from '@km-design-system/svelte';
 
   let toggled = $state(0);
 </script>

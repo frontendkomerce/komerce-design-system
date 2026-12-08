@@ -83,7 +83,7 @@ import {
   Topbar,
   TopbarContent,
   TopbarTrigger,
-} from '@komerce-design/vue2';
+} from '@km-design-system/vue2';
 
 const SAMPLE_POINTS = [
   { label: 'Mon', value: 34, values: [34, 45] },

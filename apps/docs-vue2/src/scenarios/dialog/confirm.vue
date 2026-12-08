@@ -1,5 +1,5 @@
 <script>
-import { Dialog, Button } from '@komerce-design/vue2';
+import { Dialog, Button } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2DialogConfirmScenario',

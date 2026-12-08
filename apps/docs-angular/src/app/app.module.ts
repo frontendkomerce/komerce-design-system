@@ -7,7 +7,7 @@ import {
   DividerModule,
   InputDropdownItemModule,
   InputDropdownModule,
-} from '@komerce-design/angular';
+} from '@km-design-system/angular';
 import { AppComponent } from './app.component';
 import { ComponentPageComponent } from './component-page.component';
 

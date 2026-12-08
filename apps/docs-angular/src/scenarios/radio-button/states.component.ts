@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RadioButtonModule } from '@komerce-design/angular';
+import { RadioButtonModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-radio-button-states',

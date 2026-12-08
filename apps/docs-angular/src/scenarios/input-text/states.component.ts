@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { InputTextModule } from '@komerce-design/angular';
+import { InputTextModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-input-text-states',

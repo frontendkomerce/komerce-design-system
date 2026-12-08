@@ -1,5 +1,5 @@
 import React from 'react';
-import { Toggle, ToggleGroup } from '@komerce-design/react';
+import { Toggle, ToggleGroup } from '@km-design-system/react';
 
 export default function ReactToggleGroupSizesScenario() {
   return (

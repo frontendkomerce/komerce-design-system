@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { InputDropdown, InputDropdownItem } from '@komerce-design/react';
+import { InputDropdown, InputDropdownItem } from '@km-design-system/react';
 
 const COURIERS = [
   { id: 'jne', label: 'JNE Reguler' },

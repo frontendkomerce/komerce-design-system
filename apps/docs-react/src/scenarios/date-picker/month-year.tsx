@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DatePicker } from '@komerce-design/react';
+import { DatePicker } from '@km-design-system/react';
 
 export default function ReactDatePickerMonthYearScenario() {
   const [monthVal, setMonthVal] = useState('2026-08');

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy } from '@angular/core';
-import { InputTextModule, createFormController } from '@komerce-design/angular';
+import { InputTextModule, createFormController } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-form-field-isolation',

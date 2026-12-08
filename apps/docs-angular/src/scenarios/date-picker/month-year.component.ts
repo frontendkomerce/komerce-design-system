@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { DatePickerModule } from '@komerce-design/angular';
+import { DatePickerModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-date-picker-month-year',

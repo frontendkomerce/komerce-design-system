@@ -1,5 +1,5 @@
 <script setup>
-import { Chart, ChartScatter, ChartRadar, Tooltip, createTooltipController } from '@komerce-design/vue3';
+import { Chart, ChartScatter, ChartRadar, Tooltip, createTooltipController } from '@km-design-system/vue3';
 
 const scatterData = [
   { label: 'Gudang A', x: 20, y: 45, series: 0 },

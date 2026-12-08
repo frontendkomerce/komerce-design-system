@@ -1,5 +1,5 @@
 import React, { Profiler, useEffect, useRef, useState } from 'react';
-import { Badge, Button } from '@komerce-design/react';
+import { Badge, Button } from '@km-design-system/react';
 
 export interface RenderMetric {
   id: string;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TimePicker } from '@komerce-design/react';
+import { TimePicker } from '@km-design-system/react';
 
 export default function ReactTimePickerBasicScenario() {
   const [time, setTime] = useState('');

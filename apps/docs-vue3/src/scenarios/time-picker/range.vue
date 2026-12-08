@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Button, TimePicker } from '@komerce-design/vue3';
+import { Button, TimePicker } from '@km-design-system/vue3';
 
 const range = ref('09:00 – 17:00');
 const range12h = ref('09:00 AM – 05:00 PM');

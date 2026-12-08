@@ -1,5 +1,5 @@
 <script>
-import { IconPlaceholder, Menu, MenuItem } from '@komerce-design/vue2';
+import { IconPlaceholder, Menu, MenuItem } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2MenuItemBasicScenario',

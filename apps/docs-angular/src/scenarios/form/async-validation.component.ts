@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy } from '@angular/core';
-import { ButtonModule, InputTextModule, createFormController } from '@komerce-design/angular';
+import { ButtonModule, InputTextModule, createFormController } from '@km-design-system/angular';
 
 const TAKEN_USERNAMES = new Set(['admin', 'komerce', 'root']);
 

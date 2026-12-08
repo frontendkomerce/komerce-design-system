@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InputOTP } from '@komerce-design/svelte';
+  import { InputOTP } from '@km-design-system/svelte';
 
   let code = $state('');
 </script>

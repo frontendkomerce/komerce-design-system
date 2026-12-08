@@ -1,5 +1,5 @@
 import React from 'react';
-import { InputImageUploader } from '@komerce-design/react';
+import { InputImageUploader } from '@km-design-system/react';
 
 export default function ReactInputImageUploaderBasicScenario() {
   return (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Progressbar } from '@komerce-design/react';
+import { Button, Progressbar } from '@km-design-system/react';
 
 export default function ReactProgressbarBasicScenario() {
   const [value, setValue] = useState(40);

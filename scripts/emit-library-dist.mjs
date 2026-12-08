@@ -165,7 +165,7 @@ export async function emitSfcWrapperPackage(rootDir, distDir, ext) {
 export async function emitAngularPackage(rootDir, distDir) {
   const ng14Pkg = await firstExisting(rootDir, ['tools/angular14/package.json']);
   if (!ng14Pkg) {
-    throw new Error('Cannot emit @komerce-design/angular: tools/angular14/package.json not found in workspace.');
+    throw new Error('Cannot emit @km-design-system/angular: tools/angular14/package.json not found in workspace.');
   }
   const ng14Require = createRequire(ng14Pkg);
   const ngTs = ng14Require('typescript');

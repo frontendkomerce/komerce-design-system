@@ -1,5 +1,5 @@
 <script>
-import { Button, Tooltip } from '@komerce-design/vue2';
+import { Button, Tooltip } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2TooltipBasicScenario',

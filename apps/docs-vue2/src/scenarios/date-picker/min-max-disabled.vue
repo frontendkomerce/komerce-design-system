@@ -1,5 +1,5 @@
 <script>
-import { DatePicker } from '@komerce-design/vue2';
+import { DatePicker } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2DatePickerMinMaxDisabledScenario',

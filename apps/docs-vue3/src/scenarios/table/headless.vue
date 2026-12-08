@@ -20,7 +20,7 @@ import {
   TableCellValue,
   TableEmpty,
   TableLoading,
-} from '@komerce-design/vue3';
+} from '@km-design-system/vue3';
 
 const ORDERS = [
   { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badge: 'success', amount: 450000, amountText: 'Rp 450.000' },

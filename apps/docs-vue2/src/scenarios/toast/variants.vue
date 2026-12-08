@@ -1,5 +1,5 @@
 <script>
-import { Toast } from '@komerce-design/vue2';
+import { Toast } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2ToastVariantsScenario',

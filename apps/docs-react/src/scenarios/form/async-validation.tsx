@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, InputText, useForm } from '@komerce-design/react';
+import { Button, InputText, useForm } from '@km-design-system/react';
 
 const TAKEN_USERNAMES = new Set(['admin', 'komerce', 'root']);
 

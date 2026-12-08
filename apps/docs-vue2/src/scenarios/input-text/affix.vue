@@ -1,5 +1,5 @@
 <script>
-import { InputText } from '@komerce-design/vue2';
+import { InputText } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2InputTextAffixScenario',

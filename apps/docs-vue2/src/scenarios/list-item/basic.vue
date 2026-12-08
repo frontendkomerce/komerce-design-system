@@ -1,5 +1,5 @@
 <script>
-import { List, ListItem, ListItemTitle, ListItemTrailing } from '@komerce-design/vue2';
+import { List, ListItem, ListItemTitle, ListItemTrailing } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2ListItemBasicScenario',

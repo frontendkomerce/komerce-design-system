@@ -9,7 +9,7 @@ import {
   TableHeaderCell,
   TableBodyRow,
   TableBodyCell,
-} from '@komerce-design/vue2';
+} from '@km-design-system/vue2';
 
 const INVOICE_ROWS = [
   { id: '1', partner: 'Mitra Bandung', courier: 'JNE Reguler', parcels: 18, feeText: 'Rp 180.000' },

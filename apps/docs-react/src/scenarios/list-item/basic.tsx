@@ -1,5 +1,5 @@
 import React from 'react';
-import { List, ListItem, ListItemTitle, ListItemTrailing } from '@komerce-design/react';
+import { List, ListItem, ListItemTitle, ListItemTrailing } from '@km-design-system/react';
 
 export default function ReactListItemBasicScenario() {
   return (

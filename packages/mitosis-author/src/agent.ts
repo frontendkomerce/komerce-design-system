@@ -5,7 +5,7 @@ import {
   normalizeMitosisSource,
   type CompiledArtifact,
   type TargetFramework,
-} from '@komerce-design/mitosis-compiler';
+} from '@km-design-system/mitosis-compiler';
 import { getAuthorConfig, getAuthorModel } from './config.js';
 import { runAgyAuthor } from './agy-runner.js';
 import {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DatePicker } from '@komerce-design/svelte';
+  import { DatePicker } from '@km-design-system/svelte';
 
   let monthVal = $state('2026-08');
   let yearVal = $state('2026');

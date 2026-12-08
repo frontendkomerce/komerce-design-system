@@ -8,7 +8,7 @@ import {
   extractTailwindUtilityClasses,
 } from '../dist/index.js';
 
-describe('Token Engine (@komerce-design/api)', () => {
+describe('Token Engine (@km-design-system/api)', () => {
   it('resolves aliases, RGBA objects, and DROP_SHADOW arrays into valid CSS values', () => {
     const rawTokens = [
       {

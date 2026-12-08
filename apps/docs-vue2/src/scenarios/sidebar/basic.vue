@@ -1,5 +1,5 @@
 <script>
-import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/vue2';
+import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2SidebarBasicScenario',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Toast } from '@komerce-design/react';
+import { Toast } from '@km-design-system/react';
 
 export default function ReactToastVariantsScenario() {
   return (

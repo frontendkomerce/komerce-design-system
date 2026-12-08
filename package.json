@@ -6,13 +6,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm --filter @komerce-design/contracts build && pnpm --filter @komerce-design/mitosis-compiler build && node scripts/compile-library.mjs && pnpm -r --if-present build",
+    "build": "pnpm --filter @km-design-system/contracts build && pnpm --filter @km-design-system/mitosis-compiler build && node scripts/compile-library.mjs && pnpm -r --if-present build",
     "compile:library": "node scripts/compile-library.mjs",
     "komerce": "node apps/api/dist/cli.js",
     "e2e": "playwright test -c e2e/playwright.config.ts",
-    "docs:build": "pnpm --dir packages/docs-content build && pnpm --filter @komerce-design/docs-react --filter @komerce-design/docs-vue3 --filter @komerce-design/docs-vue2 --filter @komerce-design/docs-svelte --filter @komerce-design/docs-angular build",
+    "docs:build": "pnpm --dir packages/docs-content build && pnpm --filter @km-design-system/docs-react --filter @km-design-system/docs-vue3 --filter @km-design-system/docs-vue2 --filter @km-design-system/docs-svelte --filter @km-design-system/docs-angular build",
     "docs:export": "node apps/docs-serve/export.mjs",
-    "test": "pnpm -r --if-present test && node --test scripts/compile-library.test.mjs scripts/framework-builds.test.mjs scripts/publish.test.mjs e2e/status-json-reporter.test.mjs && pnpm --filter @komerce-design/docs-content check:api && node scripts/size-budget.mjs",
+    "test": "pnpm -r --if-present test && node --test scripts/compile-library.test.mjs scripts/framework-builds.test.mjs scripts/publish.test.mjs e2e/status-json-reporter.test.mjs && pnpm --filter @km-design-system/docs-content check:api && node scripts/size-budget.mjs",
     "typecheck": "pnpm -r --if-present typecheck"
   },
   "dependencies": {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Dialog, Button } from '@komerce-design/svelte';
+  import { Dialog, Button } from '@km-design-system/svelte';
 
   let open = $state(false);
   let result = $state('Belum ada aksi');

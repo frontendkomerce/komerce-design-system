@@ -15,7 +15,7 @@ import {
   type FloatingPlacement,
   type OverlayToastEntry,
   type createOverlayController,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 import { useRenderCount } from './components/RerenderMonitor';
 
 export type OverlayInstance = ReturnType<typeof createOverlayController>;

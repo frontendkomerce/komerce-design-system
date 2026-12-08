@@ -9,7 +9,7 @@
     TableHeaderCell,
     TableBodyRow,
     TableBodyCell,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 
   const INVOICE_ROWS = [
     { id: '1', partner: 'Mitra Bandung', courier: 'JNE Reguler', parcels: 18, feeText: 'Rp 180.000' },

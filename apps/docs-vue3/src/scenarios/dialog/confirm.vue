@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Dialog, Button } from '@komerce-design/vue3';
+import { Dialog, Button } from '@km-design-system/vue3';
 
 const open = ref(false);
 const result = ref('Belum ada aksi');

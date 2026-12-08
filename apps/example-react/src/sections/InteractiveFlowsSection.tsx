@@ -6,7 +6,7 @@ import {
   FLOATING_PLACEMENTS, buildCalendarPanel, createDialogState, createTabsState,
   createTooltipState, getStepperStepState, handleGroupKeyDown, parseDateInput,
   parseFloatingPlacement, type FloatingPlacement,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 import { CodeShowcaseCard } from '../components/CodeShowcaseCard';
 import { buildFlowsCodeSnippet } from '../snippets/flowsCodeSnippet';
 

@@ -6,7 +6,7 @@ import {
   getInitialTheme,
   getTopNavLinks,
   withDocsBase,
-} from '@komerce-design/docs-content/shell';
+} from '@km-design-system/docs-content/shell';
 
 export interface DocsHeaderProps {
   subpath?: string;

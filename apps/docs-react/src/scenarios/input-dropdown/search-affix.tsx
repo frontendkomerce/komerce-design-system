@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { InputDropdown, InputDropdownItem, getDropdownOptions } from '@komerce-design/react';
+import { InputDropdown, InputDropdownItem, getDropdownOptions } from '@km-design-system/react';
 
 const WAREHOUSES = [
   { value: 'jkt', label: 'Jakarta Barat — Hub Utama' },

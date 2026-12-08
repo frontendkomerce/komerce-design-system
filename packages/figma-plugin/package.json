@@ -1,5 +1,5 @@
 {
-  "name": "@komerce-design/figma-plugin",
+  "name": "@km-design-system/figma-plugin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@figma/plugin-typings": "^1.106.0",
-    "@komerce-design/contracts": "workspace:*",
+    "@km-design-system/contracts": "workspace:*",
     "@types/node": "^22.13.0",
     "esbuild": "^0.25.0",
     "typescript": "^5.8.2"

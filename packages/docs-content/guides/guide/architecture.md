@@ -1,6 +1,6 @@
 # Full-TypeScript Architecture
 
-Komerce Design (`apps/api` — `@komerce-design/api`) is a 100% TypeScript / Node.js 22 CLI and service structured around clean domain and application boundaries with zero database or subprocess serialization overhead.
+Komerce Design (`apps/api` — `@km-design-system/api`) is a 100% TypeScript / Node.js 22 CLI and service structured around clean domain and application boundaries with zero database or subprocess serialization overhead.
 
 ## Module Boundaries
 
@@ -21,8 +21,8 @@ flowchart LR
   end
 
   subgraph Packages["In-Process Packages & Output"]
-    AUTH["@komerce-design/mitosis-author<br/>Blueprint · Agy CLI · OpenAI Agent"]
-    COMP["@komerce-design/mitosis-compiler<br/>AST Normalizer · 5-Target Adapters"]
+    AUTH["@km-design-system/mitosis-author<br/>Blueprint · Agy CLI · OpenAI Agent"]
+    COMP["@km-design-system/mitosis-compiler<br/>AST Normalizer · 5-Target Adapters"]
     STORE["Store & Publishers<br/>In-Memory + Disk · ZIP · GitHub PR"]
   end
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ### Workspace Source & Output Layout
 - `src/{components,icons,tokens,examples}`: Single source of truth for universal `.lite.tsx` components, generated IDE fallback `utils.ts`, and semantic design tokens (`packages/mitosis-compiler/src/core-*.ts` is the single source of truth for Tier 1 headless core).
-- `library/{tokens,react,vue3,svelte,vue2,angular}`: Standalone npm workspace packages (`@komerce-design/*`) compiled from `src/*` by `scripts/compile-library.mjs`.
+- `library/{tokens,react,vue3,svelte,vue2,angular}`: Standalone npm workspace packages (`@km-design-system/*`) compiled from `src/*` by `scripts/compile-library.mjs`.
 
 ### 3-Tier Component & Headless Architecture
 1. **Tier 1 — Pure Headless Core (`packages/mitosis-compiler/src/core-*.ts`)**: Framework-agnostic, SSR-safe TypeScript modules emitted modularly as `core-*.js` + thin re-export barrel `utils.js` in `library/*/dist/` (in acyclic `CORE_MODULE_FILES` order):
@@ -52,7 +52,7 @@ flowchart LR
 ### Application Layer (`apps/api/src/app/`)
 - `service.ts` & `job-runner.ts`: Orchestrates extraction jobs, incremental sync plans (`calculateSyncPlan`), concurrent component authoring, and publisher invocation.
 - `regenerate.ts`: In-process single-component regeneration (`regenerateComponentLocal`) reading local `src/` sources and `var/extractions/latest.json`, writing updated `.lite.tsx` and docs directly to disk, and recompiling `library/*`.
-- `author-runner.ts`: Stateful cross-attempt repair loop passing `repairErrors` and `partialComponents` into `@komerce-design/mitosis-author` and verifying output via `@komerce-design/mitosis-compiler`.
+- `author-runner.ts`: Stateful cross-attempt repair loop passing `repairErrors` and `partialComponents` into `@km-design-system/mitosis-author` and verifying output via `@km-design-system/mitosis-compiler`.
 - `tokens.ts` & `docgen.ts` / `docgen-ast.ts`: Generates Tailwind v4 `@theme` (`theme.css`), CSS custom properties (`tokens.css`), and AST-driven Markdown documentation.
 
 ### Storage & Publishers (`apps/api/src/{store,publisher}/`)

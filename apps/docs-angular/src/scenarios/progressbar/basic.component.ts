@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ButtonModule, ProgressbarModule } from '@komerce-design/angular';
+import { ButtonModule, ProgressbarModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-progressbar-basic',

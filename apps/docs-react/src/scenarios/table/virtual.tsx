@@ -12,7 +12,7 @@ import {
   TableBodyRow,
   TableBodyCell,
   TableVirtualSpacer,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 function createBatch(start: number, count: number) {
   return Array.from({ length: count }, (_, i) => {

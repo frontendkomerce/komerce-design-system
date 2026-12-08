@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Slider } from '@komerce-design/vue3';
+import { Slider } from '@km-design-system/vue3';
 
 const value = ref(50);
 </script>

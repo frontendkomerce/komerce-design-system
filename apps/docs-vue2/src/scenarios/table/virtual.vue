@@ -12,7 +12,7 @@ import {
   TableBodyRow,
   TableBodyCell,
   TableVirtualSpacer,
-} from '@komerce-design/vue2';
+} from '@km-design-system/vue2';
 
 function createBatch(start, count) {
   return Array.from({ length: count }, (_, i) => {

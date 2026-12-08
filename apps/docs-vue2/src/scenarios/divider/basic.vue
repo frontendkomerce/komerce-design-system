@@ -1,5 +1,5 @@
 <script>
-import { Divider } from '@komerce-design/vue2';
+import { Divider } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2DividerBasicScenario',

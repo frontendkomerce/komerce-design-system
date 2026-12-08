@@ -1,5 +1,5 @@
 <script>
-import { Avatar } from '@komerce-design/vue2';
+import { Avatar } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2AvatarBasicScenario',

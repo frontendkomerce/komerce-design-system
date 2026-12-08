@@ -1,8 +1,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import '@komerce-design/react/styles.css';
-import '@komerce-design/react/fonts.css';
-import '@komerce-design/docs-content/styles/docs.css';
+import '@km-design-system/react/styles.css';
+import '@km-design-system/react/fonts.css';
+import '@km-design-system/docs-content/styles/docs.css';
 import { App } from './App';
 
 const rootElement = document.getElementById('app');

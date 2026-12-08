@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { importToolchain, vue2SfcToModule, withDependents } from './framework-builds.mjs';
 
-describe('secondary framework preview builds (@komerce-design/docs)', () => {
+describe('secondary framework preview builds (@km-design-system/docs)', () => {
   it('propagates a failure to every component that transitively imports it', () => {
     const sources = new Map([
       ['Badge', 'export default {}'],

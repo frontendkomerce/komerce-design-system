@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { List, ListItem, Button, type ListMarkerType } from '@komerce-design/svelte';
+  import { List, ListItem, Button, type ListMarkerType } from '@km-design-system/svelte';
 
   const modes: Array<{ id: ListMarkerType; label: string; ordered: boolean }> = [
     { id: 'decimal', label: '1, 2, 3 (Decimal)', ordered: true },

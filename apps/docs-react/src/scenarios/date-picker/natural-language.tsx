@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, DatePicker, parseDateInput } from '@komerce-design/react';
+import { Button, DatePicker, parseDateInput } from '@km-design-system/react';
 
 const PRESETS = ['hari ini', 'besok', '3 hari lagi', 'next friday', '17 Agustus 2026'] as const;
 

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Chart, ChartScatter, ChartRadar, Tooltip, createTooltipController } from '@komerce-design/react';
+import { Chart, ChartScatter, ChartRadar, Tooltip, createTooltipController } from '@km-design-system/react';
 
 const SCATTER_DATA = [
   { label: 'Gudang A', x: 20, y: 45, series: 0 },

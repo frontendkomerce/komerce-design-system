@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { ButtonModule, DatePickerModule, parseDateInput } from '@komerce-design/angular';
+import { ButtonModule, DatePickerModule, parseDateInput } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-date-picker-natural-language',

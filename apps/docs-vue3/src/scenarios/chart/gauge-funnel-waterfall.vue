@@ -1,5 +1,5 @@
 <script setup>
-import { Chart, ChartGauge, ChartFunnel, ChartWaterfall, Tooltip, createTooltipController } from '@komerce-design/vue3';
+import { Chart, ChartGauge, ChartFunnel, ChartWaterfall, Tooltip, createTooltipController } from '@km-design-system/vue3';
 
 const funnelData = [
   { label: 'Kunjungan', value: 12500 },

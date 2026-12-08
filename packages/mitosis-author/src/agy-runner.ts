@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { normalizeMitosisSource } from '@komerce-design/mitosis-compiler';
+import { normalizeMitosisSource } from '@km-design-system/mitosis-compiler';
 import type { AuthorConfig } from './config.js';
 import { buildAuthorUserPrompt, type PromptAuthorRequest } from './prompt.js';
 import { COMPOSITION_RULES } from './system-prompt.js';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@komerce-design/svelte';
+  import { Button, Menu, MenuItem, Sidebar, SidebarBrand, SidebarNav, SidebarSection } from '@km-design-system/svelte';
 
   let expanded = $state(true);
 </script>

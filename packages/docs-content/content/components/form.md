@@ -25,7 +25,7 @@ Gunakan `useForm` (React, Vue 3, Vue 2) atau `createFormController` (Svelte, Ang
 
 ```tsx
 import React from 'react';
-import { Button, Checkbox, InputText, useForm } from '@komerce-design/react';
+import { Button, Checkbox, InputText, useForm } from '@km-design-system/react';
 
 export function QuickRegisterForm() {
   const form = useForm({
@@ -115,7 +115,7 @@ function AddressSection() {
 Simpan instance `createFormController(...)` di luar komponen halaman (layout route, store Pinia/Zustand, atau Angular route service). Karena `useForm(sharedController)` berjalan dalam mode non-owned (`owned = false`), pindah dari `/step-1` ke `/step-2` **tidak** memanggil `dispose()` — seluruh nilai dan error tetap utuh.
 
 ```ts
-import { createFormController, fromRules, type FieldPath } from '@komerce-design/react';
+import { createFormController, fromRules, type FieldPath } from '@km-design-system/react';
 
 type OnboardingForm = {
   name: string;
@@ -322,7 +322,7 @@ Seluruh komponen `<Input*>` tetap *presentational* dan kompatibel dengan **React
 
 ```tsx [React Hook Form]
 import { Controller, useForm } from 'react-hook-form';
-import { InputText, Button } from '@komerce-design/react';
+import { InputText, Button } from '@km-design-system/react';
 
 export function RhForm() {
   const { control, handleSubmit } = useForm({ defaultValues: { email: '' } });
@@ -352,7 +352,7 @@ export function RhForm() {
 ```vue [VeeValidate (Vue 3)]
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate';
-import { InputText, Button } from '@komerce-design/vue3';
+import { InputText, Button } from '@km-design-system/vue3';
 
 const { handleSubmit } = useForm();
 const { value: email, errorMessage, handleChange, handleBlur } = useField<string>(
@@ -380,7 +380,7 @@ const onSubmit = handleSubmit((vals) => console.log(vals));
 ```ts [Angular Reactive Forms]
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { InputTextModule, ButtonModule } from '@komerce-design/angular';
+import { InputTextModule, ButtonModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'app-reactive-form',

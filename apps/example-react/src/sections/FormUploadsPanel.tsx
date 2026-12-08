@@ -8,7 +8,7 @@ import {
   InputMultipleFileUpload,
   InputMultipleFileUploadItem,
   getFileState,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 export interface UploadItemEntry {
   id: string;

@@ -17,7 +17,7 @@ import {
   SwitchButton,
   TimePicker,
   useForm,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 const COURIERS = [
   { id: 'jne', label: 'JNE Reguler' },

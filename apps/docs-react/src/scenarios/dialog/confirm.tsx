@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog, Button } from '@komerce-design/react';
+import { Dialog, Button } from '@km-design-system/react';
 
 export default function ReactDialogConfirmScenario() {
   const [open, setOpen] = useState(false);

@@ -1,5 +1,5 @@
 <script>
-import { Stepper, StepperItem } from '@komerce-design/vue2';
+import { Stepper, StepperItem } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2StepperBasicScenario',

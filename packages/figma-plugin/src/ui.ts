@@ -1,4 +1,4 @@
-import type { FigmaDocument, SyncRequest, SyncPlanResponse, ApplySyncRequest, ExtractionResponse, JobResponse, JobEvent, Framework } from '@komerce-design/contracts';
+import type { FigmaDocument, SyncRequest, SyncPlanResponse, ApplySyncRequest, ExtractionResponse, JobResponse, JobEvent, Framework } from '@km-design-system/contracts';
 
 const startBtn = document.getElementById('startBtn') as HTMLButtonElement;
 const exportJsonBtn = document.getElementById('exportJsonBtn') as HTMLButtonElement | null;

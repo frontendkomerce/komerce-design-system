@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ButtonModule, TooltipModule } from '@komerce-design/angular';
+import { ButtonModule, TooltipModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-tooltip-click',

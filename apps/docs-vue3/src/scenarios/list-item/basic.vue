@@ -1,5 +1,5 @@
 <script setup>
-import { List, ListItem, ListItemTitle, ListItemTrailing } from '@komerce-design/vue3';
+import { List, ListItem, ListItemTitle, ListItemTrailing } from '@km-design-system/vue3';
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { InputFileDropZone } from '@komerce-design/svelte';
+  import { InputFileDropZone } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:max-w-md">

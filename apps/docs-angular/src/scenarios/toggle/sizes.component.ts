@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ToggleModule } from '@komerce-design/angular';
+import { ToggleModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-toggle-sizes',

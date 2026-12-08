@@ -1,5 +1,5 @@
 <script>
-import { List, ListItem, Button } from '@komerce-design/vue2';
+import { List, ListItem, Button } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2ListItemMarkersScenario',

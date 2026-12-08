@@ -1,5 +1,5 @@
 import React from 'react';
-import { Badge } from '@komerce-design/react';
+import { Badge } from '@km-design-system/react';
 
 export default function ReactBadgeBasicScenario() {
   return (

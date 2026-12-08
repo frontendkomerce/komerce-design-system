@@ -1,5 +1,5 @@
 import React from 'react';
-import { InputMultipleFileUpload, InputMultipleFileUploadItem } from '@komerce-design/react';
+import { InputMultipleFileUpload, InputMultipleFileUploadItem } from '@km-design-system/react';
 
 export default function ReactInputMultipleFileUploadBasicScenario() {
   return (

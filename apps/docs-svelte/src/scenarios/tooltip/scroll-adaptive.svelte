@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Tooltip } from '@komerce-design/svelte';
+  import { Button, Tooltip } from '@km-design-system/svelte';
 </script>
 
 <div class="kd:h-52 kd:overflow-y-auto kd:rounded-kd-lg kd:border kd:border-border-default kd:p-4">

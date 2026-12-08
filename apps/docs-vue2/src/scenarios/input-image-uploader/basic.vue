@@ -1,5 +1,5 @@
 <script>
-import { InputImageUploader } from '@komerce-design/vue2';
+import { InputImageUploader } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2InputImageUploaderBasicScenario',

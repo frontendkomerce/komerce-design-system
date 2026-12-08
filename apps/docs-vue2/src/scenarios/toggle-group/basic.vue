@@ -1,5 +1,5 @@
 <script>
-import { Toggle, ToggleGroup } from '@komerce-design/vue2';
+import { Toggle, ToggleGroup } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2ToggleGroupBasicScenario',

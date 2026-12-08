@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { DatePickerModule, type DisabledDateContext } from '@komerce-design/angular';
+import { DatePickerModule, type DisabledDateContext } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-date-picker-min-max-disabled',

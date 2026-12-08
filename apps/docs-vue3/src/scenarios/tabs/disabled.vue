@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { TabItem, TabPanel, Tabs } from '@komerce-design/vue3';
+import { TabItem, TabPanel, Tabs } from '@km-design-system/vue3';
 
 const tab = ref('reguler');
 </script>

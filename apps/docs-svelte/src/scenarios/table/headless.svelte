@@ -20,7 +20,7 @@
     TableCellValue,
     TableEmpty,
     TableLoading,
-  } from '@komerce-design/svelte';
+  } from '@km-design-system/svelte';
 
   const ORDERS = [
     { id: 'ORD-01', customer: 'Budi Santoso', email: 'budi@komerce.id', status: 'Selesai', badge: 'success' as const, amount: 450000, amountText: 'Rp 450.000' },

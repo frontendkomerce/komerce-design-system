@@ -12,7 +12,7 @@ import {
   MemStore,
 } from '../dist/index.js';
 
-describe('Domain Contracts & ArtifactPath (@komerce-design/api)', () => {
+describe('Domain Contracts & ArtifactPath (@km-design-system/api)', () => {
   it('maps published targets to canonical repository paths and rejects unsafe traversal or preview targets', () => {
     assert.equal(
       artifactPath({ target: 'mitosis', fileName: 'Button.lite.tsx', code: '', group: 'components' }),
@@ -98,7 +98,7 @@ describe('Domain Contracts & ArtifactPath (@komerce-design/api)', () => {
   });
 });
 
-describe('MemStore (@komerce-design/api)', () => {
+describe('MemStore (@km-design-system/api)', () => {
   for (const [label, createStore] of [
     ['MemStore', () => new MemStore()],
   ]) {

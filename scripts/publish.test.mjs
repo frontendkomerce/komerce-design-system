@@ -57,7 +57,7 @@ test('createTempNpmrc writes an npmjs.com token inside tmpDir and removes it on 
 async function makeLibrary() {
   const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'komerce-publish-test-'));
   await fs.writeFile(path.join(rootDir, 'LICENSE'), 'MIT\n', 'utf-8');
-  const originals = new Map(PACKAGES.map((pkg) => [pkg, JSON.stringify({ name: `@komerce-design/${pkg}`, version: '0.1.0' }, null, 2) + '\n']));
+  const originals = new Map(PACKAGES.map((pkg) => [pkg, JSON.stringify({ name: `@km-design-system/${pkg}`, version: '0.1.0' }, null, 2) + '\n']));
   await Promise.all(
     PACKAGES.map(async (pkg) => {
       const dir = path.join(rootDir, 'library', pkg);
@@ -114,7 +114,7 @@ test('publishPackages publishes public releases with npm and skips versions alre
       version: 'v1.2.3',
       env: { NPM_TOKEN: 'npm-token' },
       tmpDir: rootDir,
-      isPublished: (name, version) => name === '@komerce-design/tokens' && version === '1.2.3',
+      isPublished: (name, version) => name === '@km-design-system/tokens' && version === '1.2.3',
       execRunner: (cmd, args, options) => {
         const pkgJson = JSON.parse(readFileSync(path.join(options.cwd, 'package.json'), 'utf-8'));
         calls.push({ cmd, cwd: path.basename(options.cwd), args, version: pkgJson.version, npmrc: readFileSync(options.env.NPM_CONFIG_USERCONFIG, 'utf-8') });
@@ -128,7 +128,7 @@ test('publishPackages publishes public releases with npm and skips versions alre
       assert.equal(c.version, '1.2.3');
       assert.match(c.npmrc, /:_authToken=npm-token\n$/);
     }
-    assert.deepEqual(published[0], { name: '@komerce-design/tokens', version: '1.2.3', distTag: 'latest', skipped: true });
+    assert.deepEqual(published[0], { name: '@km-design-system/tokens', version: '1.2.3', distTag: 'latest', skipped: true });
     assert.equal(published.filter((p) => !p.skipped).length, PACKAGES.length - 1);
   } finally {
     await fs.rm(rootDir, { recursive: true, force: true });

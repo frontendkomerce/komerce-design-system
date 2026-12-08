@@ -1,5 +1,5 @@
 <script>
-import { Chart, ChartScatter, ChartRadar, Tooltip, createTooltipController } from '@komerce-design/vue2';
+import { Chart, ChartScatter, ChartRadar, Tooltip, createTooltipController } from '@km-design-system/vue2';
 
 export default {
   name: 'Vue2ChartScatterRadarScenario',

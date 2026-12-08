@@ -1,11 +1,11 @@
 import {
   runAuthorAgent,
   type DiscoveredToken,
-} from '@komerce-design/mitosis-author';
+} from '@km-design-system/mitosis-author';
 import {
   compileMitosis,
   type TargetFramework,
-} from '@komerce-design/mitosis-compiler';
+} from '@km-design-system/mitosis-compiler';
 import {
   normalizeComponentName,
   type CompiledArtifact,

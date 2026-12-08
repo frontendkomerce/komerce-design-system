@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Pagination } from '@komerce-design/vue3';
+import { Pagination } from '@km-design-system/vue3';
 
 const page = ref(1);
 </script>

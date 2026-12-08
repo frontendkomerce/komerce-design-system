@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { BadgeModule } from '@komerce-design/angular';
+import { BadgeModule } from '@km-design-system/angular';
 
 @Component({
   selector: 'scenario-badge-basic',

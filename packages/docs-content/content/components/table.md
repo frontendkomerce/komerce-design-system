@@ -29,7 +29,7 @@ order: 8
 Salin pola Level 2 berikut untuk membuat tabel dengan fitur pencarian, pengurutan kolom, seleksi checkbox, dan paginasi:
 
 ```tsx
-import { useTable, InputText, Pagination, Table, TableHeader, TableBody, TableHeaderRow, TableHeaderCell, TableBodyRow, TableBodyCell, TableCheckboxHeaderCell, TableCheckboxBodyCell } from '@komerce-design/react';
+import { useTable, InputText, Pagination, Table, TableHeader, TableBody, TableHeaderRow, TableHeaderCell, TableBodyRow, TableBodyCell, TableCheckboxHeaderCell, TableCheckboxBodyCell } from '@km-design-system/react';
 
 export function QuickOrderTable({ orders }: { orders: Array<{ id: string; customer: string; amount: number; amountText: string }> }) {
   const table = useTable({ rows: orders, searchKeys: ['id', 'customer'], initialPageSize: 10 });
@@ -153,7 +153,7 @@ import React, { useEffect, useState } from 'react';
 import {
   InputText, Pagination, Table, TableHeader, TableBody, TableHeaderRow,
   TableHeaderCell, TableBodyRow, TableBodyCell, TableLoading, TableEmpty,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 export function ServerSideOrdersTable() {
   const [query, setQuery] = useState('');
@@ -242,7 +242,7 @@ export function ServerSideOrdersTable() {
 `useTable<T>` dan `createTableController<T>` menginferensi tipe baris secara otomatis dari `rows` maupun lewat parameter generic eksplisit:
 
 ```ts
-import { useTable } from '@komerce-design/react';
+import { useTable } from '@km-design-system/react';
 
 interface OrderRow {
   id: string;
@@ -443,7 +443,7 @@ Di **React**, seluruh properti snapshot dapat diakses langsung pada objek hasil 
 
 ### Fungsi Murni (`core-table` & `core-virtual`)
 
-Ke-10 fungsi murni (`getTableCellValue`, `sortTableRows`, `filterTableRows`, `paginateTableRows`, `computeTableRowSpans`, `getSelectionState`, `toggleSelection`, `handleTableContainerScroll`, `getVirtualWindow`, dan `isNearScrollBottom`) bebas side-effect (SSR-safe) dan diekspor langsung dari `@komerce-design/{react,vue3,vue2,svelte,angular}`:
+Ke-10 fungsi murni (`getTableCellValue`, `sortTableRows`, `filterTableRows`, `paginateTableRows`, `computeTableRowSpans`, `getSelectionState`, `toggleSelection`, `handleTableContainerScroll`, `getVirtualWindow`, dan `isNearScrollBottom`) bebas side-effect (SSR-safe) dan diekspor langsung dari `@km-design-system/{react,vue3,vue2,svelte,angular}`:
 
 | Fungsi | Signature | Deskripsi |
 | :--- | :--- | :--- |
@@ -464,7 +464,7 @@ import {
   sortTableRows,
   getVirtualWindow,
   isNearScrollBottom,
-} from '@komerce-design/react';
+} from '@km-design-system/react';
 
 // 1. Ambil nilai nested keyPath dengan aman
 const city = getTableCellValue({ partner: { city: 'Bandung' } }, 'partner.city'); // 'Bandung'

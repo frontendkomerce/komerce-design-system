@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Badge } from '@komerce-design/svelte';
+  import { withDocsBase } from '@komerce-design/docs-content/shell';
   import type { DocsIndexEntry } from 'virtual:docs-content';
 
   let {
@@ -10,7 +11,7 @@
     onNavigate?: (href: string, e: MouseEvent) => void;
   } = $props();
 
-  let firstHref = $derived(items[0] ? `/svelte/components/${items[0].slug}` : '/svelte/components/button');
+  let firstHref = $derived(withDocsBase(items[0] ? `/svelte/components/${items[0].slug}` : '/svelte/components/button'));
 </script>
 
 <div data-testid="docs-home" class="docs-page">
@@ -37,7 +38,7 @@
         Mulai dari {items[0]?.title || 'Button'} →
       </a>
       <code class="docs-install-pill">pnpm add @komerce-design/svelte</code>
-      <a href="/guides/getting-started" class="docs-fullscreen-link">
+      <a href={withDocsBase('/guides/getting-started')} class="docs-fullscreen-link">
         Panduan Instalasi →
       </a>
     </div>
@@ -74,9 +75,9 @@
             <div class="docs-home-card-family">{item.family}</div>
           </div>
           <a
-            href={'/svelte/components/' + item.slug}
+            href={withDocsBase('/svelte/components/' + item.slug)}
             data-testid={'home-component-link-' + item.slug}
-            onclick={(e) => onNavigate?.('/svelte/components/' + item.slug, e)}
+            onclick={(e) => onNavigate?.(withDocsBase('/svelte/components/' + item.slug), e)}
             class="docs-home-cta"
           >
             Lihat Dokumentasi →

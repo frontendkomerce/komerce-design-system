@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { isSpaNavigationEvent } from '@komerce-design/docs-content/shell';
+  import { isFrameworkHref, isSpaNavigationEvent } from '@komerce-design/docs-content/shell';
   import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
   import { SCENARIO_MAP, parseRoute } from './lib/router';
   import DocsHeader from './components/DocsHeader.svelte';
@@ -23,7 +23,7 @@
     if (!isSpaNavigationEvent(event)) {
       return;
     }
-    if (href.startsWith('/svelte')) {
+    if (isFrameworkHref('svelte', href)) {
       event.preventDefault();
       window.history.pushState({}, '', href);
       pathname = window.location.pathname;

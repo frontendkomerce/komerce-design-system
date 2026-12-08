@@ -47,8 +47,11 @@ function serveSiblingApp(req: any, res: any, next: () => void) {
   next();
 }
 
+const docsBaseRaw = (process.env.DOCS_BASE_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+const docsBasePrefix = docsBaseRaw ? `/${docsBaseRaw}` : '';
+
 export default defineConfig({
-  base: '/svelte/',
+  base: `${docsBasePrefix}/svelte/`,
   plugins: [
     docsContentPlugin(docsContentDir),
     svelte(),

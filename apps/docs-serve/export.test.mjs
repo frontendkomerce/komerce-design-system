@@ -139,3 +139,35 @@ test('exportStaticDocs omits CNAME when not provided and fails fast on missing a
     /Missing built app for "angular"/
   );
 });
+
+test('exportStaticDocs prefixes assets, links, and markdown hrefs when basePath is set', async (t) => {
+  const fixture = makeFixture(t);
+  const result = await exportStaticDocs({
+    outDir: fixture.outDir,
+    appDists: fixture.appDists,
+    docsContentDist: fixture.docsContentDist,
+    tokensCssPath: fixture.tokensCssPath,
+    tokensRawCssPath: fixture.tokensRawCssPath,
+    docsCssPath: fixture.docsCssPath,
+    basePath: '/komerce-design-system/',
+  });
+
+  assert.equal(result.basePath, '/komerce-design-system');
+
+  const indexHtml = fs.readFileSync(path.join(fixture.outDir, 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes('href="/komerce-design-system/_tokens/styles.css"'));
+  assert.ok(indexHtml.includes('href="/komerce-design-system/_docs/docs.css"'));
+  assert.ok(indexHtml.includes('href="/komerce-design-system/react/"'));
+  assert.ok(indexHtml.includes('href="/komerce-design-system/guides/tokens"'));
+
+  const redirectHtml = fs.readFileSync(path.join(fixture.outDir, 'guides', 'index.html'), 'utf8');
+  assert.ok(redirectHtml.includes('url=/komerce-design-system/guides/tokens'));
+
+  const gettingStartedHtml = fs.readFileSync(
+    path.join(fixture.outDir, 'guides', 'getting-started', 'index.html'),
+    'utf8'
+  );
+  assert.ok(gettingStartedHtml.includes('href="/komerce-design-system/_tokens/styles.css"'));
+  assert.ok(gettingStartedHtml.includes('href="/komerce-design-system/guides/tokens"'));
+  assert.ok(gettingStartedHtml.includes('href="/komerce-design-system/react/"'));
+});

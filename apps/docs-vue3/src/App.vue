@@ -6,7 +6,6 @@ import {
 } from '@komerce-design/vue3';
 import {
   FRAMEWORKS,
-  TOP_NAV_LINKS,
   applyDocsTheme,
   bindTocScrollSpy,
   buildComponentToc,
@@ -15,17 +14,20 @@ import {
   getFrameworkLabel,
   getInitialTheme,
   getStatusEntries as normalizeStatusEntries,
+  getTopNavLinks,
   groupSidebarItems,
+  isFrameworkHref,
   isSpaNavigationEvent,
   parseDocsRoute,
   toAnchorId,
+  withDocsBase,
 } from '@komerce-design/docs-content/shell';
 import docsData from 'virtual:docs-content-vue3';
 import { SCENARIO_MAP } from './scenarios/registry.js';
 
 const fw = 'vue3';
 const frameworks = FRAMEWORKS;
-const topNavLinks = TOP_NAV_LINKS;
+const topNavLinks = getTopNavLinks();
 const currentFrameworkLabel = getFrameworkLabel(fw);
 const route = ref(parseDocsRoute(fw, window.location.pathname));
 const theme = ref(getInitialTheme());
@@ -105,7 +107,7 @@ function handleFrameworkChange(targetFw) {
 
 function handleNavigate(href, event) {
   if (!isSpaNavigationEvent(event)) return;
-  if (href.startsWith('/vue3/') || href === '/vue3') {
+  if (isFrameworkHref(fw, href)) {
     event.preventDefault();
     window.history.pushState({}, '', href);
     route.value = parseDocsRoute(fw, window.location.pathname);
@@ -149,7 +151,7 @@ function getStatusEntries(slug) {
       <div class="docs-header-inner">
         <div class="docs-brand-group">
           <a
-            href="/"
+            :href="withDocsBase('/')"
             data-testid="docs-title"
             class="docs-brand-link"
           >Komerce Design System</a>
@@ -195,14 +197,14 @@ function getStatusEntries(slug) {
       >
         <div class="docs-sidebar-home">
           <a
-            href="/vue3/"
+            :href="withDocsBase('/vue3/')"
             data-testid="sidebar-home-link"
             :class="
               route.mode === 'home'
                 ? 'docs-nav-link docs-nav-link--home-active'
                 : 'docs-nav-link docs-nav-link--muted'
             "
-            @click="handleNavigate('/vue3/', $event)"
+            @click="handleNavigate(withDocsBase('/vue3/'), $event)"
           >Beranda</a>
         </div>
 
@@ -219,12 +221,12 @@ function getStatusEntries(slug) {
             <a
               v-for="item in group.entries"
               :key="item.slug"
-              :href="'/vue3/components/' + item.slug"
+              :href="withDocsBase('/vue3/components/' + item.slug)"
               :data-testid="'sidebar-link-' + item.slug"
               :data-active="route.slug === item.slug ? 'true' : 'false'"
               :aria-current="route.slug === item.slug ? 'page' : undefined"
               :class="route.slug === item.slug ? 'docs-nav-link docs-nav-link--active' : 'docs-nav-link'"
-              @click="handleNavigate('/vue3/components/' + item.slug, $event)"
+              @click="handleNavigate(withDocsBase('/vue3/components/' + item.slug), $event)"
             >{{ item.title }}</a>
           </div>
         </div>
@@ -248,12 +250,12 @@ function getStatusEntries(slug) {
             </p>
             <div class="docs-hero-actions">
               <a
-                :href="'/vue3/components/' + (docsData.indexList?.[0]?.slug || 'button')"
+                :href="withDocsBase('/vue3/components/' + (docsData.indexList?.[0]?.slug || 'button'))"
                 class="docs-home-cta"
-                @click="handleNavigate('/vue3/components/' + (docsData.indexList?.[0]?.slug || 'button'), $event)"
+                @click="handleNavigate(withDocsBase('/vue3/components/' + (docsData.indexList?.[0]?.slug || 'button')), $event)"
               >Mulai dari {{ docsData.indexList?.[0]?.title || 'Button' }} →</a>
               <code class="docs-install-pill">pnpm add @komerce-design/vue3</code>
-              <a href="/guides/getting-started" class="docs-fullscreen-link">Panduan Instalasi →</a>
+              <a :href="withDocsBase('/guides/getting-started')" class="docs-fullscreen-link">Panduan Instalasi →</a>
             </div>
           </section>
 
@@ -287,10 +289,10 @@ function getStatusEntries(slug) {
                   <div class="docs-home-card-family">{{ item.family }}</div>
                 </div>
                 <a
-                  :href="'/vue3/components/' + item.slug"
+                  :href="withDocsBase('/vue3/components/' + item.slug)"
                   :data-testid="'home-component-link-' + item.slug"
                   class="docs-home-cta"
-                  @click="handleNavigate('/vue3/components/' + item.slug, $event)"
+                  @click="handleNavigate(withDocsBase('/vue3/components/' + item.slug), $event)"
                 >Lihat Dokumentasi →</a>
               </div>
             </div>
@@ -336,10 +338,10 @@ function getStatusEntries(slug) {
                   </div>
 
                   <a
-                    :href="'/vue3/scenarios/' + block.id"
+                    :href="withDocsBase('/vue3/scenarios/' + block.id)"
                     :data-testid="'fullscreen-link-' + block.id"
                     class="docs-fullscreen-link"
-                    @click="handleNavigate('/vue3/scenarios/' + block.id, $event)"
+                    @click="handleNavigate(withDocsBase('/vue3/scenarios/' + block.id), $event)"
                   >Buka layar penuh</a>
                 </div>
 

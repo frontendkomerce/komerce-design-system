@@ -105,7 +105,10 @@ function docsVue2ContentPlugin(pkgDir) {
   };
 }
 
+const docsBaseRaw = (process.env.DOCS_BASE_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+const docsBasePrefix = docsBaseRaw ? `/${docsBaseRaw}` : '';
+
 export default defineConfig({
-  base: '/vue2/',
+  base: `${docsBasePrefix}/vue2/`,
   plugins: [vue2(), docsVue2ContentPlugin(docsContentPkgDir)],
 });

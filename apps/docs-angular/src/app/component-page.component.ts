@@ -6,6 +6,7 @@ import {
   buildComponentToc,
   getStatusEntries,
   toAnchorId,
+  withDocsBase,
 } from '@komerce-design/docs-content/shell';
 import { DocsPageData } from '../generated/docs-content';
 import { SCENARIO_MAP, ScenarioMeta } from './router';
@@ -56,6 +57,10 @@ export class ComponentPageComponent implements OnChanges, OnDestroy {
 
   anchorId(prefix: string, val: string): string {
     return toAnchorId(prefix, val);
+  }
+
+  withBase(href: string): string {
+    return withDocsBase(href);
   }
 
   isCodeExpanded(id: string): boolean {

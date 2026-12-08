@@ -37,8 +37,13 @@ export interface TopNavLink {
 
 export declare const FRAMEWORKS: FrameworkEntry[];
 export declare const TOP_NAV_LINKS: TopNavLink[];
+export declare function normalizeBasePath(basePath?: string): string;
+export declare function getDocsBasePath(pathname?: string): string;
+export declare function withDocsBase(href: string, basePath?: string): string;
+export declare function getTopNavLinks(basePath?: string): TopNavLink[];
+export declare function isFrameworkHref(fw: string, href: string, basePath?: string): boolean;
 export declare function getFrameworkLabel(fw: string): string;
-export declare function getFrameworkHref(targetFw: string, subpath?: string): string;
+export declare function getFrameworkHref(targetFw: string, subpath?: string, basePath?: string): string;
 export declare function slugifyId(text: string): string;
 export declare function groupSidebarItems(items: SidebarIndexEntry[]): SidebarGroup[];
 export declare function parseDocsRoute(fw: string, pathname: string): DocsRoute;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { isSpaNavigationEvent } from '@komerce-design/docs-content/shell';
+import { isFrameworkHref, isSpaNavigationEvent } from '@komerce-design/docs-content/shell';
 import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
 import { SCENARIO_MAP, parseRoute } from './lib/router';
 import { DocsHeader } from './components/DocsHeader';
@@ -23,7 +23,7 @@ export function App() {
     if (!isSpaNavigationEvent(event.nativeEvent)) {
       return;
     }
-    if (href.startsWith('/react')) {
+    if (isFrameworkHref('react', href)) {
       event.preventDefault();
       window.history.pushState({}, '', href);
       setPathname(window.location.pathname);

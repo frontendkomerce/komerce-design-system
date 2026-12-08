@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Divider } from '@komerce-design/svelte';
-  import { groupSidebarItems } from '@komerce-design/docs-content/shell';
+  import { groupSidebarItems, withDocsBase } from '@komerce-design/docs-content/shell';
   import type { DocsIndexEntry } from 'virtual:docs-content';
 
   let {
@@ -23,9 +23,9 @@
 >
   <div class="docs-sidebar-home">
     <a
-      href="/svelte/"
+      href={withDocsBase('/svelte/')}
       data-testid="sidebar-home-link"
-      onclick={(e) => onNavigate?.('/svelte/', e)}
+      onclick={(e) => onNavigate?.(withDocsBase('/svelte/'), e)}
       class={activeSlug === null
         ? 'docs-nav-link docs-nav-link--home-active'
         : 'docs-nav-link docs-nav-link--muted'}
@@ -42,11 +42,11 @@
       <div class="docs-sidebar-list">
         {#each group.entries as item (item.slug)}
           <a
-            href={'/svelte/components/' + item.slug}
+            href={withDocsBase('/svelte/components/' + item.slug)}
             data-testid={'sidebar-link-' + item.slug}
             data-active={activeSlug === item.slug ? 'true' : 'false'}
             aria-current={activeSlug === item.slug ? 'page' : undefined}
-            onclick={(e) => onNavigate?.('/svelte/components/' + item.slug, e)}
+            onclick={(e) => onNavigate?.(withDocsBase('/svelte/components/' + item.slug), e)}
             class={activeSlug === item.slug ? 'docs-nav-link docs-nav-link--active' : 'docs-nav-link'}
           >
             {item.title}

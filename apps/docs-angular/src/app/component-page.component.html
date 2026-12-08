@@ -34,10 +34,10 @@
           </div>
 
           <a
-            [href]="'/angular/scenarios/' + block.id"
+            [href]="withBase('/angular/scenarios/' + block.id)"
             [attr.data-testid]="'fullscreen-link-' + block.id"
             class="docs-fullscreen-link"
-            (click)="onNavigate('/angular/scenarios/' + block.id, $event)"
+            (click)="onNavigate(withBase('/angular/scenarios/' + block.id), $event)"
           >
             Buka layar penuh
           </a>

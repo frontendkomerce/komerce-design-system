@@ -52,6 +52,27 @@ export const GUIDE_NAV_GROUPS = [
 
 export const GUIDE_ITEMS = GUIDE_NAV_GROUPS.flatMap((group) => group.items);
 
+export function normalizeBasePath(basePath = '') {
+  const raw = String(basePath || '').trim();
+  if (!raw || raw === '/') return '';
+  return '/' + raw.replace(/^\/+|\/+$/g, '');
+}
+
+export function withBase(basePath, href) {
+  const base = normalizeBasePath(basePath);
+  const raw = String(href || '');
+  if (!base || !raw.startsWith('/') || raw.startsWith('//')) return raw;
+  if (raw === '/') return `${base}/`;
+  if (raw === base || raw.startsWith(`${base}/`)) return raw;
+  return `${base}${raw}`;
+}
+
+function prefixRootLinks(html, basePath) {
+  const base = normalizeBasePath(basePath);
+  if (!base) return html;
+  return String(html || '').replace(/href="(\/(?!\/)[^"]*)"/g, (_, target) => `href="${withBase(base, target)}"`);
+}
+
 function escapeHtml(text) {
   return String(text || '')
     .replace(/&/g, '&amp;')
@@ -60,18 +81,18 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
-function renderTopHeader(activeSlug = '') {
+function renderTopHeader(activeSlug = '', basePath = '') {
   const topLinks = [
-    { href: '/guides/tokens', slug: 'tokens', label: 'Design Tokens' },
-    { href: '/guides/getting-started', slug: 'getting-started', label: 'Panduan Mulai' },
-    { href: '/guides/headless-primitives', slug: 'headless-primitives', label: 'Headless Core' },
-    { href: '/guides/architecture', slug: 'architecture', label: 'Arsitektur' },
+    { href: withBase(basePath, '/guides/tokens'), slug: 'tokens', label: 'Design Tokens' },
+    { href: withBase(basePath, '/guides/getting-started'), slug: 'getting-started', label: 'Panduan Mulai' },
+    { href: withBase(basePath, '/guides/headless-primitives'), slug: 'headless-primitives', label: 'Headless Core' },
+    { href: withBase(basePath, '/guides/architecture'), slug: 'architecture', label: 'Arsitektur' },
   ];
   return `
   <header data-testid="docs-header" class="docs-header">
     <div class="docs-header-inner">
       <div class="docs-brand-group">
-        <a href="/" class="docs-brand-link">Komerce Design System</a>
+        <a href="${withBase(basePath, '/')}" class="docs-brand-link">Komerce Design System</a>
       </div>
       <nav aria-label="Dokumentasi Detail" class="docs-picker-nav">
         ${topLinks
@@ -227,7 +248,8 @@ export function resolveDistRoot(appDist) {
   return appDist;
 }
 
-export function renderPickerHtml(appDists = APP_DISTS) {
+export function renderPickerHtml(appDists = APP_DISTS, { basePath = '' } = {}) {
+  const base = normalizeBasePath(basePath);
   const cards = FRAMEWORKS.map((fw) => {
     const distRoot = resolveDistRoot(appDists[fw.id]);
     const available = fs.existsSync(path.join(distRoot, 'index.html'));
@@ -242,8 +264,8 @@ export function renderPickerHtml(appDists = APP_DISTS) {
           <p class="docs-pillar-desc" style="margin-top:8px">${fw.description}</p>
         </div>
         <div class="docs-picker-actions">
-          <a href="/${fw.id}/" data-testid="fw-link-${fw.id}" class="docs-home-cta">Buka ${fw.label} →</a>
-          <a href="/${fw.id}/components/button" data-testid="fw-button-link-${fw.id}" class="docs-fullscreen-link">Halaman Button</a>
+          <a href="${withBase(base, `/${fw.id}/`)}" data-testid="fw-link-${fw.id}" class="docs-home-cta">Buka ${fw.label} →</a>
+          <a href="${withBase(base, `/${fw.id}/components/button`)}" data-testid="fw-button-link-${fw.id}" class="docs-fullscreen-link">Halaman Button</a>
         </div>
       </div>`;
   }).join('\n');
@@ -253,28 +275,28 @@ export function renderPickerHtml(appDists = APP_DISTS) {
       title: 'Design Tokens (--kd-*)',
       badge: 'Tokens',
       desc: 'Palet warna semantik, tipografi, radius, dan mode gelap/terang yang dibundel di setiap paket.',
-      href: '/guides/tokens',
+      href: withBase(base, '/guides/tokens'),
       cta: 'Lihat Tokens →',
     },
     {
       title: 'Panduan Mulai & Instalasi',
       badge: 'Setup',
       desc: 'Instalasi paket @komerce-design/* dari npm, setup CSS, dan contoh pertama di 5 framework.',
-      href: '/guides/getting-started',
+      href: withBase(base, '/guides/getting-started'),
       cta: 'Baca Panduan →',
     },
     {
       title: 'Headless Core (Form, Table, Chart)',
       badge: 'Tier 1',
       desc: 'Mesin state murni bebas framework untuk validasi form, sorting/paginasi tabel, chart, dan tanggal.',
-      href: '/guides/headless-primitives',
+      href: withBase(base, '/guides/headless-primitives'),
       cta: 'Eksplor Core →',
     },
     {
       title: 'Arsitektur 3-Tier & CLI',
       badge: 'Pipeline',
       desc: 'Kontrak Mitosis, adapter 5 target framework, plugin Figma, dan referensi CLI kompilasi.',
-      href: '/guides/architecture',
+      href: withBase(base, '/guides/architecture'),
       cta: 'Pelajari Arsitektur →',
     },
   ]
@@ -302,11 +324,11 @@ export function renderPickerHtml(appDists = APP_DISTS) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Komerce Design System — Dokumentasi Komponen Multi-Framework</title>
   ${THEME_INIT_SCRIPT}
-  <link rel="stylesheet" href="/_tokens/styles.css" />
-  <link rel="stylesheet" href="/_docs/docs.css" />
+  <link rel="stylesheet" href="${withBase(base, '/_tokens/styles.css')}" />
+  <link rel="stylesheet" href="${withBase(base, '/_docs/docs.css')}" />
 </head>
 <body class="docs-shell">
-  ${renderTopHeader()}
+  ${renderTopHeader('', base)}
   <main data-testid="docs-main" class="docs-picker-main">
     <div class="docs-page">
       <section class="docs-hero" data-testid="fw-picker">
@@ -322,10 +344,10 @@ export function renderPickerHtml(appDists = APP_DISTS) {
           masing-masing framework tanpa <code class="docs-inline-code">iframe</code>, lengkap dengan token semantik, engine headless, dan kontrak perilaku terverifikasi.
         </p>
         <div class="docs-hero-actions">
-          <a href="/guides/getting-started" class="docs-home-cta">Mulai Cepat →</a>
-          <a href="/react/components/button" class="docs-btn-secondary">Jelajahi Komponen (React)</a>
+          <a href="${withBase(base, '/guides/getting-started')}" class="docs-home-cta">Mulai Cepat →</a>
+          <a href="${withBase(base, '/react/components/button')}" class="docs-btn-secondary">Jelajahi Komponen (React)</a>
           <code class="docs-install-pill">pnpm add @komerce-design/react</code>
-          <a href="/guides/getting-started" class="docs-fullscreen-link">Panduan Instalasi →</a>
+          <a href="${withBase(base, '/guides/getting-started')}" class="docs-fullscreen-link">Panduan Instalasi →</a>
         </div>
       </section>
 
@@ -940,8 +962,9 @@ async function renderTokensBody(rawCssFile = tokensRawCssPath) {
 
 export async function renderGuidePageHtml(
   slug,
-  { markdownRoot = docsMarkdownRoot, rawTokensCssPath = tokensRawCssPath } = {}
+  { markdownRoot = docsMarkdownRoot, rawTokensCssPath = tokensRawCssPath, basePath = '' } = {}
 ) {
+  const base = normalizeBasePath(basePath);
   const itemIndex = GUIDE_ITEMS.findIndex((entry) => entry.slug === slug);
   if (itemIndex === -1) return null;
   const item = GUIDE_ITEMS[itemIndex];
@@ -950,14 +973,14 @@ export async function renderGuidePageHtml(
   let headings = [];
   if (slug === 'tokens') {
     const tokensPage = await renderTokensBody(rawTokensCssPath);
-    contentHtml = tokensPage.html;
+    contentHtml = prefixRootLinks(tokensPage.html, base);
     headings = tokensPage.headings;
   } else {
     const filePath = path.join(markdownRoot, item.file);
     if (!fs.existsSync(filePath)) return null;
     const md = fs.readFileSync(filePath, 'utf8');
     const rendered = await renderGuideDocument(md);
-    contentHtml = `<article class="docs-prose">${rendered.html}</article>`;
+    contentHtml = `<article class="docs-prose">${prefixRootLinks(rendered.html, base)}</article>`;
     headings = rendered.headings;
   }
 
@@ -967,12 +990,12 @@ export async function renderGuidePageHtml(
     <div class="docs-guide-pager">
       ${
         prevItem
-          ? `<a href="/guides/${prevItem.slug}" class="docs-guide-pager-link"><span class="docs-guide-pager-label">← Sebelumnya</span><span class="docs-guide-pager-title">${escapeHtml(prevItem.title)}</span></a>`
+          ? `<a href="${withBase(base, `/guides/${prevItem.slug}`)}" class="docs-guide-pager-link"><span class="docs-guide-pager-label">← Sebelumnya</span><span class="docs-guide-pager-title">${escapeHtml(prevItem.title)}</span></a>`
           : '<span></span>'
       }
       ${
         nextItem
-          ? `<a href="/guides/${nextItem.slug}" class="docs-guide-pager-link" style="text-align:right"><span class="docs-guide-pager-label">Berikutnya →</span><span class="docs-guide-pager-title">${escapeHtml(nextItem.title)}</span></a>`
+          ? `<a href="${withBase(base, `/guides/${nextItem.slug}`)}" class="docs-guide-pager-link" style="text-align:right"><span class="docs-guide-pager-label">Berikutnya →</span><span class="docs-guide-pager-title">${escapeHtml(nextItem.title)}</span></a>`
           : '<span></span>'
       }
     </div>`;
@@ -1000,7 +1023,7 @@ export async function renderGuidePageHtml(
           ${group.items
             .map((entry) => {
               const cls = entry.slug === slug ? 'docs-nav-link docs-nav-link--active' : 'docs-nav-link';
-              return `<a href="/guides/${entry.slug}" class="${cls}">${escapeHtml(entry.title)}</a>`;
+              return `<a href="${withBase(base, `/guides/${entry.slug}`)}" class="${cls}">${escapeHtml(entry.title)}</a>`;
             })
             .join('')}
         </div>
@@ -1014,15 +1037,15 @@ export async function renderGuidePageHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(item.title)} — Komerce Design System</title>
   ${THEME_INIT_SCRIPT}
-  <link rel="stylesheet" href="/_tokens/styles.css" />
-  <link rel="stylesheet" href="/_docs/docs.css" />
+  <link rel="stylesheet" href="${withBase(base, '/_tokens/styles.css')}" />
+  <link rel="stylesheet" href="${withBase(base, '/_docs/docs.css')}" />
 </head>
 <body class="docs-shell">
-  ${renderTopHeader(slug)}
+  ${renderTopHeader(slug, base)}
   <div class="docs-layout-grid">
     <nav class="docs-sidebar" aria-label="Navigasi Panduan">
       <div class="docs-sidebar-home">
-        <a href="/" class="docs-nav-link docs-nav-link--muted">← Pilih Framework</a>
+        <a href="${withBase(base, '/')}" class="docs-nav-link docs-nav-link--muted">← Pilih Framework</a>
       </div>
       ${sidebarHtml}
     </nav>
@@ -1038,23 +1061,25 @@ export async function renderGuidePageHtml(
 </html>`;
 }
 
-export function renderGuidesRedirectHtml() {
+export function renderGuidesRedirectHtml({ basePath = '' } = {}) {
+  const target = withBase(basePath, '/guides/tokens');
   return `<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="refresh" content="0; url=/guides/tokens" />
-  <link rel="canonical" href="/guides/tokens" />
+  <meta http-equiv="refresh" content="0; url=${target}" />
+  <link rel="canonical" href="${target}" />
   <title>Mengalihkan ke Design Tokens — Komerce Design System</title>
-  <script>window.location.replace('/guides/tokens');</script>
+  <script>window.location.replace('${target}');</script>
 </head>
 <body>
-  <p>Mengalihkan ke <a href="/guides/tokens">Design Tokens</a>...</p>
+  <p>Mengalihkan ke <a href="${target}">Design Tokens</a>...</p>
 </body>
 </html>`;
 }
 
-export function renderNotFoundHtml() {
+export function renderNotFoundHtml({ basePath = '' } = {}) {
+  const base = normalizeBasePath(basePath);
   return `<!doctype html>
 <html lang="id">
 <head>
@@ -1062,11 +1087,11 @@ export function renderNotFoundHtml() {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Halaman Tidak Ditemukan — Komerce Design System</title>
   ${THEME_INIT_SCRIPT}
-  <link rel="stylesheet" href="/_tokens/styles.css" />
-  <link rel="stylesheet" href="/_docs/docs.css" />
+  <link rel="stylesheet" href="${withBase(base, '/_tokens/styles.css')}" />
+  <link rel="stylesheet" href="${withBase(base, '/_docs/docs.css')}" />
 </head>
 <body class="docs-shell">
-  ${renderTopHeader()}
+  ${renderTopHeader('', base)}
   <main data-testid="docs-main" class="docs-picker-main">
     <div class="docs-page">
       <section class="docs-hero">
@@ -1078,8 +1103,8 @@ export function renderNotFoundHtml() {
           URL yang Anda buka tidak tersedia di dokumentasi Komerce Design System.
         </p>
         <div class="docs-hero-actions">
-          <a href="/" class="docs-home-cta">Kembali ke Beranda →</a>
-          <a href="/guides/getting-started" class="docs-btn-secondary">Panduan Mulai</a>
+          <a href="${withBase(base, '/')}" class="docs-home-cta">Kembali ke Beranda →</a>
+          <a href="${withBase(base, '/guides/getting-started')}" class="docs-btn-secondary">Panduan Mulai</a>
         </div>
       </section>
     </div>

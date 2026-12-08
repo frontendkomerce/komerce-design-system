@@ -13,12 +13,53 @@ export const TOP_NAV_LINKS = [
   { href: '/guides/architecture', slug: 'architecture', label: 'Arsitektur' },
 ];
 
+export function normalizeBasePath(basePath) {
+  const raw = String(basePath || '').trim();
+  if (!raw || raw === '/') return '';
+  return '/' + raw.replace(/^\/+|\/+$/g, '');
+}
+
+const FW_SEGMENT_RE = /\/(react|vue3|vue2|svelte|angular|guides)(?=\/|$)/;
+
+export function getDocsBasePath(pathname) {
+  const raw =
+    pathname !== undefined
+      ? String(pathname || '/')
+      : typeof window !== 'undefined'
+        ? String(window.location?.pathname || '/')
+        : '/';
+  const match = raw.match(FW_SEGMENT_RE);
+  if (!match || match.index === undefined || match.index === 0) return '';
+  return normalizeBasePath(raw.slice(0, match.index));
+}
+
+export function withDocsBase(href, basePath = getDocsBasePath()) {
+  const base = normalizeBasePath(basePath);
+  const raw = String(href || '');
+  if (!base || !raw.startsWith('/') || raw.startsWith('//')) return raw;
+  if (raw === '/') return `${base}/`;
+  if (raw === base || raw.startsWith(`${base}/`)) return raw;
+  return `${base}${raw}`;
+}
+
+export function getTopNavLinks(basePath = getDocsBasePath()) {
+  return TOP_NAV_LINKS.map((link) => ({
+    ...link,
+    href: withDocsBase(link.href, basePath),
+  }));
+}
+
+export function isFrameworkHref(fw, href, basePath = getDocsBasePath()) {
+  const prefix = withDocsBase(`/${fw}`, basePath);
+  return href === prefix || href.startsWith(`${prefix}/`);
+}
+
 export function getFrameworkLabel(fw) {
   return FRAMEWORKS.find((item) => item.id === fw)?.label || fw;
 }
 
-export function getFrameworkHref(targetFw, subpath) {
-  return subpath ? `/${targetFw}/${subpath}` : `/${targetFw}/`;
+export function getFrameworkHref(targetFw, subpath, basePath = getDocsBasePath()) {
+  return withDocsBase(subpath ? `/${targetFw}/${subpath}` : `/${targetFw}/`, basePath);
 }
 
 export function slugifyId(text) {
@@ -45,10 +86,15 @@ export function groupSidebarItems(items) {
 }
 
 export function parseDocsRoute(fw, pathname) {
-  const prefix = `/${fw}`;
+  const base = getDocsBasePath(pathname);
+  const prefix = `${base}/${fw}`;
   const raw = String(pathname || '/');
-  const stripped = raw.startsWith(prefix) ? raw.slice(prefix.length) : raw;
-  const clean = stripped.replace(/^\/+|\/+$/g, '');
+  const stripped = raw.startsWith(prefix)
+    ? raw.slice(prefix.length)
+    : raw.startsWith(`/${fw}`)
+      ? raw.slice(`/${fw}`.length)
+      : raw;
+  const clean = stripped.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/^\/+|\/+$/g, '');
 
   if (!clean) {
     return { mode: 'home', slug: null, scenarioId: null, probeMode: null, subpath: '' };

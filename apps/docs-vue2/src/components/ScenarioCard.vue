@@ -1,5 +1,5 @@
 <script>
-import { toAnchorId } from '@komerce-design/docs-content/shell';
+import { toAnchorId, withDocsBase } from '@komerce-design/docs-content/shell';
 
 export default {
   name: 'DocsVue2ScenarioCard',
@@ -31,6 +31,9 @@ export default {
     anchorId() {
       return toAnchorId('scenario', this.scenario.id);
     },
+    fullscreenHref() {
+      return withDocsBase('/vue2/scenarios/' + this.scenario.id);
+    },
   },
   methods: {
     onNavigate(href, event) {
@@ -60,10 +63,10 @@ export default {
       </div>
 
       <a
-        :href="'/vue2/scenarios/' + scenario.id"
+        :href="fullscreenHref"
         :data-testid="'fullscreen-link-' + scenario.id"
         class="docs-fullscreen-link"
-        @click="onNavigate('/vue2/scenarios/' + scenario.id, $event)"
+        @click="onNavigate(fullscreenHref, $event)"
       >
         Buka layar penuh
       </a>

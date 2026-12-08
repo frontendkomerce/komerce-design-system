@@ -19,7 +19,7 @@
       <div class="docs-header-inner">
         <div class="docs-brand-group">
           <a
-            href="/"
+            [href]="withBase('/')"
             data-testid="docs-title"
             class="docs-brand-link"
           >Komerce Design System</a>
@@ -68,14 +68,14 @@
       >
         <div class="docs-sidebar-home">
           <a
-            href="/angular/"
+            [href]="withBase('/angular/')"
             data-testid="sidebar-home-link"
             [class]="
               route.mode === 'home'
                 ? 'docs-nav-link docs-nav-link--home-active'
                 : 'docs-nav-link docs-nav-link--muted'
             "
-            (click)="handleNavigate('/angular/', $event)"
+            (click)="handleNavigate(withBase('/angular/'), $event)"
           >Beranda</a>
         </div>
 
@@ -90,12 +90,12 @@
           <div class="docs-sidebar-list">
             <a
               *ngFor="let item of group.entries"
-              [href]="'/angular/components/' + item.slug"
+              [href]="withBase('/angular/components/' + item.slug)"
               [attr.data-testid]="'sidebar-link-' + item.slug"
               [attr.data-active]="route.slug === item.slug ? 'true' : 'false'"
               [attr.aria-current]="route.slug === item.slug ? 'page' : null"
               [class]="route.slug === item.slug ? 'docs-nav-link docs-nav-link--active' : 'docs-nav-link'"
-              (click)="handleNavigate('/angular/components/' + item.slug, $event)"
+              (click)="handleNavigate(withBase('/angular/components/' + item.slug), $event)"
             >{{ item.title }}</a>
           </div>
         </div>
@@ -119,12 +119,12 @@
             </p>
             <div class="docs-hero-actions">
               <a
-                [href]="'/angular/components/' + (docsIndex[0]?.slug || 'button')"
+                [href]="withBase('/angular/components/' + (docsIndex[0]?.slug || 'button'))"
                 class="docs-home-cta"
-                (click)="handleNavigate('/angular/components/' + (docsIndex[0]?.slug || 'button'), $event)"
+                (click)="handleNavigate(withBase('/angular/components/' + (docsIndex[0]?.slug || 'button')), $event)"
               >Mulai dari {{ docsIndex[0]?.title || 'Button' }} →</a>
               <code class="docs-install-pill">pnpm add @komerce-design/angular</code>
-              <a href="/guides/getting-started" class="docs-fullscreen-link">Panduan Instalasi →</a>
+              <a [href]="withBase('/guides/getting-started')" class="docs-fullscreen-link">Panduan Instalasi →</a>
             </div>
           </section>
 
@@ -158,10 +158,10 @@
                   <div class="docs-home-card-family">{{ item.family }}</div>
                 </div>
                 <a
-                  [href]="'/angular/components/' + item.slug"
+                  [href]="withBase('/angular/components/' + item.slug)"
                   [attr.data-testid]="'home-component-link-' + item.slug"
                   class="docs-home-cta"
-                  (click)="handleNavigate('/angular/components/' + item.slug, $event)"
+                  (click)="handleNavigate(withBase('/angular/components/' + item.slug), $event)"
                 >Lihat Dokumentasi →</a>
               </div>
             </div>

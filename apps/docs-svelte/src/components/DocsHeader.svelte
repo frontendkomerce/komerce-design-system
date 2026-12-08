@@ -2,10 +2,11 @@
   import { onMount } from 'svelte';
   import {
     FRAMEWORKS,
-    TOP_NAV_LINKS,
     applyDocsTheme,
     getFrameworkHref,
     getInitialTheme,
+    getTopNavLinks,
+    withDocsBase,
   } from '@komerce-design/docs-content/shell';
 
   let { subpath = '' }: { subpath?: string; onNavigate?: (href: string, e: MouseEvent) => void } = $props();
@@ -29,7 +30,7 @@
 <header data-testid="docs-header" class="docs-header">
   <div class="docs-header-inner">
     <div class="docs-brand-group">
-      <a href="/" data-testid="docs-title" class="docs-brand-link">
+      <a href={withDocsBase('/')} data-testid="docs-title" class="docs-brand-link">
         Komerce Design System
       </a>
       <select
@@ -46,7 +47,7 @@
       </select>
     </div>
     <nav aria-label="Dokumentasi Detail" class="docs-header-right">
-      {#each TOP_NAV_LINKS as link (link.slug)}
+      {#each getTopNavLinks() as link (link.slug)}
         <a href={link.href} class="docs-picker-pill-link">{link.label}</a>
       {/each}
       <button

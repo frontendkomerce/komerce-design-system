@@ -8,6 +8,7 @@ import {
   docsContentDistPath,
   docsCssPath,
   docsMarkdownRoot,
+  normalizeBasePath,
   renderGuidePageHtml,
   renderGuidesRedirectHtml,
   renderNotFoundHtml,
@@ -24,14 +25,17 @@ const DEFAULT_OUT_DIR = path.resolve(__dirname, 'dist');
 function parseArgs(argv) {
   let outDir = DEFAULT_OUT_DIR;
   let cname = process.env.DOCS_CNAME || '';
+  let basePath = process.env.DOCS_BASE_PATH || '';
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out' && argv[i + 1]) {
       outDir = path.resolve(argv[++i]);
     } else if (argv[i] === '--cname' && argv[i + 1]) {
       cname = argv[++i];
+    } else if (argv[i] === '--base-path' && argv[i + 1]) {
+      basePath = argv[++i];
     }
   }
-  return { outDir, cname };
+  return { outDir, cname, basePath };
 }
 
 function writeFileEnsureDir(filePath, content) {
@@ -95,6 +99,7 @@ export async function exportStaticDocs(options = {}) {
   const docsCss = options.docsCssPath || docsCssPath;
   const markdownRoot = options.docsMarkdownRoot || docsMarkdownRoot;
   const cname = String(options.cname || '').trim();
+  const basePath = normalizeBasePath(options.basePath || '');
 
   if (!fs.existsSync(tokensCss)) {
     throw new Error(`[docs-export] Missing ${tokensCss}. Run "pnpm build" before exporting.`);
@@ -129,8 +134,8 @@ export async function exportStaticDocs(options = {}) {
   }
 
   // Root landing page and 404 fallback.
-  writeFileEnsureDir(path.join(outDir, 'index.html'), renderPickerHtml(appDists));
-  writeFileEnsureDir(path.join(outDir, '404.html'), renderNotFoundHtml());
+  writeFileEnsureDir(path.join(outDir, 'index.html'), renderPickerHtml(appDists, { basePath }));
+  writeFileEnsureDir(path.join(outDir, '404.html'), renderNotFoundHtml({ basePath }));
 
   // Shared stylesheets.
   fs.mkdirSync(path.join(outDir, '_tokens'), { recursive: true });
@@ -139,12 +144,13 @@ export async function exportStaticDocs(options = {}) {
   fs.copyFileSync(docsCss, path.join(outDir, '_docs', 'docs.css'));
 
   // Guides pages (/guides/ -> /guides/tokens, /guides/<slug>/index.html).
-  writeFileEnsureDir(path.join(outDir, 'guides', 'index.html'), renderGuidesRedirectHtml());
+  writeFileEnsureDir(path.join(outDir, 'guides', 'index.html'), renderGuidesRedirectHtml({ basePath }));
   const exportedGuides = [];
   for (const item of GUIDE_ITEMS) {
     const html = await renderGuidePageHtml(item.slug, {
       markdownRoot,
       rawTokensCssPath: rawTokensCss,
+      basePath,
     });
     if (!html) {
       throw new Error(`[docs-export] Failed to render guide "${item.slug}" (${item.file || 'tokens'}).`);
@@ -175,15 +181,16 @@ export async function exportStaticDocs(options = {}) {
     componentRoutes: componentSlugs.length,
     scenarioRoutes: scenarioIds.length,
     cname: cname || null,
+    basePath: basePath || '/',
   };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  const { outDir, cname } = parseArgs(process.argv.slice(2));
-  const result = await exportStaticDocs({ outDir, cname });
+  const { outDir, cname, basePath } = parseArgs(process.argv.slice(2));
+  const result = await exportStaticDocs({ outDir, cname, basePath });
   console.log(
     `[docs-export] Exported static site to ${result.outDir} ` +
-      `(${result.frameworks.length} frameworks, ${result.guides.length} guides, ` +
+      `(base=${result.basePath}, ${result.frameworks.length} frameworks, ${result.guides.length} guides, ` +
       `${result.componentRoutes} component routes, ${result.scenarioRoutes} scenario routes` +
       `${result.cname ? `, CNAME=${result.cname}` : ''})`
   );

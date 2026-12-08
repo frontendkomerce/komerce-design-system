@@ -90,7 +90,9 @@ export function slugifyId(id: string): string {
 }
 
 export function parseRoute(pathname: string): ParsedRoute {
-  const stripped = pathname.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
+  const idx = pathname.indexOf('/svelte');
+  const rel = idx > 0 ? pathname.slice(idx) : pathname;
+  const stripped = rel.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
   if (!stripped || stripped === '/svelte') {
     return { mode: 'home', slug: null, scenarioId: null, subpath: '' };
   }

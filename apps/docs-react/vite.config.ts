@@ -19,8 +19,11 @@ const STATIC_ROUTES = [
   'scenarios/dialog/dismiss',
 ];
 
+const docsBaseRaw = (process.env.DOCS_BASE_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+const docsBasePrefix = docsBaseRaw ? `/${docsBaseRaw}` : '';
+
 export default defineConfig({
-  base: '/react/',
+  base: `${docsBasePrefix}/react/`,
   plugins: [
     docsContentPlugin(docsContentDir),
     react(),

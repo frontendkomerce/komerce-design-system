@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Divider } from '@komerce-design/react';
-import { groupSidebarItems } from '@komerce-design/docs-content/shell';
+import { groupSidebarItems, withDocsBase } from '@komerce-design/docs-content/shell';
 import type { DocsIndexEntry } from 'virtual:docs-content';
 
 export interface DocsSidebarProps {
@@ -20,9 +20,9 @@ export function DocsSidebar({ items, activeSlug, onNavigate }: DocsSidebarProps)
     >
       <div className="docs-sidebar-home">
         <a
-          href="/react/"
+          href={withDocsBase('/react/')}
           data-testid="sidebar-home-link"
-          onClick={(e) => onNavigate?.('/react/', e)}
+          onClick={(e) => onNavigate?.(withDocsBase('/react/'), e)}
           className={
             activeSlug === null
               ? 'docs-nav-link docs-nav-link--home-active'
@@ -45,7 +45,7 @@ export function DocsSidebar({ items, activeSlug, onNavigate }: DocsSidebarProps)
           <div className="docs-sidebar-list">
             {group.entries.map((item) => {
               const isActive = activeSlug === item.slug;
-              const href = `/react/components/${item.slug}`;
+              const href = withDocsBase(`/react/components/${item.slug}`);
               return (
                 <a
                   key={item.slug}

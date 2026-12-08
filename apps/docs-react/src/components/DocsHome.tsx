@@ -1,5 +1,6 @@
 import React from 'react';
 import { Badge } from '@komerce-design/react';
+import { withDocsBase } from '@komerce-design/docs-content/shell';
 import type { DocsIndexEntry } from 'virtual:docs-content';
 
 export interface DocsHomeProps {
@@ -8,7 +9,7 @@ export interface DocsHomeProps {
 }
 
 export function DocsHome({ items, onNavigate }: DocsHomeProps) {
-  const firstHref = items[0] ? `/react/components/${items[0].slug}` : '/react/components/button';
+  const firstHref = withDocsBase(items[0] ? `/react/components/${items[0].slug}` : '/react/components/button');
 
   return (
     <div data-testid="docs-home" className="docs-page">
@@ -35,7 +36,7 @@ export function DocsHome({ items, onNavigate }: DocsHomeProps) {
             Mulai dari {items[0]?.title || 'Button'} →
           </a>
           <code className="docs-install-pill">pnpm add @komerce-design/react</code>
-          <a href="/guides/getting-started" className="docs-fullscreen-link">
+          <a href={withDocsBase('/guides/getting-started')} className="docs-fullscreen-link">
             Panduan Instalasi →
           </a>
         </div>
@@ -66,7 +67,7 @@ export function DocsHome({ items, onNavigate }: DocsHomeProps) {
         <h2 className="docs-section-title">Daftar Komponen Terverifikasi</h2>
         <div className="docs-home-grid">
           {items.map((item) => {
-            const href = `/react/components/${item.slug}`;
+            const href = withDocsBase(`/react/components/${item.slug}`);
             return (
               <div key={item.slug} className="docs-home-card">
                 <div>

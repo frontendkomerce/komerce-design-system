@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
   FRAMEWORKS,
-  TOP_NAV_LINKS,
   applyDocsTheme,
   getFrameworkHref,
   getInitialTheme,
+  getTopNavLinks,
+  withDocsBase,
 } from '@komerce-design/docs-content/shell';
 
 export interface DocsHeaderProps {
@@ -32,7 +33,7 @@ export function DocsHeader({ subpath = '' }: DocsHeaderProps) {
     <header data-testid="docs-header" className="docs-header">
       <div className="docs-header-inner">
         <div className="docs-brand-group">
-          <a href="/" data-testid="docs-title" className="docs-brand-link">
+          <a href={withDocsBase('/')} data-testid="docs-title" className="docs-brand-link">
             Komerce Design System
           </a>
           <select
@@ -51,7 +52,7 @@ export function DocsHeader({ subpath = '' }: DocsHeaderProps) {
           </select>
         </div>
         <nav aria-label="Dokumentasi Detail" className="docs-header-right">
-          {TOP_NAV_LINKS.map((link) => (
+          {getTopNavLinks().map((link) => (
             <a key={link.slug} href={link.href} className="docs-picker-pill-link">
               {link.label}
             </a>

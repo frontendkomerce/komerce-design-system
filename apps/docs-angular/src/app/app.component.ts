@@ -3,14 +3,16 @@ import {
   DocsRoute,
   FRAMEWORKS,
   SidebarGroup,
-  TOP_NAV_LINKS,
   applyDocsTheme,
   getFrameworkHref,
   getFrameworkLabel,
   getInitialTheme,
+  getTopNavLinks,
   groupSidebarItems,
+  isFrameworkHref,
   isSpaNavigationEvent,
   parseDocsRoute,
+  withDocsBase,
 } from '@komerce-design/docs-content/shell';
 import {
   DOCS_INDEX,
@@ -30,7 +32,7 @@ import {
 export class AppComponent implements OnInit, OnDestroy {
   fw = 'angular';
   frameworks = FRAMEWORKS;
-  topNavLinks = TOP_NAV_LINKS;
+  topNavLinks = getTopNavLinks();
   currentFrameworkLabel = getFrameworkLabel(this.fw);
   docsIndex: DocsIndexEntry[] = DOCS_INDEX;
   docsPages: Record<string, DocsPageData> = DOCS_PAGES;
@@ -68,9 +70,13 @@ export class AppComponent implements OnInit, OnDestroy {
     window.location.assign(getFrameworkHref(targetFw, this.route.subpath));
   }
 
+  withBase(href: string): string {
+    return withDocsBase(href);
+  }
+
   handleNavigate(href: string, event: MouseEvent) {
     if (!isSpaNavigationEvent(event)) return;
-    if (href.startsWith('/angular/') || href === '/angular') {
+    if (isFrameworkHref(this.fw, href)) {
       event.preventDefault();
       window.history.pushState({}, '', href);
       this.route = parseDocsRoute(this.fw, window.location.pathname);

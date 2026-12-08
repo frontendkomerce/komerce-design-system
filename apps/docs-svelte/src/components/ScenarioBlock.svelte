@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { toAnchorId } from '@komerce-design/docs-content/shell';
+  import { toAnchorId, withDocsBase } from '@komerce-design/docs-content/shell';
   import type { ScenarioEntry } from '../lib/router';
 
   let {
@@ -42,9 +42,9 @@
     </div>
 
     <a
-      href={'/svelte/scenarios/' + scenario.id}
+      href={withDocsBase('/svelte/scenarios/' + scenario.id)}
       data-testid={'fullscreen-link-' + scenario.id}
-      onclick={(e) => onNavigate?.('/svelte/scenarios/' + scenario.id, e)}
+      onclick={(e) => onNavigate?.(withDocsBase('/svelte/scenarios/' + scenario.id), e)}
       class="docs-fullscreen-link"
     >
       Buka layar penuh

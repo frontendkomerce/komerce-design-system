@@ -2,14 +2,16 @@
 import { Badge, Divider } from '@komerce-design/vue2';
 import {
   FRAMEWORKS,
-  TOP_NAV_LINKS,
   applyDocsTheme,
   getFrameworkHref,
   getFrameworkLabel,
   getInitialTheme,
+  getTopNavLinks,
   groupSidebarItems,
+  isFrameworkHref,
   isSpaNavigationEvent,
   parseDocsRoute,
+  withDocsBase,
 } from '@komerce-design/docs-content/shell';
 import { DOCS_INDEX, DOCS_PAGES } from 'virtual:docs-content';
 import { SCENARIO_MAP } from './router';
@@ -25,7 +27,7 @@ export default {
       fw,
       currentFrameworkLabel: getFrameworkLabel(fw),
       frameworks: FRAMEWORKS,
-      topNavLinks: TOP_NAV_LINKS,
+      topNavLinks: getTopNavLinks(),
       docsIndex: DOCS_INDEX,
       docsPages: DOCS_PAGES,
       route: parseDocsRoute(fw, window.location.pathname),
@@ -57,6 +59,9 @@ export default {
     if (this.onPopState) window.removeEventListener('popstate', this.onPopState);
   },
   methods: {
+    withBase(href) {
+      return withDocsBase(href);
+    },
     toggleTheme() {
       this.theme = applyDocsTheme(this.theme === 'dark' ? 'light' : 'dark');
     },
@@ -66,7 +71,7 @@ export default {
     },
     handleNavigate(href, event) {
       if (!isSpaNavigationEvent(event)) return;
-      if (href.startsWith('/vue2/') || href === '/vue2') {
+      if (isFrameworkHref(this.fw, href)) {
         event.preventDefault();
         window.history.pushState({}, '', href);
         this.route = parseDocsRoute(this.fw, window.location.pathname);
@@ -92,7 +97,7 @@ export default {
       <div class="docs-header-inner">
         <div class="docs-brand-group">
           <a
-            href="/"
+            :href="withBase('/')"
             data-testid="docs-title"
             class="docs-brand-link"
           >Komerce Design System</a>
@@ -138,14 +143,14 @@ export default {
       >
         <div class="docs-sidebar-home">
           <a
-            href="/vue2/"
+            :href="withBase('/vue2/')"
             data-testid="sidebar-home-link"
             :class="
               route.mode === 'home'
                 ? 'docs-nav-link docs-nav-link--home-active'
                 : 'docs-nav-link docs-nav-link--muted'
             "
-            @click="handleNavigate('/vue2/', $event)"
+            @click="handleNavigate(withBase('/vue2/'), $event)"
           >Beranda</a>
         </div>
 
@@ -162,12 +167,12 @@ export default {
             <a
               v-for="item in group.entries"
               :key="item.slug"
-              :href="'/vue2/components/' + item.slug"
+              :href="withBase('/vue2/components/' + item.slug)"
               :data-testid="'sidebar-link-' + item.slug"
               :data-active="route.slug === item.slug ? 'true' : 'false'"
               :aria-current="route.slug === item.slug ? 'page' : undefined"
               :class="route.slug === item.slug ? 'docs-nav-link docs-nav-link--active' : 'docs-nav-link'"
-              @click="handleNavigate('/vue2/components/' + item.slug, $event)"
+              @click="handleNavigate(withBase('/vue2/components/' + item.slug), $event)"
             >{{ item.title }}</a>
           </div>
         </div>
@@ -191,12 +196,12 @@ export default {
             </p>
             <div class="docs-hero-actions">
               <a
-                :href="'/vue2/components/' + (docsIndex[0] ? docsIndex[0].slug : 'button')"
+                :href="withBase('/vue2/components/' + (docsIndex[0] ? docsIndex[0].slug : 'button'))"
                 class="docs-home-cta"
-                @click="handleNavigate('/vue2/components/' + (docsIndex[0] ? docsIndex[0].slug : 'button'), $event)"
+                @click="handleNavigate(withBase('/vue2/components/' + (docsIndex[0] ? docsIndex[0].slug : 'button')), $event)"
               >Mulai dari {{ docsIndex[0] ? docsIndex[0].title : 'Button' }} →</a>
               <code class="docs-install-pill">pnpm add @komerce-design/vue2</code>
-              <a href="/guides/getting-started" class="docs-fullscreen-link">Panduan Instalasi →</a>
+              <a :href="withBase('/guides/getting-started')" class="docs-fullscreen-link">Panduan Instalasi →</a>
             </div>
           </section>
 
@@ -230,10 +235,10 @@ export default {
                   <div class="docs-home-card-family">{{ item.family }}</div>
                 </div>
                 <a
-                  :href="'/vue2/components/' + item.slug"
+                  :href="withBase('/vue2/components/' + item.slug)"
                   :data-testid="'home-component-link-' + item.slug"
                   class="docs-home-cta"
-                  @click="handleNavigate('/vue2/components/' + item.slug, $event)"
+                  @click="handleNavigate(withBase('/vue2/components/' + item.slug), $event)"
                 >Lihat Dokumentasi →</a>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { toAnchorId } from '@komerce-design/docs-content/shell';
+import { toAnchorId, withDocsBase } from '@komerce-design/docs-content/shell';
 import type { ScenarioEntry } from '../lib/router';
 
 export interface ScenarioBlockProps {
@@ -12,7 +12,7 @@ export interface ScenarioBlockProps {
 
 export function ScenarioBlock({ scenario, customTitle, descriptionHtml, codeHtml, onNavigate }: ScenarioBlockProps) {
   const ScenarioComp = scenario.component;
-  const fsHref = `/react/scenarios/${scenario.id}`;
+  const fsHref = withDocsBase(`/react/scenarios/${scenario.id}`);
   const [codeExpanded, setCodeExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 

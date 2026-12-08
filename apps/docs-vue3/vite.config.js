@@ -125,7 +125,10 @@ function docsContentVue3Plugin() {
   };
 }
 
+const docsBaseRaw = (process.env.DOCS_BASE_PATH || '').trim().replace(/^\/+|\/+$/g, '');
+const docsBasePrefix = docsBaseRaw ? `/${docsBaseRaw}` : '';
+
 export default defineConfig({
-  base: '/vue3/',
+  base: `${docsBasePrefix}/vue3/`,
   plugins: [docsContentVue3Plugin(), vue()],
 });

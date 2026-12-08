@@ -1,4 +1,4 @@
-.PHONY: install build compile typecheck test check test-browser e2e audit docs-build docs-view example-react clean
+.PHONY: install build compile typecheck test check test-browser e2e audit docs-build docs-export docs-view example-react clean
 
 HAS_PNPM := $(shell command -v pnpm 2>/dev/null)
 NIX_BIN := $(shell command -v nix 2>/dev/null || echo /nix/var/nix/profiles/default/bin/nix)
@@ -47,6 +47,10 @@ audit:
 # Build packages/docs-content and the 5 framework docs apps into apps/docs-*/dist.
 docs-build:
 	$(NIX_EXEC) pnpm docs:build
+
+# Assemble the static docs site (landing, guides, tokens, 5 SPAs) into apps/docs-serve/dist.
+docs-export: docs-build
+	$(NIX_EXEC) pnpm docs:export
 
 # Serve the built docs on http://127.0.0.1:4326.
 docs-view: docs-build

@@ -11,6 +11,7 @@
     "komerce": "node apps/api/dist/cli.js",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "docs:build": "pnpm --dir packages/docs-content build && pnpm --filter @komerce-design/docs-react --filter @komerce-design/docs-vue3 --filter @komerce-design/docs-vue2 --filter @komerce-design/docs-svelte --filter @komerce-design/docs-angular build",
+    "docs:export": "node apps/docs-serve/export.mjs",
     "test": "pnpm -r --if-present test && node --test scripts/compile-library.test.mjs scripts/framework-builds.test.mjs scripts/publish.test.mjs e2e/status-json-reporter.test.mjs && pnpm --filter @komerce-design/docs-content check:api && node scripts/size-budget.mjs",
     "typecheck": "pnpm -r --if-present typecheck"
   },
